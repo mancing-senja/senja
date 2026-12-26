@@ -60,6 +60,40 @@ export function installTouchControls(): void {
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
+  // The extra-keys sheet: one tap on MENU reveals the v2 controls (orders,
+  // bait, drag, rod action, hook size, boat, and so on) as buttons. Each
+  // button forwards a single key press, then folds the sheet away so the
+  // world or panel underneath is visible again.
+  const menuBtn = document.getElementById('t-menu');
+  const sheet = document.getElementById('t-sheet');
+  if (menuBtn && sheet) {
+    const setSheet = (open: boolean): void => {
+      document.body.classList.toggle('sheet-open', open);
+      menuBtn.classList.toggle('on', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    };
+    menuBtn.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setSheet(!document.body.classList.contains('sheet-open'));
+    });
+    menuBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+    for (const el of sheet.querySelectorAll<HTMLButtonElement>('.tkey')) {
+      el.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const key = el.dataset.key;
+        if (!key) return;
+        el.classList.add('on');
+        window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
+        window.setTimeout(() => el.classList.remove('on'), 120);
+        setSheet(false);
+      });
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+  }
+
   // Losing focus with a thumb still down would otherwise leave a direction
   // latched, the same failure Input already guards against for keyboards.
   window.addEventListener('blur', () => {
@@ -69,6 +103,11 @@ export function installTouchControls(): void {
         el.classList.remove('on');
         window.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
       }
+    }
+    if (menuBtn && sheet) {
+      document.body.classList.remove('sheet-open');
+      menuBtn.classList.remove('on');
+      menuBtn.setAttribute('aria-expanded', 'false');
     }
   });
 }
