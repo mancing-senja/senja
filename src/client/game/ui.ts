@@ -811,7 +811,7 @@ export class Ui {
       ['b', 'papan komunitas'],
       ['k / p', 'peta dunia / pemain online'],
       ['enter / c', 'chat / salin link room'],
-      ['g / m', 'ganti karakter / suara on-off'],
+      ['g / m / u', 'karakter / bisukan / volume'],
       ['- / =', 'zoom keluar / masuk'],
       ['h', 'tutup panel ini'],
     ];
