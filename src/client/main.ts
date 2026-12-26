@@ -14,6 +14,9 @@ import { buildAtlas } from './art/atlas';
 import {
   SEASON_DAYS, dayOfSeason, seasonForDay, type Season,
 } from './world/season';
+import {
+  STAGE_MS, advancePlotsWhileAway, loadWorld, safeDay, saveWorld,
+} from './world/world-save';
 import { loadHandDrawn } from './art/handdrawn';
 import type { PixelCanvas } from './art/canvas';
 import { LOOKS, LOOK_COUNT, type Look } from './art/character';
@@ -44,6 +47,7 @@ import { Farm } from './game/farm';
 import { Net } from './game/net';
 import { Ui } from './game/ui';
 import { Npc, nearestNpc, villagerDefs } from './game/npc';
+import { setLocalNpcWorld } from './game/npc-schedule';
 import { loadMinds, remember, saveMinds, witnessCatch } from './game/dialogue';
 import { LORE, loadRead, saveRead } from './game/lore';
 import { Audio } from './game/audio';
@@ -83,14 +87,19 @@ function playerFace(): number | null {
   const saved = localStorage.getItem('senja.face');
   if (saved === null) return null;
   const n = Number(saved);
-  return Number.isFinite(n) ? n : null;
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
 }
 
-/** Which of the twelve character looks this player wears. Stored, so you
- *  are the same person every time you come back. */
+/** Which of the twelve preset looks this player wears when no custom face is
+ *  saved. Stored, so you are the same person every time you come back; a
+ *  damaged value falls back to a fresh preset instead of an invisible NaN. */
 function playerLook(): number {
   const saved = localStorage.getItem('senja.look');
-  if (saved !== null) return Number(saved) % LOOK_COUNT;
+  const n = saved === null ? Number.NaN : Number(saved);
+  if (Number.isFinite(n)) {
+    const look = ((Math.floor(n) % LOOK_COUNT) + LOOK_COUNT) % LOOK_COUNT;
+    return look;
+  }
   const h = Math.floor(Math.random() * LOOK_COUNT);
   localStorage.setItem('senja.look', String(h));
   return h;
@@ -101,9 +110,20 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const gl = createContext(canvas);
 
-  let season: Season = seasonForDay(
-    Number(localStorage.getItem('senja.day') ?? 0),
-  );
+  // Restore the solo world before anything reads the clock: season depends on
+  // the day, and villagers must start in the same phase the HUD shows.
+  const savedWorld = loadWorld(localStorage);
+  const legacyDay = safeDay(localStorage.getItem('senja.day'), 0);
+  /** Whole in-game days elapsed. Drives seasons, dialogue and daily orders. */
+  let dayCount = Math.max(legacyDay, savedWorld?.day ?? 0);
+  localStorage.setItem('senja.day', String(dayCount));
+  let time = savedWorld?.time ?? DAY_START;
+  let rain = savedWorld?.rain ?? 0;
+  let rainTarget = savedWorld?.rainTarget ?? 0;
+  let nextWeather = savedWorld?.nextWeather ?? 70;
+  setLocalNpcWorld({ day: dayCount, time, rain });
+
+  let season: Season = seasonForDay(dayCount);
   // A saved custom appearance is baked into the slot above the presets, and
   // the player renders from that slot. No saved appearance means no extra
   // look and no extra pixels: the atlas is exactly what it was.
@@ -153,9 +173,6 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   // Villagers remember you across sessions. Walking back in after a week
   // and being greeted as a stranger is the thing this avoids.
   loadMinds(npcs.map((n) => n.mind));
-
-  /** Whole in-game days elapsed. Drives "different every day" dialogue. */
-  let dayCount = Number(localStorage.getItem('senja.day') ?? 0);
 
   /** Which pieces of the valley's history have been found. */
   const loreRead = loadRead();
@@ -222,12 +239,15 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       player.name = p.name;
     }
     if (Number.isFinite(p.look)) {
-      localStorage.setItem('senja.look', String(p.look % LOOK_COUNT));
-      player.hue = p.look % LOOK_COUNT;
+      const look = ((Math.floor(p.look) % LOOK_COUNT) + LOOK_COUNT) % LOOK_COUNT;
+      localStorage.setItem('senja.look', String(look));
+      // A custom face is baked above the presets; the remote preset must not
+      // replace it as soon as the profile arrives on connect.
+      player.hue = face === null ? look : LOOK_COUNT;
     }
     farm.coins = Math.max(farm.coins, p.coins ?? 0);
     player.caught = Math.max(player.caught, p.caught ?? 0);
-    dayCount = Math.max(dayCount, p.day ?? 0);
+    dayCount = Math.max(dayCount, safeDay(p.day, 0));
     localStorage.setItem('senja.day', String(dayCount));
 
     // Journals merge rather than replace: a catch landed offline a minute
@@ -375,20 +395,42 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   ui.loreTotal = LORE.length;
   ui.loreRead = loreRead.size;
 
-  /** Plots live locally when there is no server, so the farm works solo. */
+  /** Plots live locally when there is no server, so the farm works solo and
+   *  survives a reload. A bed left watered may finish its current stage while
+   *  the tab is closed; it does not grow a second stage without new water. */
   const localPlots: PlotState[] = [];
   for (let i = 0; i < FARM_PLOT_COUNT; i++) {
-    localPlots.push({ i, crop: null, stage: -1, watered: false, t: Date.now(), by: '' });
+    const saved = savedWorld?.plots[i];
+    localPlots.push(saved
+      ? { ...saved }
+      : { i, crop: null, stage: -1, watered: false, t: Date.now(), by: '' });
+  }
+  if (savedWorld) {
+    advancePlotsWhileAway(localPlots, Date.now() - savedWorld.savedAt);
   }
   const plots = (): PlotState[] => (net.status === 'online' ? net.plots : localPlots);
 
+  /** Pushes the current solo world to localStorage. Online the room server
+   *  stays authoritative while connected; this record is what a later solo
+   *  session resumes from. */
+  let lastWorldSaveAt = Date.now();
+  const persistWorld = (): void => {
+    saveWorld(localStorage, {
+      day: dayCount, time, rain, rainTarget, nextWeather, plots: localPlots,
+    });
+    lastWorldSaveAt = Date.now();
+  };
+  // Closing or backgrounding the tab must not lose the last few seconds of a
+  // day, the weather roll, or a bed watered right before leaving.
+  window.addEventListener('pagehide', persistWorld);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') persistWorld();
+  });
+
   net.connect();
 
-  // --- local clock, used until (and if) the server's takes over
-  let time = DAY_START;
-  let rain = 0;
-  let rainTarget = 0;
-  let nextWeather = 70;
+  // --- local clock state. Restored above; the room server's clock eases it
+  // toward shared time while connected.
   let clock = 0;
   let lastSpot = '';
   let lastDistrict = '';
@@ -547,9 +589,18 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   (window as unknown as Record<string, unknown>).__npcs = () =>
     npcs.map((n) => ({
       name: n.name, action: n.action, talking: n.talking,
-      pose: poseOf(n, clock),
+      pose: poseOf(n, clock), phase: n.phase, destination: n.destination,
+      activity: n.activity, goal: n.goal, rainAdjusted: n.rainAdjusted,
       x: Math.round(n.x), y: Math.round(n.y),
     }));
+  /** Solo world record currently driving the valley, for save/restore tests. */
+  (window as unknown as Record<string, unknown>).__world = () => ({
+    day: dayCount, time: Number(time.toFixed(4)),
+    rain: Number(rain.toFixed(3)), rainTarget: Number(rainTarget.toFixed(3)),
+    nextWeather: Number(nextWeather.toFixed(1)),
+    plots: localPlots.map((p) => ({ ...p })),
+    saved: loadWorld(localStorage, { now: Date.now() }) !== null,
+  });
   /** Jumps to a season, so all four can be looked at without playing
    *  through twenty-eight in-game days. */
   (window as unknown as Record<string, unknown>).__season = (id: string) => {
@@ -558,7 +609,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     );
     if (next.id !== id) return `tidak ada musim ${id}`;
     season = next;
-    draw.reload(buildAtlas(handDrawn, season));
+    draw.reload(buildAtlas(handDrawn, season, extraLooks()));
     return `${season.label} — ${season.blurb}`;
   };
 
@@ -569,6 +620,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   ) => fishing.debugFight(speciesId, gradeId, player);
 
   (window as unknown as Record<string, unknown>).__dbg = () => ({
+    season: season.id,
     fishing: fishing.state,
     indoors: indoors ? {
       id: indoors.id, w: indoors.w, h: indoors.h,
@@ -613,8 +665,11 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   };
 
   function frame(now: number): void {
-    // Clamp dt so a background tab does not fast-forward the whole day.
-    const dt = Math.min(0.05, (now - last) / 1000);
+    // Clamp dt so a background tab does not fast-forward the whole day, and
+    // never let it go negative: the rAF timestamp marks the start of the
+    // frame, so after a slow synchronous boot it can predate the last
+    // performance.now() and push the clock, rain and weather timer backwards.
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     clock += dt;
 
@@ -632,77 +687,11 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   }
 
   function update(dt: number): void {
-    // --- world clock: follow the server if there is one, else run locally
-    if (net.status === 'online' && net.serverTime >= 0) {
-      let diff = net.serverTime - time;
-      if (diff > 0.5) diff -= 1;
-      if (diff < -0.5) diff += 1;
-      time = (time + diff * Math.min(1, dt * 3) + dt / DAY_LENGTH_S + 1) % 1;
-      rain += (net.serverRain - rain) * Math.min(1, dt * 2);
-    } else {
-      time = (time + dt / DAY_LENGTH_S) % 1;
-      nextWeather -= dt;
-      if (nextWeather <= 0) {
-        rainTarget = Math.random() < 0.25 ? 0.4 + Math.random() * 0.4 : 0;
-        nextWeather = 120 + Math.random() * 200;
-      }
-      rain += (rainTarget - rain) * dt * 0.25;
-      if (rain < 0.005) rain = 0;
-
-      // Solo growth, mirroring the server's rule.
-      const stageMs = (DAY_LENGTH_S * 1000) / 12;
-      for (const p of localPlots) {
-        if (!p.crop || p.stage < 1 || p.stage >= CROP_STAGES) continue;
-        if (!(p.watered || rain > 0.25)) continue;
-        if (Date.now() - p.t >= stageMs) {
-          p.stage++;
-          p.t = Date.now();
-          p.watered = false;
-        }
-      }
-    }
-
-    // A wrap past midnight is a new day: villagers greet you differently,
-    // moods are redrawn, and yesterday becomes something to refer back to.
-    if (time < prevTime - 0.5) {
-      dayCount++;
-      localStorage.setItem('senja.day', String(dayCount));
-      refreshOrders();
-      const next = seasonForDay(dayCount);
-      if (next.id !== season.id) {
-        // Foliage and clothing are baked into the atlas rather than tinted
-        // at draw time — a tint can only darken, and no amount of
-        // multiplying green reaches the orange of an autumn leaf. So the
-        // season turning means baking again. It happens once a week of
-        // in-game days and takes a frame.
-        season = next;
-        draw.reload(buildAtlas(handDrawn, season));
-        ui.say(`musim ${season.label.toLowerCase()} · ${season.blurb}`);
-      } else {
-        ui.say(`hari ke-${dayCount + 1} · ${season.label.toLowerCase()}`);
-      }
-    }
-    prevTime = time;
-
-    // A room change (reconnect, shared invite) swaps the order list. The
-    // key check is two string joins, so doing it every frame is free.
-    const keyNow = `${net.room || 'solo'}:${dayCount}`;
-    if (keyNow !== ordersKey) refreshOrders();
-
-    const L = lightingAt(time, rain);
-    // Temperature, not exposure. A season that changes how bright the world
-    // is reads as a bug; a season that changes what colour the light is
-    // reads as a season.
-    L.ambient[0] *= season.warmth[0];
-    L.ambient[1] *= season.warmth[1];
-    L.ambient[2] *= season.warmth[2];
-
-    // While the creator is open it owns the keyboard and the world is paused.
-    // Letting the player walk behind a full-screen overlay means arriving
-     // somewhere unexpected on close, and the arrow keys would do two things
-    // at once.
-    // The creator owns the keyboard, including Enter — which Ui otherwise
-    // grabs for chat before the frame ever runs.
+    // While the creator is open it owns the keyboard and the whole world is
+    // paused, clock included. Letting the valley live on while the player is
+    // still choosing a face means arriving hours later, and letting them walk
+    // behind a full-screen overlay means arriving somewhere unexpected.
+    // The creator also owns Enter, which Ui otherwise grabs for chat.
     ui.modal = creator.open;
     if (creator.open) {
       const chosen = creator.update(dt, input);
@@ -721,6 +710,82 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       }
       return;
     }
+
+    // --- world clock: follow the server if there is one, else run locally
+    if (net.status === 'online' && net.serverTime >= 0) {
+      let diff = net.serverTime - time;
+      if (diff > 0.5) diff -= 1;
+      if (diff < -0.5) diff += 1;
+      time = (time + diff * Math.min(1, dt * 3) + dt / DAY_LENGTH_S + 1) % 1;
+      rain += (net.serverRain - rain) * Math.min(1, dt * 2);
+    } else {
+      time = (time + dt / DAY_LENGTH_S) % 1;
+      nextWeather -= dt;
+      if (nextWeather <= 0) {
+        rainTarget = Math.random() < 0.25 ? 0.4 + Math.random() * 0.4 : 0;
+        nextWeather = 120 + Math.random() * 200;
+      }
+      rain += (rainTarget - rain) * dt * 0.25;
+      if (rain < 0.005) rain = 0;
+
+      // Solo growth, mirroring the server's rule.
+      for (const p of localPlots) {
+        if (!p.crop || p.stage < 1 || p.stage >= CROP_STAGES) continue;
+        if (!(p.watered || rain > 0.25)) continue;
+        if (Date.now() - p.t >= STAGE_MS) {
+          p.stage++;
+          p.t = Date.now();
+          p.watered = false;
+        }
+      }
+    }
+
+    // Villager routines read the same clock, day and rain as the HUD, so a
+    // restored evening or a time jump moves the whole village with it.
+    setLocalNpcWorld({ day: dayCount, time, rain });
+
+    // A wrap past midnight is a new day: villagers greet you differently,
+    // moods are redrawn, and yesterday becomes something to refer back to.
+    if (time < prevTime - 0.5) {
+      dayCount++;
+      localStorage.setItem('senja.day', String(dayCount));
+      refreshOrders();
+      const next = seasonForDay(dayCount);
+      if (next.id !== season.id) {
+        // Foliage and clothing are baked into the atlas rather than tinted
+        // at draw time — a tint can only darken, and no amount of
+        // multiplying green reaches the orange of an autumn leaf. So the
+        // season turning means baking again. It happens once a week of
+        // in-game days and takes a frame. The custom face is passed again or
+        // the player visually reverts to a preset until the next reload.
+        season = next;
+        draw.reload(buildAtlas(handDrawn, season, extraLooks()));
+        ui.say(`musim ${season.label.toLowerCase()} · ${season.blurb}`);
+      } else {
+        ui.say(`hari ke-${dayCount + 1} · ${season.label.toLowerCase()}`);
+      }
+      persistWorld();
+    }
+    prevTime = time;
+
+    // Keep the solo record fresh without writing localStorage every frame.
+    // Wall clock, not simulation dt: a slow or throttled tab still saves on
+    // schedule instead of waiting for eighty rendered frames.
+    if (Date.now() - lastWorldSaveAt >= 4000) persistWorld();
+
+    // A room change (reconnect, shared invite) swaps the order list. The
+    // key check is two string joins, so doing it every frame is free.
+    const keyNow = `${net.room || 'solo'}:${dayCount}`;
+    if (keyNow !== ordersKey) refreshOrders();
+
+    const L = lightingAt(time, rain);
+    // Temperature, not exposure. A season that changes how bright the world
+    // is reads as a bug; a season that changes what colour the light is
+    // reads as a season.
+    L.ambient[0] *= season.warmth[0];
+    L.ambient[1] *= season.warmth[1];
+    L.ambient[2] *= season.warmth[2];
+
     // `G` for ganti karakter — the third key this has been on.
     //
     // `C` was already the one-key room invite ("c undang" in the HUD), so
@@ -872,7 +937,10 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       if (farm.apply(action)) {
         if (action.kind === 'plot') {
           net.send({ t: 'plot', i: action.i, op: action.op, crop: action.crop });
-          if (net.status !== 'online') applyPlotLocally(action.i, action.op, action.crop);
+          if (net.status !== 'online') {
+            applyPlotLocally(action.i, action.op, action.crop);
+            persistWorld();
+          }
           audio.blip(action.op === 'harvest' ? 720 : 480, 0.08, 0.14);
           if (action.op === 'water') guideFire('tanam_siram');
         } else if (action.kind === 'sell') {
@@ -992,6 +1060,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       p.stage = 1;
       p.watered = false;
       p.t = now;
+      p.by = name;
     } else if (op === 'water' && p.crop) {
       p.watered = true;
       p.t = now;
@@ -1000,6 +1069,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       p.stage = 0;
       p.watered = false;
       p.t = now;
+      p.by = '';
     }
   }
 

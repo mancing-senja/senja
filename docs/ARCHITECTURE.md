@@ -104,6 +104,30 @@ Tiga modul kecil memberi arah tanpa mengunci pemain:
 tangkapan, jurnal, bibit, hasil panen, dan isi keranjang. Server tetap sumber
 utama saat online; cermin lokal menjaga sesi solo dan reload tetap utuh.
 
+### Simpan-muat dunia solo (`world/world-save.ts`)
+
+Tanpa server, `main.ts` dulu memulai setiap reload di pagi hari dengan cuaca
+baru dan kebun kosong. Sekarang jam, cuaca, dan petak kebun lokal disimpan di
+`senja.world.v1`: `day`, `time`, `rain`,
+`rainTarget`, `nextWeather`, `plots`, dan `savedAt`. Catatan ditulis tiap ±4
+detik (jam dinding, bukan dt simulasi), saat ganti hari, saat aksi petak
+offline, saat tab disembunyikan, dan saat `pagehide`.
+
+- Semua yang dibaca dari localStorage diperlakukan sebagai teks tak tepercaya:
+  `safeDay`, `safeTime`, `sanitizePlots`, dan `normalizeWorld` mengembalikan
+  nilai aman. `senja.day` yang rusak (`abc`) tidak lagi membuat
+  `seasonForDay` mengembalikan `undefined` lalu memacetkan layar muat.
+- Bed yang sudah disiram sebelum tab ditutup boleh menuntaskan satu tahap
+  selama ditinggal (`advancePlotsWhileAway`), lalu mengering seperti aturan
+  server. Bed kering tidak tumbuh sendiri.
+- Saat tersambung ke room, jam dan petak tetap milik server; catatan lokal
+  adalah titik lanjut untuk sesi solo berikutnya.
+- `npc-schedule.ts` menerima jam dari `main.ts` lewat `setLocalNpcWorld`, jadi
+  rutinitas warga mengikuti jam yang dipulihkan, lompatan waktu, dan jeda saat
+  pembuat karakter terbuka. Saat online, snapshot waktu room tetap menang.
+- Ganti musim membangun ulang atlas dengan `extraLooks()` supaya wajah kustom
+  tidak hilang di pergantian musim.
+
 ### Kontrol sentuh (`engine/touch.ts`, `index.html`)
 
 Tombol sentuh tidak punya jalur input kedua: tiap tombol mengirim
@@ -122,6 +146,8 @@ Di console browser, saat dev:
 | `__step(n)` | Maju simulasi tanpa gambar (jauh lebih cepat) |
 | `__tp(tx, ty)` | Pindahin pemain ke koordinat tile |
 | `__dbg()` | State: mancing, koin, jaringan, posisi |
+| `__world()` | Catatan dunia solo: hari, jam, cuaca, petak lokal |
+| `__npcs()` | Warga: aksi, fase jadwal, tujuan, aktivitas, goal |
 | `__map()` | Objek peta lengkap |
 | `__plots()` | Petak kebun sekarang |
 

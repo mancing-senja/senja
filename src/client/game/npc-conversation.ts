@@ -8,10 +8,10 @@ import { moodFor, remember, speak, type Mind, type TalkCtx } from './dialogue';
 import { cacheMinds } from './mind-sync';
 
 const PANEL_HOLD = 6.5;
-// Temporary production test switch. While true, the same NPC can be queried
-// repeatedly on the same in-game day and test requests do not mutate
-// relationship counters/cooldowns or persist new AI-created memories.
-const NPC_AI_REPEAT_TESTING = true;
+// Production rule: one full conversation per NPC per in-game day. The old
+// provider-reliability test switch stayed on by accident (QA BUG-001); keep
+// the guard explicit so tests must opt in instead of shipping with it open.
+const NPC_AI_REPEAT_TESTING = false;
 const NPC_AI_CLIENT_TIMEOUT_MS = 20_000;
 let active: NpcConversation | null = null;
 

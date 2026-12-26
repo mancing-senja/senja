@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "start": "tsx src/server/index.ts",
     "serve": "npm run build && npm run start",
-    "fight": "tsx tools/fight-check.ts"
+    "fight": "tsx tools/fight-check.ts",
+    "check:world": "tsx tools/world-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

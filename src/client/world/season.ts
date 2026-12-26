@@ -150,15 +150,21 @@ export const SEASONS: Record<SeasonId, Season> = {
 
 const ORDER: readonly SeasonId[] = ['semi', 'panas', 'gugur', 'dingin'];
 
+/** Calendar arithmetic must never see NaN: a damaged save used to turn the
+ *  season into undefined and crash the boot on `season.warmth`. */
+function calendarDay(day: number): number {
+  return Number.isFinite(day) ? Math.max(0, Math.floor(day)) : 0;
+}
+
 /** Which season a given in-game day falls in. */
 export function seasonForDay(day: number): Season {
-  const i = Math.floor(day / SEASON_DAYS) % ORDER.length;
+  const i = Math.floor(calendarDay(day) / SEASON_DAYS) % ORDER.length;
   return SEASONS[ORDER[((i % 4) + 4) % 4]];
 }
 
 /** Day within the current season, from 1. For the HUD. */
 export function dayOfSeason(day: number): number {
-  return (((day % SEASON_DAYS) + SEASON_DAYS) % SEASON_DAYS) + 1;
+  return (calendarDay(day) % SEASON_DAYS) + 1;
 }
 
 /** Recolours a palette index for the season. Anything not in the season's
