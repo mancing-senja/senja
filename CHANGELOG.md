@@ -69,4 +69,6 @@ Changelog; versi mengikuti `package.json`.
   `npm run fight`, dan `node scripts/smoke.mjs` (Chromium headless, termasuk
   asersi baru untuk panduan, milestone, dan pesanan).
 - Belum selesai di rilis ini: autotile tepi air (#10) dan distrik genre kelima
-  (#11). Rencana desain lanjutan ada di paket desain Gagas.
+  (#11). Rencana desain lanjutan untuk pesanan room, Pemulihan Lembah, Malam
+  Lampion, rebalance ekonomi, dan matriks habitat ada di `desain/README.md`
+  (paket desain Gagas, sudah di-merge sebagai peta jalan, belum dirakit).
