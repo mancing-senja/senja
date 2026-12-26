@@ -4,6 +4,7 @@ import { LINE_H, textWidth, wrapText } from '../art/font';
 import { PORTRAIT_H, PORTRAIT_W, portraitKey, type Mood as PortraitMood } from '../art/portrait';
 import { view } from '../engine/view';
 import type { Draw } from '../render/draw';
+import { personaFor } from './cast';
 import { moodFor, remember, speak, type Mind, type TalkCtx } from './dialogue';
 import { cacheMinds } from './mind-sync';
 
@@ -196,6 +197,7 @@ export class NpcConversation {
           met: this.mind.met,
           lastDay: this.mind.lastDay,
         },
+        persona: personaFor(this.mind.id),
       },
       world: {
         day: ctx.day,

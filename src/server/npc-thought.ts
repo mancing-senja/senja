@@ -14,6 +14,8 @@ interface ThoughtRequest {
   activity: string;
   goal: string;
   destination: string;
+  /** Optional canon character card from `cast.ts`; older clients omit it. */
+  persona?: string;
 }
 
 interface AiConfig {
@@ -59,6 +61,7 @@ export async function generateNpcThought(raw: unknown): Promise<{ thought: strin
             role: 'user',
             content: [
               `NPC: ${req.name}. Gaya: ${registerGuide(req.register)}.`,
+              ...(req.persona ? [`Profil: ${req.persona}`] : []),
               `Hari ${req.day + 1}, ${req.phase}, hujan ${Math.round(req.rain * 100)}%.`,
               `Sedang: ${req.activity}. Tujuan: ${req.goal}.`,
               `Tempat tujuan: ${req.destination}.`,
@@ -119,6 +122,7 @@ function cleanRequest(raw: unknown): ThoughtRequest {
     activity,
     goal,
     destination: cleanText(r.destination, 80) || 'sekitar sini',
+    persona: cleanText(r.persona, 700) || undefined,
   };
 }
 

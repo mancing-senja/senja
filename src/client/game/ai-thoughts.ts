@@ -1,3 +1,5 @@
+import { personaFor } from './cast';
+
 type Register = 'cozy' | 'medieval' | 'cyber' | 'fantasy';
 type Phase = 'pagi' | 'siang' | 'senja' | 'malam';
 
@@ -133,6 +135,7 @@ async function requestThought(npc: ThoughtActorSnapshot, key: string): Promise<v
         activity: npc.activity,
         goal: npc.goal,
         destination: npc.destination,
+        persona: personaFor(npc.id),
       }),
       signal: AbortSignal.timeout(9000),
     });

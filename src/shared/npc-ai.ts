@@ -55,6 +55,9 @@ export interface NpcTalkRequest {
     personality: NpcPersonalityData;
     mood: number;
     mind: NpcMindState;
+    /** Optional canon character card from `cast.ts`: role, bio, voice,
+     *  ties, and what this villager knows. Older clients omit it. */
+    persona?: string;
   };
   world: NpcTalkWorld;
   history: NpcTalkTurn[];

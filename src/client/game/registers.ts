@@ -25,6 +25,8 @@ export interface TopicPools {
   fishGeneral: string[];
   money: string[];
   story: string[];
+  /** Small talk about the daily villager orders on the noticeboard. */
+  order: string[];
   joke: string[];
   peopleMany: string[];
   peopleFew: string[];
@@ -45,6 +47,8 @@ export interface TopicPools {
    *  reason the openers are: a grove hermit does not say "nyariin kamu". */
   memRecord: string[];
   memRare: string[];
+  /** Thanks for an order hand-in. `{s}` is the item the player brought. */
+  memGift: string[];
   memAbsence: string[];
 }
 
@@ -113,6 +117,11 @@ export const REGISTERS: Record<Register, TopicPools> = {
       'Jangan mancing di rawa pas bulan ga kelihatan.',
       'Ada yang bilang lubuk di tengah itu ga ada dasarnya.',
       'Kalau kailmu ditarik tapi ga ada apa-apa, sudah, pindah tempat.',
+    ],
+    order: [
+      'Kalau lewat papan pesanan, lihat-lihat dulu. Kadang yang dicari cuma satu ikan.',
+      'Saya kalau butuh sesuatu biasanya nitip ke papan pesanan. Ga enak nagih terus.',
+      'Pesanan warga itu bukan utang. Kalau ga sempat, ya ga apa-apa.',
     ],
     joke: [
       'Ikan ga pernah telat. Yang telat itu kita.',
@@ -183,6 +192,13 @@ export const REGISTERS: Record<Register, TopicPools> = {
     memRare: [
       'Saya masih ga percaya kamu dapat {s}.',
       'Orang-orang masih ngomongin {s} kamu itu.',
+    ],
+    memGift: [
+      'Makasih ya, {s} yang kamu antar waktu itu.',
+      '{s} dari kamu bikin dapur saya seneng.',
+      'Aku belum lupa, {s} itu. Enak juga ternyata.',
+      'Sampai sekarang {s} itu masih aku simpan. Ga tega makainya.',
+      'Kalau ada yang datang bawa {s}, langsung tak pikir: pasti kamu.',
     ],
     memAbsence: [
       'Kemarin-kemarin saya nyariin kamu, ga ketemu.',
@@ -274,6 +290,11 @@ export const REGISTERS: Record<Register, TopicPools> = {
       'Ada yang bilang, sesuatu di parit itu ikut menjaga tembok.',
       'Jangan bermalam di halaman. Bukan karena hantu — karena dingin.',
     ],
+    order: [
+      'Papan di kampung itu menyimpan permintaan yang tak sempat diucapkan. Periksa ia.',
+      'Kami di benteng jarang meminta. Bila ada nama kami di papan, anggap saja titipan.',
+      'Yang tertulis di papan pesanan bukan perintah. Itu harapan yang diberi alamat.',
+    ],
     joke: [
       'Aku menjaga tembok yang sudah tidak ada gerbangnya. Pekerjaan yang aman.',
       'Musuh terakhir yang datang ke sini adalah lumut.',
@@ -339,6 +360,12 @@ export const REGISTERS: Record<Register, TopicPools> = {
     memRare: [
       'Aku menyaksikan sendiri kau menarik {s}. Sulit dipercaya.',
       '{s} itu tidak muncul dua kali dalam satu generasi.',
+    ],
+    memGift: [
+      '{s} yang kau bawa itu masih tercatat di ingatanku.',
+      'Terima kasih atas {s}-nya. Di benteng ini, pemberian tidak mudah dilupakan.',
+      'Aku belum sempat membalas {s} itu. Suatu hari nanti.',
+      '{s} itu bukan barang kecil artinya bagi kami.',
     ],
     memAbsence: [
       'Kau menghilang cukup lama. Tembok ini tak mencatat, tapi aku mencatat.',
@@ -428,6 +455,11 @@ export const REGISTERS: Record<Register, TopicPools> = {
       'Blok lima kosong dua tahun. Lampunya masih nyala. Ga ada yang mau ngecek.',
       'Ada sinyal aneh dari antena tua itu. Sudah, jangan dipikirin.',
     ],
+    order: [
+      'Cek papan pesanan. Biasanya ada yang butuh sesuatu dan males nagih.',
+      'Pesanan orang itu kayak tiket antrean. Diambil, dikerjakan, selesai, ya sudah.',
+      'Kalau ada nama saya di daftar, jangan dikira saya lagi kepepet. Saya cuma ga sempat.',
+    ],
     joke: [
       'Saya teknisi. Artinya saya yang disalahin kalau lampu mati.',
       'Dua puluh papan reklame, ga ada satu pun yang saya bisa baca.',
@@ -493,6 +525,12 @@ export const REGISTERS: Record<Register, TopicPools> = {
     memRare: [
       'Saya masih mikirin {s} yang kamu tarik itu. Aneh.',
       '{s}. Ga ada di daftar mana-mana, itu.',
+    ],
+    memGift: [
+      'Soal {s} waktu itu, makasih. Serius.',
+      '{s} yang kamu titipin aman. Masih kepake.',
+      'Biasanya orang cuma ngambil di sini. Kamu malah bawa {s}. Aneh juga.',
+      'Langka ada yang antar {s} tanpa diminta. Aku catat, ya.',
     ],
     memAbsence: [
       'Kemarin saya sempat nyari kamu di dermaga. Ga ada.',
@@ -578,6 +616,11 @@ export const REGISTERS: Record<Register, TopicPools> = {
       'Ada satu pohon yang tidak pernah ikut bergoyang. Jangan cari.',
       'Kalau bayanganmu sampai duluan, berhentilah berjalan.',
     ],
+    order: [
+      'Papan itu menyimpan yang belum diucapkan. Kadang lebih jujur daripada pemiliknya.',
+      'Bila ada namaku di sana, itu bukan panggilan. Hanya sesuatu yang sedang menunggu.',
+      'Yang diminta belum tentu yang paling dibutuhkan. Tetap saja, tolong dilihat.',
+    ],
     joke: [
       'Aku pernah bertanya pada pohon. Ia tidak menjawab. Aku tetap merasa didengar.',
       'Di sini tidak ada yang tersesat. Yang ada, tertahan sebentar.',
@@ -642,6 +685,12 @@ export const REGISTERS: Record<Register, TopicPools> = {
     memRare: [
       'Aku melihat {s} itu naik. Aku belum yakin itu benar-benar terjadi.',
       '{s}. Rimbun ini jarang melepaskan yang seperti itu.',
+    ],
+    memGift: [
+      'Yang kau titipkan, {s}, masih terasa hangat di tempatnya.',
+      'Rimbun mencatat {s} yang kau bawa. Aku cuma kebetulan ikut ingat.',
+      'Terima kasih atas {s}. Ia sudah menemukan tempatnya.',
+      'Kadang {s} masih kulihat, walau jelas tidak ada di situ.',
     ],
     memAbsence: [
       'Kolamnya sempat sunyi tanpa kamu.',

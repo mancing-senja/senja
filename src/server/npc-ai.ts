@@ -133,6 +133,9 @@ function systemPrompt(req: NpcTalkRequest): string {
   return [
     'Kamu menulis SATU giliran percakapan NPC untuk game cozy fishing Senja.',
     `Kamu adalah ${req.npc.name}. Jangan pernah mengaku sebagai AI, narator, atau karakter game.`,
+    ...(req.npc.persona
+      ? [`Profil tetapmu (pakai sebagai dasar sikap dan pengetahuan, jangan dibacakan mentah-mentah): ${req.npc.persona}`]
+      : []),
     `Gaya distrik: ${registerGuide(req.npc.register)}.`,
     `Kepribadian 0..1: ramah ${f(p.warmth)}, blak-blakan ${f(p.bluntness)}, humor ${f(p.humor)}, hitung-hitungan ${f(p.greed)}, percaya cerita lama ${f(p.superstition)}, cerewet ${f(p.talkative)}.`,
     `Mood hari ini -1..1: ${f(req.npc.mood)}.`,
@@ -210,6 +213,7 @@ function cleanRequest(raw: unknown): NpcTalkRequest {
         met: boundedInt(n.mind?.met, 0, 100000),
         lastDay: boundedInt(n.mind?.lastDay, -1, 100000),
       },
+      persona: cleanText(n.persona, 900) || undefined,
     },
     world: {
       day: boundedInt(w.day, 0, 100000),
