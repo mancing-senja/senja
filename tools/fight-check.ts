@@ -11,6 +11,19 @@ import { STYLES, applyGrade, newFight, styleFor, type StyleId } from '../src/cli
 import type { Species } from '../src/client/game/fishing';
 
 const src = readFileSync(new URL('../src/client/game/fishing.ts', import.meta.url), 'utf8');
+
+// Deterministic simulations. This script gates CI through `npm run fight`,
+// and the fight styles call Math.random: an unlucky run of 40 samples once
+// dropped 'mengendap' from ~96% to 88% and failed the build without any code
+// changing. A fixed seed (mulberry32) keeps the measured rates repeatable.
+let rngSeed = 0x51e4a1;
+Math.random = (): number => {
+  rngSeed = (rngSeed + 0x6d2b79f5) | 0;
+  let t = Math.imul(rngSeed ^ (rngSeed >>> 15), 1 | rngSeed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
 const species: Species[] = [];
 const re = /id: '([a-z0-9_]+)', label: '([^']+)', value: (\d+), minCm: (\d+), maxCm: (\d+),\s*weight: \[[^\]]+\], fight: ([\d.]+),/g;
 for (let m = re.exec(src); m; m = re.exec(src)) {
