@@ -378,6 +378,20 @@ export function addBait(): BaitStats {
   return bait;
 }
 
+/** Adds casts to one named bait stack, clamped to the same 60-cast ceiling
+ *  as a purchase. Used by order and guide rewards so a player who prefers a
+ *  different bait still receives something useful. Returns the new count. */
+export function grantBaitCasts(id: BaitId, casts: number): number {
+  const add = Math.max(0, Math.floor(casts));
+  const next = Math.min(60, baitCount(id) + add);
+  state = {
+    ...state,
+    baits: { ...state.baits, [id]: next },
+  };
+  save();
+  return next;
+}
+
 /** One charge is a cast, not a catch. Pulling the line in early still uses
  * the bait; otherwise players can menu-recast until the desired roll appears.
  * Returns the bait that was actually on this cast, or null for bare hook. */

@@ -23,6 +23,7 @@ import type { LoreFragment } from './lore';
 import type { Farm } from './farm';
 import type { NetStatus, RoomPlayerSummary } from './net';
 import { drawWorldMapPanel } from './world-map-panel';
+import type { OrderView } from './orders';
 
 interface FeedLine {
   item: FeedItem;
@@ -66,6 +67,15 @@ export interface HudCtx {
   /** Season name and which day of it, for the clock panel. */
   season: string;
   seasonDay: number;
+  /** The three villager orders for today, already resolved for the basket. */
+  orders: OrderView[];
+  ordersDone: number;
+  ordersTotal: number;
+  ordersReady: number;
+  /** Current first-day guide step for brand-new players. */
+  guide?: { index: number; total: number; text: string };
+  /** Latest collection title earned, shown in the orders panel. */
+  title?: string | null;
 }
 
 // Board swatches come straight from the character looks, so a row is
@@ -97,6 +107,7 @@ export class Ui {
   showHelp = false;
   showPlayers = false;
   showMap = false;
+  showOrders = false;
 
   constructor(private input: Input, private onSend: (text: string) => void) {
     window.addEventListener('keydown', (e) => this.onKey(e));
@@ -119,6 +130,7 @@ export class Ui {
           this.showLog = false;
           this.inspecting = false;
           this.showBoard = false;
+          this.showOrders = false;
           this.reading = null;
         }
         return;
@@ -260,8 +272,13 @@ export class Ui {
     if (this.showLog) this.drawLogPanel(d, ctx);
     if (this.showLog && this.inspecting) this.drawInspect(d, ctx);
     if (this.showBoard) this.drawBoardPanel(d, ctx);
+    if (this.showOrders) this.drawOrdersPanel(d, ctx);
     if (this.reading) this.drawLorePanel(d);
     if (this.showMap) drawWorldMapPanel(d);
+    if (ctx.guide && !this.showHelp && !this.showLog && !this.showBoard
+      && !this.showOrders && !this.showMap && !this.chatOpen && !this.reading) {
+      this.drawGuide(d, ctx.guide);
+    }
   }
 
   showLog = false;
@@ -654,22 +671,74 @@ export class Ui {
     const crop = ctx.farm.selectedCrop;
     const seeds = ctx.farm.seeds[crop] ?? 0;
     const seedText = `${CROP_INFO[crop].label}: ${seeds}`;
+    const orderText = `PESANAN ${ctx.ordersDone}/${ctx.ordersTotal}`;
     // Both rows live inside the panel. The old seed line hung below a 21px
     // box at x+4 and ran off the right edge on every crop name; sizing the
-    // box to the widest row keeps it on screen without clipping.
-    const w = Math.max(44, textWidth(text) + 30, textWidth(seedText) + 12);
+    // box to the widest row keeps it on screen without clipping. A third
+    // row carries the daily order counter so it is visible without opening
+    // the panel.
+    const w = Math.max(44, textWidth(text) + 30, textWidth(seedText) + 12, textWidth(orderText) + 12);
     const x = view.w - w - 4;
     const y = 4;
-    d.panel(x, y, w, 30, 0.9);
+    d.panel(x, y, w, 39, 0.9);
     d.rect(x + 5, y + 5, 5, 5, C.Lantern);
     d.rect(x + 6, y + 6, 2, 2, C.SunGlow);
     d.text(text, x + 14, y + 4, C.White);
     d.text(seedText, x + 5, y + 16, C.GrassLt, 0.8);
+    d.text(orderText, x + 5, y + 27, ctx.ordersReady > 0 ? C.Amber : C.Mist, 0.85);
 
     const basket = ctx.farm.basketCount;
     if (basket > 0) {
       d.text(`${basket} di keranjang`, x - textWidth(`${basket} di keranjang`) - 6, y + 4, C.Mist, 0.85);
     }
+  }
+
+  /** The first-day guide sits at the top centre, between the clock and the
+   *  purse. It is one line and never takes focus away from the world. */
+  private drawGuide(d: Draw, guide: { index: number; total: number; text: string }): void {
+    const line = `PANDUAN ${guide.index}/${guide.total} - ${guide.text}`;
+    const w = Math.min(view.w - 8, textWidth(line) + 12);
+    const x = Math.round(view.w / 2 - w / 2);
+    const y = 4;
+    d.panel(x, y, w, 13, 0.82, C.Amber);
+    d.textCentered(line, view.w / 2, y + 3, C.Lantern, C.InkDeep, 0.95);
+  }
+
+  /** Daily villager orders. Keys 1..3 hand in the matching row; the actual
+   *  hand-in lives in main.ts because it touches the basket and coins. */
+  private drawOrdersPanel(d: Draw, ctx: HudCtx): void {
+    const w = 300;
+    const h = 126;
+    const x = Math.round(view.w / 2 - w / 2);
+    const y = Math.round(view.h / 2 - h / 2);
+    d.panel(x, y, w, h, 1, C.Amber);
+    d.text('PESANAN WARGA', x + 8, y + 6, C.Lantern);
+    const count = `${ctx.ordersDone}/${ctx.ordersTotal}`;
+    d.text(count, x + w - textWidth(count) - 8, y + 6, C.Pale, 0.85);
+    if (ctx.title) {
+      const t = clipTo(ctx.title, 90);
+      d.text(t, x + 112, y + 6, C.Gold, 0.8);
+    }
+    d.rect(x + 6, y + 16, w - 12, 1, C.Slate, 0.6);
+
+    for (let i = 0; i < ctx.orders.length; i++) {
+      const o = ctx.orders[i];
+      const ry = y + 21 + i * 30;
+      // Row card, slightly lit when it can be handed in right now.
+      d.rect(x + 5, ry - 2, w - 10, 27, o.ready ? C.Amber : C.InkDeep, o.ready ? 0.16 : 0.34);
+      const key = `[${i + 1}]`;
+      d.text(key, x + 9, ry, o.done ? C.Slate : o.ready ? C.Lantern : C.Amber);
+      const name = clipTo(o.npcName, 74);
+      d.text(name, x + 28, ry, o.done ? C.Mist : C.White, 0.95);
+      const reward = `+${o.coins} koin`;
+      d.text(reward, x + w - textWidth(reward) - 9, ry, o.done ? C.Slate : C.Gold, 0.9);
+      const req = clipTo(o.request, w - 24);
+      d.text(req, x + 12, ry + 10, o.done ? C.Slate : C.Pale, o.done ? 0.78 : 0.95);
+      d.text(clipTo(o.status, w - 24), x + 12, ry + 19,
+        o.done ? C.GrassLt : o.ready ? C.GrassLt : C.Mist, 0.88);
+    }
+
+    d.textCentered('tekan 1 / 2 / 3 buat setor - o tutup', view.w / 2, y + h - 11, C.Mist, C.InkDeep, 0.72);
   }
 
   private drawRoom(d: Draw, ctx: HudCtx): void {
@@ -732,22 +801,18 @@ export class Ui {
     const rows: Array<[string, string]> = [
       ['wasd / panah', 'jalan'],
       ['spasi', 'lempar kail, tarik, gulung'],
-      ['e', 'cangkul, tanam, siram, panen, jual'],
-      ['q', 'ganti bibit / menu toko'],
-      ['r', 'ganti umpan aktif'],
+      ['e', 'cangkul, tanam, siram, jual, ngobrol'],
+      ['q', 'ganti bibit / menu kios'],
+      ['r / t / y', 'umpan / rod action / ukuran kail'],
       ['f', 'atur drag · bisa saat fight'],
-      ['t', 'rod action light/medium/heavy'],
-      ['y', 'ukuran kail kecil/sedang/besar'],
-      ['enter', 'ngobrol'],
-      ['k', 'peta dunia'],
-      ['j', 'catatan tangkapan'],
-      ['b', 'papan komunitas'],
       ['v', 'naik / turun perahu'],
-      ['p', 'lihat pemain online'],
-      ['c', 'salin link room'],
-      ['g', 'ganti karakter'],
+      ['j', 'catatan tangkapan'],
+      ['o', 'pesanan warga harian'],
+      ['b', 'papan komunitas'],
+      ['k / p', 'peta dunia / pemain online'],
+      ['enter / c', 'chat / salin link room'],
+      ['g / m', 'ganti karakter / suara on-off'],
       ['- / =', 'zoom keluar / masuk'],
-      ['m', 'suara on/off'],
       ['h', 'tutup panel ini'],
     ];
     // Height follows the row count instead of a hard-coded 132px, which was
@@ -757,7 +822,7 @@ export class Ui {
     const compact = view.h < 206;
     // d.text() has no scale argument: the fifth parameter is alpha. Widths
     // are therefore the full unscaled textWidth values.
-    const w = 240;
+    const w = 248;
     const step = compact ? 8 : 10;
     const titleH = 18;
     const footerH = 15;

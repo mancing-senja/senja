@@ -54,6 +54,12 @@ export interface Prop {
   sways: boolean;
   /** Lore fragment id, for the markers only. */
   lore?: string;
+  /** Marks the one prop that owns a farming interaction. Props are sorted
+   *  by y before gameplay reads them, so looking up the first 'crate' or
+   *  'sign' picked whichever decorative prop sat highest on the map: seeds
+   *  ended up for sale at a neon mast in the quay instead of beside the
+   *  plots. The explicit role keeps the shop counter and seed sign stable. */
+  role?: 'sell' | 'seed';
 }
 
 /** A way into a building. The door tile sits in front of the wall so the
@@ -314,7 +320,7 @@ export function buildMap(): WorldMap {
 
   props.push({
     kind: 'sign', x: (PLOT_TX - 2) * TILE, y: (PLOT_TY - 1) * TILE + 16, variant: 0,
-    solidW: 0, solidH: 0, sways: false,
+    solidW: 0, solidH: 0, sways: false, role: 'seed',
   });
 
   // --- lanterns along the paths and the piers
@@ -330,7 +336,7 @@ export function buildMap(): WorldMap {
     });
   }
 
-  props.push({ kind: 'crate', x: CABIN_TX * TILE + 66, y: CABIN_TY * TILE + 54, variant: 0, solidW: 6, solidH: 4, sways: false });
+  props.push({ kind: 'crate', x: CABIN_TX * TILE + 66, y: CABIN_TY * TILE + 54, variant: 0, solidW: 6, solidH: 4, sways: false, role: 'sell' });
   props.push({ kind: 'barrel', x: CABIN_TX * TILE + 78, y: CABIN_TY * TILE + 56, variant: 0, solidW: 5, solidH: 4, sways: false });
 
   // --- genre districts, built before the generic scatter so their ground

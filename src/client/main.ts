@@ -39,18 +39,24 @@ import { districtAt } from './world/districts';
 import {
   LocalPlayer, beginActorLabels, drawActor, drawActorLabels, drawActorReflection, drawFishingLine, poseOf, canStand,
 } from './game/player';
-import { Fishing, phaseLabel, speciesById } from './game/fishing';
+import { Fishing, phaseLabel, speciesById, type Catch } from './game/fishing';
 import { Farm } from './game/farm';
 import { Net } from './game/net';
 import { Ui } from './game/ui';
 import { Npc, nearestNpc, villagerDefs } from './game/npc';
-import { loadMinds, saveMinds, witnessCatch } from './game/dialogue';
+import { loadMinds, remember, saveMinds, witnessCatch } from './game/dialogue';
 import { LORE, loadRead, saveRead } from './game/lore';
 import { Audio } from './game/audio';
 import {
   baitCount, cycleBait, cycleDrag, cycleHookSize, cycleRodAction,
-  dragStats, gearCondition, hookSizeStats, rodActionStats, selectedBait,
+  dragStats, gearCondition, grantBaitCasts, hookSizeStats, rodActionStats, selectedBait,
 } from './game/shop';
+import { ordersFor, submitOrder, type OrderView } from './game/orders';
+import { collectMilestones, currentTitle, loadMilestones } from './game/milestones';
+import {
+  GUIDE_STEPS, guideEvent, guideIndex, guideStep, loadGuide, looksLikeVeteran,
+  saveGuide, skipGuideForVeteran, type GuideState,
+} from './game/guide';
 
 /** How much of the sprite shading the normal maps do. Under a half the
  *  effect is invisible; over about 0.75 the palette starts banding, because
@@ -150,6 +156,11 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
 
   /** Which pieces of the valley's history have been found. */
   const loreRead = loadRead();
+  /** First-day checklist and today's villager orders. Both are local and
+   *  deterministic so they keep working when the room server is away. */
+  let guide: GuideState = loadGuide();
+  let dailyOrders: OrderView[] = [];
+  let ordersKey = '';
 
   /** The room the player is standing in, or null when outdoors. Interiors
    *  are built on first entry and cached, so a house you have been in keeps
@@ -233,7 +244,18 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     for (const id of p.lore ?? []) loreRead.add(id);
     saveRead(loreRead);
     ui.loreRead = loreRead.size;
-    ui.say('progres dimuat');
+    // A veteran arriving on a fresh browser should not be shown the
+    // first-day checklist, and gets no retroactive reward for it.
+    if (!guide.finished && guide.done.length === 0
+      && looksLikeVeteran(p.caught ?? 0, Object.keys(p.log ?? {}).length)) {
+      guide = skipGuideForVeteran(guide);
+      saveGuide(guide);
+    }
+    const backfilled = collectMilestones(farm.log, farm);
+    ui.say(backfilled.length
+      ? `koleksi - ${backfilled[0].label} - +${backfilled[0].coins} koin`
+      : 'progres dimuat');
+    refreshOrders();
   };
 
   /** Pushes this player's record up. Called on a timer and on the way out;
@@ -258,6 +280,89 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   // A closing tab is the most common way a session ends, and it is the one
   // moment a timer is guaranteed to miss.
   window.addEventListener('pagehide', pushProfile);
+
+  /** Rebuilds today's order cards from the room code, day and basket. Cheap
+   *  enough to call after every catch, sale, harvest and hand-in. */
+  function refreshOrders(): void {
+    ordersKey = `${net.room || 'solo'}:${dayCount}`;
+    dailyOrders = ordersFor(net.room || 'solo', dayCount, farm);
+  }
+  refreshOrders();
+
+  function guideFire(id: string): void {
+    const upd = guideEvent(guide, id);
+    if (!upd.changed) return;
+    guide = upd.state;
+    saveGuide(guide);
+    if (upd.finishedNow) {
+      farm.coins += 100;
+      grantBaitCasts('cacing', 6);
+      ui.say('Panduan selesai! +100 koin, 6 umpan cacing');
+      audio.catchJingle(true);
+      pushProfile();
+    } else {
+      audio.blip(600, 0.05, 0.1);
+    }
+  }
+
+  /** One path for real and debug catches: basket, guide, milestones, feed
+   *  and network side effects all stay in step. */
+  function handleCatch(c: Catch, fromDebug: boolean): void {
+    const prevBest = farm.log[c.species.id]?.best ?? 0;
+    const isRecord = c.cm > prevBest && c.cm >= Math.max(20, prevBest);
+    const isRare = c.species.value >= 90;
+    farm.addCatch(c);
+    player.caught++;
+    if (!fromDebug) {
+      // Anyone close enough to have seen it remembers it. Distance is the
+      // whole rule — you cannot brag to someone who was not there.
+      for (const n of npcs) {
+        if (Math.hypot(n.x - player.x, n.y - player.y) > 140) continue;
+        witnessCatch(n.mind, dayCount, c.species.label, c.cm, isRecord, isRare);
+      }
+      saveMinds(allMinds());
+      net.send({
+        t: 'catch', species: c.species.label, size: c.cm,
+        speciesCount: Object.keys(farm.log).length,
+      });
+      net.send({ t: 'reel' });
+    }
+    ui.say(`${c.species.label} ${c.cm} cm · ${c.quality}  +${c.coins}`);
+    if (c.species.value >= 7) guideFire('lepas_kail');
+    const gained = collectMilestones(farm.log, farm);
+    if (gained.length) {
+      const first = gained[0];
+      const more = gained.length > 1 ? ` - +${gained.length - 1} langkah lain` : '';
+      ui.say(`KOLEKSI - ${first.label} - +${first.coins} koin${first.title ? ' - ' + first.title : ''}${more}`);
+      audio.catchJingle(true);
+      pushProfile();
+    }
+    refreshOrders();
+  }
+
+  /** Hands in one daily order (keys 1..3 while the orders panel is open). */
+  function submitDailyOrder(slot: number): void {
+    const res = submitOrder(net.room || 'solo', dayCount, farm, slot, player.name);
+    if (!res.ok) {
+      ui.say(res.message);
+      audio.blip(220, 0.07, 0.1);
+      refreshOrders();
+      return;
+    }
+    ui.say(res.message);
+    audio.catchJingle(res.bonus === true);
+    if (res.gift) {
+      const npc = npcs.find((n) => n.mind.id === res.gift!.npcId);
+      if (npc) {
+        // The villager remembers who brought them something. The dialogue
+        // engine already knows how to bring a gift memory up later.
+        remember(npc.mind, { kind: 'gift', day: dayCount, weight: 2, subject: res.gift.subject });
+        saveMinds(allMinds());
+      }
+    }
+    refreshOrders();
+    pushProfile();
+  }
 
   ui.loreTotal = LORE.length;
   ui.loreRead = loreRead.size;
@@ -355,6 +460,19 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         ui.logSel = ((ui.logSel % per) + per) % per;
       }
     }
+    if (e.key === 'o' || e.key === 'O') {
+      ui.showOrders = !ui.showOrders;
+      if (ui.showOrders) {
+        ui.showHelp = false;
+        ui.showLog = false;
+        ui.showBoard = false;
+        ui.showMap = false;
+        ui.reading = null;
+      }
+    }
+    if (ui.showOrders && (e.key === '1' || e.key === '2' || e.key === '3')) {
+      submitDailyOrder(Number(e.key) - 1);
+    }
     if (e.key === 'b' || e.key === 'B') ui.showBoard = !ui.showBoard;
     if (e.key === 'm' || e.key === 'M') audio.toggleMute();
     // Zoom. Changing it re-fits the buffer, so the pixel grid stays whole.
@@ -409,11 +527,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
    *  a one-in-two-thousand roll to come up. */
   (window as unknown as Record<string, unknown>).__catch = (
     speciesId: string, gradeId: string,
-  ) => fishing.debugCatch(speciesId, gradeId, particles, audio, (c) => {
-    farm.addCatch(c);
-    player.caught++;
-    ui.say(`${c.species.label} ${c.cm} cm · ${c.quality}  +${c.coins}`);
-  }, player);
+  ) => fishing.debugCatch(speciesId, gradeId, particles, audio, (c) => handleCatch(c, true), player);
   /** Jumps the world clock, so the moving key light can be compared at
    *  four times of day without waiting out a real day cycle. */
   (window as unknown as Record<string, unknown>).__setTime = (t: number): void => {
@@ -466,6 +580,15 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     weather: { rain: Number(rain.toFixed(3)) },
     lineFeel: fishing.lineFeel,
     journal: farm.log,
+    orders: dailyOrders.map((o) => ({
+      slot: o.slot, kind: o.kind, npc: o.npcName, request: o.request,
+      coins: o.coins, ready: o.ready, done: o.done, status: o.status,
+      speciesId: o.speciesId, cropId: o.cropId, count: o.count,
+      minGrade: o.minGrade, spotId: o.spotId,
+    })),
+    guide: { ...guide, step: guideStep(guide)?.id ?? null },
+    milestones: loadMilestones(),
+    title: currentTitle(farm.log),
     net: net.status,
     peers: net.players.size,
     room: net.room,
@@ -536,6 +659,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     if (time < prevTime - 0.5) {
       dayCount++;
       localStorage.setItem('senja.day', String(dayCount));
+      refreshOrders();
       const next = seasonForDay(dayCount);
       if (next.id !== season.id) {
         // Foliage and clothing are baked into the atlas rather than tinted
@@ -551,6 +675,11 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       }
     }
     prevTime = time;
+
+    // A room change (reconnect, shared invite) swaps the order list. The
+    // key check is two string joins, so doing it every frame is free.
+    const keyNow = `${net.room || 'solo'}:${dayCount}`;
+    if (keyNow !== ordersKey) refreshOrders();
 
     const L = lightingAt(time, rain);
     // Temperature, not exposure. A season that changes how bright the world
@@ -604,29 +733,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     fishing.season = season;
     fishing.update(
       dt, input, player, map, time, rain, particles, audio,
-      (c) => {
-        const prevBest = farm.log[c.species.id]?.best ?? 0;
-        const isRecord = c.cm > prevBest && c.cm >= Math.max(20, prevBest);
-        const isRare = c.species.value >= 90;
-        farm.addCatch(c);
-        player.caught++;
-
-        // Anyone close enough to have seen it remembers it. Distance is the
-        // whole rule — you cannot brag to someone who was not there.
-        for (const n of npcs) {
-          if (Math.hypot(n.x - player.x, n.y - player.y) > 140) continue;
-          witnessCatch(n.mind, dayCount, c.species.label, c.cm, isRecord, isRare);
-        }
-        saveMinds(allMinds());
-        net.send({
-          t: 'catch', species: c.species.label, size: c.cm,
-          speciesCount: Object.keys(farm.log).length,
-        });
-        net.send({ t: 'reel' });
-        ui.say(
-          `${c.species.label} ${c.cm} cm · ${c.quality}  +${c.coins}`,
-        );
-      },
+      (c) => handleCatch(c, false),
       (x, y) => net.send({ t: 'cast', bx: x, by: y }),
     );
     player.bobber = fishing.bobber;
@@ -708,6 +815,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
           saveRead(loreRead);
           ui.loreRead = loreRead.size;
           ui.say(`catatan ditemukan  ${loreRead.size}/${LORE.length}`);
+          guideFire('baca_prasasti');
         }
         audio.blip(560, 0.07, 0.12);
       }
@@ -749,6 +857,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         who.talk(talkCtx());
         saveMinds(allMinds());
         audio.blip(700, 0.05, 0.1);
+        guideFire('sapa_warga');
       }
     }
     if (action && input.pressed('e')) {
@@ -757,12 +866,17 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
           net.send({ t: 'plot', i: action.i, op: action.op, crop: action.crop });
           if (net.status !== 'online') applyPlotLocally(action.i, action.op, action.crop);
           audio.blip(action.op === 'harvest' ? 720 : 480, 0.08, 0.14);
+          if (action.op === 'water') guideFire('tanam_siram');
         } else if (action.kind === 'sell') {
           audio.catchJingle(false);
           ui.say('laku!');
+          guideFire('jual_keranjang');
         } else {
           audio.blip(600, 0.07, 0.14);
+          if (action.kind === 'buy' && !action.shop) guideFire('beli_bibit');
         }
+        refreshOrders();
+        pushProfile();
       } else {
         audio.blip(200, 0.09, 0.12);
         ui.say(action.kind === 'buy' ? 'koin kurang' : 'ga bisa');
@@ -1067,6 +1181,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     }
     fishing.drawHud(draw);
     ui.reeling = fishing.state === 'reel';
+    const gStep = guideStep(guide);
     ui.draw(draw, {
       season: season.label,
       seasonDay: dayOfSeason(dayCount),
@@ -1082,6 +1197,14 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       L,
       board: net.board,
       myName: name,
+      orders: dailyOrders,
+      ordersDone: dailyOrders.filter((o) => o.done).length,
+      ordersTotal: dailyOrders.length,
+      ordersReady: dailyOrders.filter((o) => o.ready).length,
+      guide: gStep
+        ? { index: guideIndex(guide), total: GUIDE_STEPS.length, text: gStep.label }
+        : undefined,
+      title: currentTitle(farm.log),
     });
 
     // Last, so it covers the HUD. Drawn before it, the clock and the coin

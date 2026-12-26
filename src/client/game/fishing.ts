@@ -661,6 +661,9 @@ export interface Catch {
   quality: CatchQualityId;
   qualityScore: number;
   grade: Grade;
+  /** Spot id the fish came from (e.g. "dermaga"). Optional because older
+   *  debug/persisted catches may not carry it; used by villager orders. */
+  where?: string;
 }
 
 /** A palette index as the 0..1 triple the sprite tint wants. */
@@ -2220,7 +2223,10 @@ export class Fishing {
       fish.value * (0.6 + sizeK * 0.9) * qualityMul * grade.valueMul,
     ));
 
-    this.lastCatch = { species: fish, cm, coins, perfect, quality, qualityScore, grade };
+    this.lastCatch = {
+      species: fish, cm, coins, perfect, quality, qualityScore, grade,
+      where: this.spot.id,
+    };
     this.state = 'card';
     this.cardT = 0;
     p.action = 'idle';
