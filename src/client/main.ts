@@ -9,6 +9,7 @@ import type { PlotState } from '../shared/protocol';
 import { RenderTarget, createContext } from './engine/gl';
 import { Input } from './engine/input';
 import { DEFAULT_ZOOM_INDEX, ZOOM_STEPS, applyView, fitView, view } from './engine/view';
+import { installTouchControls } from './engine/touch';
 import { buildAtlas } from './art/atlas';
 import {
   SEASON_DAYS, dayOfSeason, seasonForDay, type Season,
@@ -49,7 +50,7 @@ import { Audio } from './game/audio';
 
 /** How much of the sprite shading the normal maps do. Under a half the
  *  effect is invisible; over about 0.75 the palette starts banding, because
- *  a continuous light curve has only 48 colours to land on. */
+ *  a continuous light curve has only so many palette steps to land on. */
 const LIGHT_AMOUNT = 0.62;
 
 const NAMES = ['Rian', 'Sari', 'Bayu', 'Nadia', 'Adit', 'Tari', 'Galih', 'Wulan', 'Dimas', 'Ayu'];
@@ -86,6 +87,7 @@ function playerLook(): number {
 }
 
 function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
+  installTouchControls();
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const gl = createContext(canvas);
 

@@ -6,8 +6,9 @@ kerjaan lu kebuang.
 
 ## Hal paling penting: ga ada file gambar
 
-**Semua art di game ini di-generate lewat kode.** Ga ada satu pun `.png`,
-`.aseprite`, atau spritesheet di repo ini. Pohon, rumah, ikan, karakter,
+**Hampir semua art di game ini di-generate lewat kode.** Ga ada spritesheet
+tersimpan di repo; satu-satunya file gambar adalah 13 PNG potret authoring di
+`public/art/portraits/` (opsional, buat menimpa potret hasil generator). Pohon, rumah, ikan, karakter,
 awan, air — semuanya digambar sama fungsi TypeScript pas game-nya boot,
 terus dipanggang jadi satu texture atlas.
 
@@ -15,7 +16,7 @@ Artinya:
 
 - **Nambah art = nulis generator**, bukan naruh file. Lihat
   `src/client/art/` buat contoh.
-- Semua warna wajib dari palet 48 warna di `src/client/art/palette.ts`.
+- Semua warna wajib dari palet 78 warna di `src/client/art/palette.ts`.
   Ga ada warna di luar palet. Ini yang bikin art dari sepuluh orang beda
   tetap kelihatan dari satu tangan.
 - Kalau lu jago pixel art tapi ga mau ngoding — tetap kepake banget.

@@ -8,7 +8,7 @@ bukan cuma daftar file.
 1. **Ga ada aset di disk.** Semua gambar di-generate saat boot. Konsekuensinya
    kelihatan di mana-mana: variasi datang dari seed, bukan dari file; repo
    tetap kecil; dan nambah art artinya nulis fungsi.
-2. **Satu palet, 48 warna.** Semua pixel di game wajib salah satu dari
+2. **Satu palet, 78 warna.** Semua pixel di game wajib salah satu dari
    `PALETTE`. Ini yang bikin art buatan sepuluh orang tetap nyatu.
 3. **Peta di-generate identik di semua klien.** Server ga pernah kirim
    medan — cuma kirim yang berubah (pemain, tanaman, cuaca, papan).

@@ -214,10 +214,13 @@ export class Creator {
 
     const cx = Math.round(view.w / 2);
     d.textCentered('BIKIN KARAKTER', cx, 10, C.White, C.InkDeep);
+    const touch = document.body.classList.contains('touch');
     d.textCentered(
       this.typing
         ? 'ketik nama  ·  enter/esc selesai ngetik'
-        : 'wasd/panah pilih  ·  enter di nama buat ngetik  ·  r acak',
+        : touch
+          ? 'dpad pilih  ·  tekan LEMPAR buat mulai'
+          : 'wasd/panah pilih  ·  enter di nama buat ngetik  ·  r acak',
       cx, 20, C.Mist, C.InkDeep, 0.8,
     );
 
@@ -300,7 +303,9 @@ export class Creator {
     // key has to be named somewhere visible.
     const startHint = this.typing
       ? 'enter / esc selesai ngetik'
-      : 'turun ke bawah, lalu enter / spasi buat mulai';
+      : touch
+        ? 'geser kiri / kanan buat ganti pilihan, lalu tekan LEMPAR'
+        : 'turun ke bawah, lalu enter / spasi buat mulai';
     d.textCentered(startHint, Math.round(view.w / 2), view.h - 26, C.Lantern, C.InkDeep, 0.95);
 
     const code = `kode ${this.code.toString(36)}`;

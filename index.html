@@ -54,10 +54,112 @@
         0%, 100% { opacity: 0.28; }
         50% { opacity: 0.7; }
       }
+
+      /* --- touch controls. The game is a canvas with pixel UI, but thumbs
+         are not a keyboard: these DOM buttons sit over the canvas on coarse
+         pointers and forward the same keys the game already listens for. */
+      #touch, #rotate { display: none; }
+      body.touch #touch { display: block; }
+      #touch .dpad {
+        position: fixed;
+        left: max(10px, env(safe-area-inset-left));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(2, 46px);
+        gap: 4px;
+        z-index: 12;
+        pointer-events: none;
+      }
+      #touch .dpad #t-up { grid-column: 2; grid-row: 1; }
+      #touch .dpad #t-left { grid-column: 1; grid-row: 2; }
+      #touch .dpad #t-down { grid-column: 2; grid-row: 2; }
+      #touch .dpad #t-right { grid-column: 3; grid-row: 2; }
+      #touch .actions {
+        position: fixed;
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        z-index: 12;
+        pointer-events: none;
+      }
+      #touch .actions .menu { display: flex; gap: 6px; }
+      #touch .actions .main { display: flex; gap: 8px; align-items: flex-end; }
+      .tbtn {
+        pointer-events: auto;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        font: 700 11px/1 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+        letter-spacing: 0.06em;
+        color: var(--ink);
+        background: rgba(13, 15, 26, 0.62);
+        border: 2px solid #7b8bab;
+        border-radius: 6px;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+        padding: 0;
+        display: grid;
+        place-items: center;
+      }
+      .tbtn.on {
+        background: rgba(247, 185, 120, 0.38);
+        border-color: #f7b978;
+        color: #fff;
+        transform: translateY(1px);
+        box-shadow: none;
+      }
+      .tbtn.sm { height: 30px; padding: 0 8px; font-size: 10px; }
+      .tbtn.big { width: 64px; height: 64px; border-radius: 50%; font-size: 11px; }
+      #t-cast { width: 72px; height: 72px; border-color: #f7b978; color: #f7b978; }
+      #rotate .mark { font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; }
+      #rotate .sub { margin-top: 10px; font-size: 12px; opacity: 0.65; }
+      @media (orientation: portrait) {
+        body.touch #touch { display: none; }
+        body.touch #rotate {
+          display: grid;
+          position: fixed;
+          inset: 0;
+          z-index: 30;
+          background: #0d0f1a;
+          place-items: center;
+          align-content: center;
+          text-align: center;
+          text-transform: uppercase;
+          line-height: 1.6;
+          padding: 24px;
+        }
+      }
     </style>
   </head>
   <body>
     <div id="app"><canvas id="game" tabindex="0"></canvas></div>
+    <div id="touch">
+      <div class="dpad">
+        <button id="t-up" class="tbtn" aria-label="atas">▲</button>
+        <button id="t-left" class="tbtn" aria-label="kiri">◀</button>
+        <button id="t-down" class="tbtn" aria-label="bawah">▼</button>
+        <button id="t-right" class="tbtn" aria-label="kanan">▶</button>
+      </div>
+      <div class="actions">
+        <div class="menu">
+          <button id="t-map" class="tbtn sm">PETA</button>
+          <button id="t-log" class="tbtn sm">JURNAL</button>
+          <button id="t-help" class="tbtn sm">?</button>
+        </div>
+        <div class="main">
+          <button id="t-act" class="tbtn big">AKSI</button>
+          <button id="t-cast" class="tbtn big">LEMPAR</button>
+        </div>
+      </div>
+    </div>
+    <div id="rotate">
+      <div class="mark">putar hp ke landscape</div>
+      <div class="sub">biar danau dan tombolnya muat</div>
+    </div>
     <div id="veil"><div class="mark">senja</div></div>
     <script type="module" src="/src/client/main.ts"></script>
     <script type="module" src="/src/client/game/npc-farming.ts"></script>

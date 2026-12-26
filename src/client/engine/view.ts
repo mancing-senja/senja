@@ -48,9 +48,24 @@ export function fitView(innerW: number, innerH: number, dpr: number, zoom = 1): 
   const devW = Math.max(1, Math.round(innerW * dpr));
   const devH = Math.max(1, Math.round(innerH * dpr));
 
-  const scale = Math.max(1, Math.round((devH * zoom) / TARGET_H));
-  const w = clamp(Math.ceil(devW / scale), MIN_W, MAX_W);
-  const h = clamp(Math.ceil(devH / scale), MIN_H, MAX_H);
+  let scale = Math.max(1, Math.round((devH * zoom) / TARGET_H));
+  let w = clamp(Math.ceil(devW / scale), MIN_W, MAX_W);
+  let h = clamp(Math.ceil(devH / scale), MIN_H, MAX_H);
+
+  // On a portrait phone MIN_W made the canvas wider than the window (300
+  // game pixels at 3x device scale is 900 CSS pixels on a 390px screen).
+  // Step the integer scale down until the whole buffer fits; the result is
+  // letterboxed, not cropped. The one-scale-pixel tolerance matches how
+  // ultrawide desktops already round a single edge pixel off.
+  while (scale > 1 && (w * scale > devW + scale || h * scale > devH + scale)) {
+    scale -= 1;
+    w = clamp(Math.ceil(devW / scale), MIN_W, MAX_W);
+    h = clamp(Math.ceil(devH / scale), MIN_H, MAX_H);
+  }
+  // Extremely narrow windows at scale 1 cannot honour MIN_W; shrink the
+  // buffer itself rather than spilling off screen.
+  if (w * scale > devW + scale) w = Math.max(64, Math.floor(devW / scale));
+  if (h * scale > devH + scale) h = Math.max(64, Math.floor(devH / scale));
 
   return {
     w,

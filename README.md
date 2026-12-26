@@ -7,7 +7,7 @@ yang baru pulang kerja.
 [![CI](https://github.com/mancing-senja/senja/actions/workflows/ci.yml/badge.svg)](https://github.com/mancing-senja/senja/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Mayoritas art runtime di-generate lewat kode** dari satu palet 48 warna.
+> **Mayoritas art runtime di-generate lewat kode** dari satu palet 78 warna.
 > Ada beberapa PNG di `public/art/portraits/` sebagai palette/template buat
 > authoring potret; sprite game tetap dipanggang ke atlas saat boot. Musiknya
 > juga disintesis. Baca [CONTRIBUTING.md](CONTRIBUTING.md) sebelum ngoding.
@@ -88,6 +88,11 @@ tetap kotak), dan resolusi internalnya yang dilebarin buat nutup jendela —
 jadi ga ada bar hitam di laptop ukuran apapun, dan ga ada pixel renyek di
 layar yang pakai display scaling.
 
+Di HP, buka dalam mode **landscape**. Kontrol sentuh muncul otomatis: D-pad
+kiri-bawah buat jalan, tombol **AKSI** (cangkul, tanam, ngobrol) dan
+**LEMPAR** (lempar kail, tarik, gulung), plus **PETA**, **JURNAL**, dan **?**
+buat bantuan. Kalau dibuka portrait, game bakal minta diputar dulu.
+
 ## Isinya
 
 - **86 jenis ikan × 6 grade = 516 kombinasi tangkapan.** Grade-nya Biasa,
@@ -138,7 +143,7 @@ akan keluar lagi sebelum isi kantongnya terpakai.
 
 Mayoritas sprite runtime digambar sebagai data lalu dipanggang jadi texture
 atlas saat boot (`src/client/art/`). Pohon, semak, batu, rumput, dan petak
-kebun di-generate dari seed. Palet utama dikunci di 48 warna supaya semua
+kebun di-generate dari seed. Palet utama dikunci di 78 warna supaya semua
 area tetap terasa berasal dari dunia yang sama.
 
 File PNG di `public/art/portraits/` adalah aset authoring/template potret,
