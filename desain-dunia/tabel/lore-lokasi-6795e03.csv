@@ -1,0 +1,25 @@
+id,judul,wilayah,bentuk,tx,ty,tile_pijak,dtk_dari_spawn,terpasang
+dapur,Daftar Dapur,benteng,plaque,25,36,"26,35",27.1,ya
+gerbang,Batu Gerbang,benteng,plaque,17,41,"18,40",31.7,ya
+gudang-garam,Catatan Gudang Garam,benteng,plaque,27,36,"28,35",26.4,ya
+kaki-menara,Batu di Kaki Menara,benteng,runestone,30,26,"31,25",21.9,ya
+menara,Papan Menara Timur,benteng,plaque,32,25,"33,25",21.2,ya
+parit,Tanda Air,benteng,runestone,12,23,"13,24",28.5,ya
+batu-kesepakatan,Batu Kesepakatan Desa,kolam,runestone,93,29,"92,28",13.6,ya
+dermaga,Tiang Dermaga,kolam,signpost,96,26,"95,25",13.6,ya
+ladang,Papan Ladang,kolam,signpost,89,20,"88,19",9.0,ya
+papan-bagi-hasil,Papan Bagi Hasil,kolam,signpost,90,19,"89,18",9.0,ya
+rawa-tanda,Batu Peringatan Rawa,kolam,runestone,98,19,"97,18",11.8,ya
+sumur,Batu Sumur,kolam,plaque,93,28,"93,27",13.6,ya
+catatan-penyelam,Catatan Penyelam,neon,terminal,164,33,"163,34",40.3,ya
+log-pompa,Log Pompa Tua,neon,terminal,153,33,"152,34",36.5,ya
+prasasti-quay,Prasasti Dermaga,neon,plaque,144,29,"143,30",34.8,ya
+stiker,Papan Buletin Blok,neon,terminal,170,31,"169,32",43.1,ya
+terminal-air,Terminal Pemantau Air,neon,terminal,152,32,"151,33",36.5,ya
+terminal-ikan,Terminal Survei Ikan,neon,terminal,163,34,"162,34",40.0,ya
+batu-kembar,Batu Kembar,rimbun,runestone,72,74,"73,73",24.0,ya
+batu-tua,Batu Paling Tua,rimbun,runestone,71,75,"72,74",24.7,ya
+ki-lengan,Papan Tulisan Tangan,rimbun,signpost,100,78,"99,77",33.0,ya
+kolam-catatan,Batu Tepi Kolam,rimbun,runestone,84,89,"83,88",31.3,ya
+papan-tanpa-nama,Papan Nama Tanpa Nama,rimbun,signpost,99,77,"98,76",32.3,ya
+survei,Patok Surveyor,rimbun,plaque,96,73,"95,72",29.9,ya

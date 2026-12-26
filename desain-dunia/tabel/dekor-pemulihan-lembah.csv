@@ -1,0 +1,27 @@
+tahap,id,elemen,tx,ty,aksi,aset,pemilik,catatan
+2,dermaga-lentera-1,lentera gantung,73,3,"Pasang di dockpost (73,3); perluas glow",dockpost + lentera Palet,"Palet, Dika, Nada",Tahap 2 Dermaga Terang
+2,dermaga-lentera-2,lentera gantung,77,3,"Pasang di dockpost (77,3); perluas glow",dockpost + lentera Palet,"Palet, Dika, Nada",Tahap 2 Dermaga Terang
+2,dermaga-lentera-3,lentera gantung,74,8,"Pasang di dockpost (74,8); perluas glow",dockpost + lentera Palet,"Palet, Dika, Nada",Tahap 2 Dermaga Terang
+2,dermaga-lentera-4,lentera gantung,76,8,"Pasang di dockpost (76,8); perluas glow",dockpost + lentera Palet,"Palet, Dika, Nada",Tahap 2 Dermaga Terang
+2,dermaga-lentera-5,lentera gantung,74,12,"Pasang di dockpost (74,12); perluas glow",dockpost + lentera Palet,"Palet, Dika, Nada",Tahap 2 Dermaga Terang
+2,dermaga-lentera-6,lentera gantung,76,12,"Pasang di dockpost (76,12); perluas glow",dockpost + lentera Palet,"Palet, Dika, Nada",Tahap 2 Dermaga Terang
+3,petak-12,petak kebun baru,86,44,"Ganti tile (86..87,44) jadi Plot; indeks 12",Tile.Plot,"Bima, Dika","Tahap 3 Kebun Berbunga; awal Jalur Jembatan pindah ke (95,45)"
+3,petak-13,petak kebun baru,88,44,"Ganti tile (88..89,44) jadi Plot; indeks 13",Tile.Plot,"Bima, Dika","Tahap 3 Kebun Berbunga; awal Jalur Jembatan pindah ke (95,45)"
+3,petak-14,petak kebun baru,90,44,"Ganti tile (90..91,44) jadi Plot; indeks 14",Tile.Plot,"Bima, Dika","Tahap 3 Kebun Berbunga; awal Jalur Jembatan pindah ke (95,45)"
+3,petak-15,petak kebun baru,92,44,"Ganti tile (92..93,44) jadi Plot; indeks 15",Tile.Plot,"Bima, Dika","Tahap 3 Kebun Berbunga; awal Jalur Jembatan pindah ke (95,45)"
+3,petak-papan,papan petak baru,84,45,Sign kecil di sudut barat baris baru,sign,"Dika, Palet",Tahap 3
+3,petak-lentera,lentera petak baru,94,45,Lantern di ujung timur baris baru,lantern,"Dika, Palet",Tahap 3
+3,bunga-kebun-1,rumpun bunga kebun,84,46,3-5 flower non-solid,flower,"Palet, Dika",Tahap 3
+3,bunga-kebun-2,rumpun bunga kebun,91,46,3-5 flower non-solid,flower,"Palet, Dika",Tahap 3
+3,bunga-kebun-3,rumpun bunga kebun,95,46,3-5 flower non-solid,flower,"Palet, Dika",Tahap 3
+3,bunga-alun-1,rumpun bunga alun-alun,84,28,3-5 flower non-solid di tepi alun-alun,flower,"Palet, Dika",Tahap 3 Kebun Berbunga
+3,bunga-alun-2,rumpun bunga alun-alun,85,30,3-5 flower non-solid di tepi alun-alun,flower,"Palet, Dika",Tahap 3 Kebun Berbunga
+3,bunga-alun-3,rumpun bunga alun-alun,89,30,3-5 flower non-solid di tepi alun-alun,flower,"Palet, Dika",Tahap 3 Kebun Berbunga
+3,bunga-alun-4,rumpun bunga alun-alun,95,30,3-5 flower non-solid di tepi alun-alun,flower,"Palet, Dika",Tahap 3 Kebun Berbunga
+3,bunga-alun-5,rumpun bunga alun-alun,99,30,3-5 flower non-solid di tepi alun-alun,flower,"Palet, Dika",Tahap 3 Kebun Berbunga
+3,bunga-alun-6,rumpun bunga alun-alun,90,33,3-5 flower non-solid di tepi alun-alun,flower,"Palet, Dika",Tahap 3 Kebun Berbunga
+3,bunga-alun-7,rumpun bunga alun-alun,95,33,3-5 flower non-solid di tepi alun-alun,flower,"Palet, Dika",Tahap 3 Kebun Berbunga
+4,lampion-1,tiang lampion permanen,86,31,"Lampion tinggi, non-solid, cahaya hangat",lampion Palet + glow,"Palet, Dika, Nada",Tahap 4 Lembah Pulih
+4,lampion-2,tiang lampion permanen,90,32,"Lampion tinggi, non-solid, cahaya hangat",lampion Palet + glow,"Palet, Dika, Nada",Tahap 4 Lembah Pulih
+4,lampion-3,tiang lampion permanen,95,32,"Lampion tinggi, non-solid, cahaya hangat",lampion Palet + glow,"Palet, Dika, Nada",Tahap 4 Lembah Pulih
+4,lampion-4,tiang lampion permanen,98,31,"Lampion tinggi, non-solid, cahaya hangat",lampion Palet + glow,"Palet, Dika, Nada",Tahap 4 Lembah Pulih
