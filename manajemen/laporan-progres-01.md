@@ -81,7 +81,7 @@ Acuan: `desain/02-pilar-core-loop-dan-definisi-selesai.md` bagian 6 dan `desain/
 
 - Dika: `check:world` 62 cek, 60/60 uji browser, 9 screenshot, dua kali berturut-turut.
 - Arka: `check:water` lolos (47 mask, 556 sprite), smoke terisolasi lolos, 13 berkas PNG (5 before, 8 final).
-- Bima: `check:gameplay` 9/9, E2E server WS, offline, snapshot, mobile, 15 screenshot, dan smoke lolos.
+- Bima: `check:gameplay` 9/9, E2E server WS, offline, snapshot, mobile, 13 screenshot, dan smoke lolos.
 - Nada: `audio-check.mjs` 24 PASS, panel volume, crossfade, 7 berkas PNG.
 - Tinta: 28 lore unik, 4 lore baru, verifikasi dialog 4 warga dan panel pesanan.
 - Bumi: validasi tapak 0 error untuk 14 tapak, 36 POI, 8 rute, 26 dekor, 3 ruang; 5 peta PNG.
