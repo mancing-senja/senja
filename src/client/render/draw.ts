@@ -228,8 +228,10 @@ export class Draw {
    *  the top edge. The bevel is what separates "a window" from "a grey
    *  rectangle somebody drew". */
   panel(x: number, y: number, w: number, h: number, alpha = 1, accent: C | number = C.Slate): void {
-    this.rect(x + 2, y + 3, w, h, C.InkDeep, 0.35 * alpha);
-    this.rect(x, y, w, h, C.Ink, 0.92 * alpha);
+    this.rect(x + 2, y + 3, w, h, C.InkDeep, 0.38 * alpha);
+    // 97% keeps HUD cards readable over busy ground while preventing bright
+    // labels behind a full-screen panel from ghosting through its rows.
+    this.rect(x, y, w, h, C.Ink, Math.min(1, 0.97 * alpha));
     this.rect(x + 1, y + 1, w - 2, 1, C.Slate, 0.5 * alpha);
     this.frameRect(x, y, w, h, accent, 0.75 * alpha);
     // Corner pips, so the border does not read as a plain box outline.

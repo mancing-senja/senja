@@ -18,6 +18,7 @@
     "check:water": "tsx tools/water-edge-check.ts",
     "check:world": "tsx tools/world-check.ts",
     "check:gameplay": "tsx tools/gameplay-check.ts",
+    "check:ui": "node scripts/ui-ux-check.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {

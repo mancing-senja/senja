@@ -6,7 +6,14 @@
  *  dispatch the same KeyboardEvents a physical keyboard would, so movement,
  *  casting, talking, and the map/journal/help keys all keep working
  *  unchanged. The markup and CSS live in index.html (`#touch`), hidden by
- *  default and shown only when `body.touch` is set. */
+ *  default and shown only when `body.touch` is set.
+ *
+ *  There are three visual modes:
+ *  - world: dpad, AKSI/LEMPAR and the small menu row;
+ *  - sheet: extra world keys under MENU, which stays visible and tappable;
+ *  - shell: when a panel, dialogue, or the creator is open, gameplay thumbs
+ *    collapse into #t-panelbar and expose only keys the open screen accepts.
+ *    `syncTouchShell` is the single switch between those modes. */
 
 const BUTTONS: Array<[id: string, key: string]> = [
   ['t-up', 'ArrowUp'],
@@ -19,6 +26,92 @@ const BUTTONS: Array<[id: string, key: string]> = [
   ['t-log', 'j'],
   ['t-help', 'h'],
 ];
+
+export type TouchPanelMode =
+  | ''
+  | 'creator'
+  | 'help'
+  | 'orders'
+  | 'log'
+  | 'inspect'
+  | 'map'
+  | 'board'
+  | 'valley'
+  | 'players'
+  | 'reading'
+  | 'talk-choice'
+  | 'talk-line';
+
+/** How much canvas space the bottom contextual bar occupies, in game pixels.
+ *  The bar is a DOM overlay whose CSS height does not scale with the canvas,
+ *  so panels that need to sit above it convert its real rendered height into
+ *  the current game-pixel grid. Returns 0 outside a shell mode. */
+export function touchPanelBarGamePx(gameW: number): number {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return 0;
+  const body = document.body;
+  if (!body.classList.contains('touch') || !body.classList.contains('panel-open')) return 0;
+  const bar = document.getElementById('t-panelbar');
+  const rect = bar?.getBoundingClientRect();
+  const cssH = rect && rect.height > 0 ? rect.height : 42;
+  const cssW = Math.max(1, window.innerWidth);
+  // 16 gives bottom gap + breathing room so panel borders never touch the bar.
+  return Math.ceil((cssH + 16) * gameW / cssW);
+}
+
+/** Applies a shell mode to the DOM. Kept idempotent because Ui calls it
+ *  whenever a panel toggles or a conversation gains/loses choices. */
+export function syncTouchShell(mode: TouchPanelMode): void {
+  if (typeof document === 'undefined') return;
+  const body = document.body;
+  const open = mode !== '';
+  body.classList.toggle('panel-open', open);
+  if (mode) body.dataset.panel = mode;
+  else delete body.dataset.panel;
+
+  const menuBtn = document.getElementById('t-menu');
+  const sheet = document.getElementById('t-sheet');
+  if (open) {
+    body.classList.remove('sheet-open');
+    menuBtn?.classList.remove('on');
+    menuBtn?.setAttribute('aria-expanded', 'false');
+    sheet?.setAttribute('aria-hidden', 'true');
+  } else {
+    sheet?.removeAttribute('aria-hidden');
+  }
+
+  const pressed: Array<[string, boolean]> = [
+    ['t-map', mode === 'map'],
+    ['t-log', mode === 'log' || mode === 'inspect'],
+    ['t-help', mode === 'help'],
+  ];
+  for (const [id, on] of pressed) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', String(on));
+  }
+}
+
+function pressKey(key: string): void {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  window.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
+}
+
+/** Fires one or more keys in order. A pipe separates a short macro such as
+ *  Escape|Escape (close inspect, then close journal) without disturbing the
+ *  single-space key used for casting. */
+function fireKeys(sequence: string | undefined): void {
+  if (!sequence) return;
+  for (const key of sequence.split('|')) {
+    if (key.length === 0) continue;
+    pressKey(key);
+  }
+}
+
+function flash(el: HTMLElement): void {
+  el.classList.add('on');
+  window.setTimeout(() => el.classList.remove('on'), 140);
+}
 
 export function installTouchControls(): void {
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
@@ -60,38 +153,59 @@ export function installTouchControls(): void {
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
-  // The extra-keys sheet: one tap on MENU reveals the v2 controls (orders,
-  // bait, drag, rod action, hook size, boat, and so on) as buttons. Each
-  // button forwards a single key press, then folds the sheet away so the
-  // world or panel underneath is visible again.
   const menuBtn = document.getElementById('t-menu');
   const sheet = document.getElementById('t-sheet');
-  if (menuBtn && sheet) {
-    const setSheet = (open: boolean): void => {
-      document.body.classList.toggle('sheet-open', open);
-      menuBtn.classList.toggle('on', open);
-      menuBtn.setAttribute('aria-expanded', String(open));
-    };
-    menuBtn.addEventListener('pointerdown', (ev) => {
+  const setSheet = (open: boolean): void => {
+    const next = open && !document.body.classList.contains('panel-open');
+    document.body.classList.toggle('sheet-open', next);
+    menuBtn?.classList.toggle('on', next);
+    menuBtn?.setAttribute('aria-expanded', String(next));
+    if (next) sheet?.removeAttribute('aria-hidden');
+    else sheet?.setAttribute('aria-hidden', 'true');
+  };
+
+  // The sheet sits above both thumb rows, so MENU itself closes it as well
+  // as opening it. Tapping the world or pressing Escape also folds it away.
+  menuBtn?.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    setSheet(!document.body.classList.contains('sheet-open'));
+  });
+  menuBtn?.addEventListener('contextmenu', (e) => e.preventDefault());
+  setSheet(false);
+
+  window.addEventListener('pointerdown', (ev) => {
+    if (!document.body.classList.contains('sheet-open')) return;
+    const target = ev.target as Node | null;
+    if (target && root.contains(target)) return;
+    setSheet(false);
+  }, true);
+  window.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && document.body.classList.contains('sheet-open')) setSheet(false);
+  });
+
+  for (const el of sheet?.querySelectorAll<HTMLButtonElement>('.tkey') ?? []) {
+    el.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      setSheet(!document.body.classList.contains('sheet-open'));
+      flash(el);
+      fireKeys(el.dataset.key);
+      setSheet(false);
     });
-    menuBtn.addEventListener('contextmenu', (e) => e.preventDefault());
-    for (const el of sheet.querySelectorAll<HTMLButtonElement>('.tkey')) {
-      el.addEventListener('pointerdown', (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const key = el.dataset.key;
-        if (!key) return;
-        el.classList.add('on');
-        window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-        window.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
-        window.setTimeout(() => el.classList.remove('on'), 120);
-        setSheet(false);
-      });
-      el.addEventListener('contextmenu', (e) => e.preventDefault());
-    }
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  // Contextual shell bar. It exists in the DOM on every device so CSS can
+  // reveal the right subset; only buttons matching the current data-panel
+  // are displayed.
+  for (const el of document.querySelectorAll<HTMLButtonElement>('#t-panelbar .pkey')) {
+    el.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      flash(el);
+      fireKeys(el.dataset.key);
+    });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
   // Losing focus with a thumb still down would otherwise leave a direction
@@ -104,10 +218,6 @@ export function installTouchControls(): void {
         window.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
       }
     }
-    if (menuBtn && sheet) {
-      document.body.classList.remove('sheet-open');
-      menuBtn.classList.remove('on');
-      menuBtn.setAttribute('aria-expanded', 'false');
-    }
+    setSheet(false);
   });
 }

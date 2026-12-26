@@ -174,6 +174,11 @@ export class Npc implements Actor {
     return this.conversation.talking;
   }
 
+  /** True while the conversation is offering numbered answers. */
+  get hasChoices(): boolean {
+    return this.conversation.hasChoices;
+  }
+
   update(dt: number, map: WorldMap): void {
     this.step(dt, (tx, ty) => isWalkable(map, tx, ty), map);
   }

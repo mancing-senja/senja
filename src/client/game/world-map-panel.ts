@@ -82,11 +82,13 @@ function placeLabel(
   };
 }
 
-export function drawWorldMapPanel(d: Draw): void {
+export function drawWorldMapPanel(
+  d: Draw, options: { top?: number; touch?: boolean } = {},
+): void {
   const w = 286;
   const h = 160;
-  const x = Math.round(view.w / 2 - w / 2);
-  const y = Math.round(view.h / 2 - h / 2);
+  const x = Math.max(0, Math.round(view.w / 2 - w / 2));
+  const y = options.top ?? Math.round(view.h / 2 - h / 2);
   const mx = x + 17;
   const my = y + 23;
   const mw = 252;
@@ -153,7 +155,10 @@ export function drawWorldMapPanel(d: Draw): void {
   drawPlayerMark(d, mx, my, sx, sy);
 
   d.text('utara / danau', mx + 4, my + 4, C.Foam, 0.65);
-  d.text('k tutup   titik kuning = kamu', x + 8, y + h - 10, C.Mist, 0.78);
+  d.text(
+    options.touch ? 'TUTUP di tombol bawah   titik kuning = kamu' : 'k / esc tutup   titik kuning = kamu',
+    x + 8, y + h - 10, C.Mist, 0.78,
+  );
 }
 
 function markArea(

@@ -30,6 +30,18 @@ Changelog; versi mengikuti `package.json`.
   bibit darurat 2 Cabai gratis sekali sehari, `biteMul` 7 spot, pengali khas
   3 distrik + 3 perairan distrik (Parit Benteng Lama, Dermaga Neon, Kolam
   Rimbun Cahaya), dan temuan 6 barang ×4 lebih sering di air dangkal.
+- **Shell UI & kontrol HP kontekstual** — `Ui` sekarang memegang satu panel
+  aktif pada satu waktu: membuka panel mengunci input dunia dan menarik kail,
+  `Esc` menutup lapisan teratas (detail ikan dulu, lalu jurnal), dan panel
+  lain langsung berganti tanpa menumpuk. Di HP, tombol dunia diganti bar
+  konteks (`SETOR 1/2/3`, panah + `LIHAT`, `KEMBALI`/`TUTUP JURNAL`,
+  `1/2/3/JAWAB` untuk dialog, panah + `ACAK`/`MULAI` untuk pembuat karakter)
+  yang dihitung terhadap tinggi nyata layar. Lembar `MENU` jadi 5 kolom dan
+  tetap bisa ditutup lewat tombol `MENU` sendiri, tap dunia, atau `Esc`.
+- **Panduan UI/UX & cek otomatis** — `docs/UI_UX.md` mencatat peta layar,
+  ukuran HUD/panel, mode shell HP, aturan aksesibilitas, dan langkah integrasi
+  panel baru. `npm run check:ui` menjalankan 69 pemeriksaan Chromium untuk
+  desktop dan beberapa ukuran HP.
 - **Pesanan Warga (`O`)** — tiga permintaan harian per room yang sama untuk
   semua pemain: satu ikan, satu hasil panen, dan satu permintaan grade atau
   tempat. Deterministik dari kode room + hari, bisa disetor offline dengan
@@ -119,6 +131,25 @@ Changelog; versi mengikuti `package.json`.
 - **Wajah kustom bertahan** — ganti musim dan sinkron profil tidak lagi
   mengembalikan pemain ke penampilan preset; `senja.look` rusak juga
   dinormalkan ke indeks preset yang aman.
+- **Panel dan notifikasi tidak lagi bertabrakan** — notifikasi pindah ke
+  tengah-atas dengan latar sendiri, turun satu baris bila panduan aktif, dan
+  teks panjang turun ke dua baris tanpa menutupi jam atau dompet. Panel punya
+  scrim gelap dan isi 97% supaya teks dunia tidak membayang menembusnya.
+- **Nama di dunia tidak menumpuk** — label pemain lokal tetap di posisinya,
+  label warga/pemain lain digeser satu baris saat berdekatan, sehingga
+  "Mbah Tarno" dan "Tester (kamu)" tidak lagi menyatu.
+- **Lembar MENU HP tidak lagi mengunci diri sendiri** — lembar diletakkan di
+  atas kedua baris tombol, `MENU` tetap terlihat dan berfungsi sebagai tombol
+  tutup; lembar juga menutup saat panel dibuka atau dunia disentuh.
+- **Dialog di HP tidak tertutup tombol** — panel dialog dan potret diangkat di
+  atas bar dialog; kalimat penutup tanpa pilihan bisa ditutup lebih awal
+  dengan `ESC`/`TUTUP`.
+- **Petunjuk keyboard tidak muncul di HP** — strip `wasd jalan · ...`
+  desktop tidak lagi menumpuk di belakang tombol sentuh; bantuan di HP
+  memakai salinan khusus sentuh.
+- **Membuka panel saat mancing menarik kail lebih dulu** dan membekukan input
+  pemain sampai panel ditutup; `H`/`K` tidak lagi membuka panel di belakang
+  layar pembuat karakter.
 - Peti penjualan dan papan bibit kini memakai penanda `role` eksplisit.
   Sebelumnya pencarian `props.find()` mengambil peti dekoratif dan tiang
   neon pertama karena daftar prop diurutkan per `y`, sehingga menjual dan

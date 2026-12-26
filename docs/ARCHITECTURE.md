@@ -189,14 +189,31 @@ offline, saat tab disembunyikan, dan saat `pagehide`.
 - Ganti musim membangun ulang atlas dengan `extraLooks()` supaya wajah kustom
   tidak hilang di pergantian musim.
 
-### Kontrol sentuh (`engine/touch.ts`, `index.html`)
+### Kontrol sentuh & shell UI (`engine/touch.ts`, `game/ui.ts`, `index.html`)
 
 Tombol sentuh tidak punya jalur input kedua: tiap tombol mengirim
-`KeyboardEvent` yang sama dengan keyboard fisik. Tombol tetap di layar cuma
-D-pad, AKSI, LEMPAR, PETA, JURNAL, ?, dan MENU. MENU membuka lembar tombol
-sekali-tap untuk kunci yang ditambah setelah v2 (pesanan, Lembah, setor
-1/2/3, umpan, drag, rod action, ukuran kail, perahu, dan lain-lain), lalu
-menutup sendiri.
+`KeyboardEvent` yang sama dengan keyboard fisik. Di dunia bebas, tombol tetap
+di layar cuma D-pad, AKSI, LEMPAR, PETA, JURNAL, ?, dan MENU. MENU membuka
+lembar 5 kolom di atas kedua baris tombol untuk kunci yang ditambah setelah v2
+(pesanan, Lembah, papan, umpan, drag, rod action, ukuran kail, perahu, volume,
+dan lain-lain), jadi MENU tetap bisa ditekan untuk menutup; mengetuk dunia
+atau menekan `Esc` juga menutup lembar.
+
+Saat panel, dialog, atau pembuat karakter terbuka, `Ui.shellMode` memanggil
+`syncTouchShell()` dan `body` mendapat `data-panel` + kelas `panel-open`.
+Tombol dunia disembunyikan dan diganti satu bar kontekstual di bawah
+(`#t-panelbar`): SETOR 1/2/3 dan TUTUP untuk pesanan, SUMBANG 100/500/2.000
+dan TUTUP untuk Lembah, panah + LIHAT untuk jurnal, KEMBALI/TUTUP JURNAL
+untuk detail ikan, angka/JAWAB/TUTUP untuk dialog, panah/ACAK/MULAI untuk
+pembuat karakter, dan TUTUP untuk panel lain. Tinggi bar diukur nyata lalu
+dikonversi ke koordinat game oleh `touchPanelBarGamePx()`, sehingga panel dan
+dialog selalu duduk di atasnya.
+
+`Ui` adalah satu-satunya pemilik state panel: satu panel terbuka pada satu
+waktu, membuka panel memanggil `input.capture(true)` dan menarik kail aktif,
+`Esc` menutup lapisan teratas (detail ikan dulu, lalu jurnal), dan menutup
+panel terakhir mengembalikan input dunia. Detail lengkap, tabel mode, dan
+panduan menambah panel ada di [UI_UX.md](UI_UX.md).
 
 ## Alat bantu dev
 
@@ -207,7 +224,7 @@ Di console browser, saat dev:
 | `__snap(time?, steps?)` | Render satu frame, balikin PNG data URL |
 | `__step(n)` | Maju simulasi tanpa gambar (jauh lebih cepat) |
 | `__tp(tx, ty)` | Pindahin pemain ke koordinat tile |
-| `__dbg()` | State: mancing, koin, jaringan, posisi |
+| `__dbg()` | State: mancing, koin, jaringan, posisi, panel aktif, dialog |
 | `__world()` | Catatan dunia solo: hari, jam, cuaca, petak lokal |
 | `__npcs()` | Warga: aksi, fase jadwal, tujuan, aktivitas, goal |
 | `__map()` | Objek peta lengkap |

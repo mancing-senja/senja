@@ -3,11 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0f1a" />
     <title>Senja — kolam sore</title>
     <style>
       :root {
         color-scheme: dark;
         --ink: #f3e9d2;
+        --amber: #f7b978;
+        --ink-deep: #0d0f1a;
+        --slate: #7b8bab;
       }
       * { box-sizing: border-box; }
       html, body {
@@ -15,9 +19,24 @@
         padding: 0;
         height: 100%;
         overflow: hidden;
-        background: #0d0f1a;
+        background: var(--ink-deep);
         font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
         color: var(--ink);
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #veil { transition: none; }
+        #veil .mark { animation: none; opacity: 0.65; }
       }
       #app {
         position: fixed;
@@ -90,53 +109,58 @@
       #touch .actions .main { display: flex; gap: 8px; align-items: flex-end; }
       .tbtn {
         pointer-events: auto;
-        touch-action: none;
+        touch-action: manipulation;
         user-select: none;
         -webkit-user-select: none;
+        -webkit-touch-callout: none;
         -webkit-tap-highlight-color: transparent;
         font: 700 11px/1 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
         letter-spacing: 0.06em;
         color: var(--ink);
-        background: rgba(13, 15, 26, 0.62);
-        border: 2px solid #7b8bab;
+        background: rgba(13, 15, 26, 0.72);
+        border: 2px solid var(--slate);
         border-radius: 6px;
         box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
         padding: 0;
         display: grid;
         place-items: center;
+        cursor: pointer;
       }
+      .tbtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
       .tbtn.on {
         background: rgba(247, 185, 120, 0.38);
-        border-color: #f7b978;
+        border-color: var(--amber);
         color: #fff;
         transform: translateY(1px);
         box-shadow: none;
       }
       .tbtn.sm { height: 30px; padding: 0 8px; font-size: 10px; }
       .tbtn.big { width: 64px; height: 64px; border-radius: 50%; font-size: 11px; }
-      #t-cast { width: 72px; height: 72px; border-color: #f7b978; color: #f7b978; }
+      #t-cast { width: 72px; height: 72px; border-color: var(--amber); color: var(--amber); }
       /* Extra keys that do not fit as permanent thumb buttons live behind
-         MENU: a compact sheet inside the touch layer, so a phone can reach
-         orders, bait, drag, rod action, hook size, boat, and the rest. */
+         MENU. The sheet sits ABOVE both button rows so MENU stays tappable
+         and acts as its own close switch. Five columns keep it short enough
+         for a 320px-tall landscape phone even after more keys are added. */
       #touch .sheet {
         position: fixed;
         left: 50%;
-        bottom: max(76px, calc(env(safe-area-inset-bottom) + 76px));
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 118px);
         transform: translateX(-50%);
         display: none;
-        grid-template-columns: repeat(4, minmax(64px, auto));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 6px;
+        width: min(500px, calc(100vw - 20px));
         padding: 8px;
-        background: rgba(13, 15, 26, 0.94);
-        border: 2px solid #7b8bab;
+        background: rgba(13, 15, 26, 0.96);
+        border: 2px solid var(--slate);
         border-radius: 8px;
         box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
-        max-width: calc(100vw - 20px);
         z-index: 14;
         pointer-events: auto;
       }
-      body.touch.sheet-open #touch .sheet { display: grid; }
-      #touch .sheet .tbtn { height: 34px; padding: 0 10px; font-size: 10px; white-space: nowrap; }
+      body.touch.sheet-open:not(.panel-open) #touch .sheet { display: grid; }
+      #touch .sheet .tbtn { height: 34px; padding: 0 6px; font-size: 10px; white-space: nowrap; overflow: hidden; }
+
       /* --- volume panel. DOM sliders are the one part of the UI that should
          not be custom-drawn: native range inputs already work with touch,
          arrow keys, Home/End and screen readers. It sits above the canvas
@@ -178,6 +202,61 @@
       #audio-panel input[type="range"]:focus-visible { outline: 2px solid #f3e9d2; outline-offset: 2px; }
       #audio-panel .ap-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 1px; }
       #audio-panel .tbtn { height: 30px; }
+
+      /* When a panel, dialogue, or creator is open the thumbs get a small
+         contextual bar instead of two permanent control clusters. Every
+         button forwards the same key a keyboard would, and the bar never
+         covers the canvas UI above it. */
+      #t-panelbar {
+        display: none;
+        position: fixed;
+        left: 50%;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        z-index: 24;
+        max-width: calc(100vw - 12px);
+        padding: 4px 6px;
+        gap: 5px;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        background: rgba(13, 15, 26, 0.96);
+        border: 2px solid var(--amber);
+        border-radius: 8px;
+        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+        pointer-events: auto;
+      }
+      body.touch.panel-open #t-panelbar { display: flex; }
+      /* Gameplay thumbs step aside whenever shell mode is active. */
+      body.touch.panel-open #touch .dpad,
+      body.touch.panel-open #touch .actions,
+      body.touch.panel-open #touch .sheet { display: none; }
+      #t-panelbar .pkey {
+        display: none;
+        height: 32px;
+        min-width: 38px;
+        padding: 0 9px;
+        font-size: 10px;
+        white-space: nowrap;
+      }
+      #t-panelbar .pkey.primary { border-color: var(--amber); color: var(--amber); }
+      #t-panelbar .pkey.close { border-color: var(--amber); color: var(--amber); }
+      body[data-panel="orders"] #t-panelbar .pkey[data-for~="orders"],
+      body[data-panel="log"] #t-panelbar .pkey[data-for~="log"],
+      body[data-panel="inspect"] #t-panelbar .pkey[data-for~="inspect"],
+      body[data-panel="creator"] #t-panelbar .pkey[data-for~="creator"],
+      body[data-panel="talk-choice"] #t-panelbar .pkey[data-for~="talk-choice"],
+      body[data-panel="valley"] #t-panelbar .pkey[data-for~="valley"],
+      body[data-panel="help"] #t-panelbar .pkey-close,
+      body[data-panel="orders"] #t-panelbar .pkey-close,
+      body[data-panel="log"] #t-panelbar .pkey-close,
+      body[data-panel="map"] #t-panelbar .pkey-close,
+      body[data-panel="board"] #t-panelbar .pkey-close,
+      body[data-panel="valley"] #t-panelbar .pkey-close,
+      body[data-panel="players"] #t-panelbar .pkey-close,
+      body[data-panel="reading"] #t-panelbar .pkey-close,
+      body[data-panel="talk-choice"] #t-panelbar .pkey-close,
+      body[data-panel="talk-line"] #t-panelbar .pkey-close { display: grid; }
       #rotate .mark { font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; }
       #rotate .sub { margin-top: 10px; font-size: 12px; opacity: 0.65; }
       @media (orientation: portrait) {
@@ -199,9 +278,11 @@
     </style>
   </head>
   <body>
-    <div id="app"><canvas id="game" tabindex="0"></canvas></div>
+    <div id="app">
+      <canvas id="game" tabindex="0" aria-label="Senja, kolam sore. Game mancing santai. Tekan H untuk bantuan."></canvas>
+    </div>
     <div id="touch">
-      <div class="dpad">
+      <div class="dpad" role="group" aria-label="gerak">
         <button id="t-up" class="tbtn" aria-label="atas">▲</button>
         <button id="t-left" class="tbtn" aria-label="kiri">◀</button>
         <button id="t-down" class="tbtn" aria-label="bawah">▼</button>
@@ -209,22 +290,19 @@
       </div>
       <div class="actions">
         <div class="menu">
-          <button id="t-menu" class="tbtn sm" aria-label="menu aksi" aria-expanded="false">MENU</button>
-          <button id="t-map" class="tbtn sm">PETA</button>
-          <button id="t-log" class="tbtn sm">JURNAL</button>
-          <button id="t-help" class="tbtn sm">?</button>
+          <button id="t-menu" class="tbtn sm" aria-label="menu aksi lainnya" aria-expanded="false" aria-controls="t-sheet">MENU</button>
+          <button id="t-map" class="tbtn sm" aria-pressed="false">PETA</button>
+          <button id="t-log" class="tbtn sm" aria-pressed="false">JURNAL</button>
+          <button id="t-help" class="tbtn sm" aria-label="bantuan" aria-pressed="false">?</button>
         </div>
         <div class="main">
           <button id="t-act" class="tbtn big">AKSI</button>
           <button id="t-cast" class="tbtn big">LEMPAR</button>
         </div>
       </div>
-      <div class="sheet" id="t-sheet" aria-label="aksi lainnya">
+      <div class="sheet" id="t-sheet" role="group" aria-label="aksi lainnya, tap MENU buat menutup">
         <button class="tbtn tkey" data-key="o">PESANAN</button>
         <button class="tbtn tkey" data-key="l">LEMBAH</button>
-        <button class="tbtn tkey" data-key="1">SETOR 1</button>
-        <button class="tbtn tkey" data-key="2">SETOR 2</button>
-        <button class="tbtn tkey" data-key="3">SETOR 3</button>
         <button class="tbtn tkey" data-key="b">PAPAN</button>
         <button class="tbtn tkey" data-key="r">UMPAN</button>
         <button class="tbtn tkey" data-key="f">DRAG</button>
@@ -240,6 +318,33 @@
         <button class="tbtn tkey" data-key="-">ZOOM -</button>
         <button class="tbtn tkey" data-key="=">ZOOM +</button>
       </div>
+    </div>
+    <div id="t-panelbar" role="toolbar" aria-label="kontrol panel">
+      <!-- Extra keys for a specific panel. Generic close is shared below. -->
+      <button class="tbtn pkey" data-for="orders" data-key="1">SETOR 1</button>
+      <button class="tbtn pkey" data-for="orders" data-key="2">SETOR 2</button>
+      <button class="tbtn pkey" data-for="orders" data-key="3">SETOR 3</button>
+      <button class="tbtn pkey" data-for="log" data-key="ArrowLeft" aria-label="halaman sebelumnya">◀</button>
+      <button class="tbtn pkey" data-for="log" data-key="ArrowRight" aria-label="halaman berikutnya">▶</button>
+      <button class="tbtn pkey" data-for="log" data-key="ArrowUp" aria-label="pilihan sebelumnya">▲</button>
+      <button class="tbtn pkey" data-for="log" data-key="ArrowDown" aria-label="pilihan berikutnya">▼</button>
+      <button class="tbtn pkey primary" data-for="log" data-key="e">LIHAT</button>
+      <button class="tbtn pkey" data-for="inspect" data-key="e">KEMBALI</button>
+      <button class="tbtn pkey" data-for="inspect" data-key="Escape|Escape">TUTUP JURNAL</button>
+      <button class="tbtn pkey" data-for="creator" data-key="ArrowUp" aria-label="baris sebelumnya">▲</button>
+      <button class="tbtn pkey" data-for="creator" data-key="ArrowDown" aria-label="baris berikutnya">▼</button>
+      <button class="tbtn pkey" data-for="creator" data-key="ArrowLeft" aria-label="nilai sebelumnya">◀</button>
+      <button class="tbtn pkey" data-for="creator" data-key="ArrowRight" aria-label="nilai berikutnya">▶</button>
+      <button class="tbtn pkey" data-for="creator" data-key="r">ACAK</button>
+      <button class="tbtn pkey primary" data-for="creator" data-key=" ">MULAI</button>
+      <button class="tbtn pkey" data-for="talk-choice" data-key="1">1</button>
+      <button class="tbtn pkey" data-for="talk-choice" data-key="2">2</button>
+      <button class="tbtn pkey" data-for="talk-choice" data-key="3">3</button>
+      <button class="tbtn pkey primary" data-for="talk-choice" data-key="e">JAWAB</button>
+      <button class="tbtn pkey" data-for="valley" data-key="1">SUMBANG 100</button>
+      <button class="tbtn pkey" data-for="valley" data-key="2">SUMBANG 500</button>
+      <button class="tbtn pkey" data-for="valley" data-key="3">SUMBANG 2.000</button>
+      <button class="tbtn pkey close pkey-close" data-key="Escape">TUTUP</button>
     </div>
     <div id="rotate">
       <div class="mark">putar hp ke landscape</div>
@@ -258,6 +363,7 @@
         <button id="ap-close" type="button" class="tbtn sm">TUTUP</button>
       </div>
     </div>
+    <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
     <div id="veil"><div class="mark">senja</div></div>
     <script type="module" src="/src/client/main.ts"></script>
     <script type="module" src="/src/client/game/npc-farming.ts"></script>
