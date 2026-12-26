@@ -1,0 +1,87 @@
+id,nama,kategori,nilai_dasar,fase_puncak,habitat_utama_usulan,boost_sekarang,boost_usulan,p_terbaik_sekarang,p_terbaik_usulan,perkiraan_lempar_usulan,catatan
+tambakan,Tambakan,ikan,21,pagi,"Teluk Eceng (pagi, dingin)",-,telukx2.4,2.12,2.57,39,sebelumnya tanpa pengali habitat
+genggehek,Genggehek,ikan,16,pagi,"Teluk Eceng (pagi, semi)",-,telukx2.8,2.38,3.36,30,sebelumnya tanpa pengali habitat
+bader,Bader,ikan,15,pagi,"Sungai Bening (pagi, semi)",-,sungaix2.4,2.67,4.46,22,sebelumnya tanpa pengali habitat
+betok,Betok,ikan,14,pagi,"Teluk Eceng (pagi, semi)",telukx3; rawax1.8,-,5.20,3.07,33,
+nilem,Nilem,ikan,13,pagi,"Muara Sungai (pagi, semi)",-,muarax2.2,2.63,3.92,26,sebelumnya tanpa pengali habitat
+sepatsiam,Sepat Siam,ikan,12,pagi,"Teluk Eceng (pagi, semi)",-,telukx2.8,2.65,3.80,26,sebelumnya tanpa pengali habitat
+sepat,Sepat,ikan,11,pagi,"Teluk Eceng (pagi, semi)",telukx3.5; tanjungx0.3; lubukx0.2,-,8.00,4.73,21,
+beunteur,Beunteur,ikan,11,pagi,"Teluk Eceng (pagi, semi)",-,telukx3,2.97,4.59,22,sebelumnya tanpa pengali habitat
+waderpari,Wader Pari,ikan,10,pagi,"Teluk Eceng (pagi, semi)",-,telukx3.2,3.27,5.43,18,sebelumnya tanpa pengali habitat
+paray,Paray,ikan,9,pagi,"Teluk Eceng (pagi, semi)",-,telukx3.2,3.25,5.42,18,sebelumnya tanpa pengali habitat
+wader,Wader,ikan,8,pagi,"Sungai Bening (pagi, semi)",telukx2.5; tanjungx0.3; sungaix2.2; lubukx0.2; neonx0.4,-,8.54,6.00,17,
+seluang,Seluang,ikan,7,pagi,"Sungai Bening (pagi, semi)",telukx3; tanjungx0.3; sungaix2.6; rawax0.4; lubukx0.2; bentengx0.5,-,8.55,5.90,17,
+kelabau,Kelabau,ikan,42,siang,"Muara Sungai (siang, dingin)",-,muarax2.6,2.27,3.89,26,sebelumnya tanpa pengali habitat
+tengadak,Tengadak,ikan,30,siang,"Muara Sungai (siang, dingin)",-,muarax2.2,2.11,3.04,33,sebelumnya tanpa pengali habitat
+gurame,Gurame,ikan,28,siang,"Muara Sungai (siang, dingin)",-,muarax2.2,2.81,4.14,24,sebelumnya tanpa pengali habitat
+jelawat,Jelawat,ikan,26,siang,"Muara Sungai (siang, dingin)",muarax2.6; sungaix1.6; neonx0.3,-,4.64,3.60,28,
+sunfish,Ikan Matahari,ikan,22,siang,"Dermaga Tua (siang, semi)",rawax0.2; bentengx0.4; neonx0.2,dermagax2.2,4.01,6.70,15,
+tawes,Tawes,ikan,20,siang,"Muara Sungai (siang, semi)",muarax2.4; sungaix1.8; rawax0.3,dermagax1.6,5.26,4.06,25,
+nila,Nila,ikan,18,siang,"Muara Sungai (siang, semi)",telukx1.6; muarax2,dermagax1.4,5.40,4.17,24,
+lukas,Lukas,ikan,17,siang,"Teluk Eceng (siang, semi)",-,telukx2.6,2.52,3.49,29,sebelumnya tanpa pengali habitat
+koipusaka,Koi Pusaka,ikan,132,senja,"Parit Benteng Lama (siang, dingin)",-,bentengx2.8,2.02,3.66,27,sebelumnya tanpa pengali habitat
+ikanpanji,Ikan Panji,ikan,96,senja,"Parit Benteng Lama (senja, semi)",bentengx2.6,-,2.79,2.36,42,
+koibenteng,Koi Benteng,ikan,78,senja,"Parit Benteng Lama (siang, dingin)",bentengx3,-,5.96,4.94,20,
+hampalaraja,Hampala Raja,ikan,72,senja,"Tanjung Batu (siang, dingin)",-,tanjungx1.6,2.76,3.97,25,sebelumnya tanpa pengali habitat
+guramibatu,Gurami Batu,ikan,59,senja,"Parit Benteng Lama (siang, dingin)",-,bentengx2.6,1.36,2.52,40,sebelumnya tanpa pengali habitat
+duskeel,Belut Senja,ikan,58,senja,"Tanjung Batu (senja, dingin)",telukx0.4; tanjungx2.2; rawax2.2; bentengx1.6,-,5.38,4.99,20,
+jambal,Jambal,ikan,58,senja,"Tanjung Batu (siang, dingin)",-,dermagax1.8; tanjungx2.2,1.92,3.70,27,sebelumnya tanpa pengali habitat
+emberkoi,Koi Bara,ikan,48,senja,"Dermaga Tua (senja, dingin)",-,dermagax3.2,2.76,7.31,14,sebelumnya tanpa pengali habitat
+bawal,Bawal,ikan,44,senja,"Tanjung Batu (siang, semi)",tanjungx1.8; muarax1.6; neonx1.6,dermagax2; bentengx1.2,2.82,2.72,37,
+hampala,Hampala,ikan,40,senja,"Muara Sungai (siang, dingin)",muarax3; sungaix2.6,-,6.41,4.97,20,
+lais,Lais,ikan,34,senja,"Muara Sungai (senja, dingin)",-,muarax3,1.57,3.52,28,sebelumnya tanpa pengali habitat
+sidatcahaya,Sidat Cahaya,ikan,206,malam,"Lubuk Dalam (malam, dingin)",-,tanjungx1.6; lubukx1.8; rimbunx1.8,1.96,3.38,30,sebelumnya tanpa pengali habitat
+naganila,Naga Nila,ikan,190,malam,"Kolam Rimbun Cahaya (malam, dingin)",rimbunx2.4,-,3.65,3.02,33,
+ikanpurnama,Ikan Purnama,ikan,184,malam,"Kolam Rimbun Cahaya (malam, dingin)",-,rimbunx2.2,1.85,2.93,34,sebelumnya tanpa pengali habitat
+ikanglitch,Ikan Glitch,ikan,176,malam,"Dermaga Neon (malam, semi)",-,neonx2.4,1.66,2.77,36,sebelumnya tanpa pengali habitat
+bintangair,Bintang Air,ikan,165,malam,"Lubuk Dalam (malam, semi)",rawax0.4; lubukx3; rimbunx2.6,-,2.54,2.46,41,
+ikandoa,Ikan Doa,ikan,158,malam,"Kolam Rimbun Cahaya (malam, semi)",-,rimbunx2.6,1.91,3.47,29,sebelumnya tanpa pengali habitat
+parineon,Pari Neon,ikan,148,malam,"Dermaga Neon (malam, dingin)",-,neonx2.6,1.76,3.30,30,sebelumnya tanpa pengali habitat
+ikanbisik,Ikan Bisik,ikan,142,malam,"Kolam Rimbun Cahaya (malam, semi)",-,rimbunx3,1.86,3.90,26,sebelumnya tanpa pengali habitat
+ikanhantu,Ikan Hantu,ikan,140,malam,"Lubuk Dalam (malam, dingin)",telukx0.1; muarax0.3; sungaix0.15; rawax2.6; lubukx3.2; rimbunx2,-,4.15,4.01,25,
+ikanrembulan,Ikan Rembulan,ikan,135,malam,"Kolam Rimbun Cahaya (malam, dingin)",rimbunx3.4,-,5.94,4.91,20,
+ikanlentera,Ikan Lentera,ikan,126,malam,"Kolam Rimbun Cahaya (malam, semi)",-,rimbunx3.2,2.30,5.14,19,sebelumnya tanpa pengali habitat
+gabusraja,Gabus Raja,ikan,124,malam,"Rawa Teduh (malam, dingin)",-,tanjungx2.2; rawax3,2.37,5.36,19,sebelumnya tanpa pengali habitat
+nikelmas,Nikel Mas,ikan,118,malam,"Dermaga Neon (malam, dingin)",neonx2.6,-,2.79,2.25,45,
+lelevoltase,Lele Voltase,ikan,112,malam,"Dermaga Neon (malam, dingin)",-,neonx3,2.34,5.09,20,sebelumnya tanpa pengali habitat
+arwana,Arwana,ikan,110,malam,"Tanjung Batu (malam, dingin)",telukx0.2; tanjungx2.6; lubukx2.4,-,2.66,2.46,41,
+sisikkabut,Sisik Kabut,ikan,108,malam,"Kolam Rimbun Cahaya (pagi, semi)",-,rimbunx3,1.80,3.53,28,sebelumnya tanpa pengali habitat
+ikankunci,Ikan Kunci,ikan,104,malam,"Parit Benteng Lama (malam, semi)",-,bentengx3,1.19,2.65,38,sebelumnya tanpa pengali habitat
+ikanpendingin,Ikan Pendingin,ikan,96,malam,"Dermaga Neon (malam, semi)",-,neonx2.8,1.43,2.72,37,sebelumnya tanpa pengali habitat
+naganilamuda,Naga Nila Muda,ikan,96,malam,"Kolam Rimbun Cahaya (malam, dingin)",-,rimbunx2.8,1.43,2.92,34,sebelumnya tanpa pengali habitat
+glassfin,Sirip Kaca,ikan,95,malam,"Lubuk Dalam (malam, semi)",tanjungx1.8; lubukx2.6; neonx2; rimbunx1.8,-,2.23,2.16,46,
+ikankabel,Ikan Kabel,ikan,94,malam,"Dermaga Neon (malam, dingin)",-,neonx3,1.94,4.24,24,sebelumnya tanpa pengali habitat
+ikanstatik,Ikan Statik,ikan,88,malam,"Dermaga Neon (malam, semi)",neonx3,-,5.11,4.09,24,
+ikanlonceng,Ikan Lonceng,ikan,88,malam,"Parit Benteng Lama (malam, semi)",-,bentengx2.8,1.25,2.52,40,sebelumnya tanpa pengali habitat
+ikanakar,Ikan Akar,ikan,88,malam,"Kolam Rimbun Cahaya (pagi, dingin)",-,rimbunx3,2.01,4.22,24,sebelumnya tanpa pengali habitat
+toman,Toman,ikan,86,malam,"Tanjung Batu (malam, dingin)",-,tanjungx2.2; rawax2.4,2.26,4.33,23,sebelumnya tanpa pengali habitat
+bawalkrom,Bawal Krom,ikan,86,malam,"Dermaga Neon (siang, dingin)",-,neonx2.8,1.39,2.72,37,sebelumnya tanpa pengali habitat
+sirippanel,Sirip Panel,ikan,82,malam,"Dermaga Neon (malam, semi)",-,neonx3,1.53,3.31,30,sebelumnya tanpa pengali habitat
+belutparit,Belut Parit,ikan,77,malam,"Parit Benteng Lama (malam, dingin)",-,bentengx3.2,1.93,4.57,22,sebelumnya tanpa pengali habitat
+lelemenara,Lele Menara,ikan,74,malam,"Parit Benteng Lama (malam, dingin)",-,bentengx2.8,1.92,3.97,25,sebelumnya tanpa pengali habitat
+sisikembun,Sisik Embun,ikan,72,malam,"Kolam Rimbun Cahaya (pagi, semi)",rimbunx3,-,4.75,4.02,25,
+belida,Belida,ikan,70,malam,"Tanjung Batu (malam, dingin)",telukx0.2; tanjungx3; sungaix0.4; lubukx2; bentengx2.4,-,3.78,3.49,29,
+ikansolder,Ikan Solder,ikan,70,malam,"Dermaga Neon (malam, semi)",-,neonx3.2,1.44,3.35,30,sebelumnya tanpa pengali habitat
+ikanperisai,Ikan Perisai,ikan,68,malam,"Parit Benteng Lama (malam, dingin)",-,bentengx3,1.38,3.06,33,sebelumnya tanpa pengali habitat
+betutu,Betutu,ikan,66,malam,"Sungai Bening (malam, dingin)",-,sungaix2.4; rawax2.2,1.97,3.31,30,sebelumnya tanpa pengali habitat
+kromsirip,Krom Sirip,ikan,64,malam,"Dermaga Neon (pagi, dingin)",neonx3.4,-,4.82,3.89,26,
+sidatmuda,Sidat Muda,ikan,62,malam,"Sungai Bening (malam, dingin)",-,sungaix3.4,3.02,7.17,14,sebelumnya tanpa pengali habitat
+sili,Sili,ikan,54,malam,"Sungai Bening (malam, dingin)",-,sungaix2.6; rawax2,2.17,3.94,25,sebelumnya tanpa pengali habitat
+lelemail,Lele Zirah,ikan,52,malam,"Parit Benteng Lama (malam, dingin)",bentengx3.2,-,4.74,3.99,25,
+betikapi,Betik Api,ikan,52,malam,"Sungai Bening (malam, semi)",-,sungaix3.2,2.43,5.31,19,sebelumnya tanpa pengali habitat
+lelebulan,Lele Bulan,ikan,46,malam,"Rawa Teduh (malam, dingin)",-,rawax3.4,2.68,6.09,16,sebelumnya tanpa pengali habitat
+ikankaca,Ikan Kaca,ikan,44,malam,"Sungai Bening (malam, semi)",-,telukx1.6; sungaix3,2.15,4.40,23,sebelumnya tanpa pengali habitat
+baung,Baung,ikan,38,malam,"Muara Sungai (malam, dingin)",-,muarax2.8; sungaix2.2; rawax2.2,2.11,4.57,22,sebelumnya tanpa pengali habitat
+patin,Patin,ikan,36,malam,"Tanjung Batu (senja, dingin)",telukx0.3; tanjungx2.4; bentengx1.8,muarax2,3.73,3.47,29,
+moonperch,Betik Bulan,ikan,34,malam,"Sungai Bening (malam, semi)",-,telukx1.8; sungaix2.8,2.85,5.46,18,sebelumnya tanpa pengali habitat
+udanggalah,Udang Galah,ikan,33,malam,"Sungai Bening (malam, semi)",-,sungaix3,1.92,3.93,25,sebelumnya tanpa pengali habitat
+gabus,Gabus,ikan,32,malam,"Rawa Teduh (senja, dingin)",sungaix0.5; rawax3.4; bentengx2,-,5.42,4.53,22,
+kepitingrawa,Kepiting Rawa,ikan,26,malam,"Rawa Teduh (malam, semi)",-,telukx2; sungaix1.6; rawax2.4,1.41,2.24,45,sebelumnya tanpa pengali habitat
+lele,Lele,ikan,24,malam,"Rawa Teduh (malam, semi)",sungaix0.4; rawax3.2,sungaix1.2; bentengx1.6,5.39,4.41,23,
+keting,Keting,ikan,19,malam,"Muara Sungai (malam, semi)",-,muarax2; sungaix2,1.76,2.60,38,sebelumnya tanpa pengali habitat
+papandermaga,Papan Dermaga,temuan,5,pagi,"Dermaga Tua (pagi, dingin)",-,"dermagax4; telukx0.5; tanjungx0.2; bobot dasar 1->4 (x3,2 malam)",0.64,7.93,13,
+botolkaca,Botol Kaca,temuan,4,pagi,"Teluk Eceng (pagi, semi)",-,"dermagax2; telukx4; tanjungx0.2; muarax2.5; sungaix2.5; bobot dasar 1->4 (x3,2 malam)",0.60,5.14,19,
+jaringsobek,Jaring Sobek,temuan,3,pagi,"Teluk Eceng (pagi, dingin)",-,"telukx4; tanjungx0.2; muarax2.5; sungaix2.5; rawax2.5; bobot dasar 1->4 (x3,2 malam)",0.59,5.70,18,
+oldboot,Sepatu Butut,temuan,2,pagi,"Teluk Eceng (pagi, dingin)",lubukx0.3; rimbunx0.2,"dermagax2.5; telukx4; tanjungx0.2; muarax1.5; sungaix1.5; rawax2.5; lubukx0.15; bobot dasar 1->4 (x3,2 malam)",0.41,4.05,25,
+kaleng,Kaleng Kosong,temuan,1,pagi,"Teluk Eceng (pagi, semi)",lubukx0.3; neonx2.2; rimbunx0.2,"telukx4; tanjungx0.2; muarax2.5; sungaix2; rawax1.5; lubukx0.15; bobot dasar 1->4 (x3,2 malam)",0.86,4.09,24,
+rantaikarat,Rantai Karat,temuan,6,senja,"Teluk Eceng (pagi, dingin)",-,"telukx4; tanjungx0.2; rawax2; bobot dasar 1->4 (x3,2 malam)",0.47,5.23,19,
