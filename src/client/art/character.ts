@@ -244,10 +244,10 @@ export const LOOKS: Look[] = [
   look('petani', 0, 0, 'short', 'cap', C.WoodDk, C.WoodDp, 'hoodie', 'flannel', C.Ink, C.InkDeep, C.Wood, C.Pale),
   look('nelayan', 1, 2, 'crop', 'cap', C.Slate, C.InkDeep, 'jacket', 'overshirt', C.Forest, C.ForestDp, C.Ink, C.Pale),
   // Cream sweater over a dark skirt.
-  look('pedagang', 0, 3, 'tied', 'bare', 0, 0, 'hoodie', 'knit', C.SunGlow, C.Amber, C.Slate, C.InkDeep),
+  look('pedagang', 0, 3, 'tied', 'bare', 0, 0, 'hoodie', 'knit', C.SunGlow, C.Amber, C.Slate, C.InkDeep, 'rok'),
   look('pemuda', 2, 1, 'short', 'hood', C.Slate, C.Ink, 'hoodie', 'hoodie', C.SlateLt, C.Slate, C.InkDeep, C.Ink),
   // Purple hoodie, cream skirt.
-  look('gadis', 0, 4, 'bob', 'bare', 0, 0, 'hoodie', 'cardigan', C.Purple, C.Dusk, C.SunGlow, C.Pale),
+  look('gadis', 0, 4, 'bob', 'bare', 0, 0, 'hoodie', 'cardigan', C.Purple, C.Dusk, C.SunGlow, C.Pale, 'rok'),
   look('tetua', 1, 3, 'crop', 'bare', 0, 0, 'jacket', 'trench', C.Mist, C.Slate, C.WoodDk, C.WoodDp),
   look('kurir', 2, 1, 'crop', 'cap', C.WoodDk, C.WoodDp, 'jacket', 'varsity', C.Wood, C.WoodDk, C.Ink, C.Pale),
   look('penjaga', 0, 3, 'short', 'cap', C.Slate, C.Ink, 'jacket', 'puffer', C.WaterDp, C.Ink, C.Slate, C.InkDeep),
@@ -262,14 +262,14 @@ function look(
   id: string, skinI: number, hairI: number, hairStyle: HairStyle,
   head: HeadGear, headCol: number, headSh: number,
   outfit: Outfit, garment: GarmentId, shirt: number, shirtDim: number,
-  pants: number, boot: number,
+  pants: number, boot: number, lower: Lower = 'celana',
 ): Look {
   const [skinLt, skin, skinSh, skinDp] = SKINS[skinI];
   const [hairSh, hair, hairHi] = HAIRS[hairI];
   return {
     id, skinLt, skin, skinSh, skinDp,
     hair, hairSh, hairHi, hairStyle, head, headCol, headSh,
-    lower: 'celana',
+    lower,
     outfit, garment, shirt, shirtDim,
     trim: C.White,
     pants, boot,
@@ -287,8 +287,15 @@ function base(dir: Dir): string[] {
 /** Replaces the straw hat with whatever this character actually wears. */
 function applyHead(c: PixelCanvas, dir: Dir, lk: Look): void {
   if (lk.head === 'hat') {
-    c.replace(M_HAT, lk.headCol);
-    c.replace(M_HAT_SH, lk.headSh);
+    // Only the hat block carries these markers; swapping globally would
+    // also catch a custom shirt or trousers that happens to use Wood/Amber.
+    for (let y = 0; y <= 8; y++) {
+      for (let x = 0; x < CH_W; x++) {
+        const v = c.get(x, y);
+        if (v === M_HAT) c.set(x, y, lk.headCol);
+        else if (v === M_HAT_SH) c.set(x, y, lk.headSh);
+      }
+    }
     return;
   }
 
@@ -345,63 +352,162 @@ function applyHead(c: PixelCanvas, dir: Dir, lk: Look): void {
 /** Hair that shows below the headwear, and the silhouette that gives each
  *  character their shape from behind. */
 function applyHair(c: PixelCanvas, dir: Dir, lk: Look): void {
-  c.replace(M_HAIR, lk.hair);
+  if (lk.head === 'hood') return; // nothing shows under a hood
 
-  if (lk.head === 'hood') return; // nothing shows
+  const sh = lk.hairSh;
+  // One lit strand wherever hair is actually exposed: the highlight band is
+  // the single cue that separates hair from a cloth cap at this size.
+  const lit = (x: number, y: number): void => {
+    if (c.get(x, y) === lk.hair) c.set(x, y, lk.hairHi);
+  };
 
   switch (lk.hairStyle) {
-    case 'bob':
-      // Falls to the jaw on both sides.
+    case 'bob': {
+      // Chin-length bob with a flipped tip: frames the jaw, full at the back.
       for (let y = 7; y <= 12; y++) {
-        c.set(3, y, lk.hair);
-        c.set(12, y, y < 11 ? lk.hair : lk.hairSh);
-        if (dir === 'back') for (let x = 4; x <= 11; x++) c.set(x, y, y < 11 ? lk.hair : lk.hairSh);
+        c.set(3, y, y >= 11 ? sh : lk.hair);
+        c.set(12, y, sh);
       }
+      c.set(2, 12, lk.hair);
+      c.set(3, 13, sh);
+      c.set(13, 12, sh);
+      c.set(12, 13, sh);
+      if (dir === 'back') {
+        for (let y = 8; y <= 12; y++) {
+          for (let x = 4; x <= 11; x++) c.set(x, y, y >= 11 ? sh : lk.hair);
+        }
+        c.set(3, 11, lk.hair);
+        c.set(12, 11, sh);
+        c.set(4, 13, sh);
+        c.set(11, 13, sh);
+      }
+      lit(3, 8);
+      lit(4, 8);
       break;
-    case 'tied':
-      // A tail behind the head.
+    }
+    case 'tied': {
+      // A tail falling behind the shoulder, with its tie where it gathers.
+      const gather = dir === 'side' ? 3 : 13;
+      const dirOut = dir === 'side' ? -1 : 1;
       for (let y = 8; y <= 14; y++) {
-        c.set(dir === 'side' ? 3 : 13, y, lk.hair);
-        c.set(dir === 'side' ? 2 : 14, y + 1, lk.hairSh);
+        c.set(gather, y, lk.hair);
+        c.set(gather + dirOut, y + 1, sh);
       }
-      break;
-    case 'crop':
-      // Close cut: only a rim at the temples.
-      c.set(3, 7, lk.hairSh);
-      c.set(12, 7, lk.hairSh);
-      break;
-    default:
+      c.set(gather, 8, C.Rose);
+      if (dir === 'back') {
+        for (let y = 9; y <= 12; y++) {
+          for (let x = 4; x <= 11; x++) c.set(x, y, y >= 11 ? sh : lk.hair);
+        }
+      }
       for (let y = 7; y <= 9; y++) {
-        c.set(3, y, lk.hair);
-        c.set(12, y, lk.hairSh);
+        c.set(3, y, y === 9 ? sh : lk.hair);
+        c.set(12, y, sh);
       }
+      lit(3, 8);
+      lit(gather, 10);
       break;
+    }
+    case 'crop': {
+      // Close cut: a clean rim above the ears and a short back.
+      for (let y = 7; y <= 9; y++) {
+        c.set(3, y, y === 9 ? sh : lk.hair);
+        c.set(12, y, sh);
+      }
+      if (dir === 'back') {
+        for (let y = 7; y <= 10; y++) {
+          for (let x = 4; x <= 11; x++) c.set(x, y, y === 10 ? sh : lk.hair);
+        }
+      }
+      lit(3, 7);
+      break;
+    }
+    default: {
+      // Short and tousled: a notched fringe over the brow plus short
+      // sideburns. The previous default here drew long hair down to the
+      // shoulders, which turned every short-haired character into the same
+      // curtain as the tied/bob styles.
+      if (dir === 'back') {
+        for (let y = 8; y <= 11; y++) {
+          for (let x = 5; x <= 10; x++) c.set(x, y, y === 11 ? sh : lk.hair);
+        }
+        c.set(4, 9, lk.hair);
+        c.set(11, 9, sh);
+      } else {
+        c.set(4, 7, lk.hair);
+        c.set(5, 7, lk.hair);
+        c.set(6, 7, sh);
+        c.set(7, 7, lk.hair);
+        c.set(9, 7, lk.hair);
+        c.set(10, 7, sh);
+        c.set(11, 7, sh);
+        for (let y = 8; y <= 9; y++) {
+          c.set(3, y, lk.hair);
+          c.set(12, y, sh);
+        }
+        c.set(3, 10, sh);
+      }
+      lit(4, 8);
+      lit(6, 7);
+      break;
+    }
+  }
+
+  // Crown highlight: broken, not a full headband. Under a hat or cap the
+  // crown is covered, so only the exposed locks receive it.
+  if (lk.head === 'bare') {
+    if (dir === 'back') {
+      lit(5, 5); lit(6, 5); lit(8, 4); lit(9, 5);
+    } else if (dir === 'front') {
+      lit(5, 5); lit(6, 4); lit(9, 5); lit(10, 5);
+    } else {
+      lit(6, 4); lit(7, 4); lit(8, 5);
+    }
   }
 }
 
 function applyOutfit(c: PixelCanvas, dir: Dir, lk: Look): void {
-  c.replace(M_SHIRT, lk.shirt);
-  c.replace(M_SHIRT_DIM, lk.shirtDim);
-  c.replace(M_TRIM, lk.trim);
-  c.replace(M_PANTS, lk.pants);
-  c.replace(M_BOOT, lk.boot);
+  // Sleeves. The base art left the arm bare; hoodies, jackets and tunics
+  // cover it to the wrist so only the hand shows, while a plain shirt keeps
+  // a short sleeve. This is the difference between "person in a dark jacket"
+  // and "paper doll with two tan sticks at its sides".
+  const long = lk.outfit !== 'shirt';
+  if (dir === 'side') {
+    c.set(12, 13, lk.shirt);
+    c.set(12, 14, lk.shirt);
+    if (long) {
+      c.set(12, 15, lk.shirtDim);
+      c.set(12, 16, lk.skin);
+    } else {
+      c.set(12, 15, lk.skin);
+      c.set(12, 16, lk.skinSh);
+    }
+  } else {
+    for (const armX of [2, 13]) {
+      c.set(armX, 15, lk.shirt);
+      c.set(armX, 16, long ? lk.shirtDim : lk.skin);
+      if (long) c.set(armX, 17, lk.skin);
+    }
+  }
 
+  // The base art's six-pixel trim bar across row 14 read as a white stripe
+  // painted on every chest. Narrow it to a collar point, then let each
+  // garment put its own detail there.
+  for (const x of [5, 6, 9, 10]) c.set(x, 14, lk.shirt);
   switch (lk.outfit) {
     case 'jacket': {
-      // An open front with darker lapels.
-      const cx = dir === 'side' ? 8 : 8;
-      for (let y = 13; y <= 17; y++) {
-        c.set(cx - 1, y, lk.shirtDim);
-        c.set(cx, y, lk.trim);
+      // An open front with a zip line and darker lapels below the collar.
+      for (let y = 14; y <= 17; y++) {
+        c.set(7, y, lk.shirtDim);
+        c.set(8, y, lk.trim);
       }
       if (dir !== 'back') {
-        c.set(cx - 2, 14, lk.shirtDim);
-        c.set(cx + 1, 14, lk.shirtDim);
+        c.set(6, 14, lk.shirtDim);
+        c.set(9, 14, lk.shirtDim);
       }
       break;
     }
     case 'hoodie': {
-      // A bunched hood behind the shoulders and a pocket seam.
+      // A bunched hood behind the neck and a pocket seam.
       for (let x = 4; x <= 11; x++) c.set(x, 12, lk.shirtDim);
       c.set(3, 13, lk.shirtDim);
       c.set(12, 13, lk.shirtDim);
@@ -419,6 +525,9 @@ function applyOutfit(c: PixelCanvas, dir: Dir, lk: Look): void {
       break;
     }
     default:
+      // Plain shirt: a short placket under the two-pixel collar.
+      c.set(7, 15, lk.shirtDim);
+      c.set(8, 15, lk.shirtDim);
       break;
   }
 }
@@ -430,10 +539,12 @@ function raiseArm(c: PixelCanvas, dir: Dir, pull: boolean, lk: Look): void {
   const from = 15;
   const to = dir === 'side' ? 16 : 17;
   for (let y = from; y <= to; y++) c.set(armX, y, TRANSPARENT);
-  c.set(armX, from - lift, lk.skin);
-  c.set(armX, from - lift + 1, lk.skin);
-  c.set(armX, from - lift + 2, lk.skinSh);
-  if (dir !== 'side') c.set(armX - 1, from - lift, lk.skinSh);
+  const y0 = from - lift;
+  const long = lk.outfit !== 'shirt';
+  c.set(armX, y0, lk.skin);
+  c.set(armX, y0 + 1, long ? lk.shirt : lk.skin);
+  c.set(armX, y0 + 2, long ? lk.shirtDim : lk.skinSh);
+  if (dir !== 'side') c.set(armX - 1, y0, lk.skinSh);
 }
 
 /** Arms swing when the legs do.
@@ -447,17 +558,19 @@ function raiseArm(c: PixelCanvas, dir: Dir, pull: boolean, lk: Look): void {
  *  `phase` is -1, 0 or +1 — the leading arm's direction on this frame. */
 function walkArms(c: PixelCanvas, dir: Dir, phase: number, lk: Look): void {
   if (phase === 0) return;
+  const long = lk.outfit !== 'shirt';
 
   if (dir === 'side') {
     // Seen from the side the swing is horizontal: the visible arm travels
     // in front of the body and back behind it.
     const from = 12;
     const to = from + phase;
-    for (let y = 15; y <= 16; y++) c.set(from, y, TRANSPARENT);
-    c.set(to, 15, lk.skin);
-    c.set(to, 16, lk.skinSh);
+    for (let y = 14; y <= 16; y++) c.set(from, y, TRANSPARENT);
+    c.set(to, 14, lk.shirt);
+    c.set(to, 15, long ? lk.shirtDim : lk.skin);
+    c.set(to, 16, lk.skin);
     // The shoulder stays put, so a pixel of sleeve bridges the gap.
-    if (phase > 0) c.set(from, 14, lk.shirt);
+    if (phase > 0) c.set(from, 13, lk.shirt);
     return;
   }
 
@@ -466,9 +579,15 @@ function walkArms(c: PixelCanvas, dir: Dir, phase: number, lk: Look): void {
   const cols: Array<[number, number]> = [[2, phase], [13, -phase]];
   for (const [x, d] of cols) {
     for (let y = 15; y <= 17; y++) c.set(x, y, TRANSPARENT);
-    c.set(x, 15 + d, lk.skin);
-    c.set(x, 16 + d, lk.skin);
-    c.set(x, 17 + d, lk.skinSh);
+    if (long) {
+      c.set(x, 15 + d, lk.shirt);
+      c.set(x, 16 + d, lk.shirtDim);
+      c.set(x, 17 + d, lk.skin);
+    } else {
+      c.set(x, 15 + d, lk.shirt);
+      c.set(x, 16 + d, lk.skin);
+      c.set(x, 17 + d, lk.skinSh);
+    }
   }
 }
 
@@ -497,12 +616,13 @@ function workArms(c: PixelCanvas, dir: Dir, down: boolean, lk: Look): void {
   const drop = down ? 3 : 1;
   const arms = dir === 'side' ? [12] : [2, 13];
 
+  const long = lk.outfit !== 'shirt';
   for (const armX of arms) {
     // Clear the arm where it hangs in the base sprite.
     for (let y = 15; y <= 17; y++) c.set(armX, y, TRANSPARENT);
-    c.set(armX, 15 + drop, lk.skin);
-    c.set(armX, 16 + drop, lk.skin);
-    c.set(armX, 17 + drop, lk.skinSh);
+    c.set(armX, 15 + drop, long ? lk.shirt : lk.skin);
+    c.set(armX, 16 + drop, long ? lk.shirtDim : lk.skin);
+    c.set(armX, 17 + drop, long ? lk.skin : lk.skinSh);
   }
 
   // The tool: a shaft from the hands down to the soil, angled further over
@@ -568,13 +688,44 @@ function poseCanvas(dir: Dir, pose: Pose, lk: Look): PixelCanvas {
   const legRows = legs[legFrame];
   for (let i = 0; i < legRows.length; i++) c.stamp(0, LEGS_TOP + i, [legRows[i]]);
 
-  // Recolour and dress before the pose-specific edits, so those edits can
-  // use the look's own colours.
+  // Recolour the base art's marker pixels now, while only the base exists.
+  // One pass over each pixel's original value: chaining replace() calls let
+  // a colour written by one swap be mistaken for another marker (boot WoodDp
+  // is 10, the boot marker; hair WoodDk is 9, the hair marker). That bug
+  // turned a brown cap into hair with a pale boot-coloured band and could
+  // repaint custom shirts whose colours shared a marker index. Draw passes
+  // below use final palette indices directly.
+  const swap = new Map<number, number>([
+    [M_HAIR, lk.hair],
+    [M_SHIRT, lk.shirt],
+    [M_SHIRT_DIM, lk.shirtDim],
+    [M_TRIM, lk.trim],
+    [M_PANTS, lk.pants],
+    [M_BOOT, lk.boot],
+    [M_SKIN, lk.skin],
+    [M_SKIN_SH, lk.skinSh],
+  ]);
+  for (let i = 0; i < c.px.length; i++) {
+    const to = swap.get(c.px[i]);
+    if (to !== undefined) c.px[i] = to;
+  }
+
+  // Dress before the pose-specific edits, so those edits can use the look's
+  // own colours.
   applyHead(c, dir, lk);
   applyHair(c, dir, lk);
   applyOutfit(c, dir, lk);
-  c.replace(M_SKIN, lk.skin);
-  c.replace(M_SKIN_SH, lk.skinSh);
+
+  // Sneaker soles. One pale row turns the pair of dark stubs into trainers;
+  // with a pale shoe the contrast is flipped so the sole still reads. Only
+  // for trousers: the skirt frames spend their last row on the shoe itself
+  // (one row tall), so repainting it as a sole would erase the shoe.
+  if (lk.lower !== 'rok') {
+    const sole = lk.boot === C.Pale ? C.Slate : C.Pale;
+    for (let x = 0; x < CH_W; x++) {
+      if (c.get(x, 22) === lk.boot) c.set(x, 22, sole);
+    }
+  }
 
   if (swing !== 0) walkArms(c, dir, swing, lk);
   if (pose === 'hold' || pose === 'pull') raiseArm(c, dir, pose === 'pull', lk);
