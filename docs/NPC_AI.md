@@ -49,6 +49,16 @@ The provider request uses OpenAI Chat Completions format. Senja does not enable
 Agnes Thinking mode for NPC dialogue because this path values low latency and
 stable structured JSON over deep reasoning.
 
+## Character persona
+
+Requests to `/api/npc-talk` and `/api/npc-thought` may include an optional
+`persona` string built by `src/client/game/cast.ts` (`personaFor(id)`): a short
+canon card with the villager's role, bio, speaking style, ties, and what they
+know. The server sanitises it (control characters stripped, length capped) and
+adds it to the system/user prompt so generated lines stay in character and do
+not invent large new lore. It is optional, so older clients and unknown NPC ids
+still work without it.
+
 ## Request budget
 
 The Starter-plan planning ceiling is treated as 1,500 text requests per five

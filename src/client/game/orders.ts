@@ -75,12 +75,16 @@ const VILLAGERS: readonly NpcRef[] = [
   { id: 'lengan', name: 'Ki Lengan' },
 ];
 
+// Request lines sit under the villager's name in the orders panel, so they
+// do not repeat the name. Every combination below is kept under 270 px at
+// the pixel font's width (the panel clips at 276 px) so the reason is never
+// cut off with an ellipsis.
 const FISH_REASONS = [
-  'hidangan malam', 'stok warung', 'oleh-oleh buat keluarganya',
-  'bahan sup', 'buat dibakar bareng', 'bekal besok pagi',
+  'hidangan malam', 'stok warung', 'oleh-oleh keluarga',
+  'bahan sup', 'bekal dibakar', 'bekal besok pagi',
 ];
 const CROP_REASONS = [
-  'stok dapur', 'bahan rujak', 'bekal mancing', 'oleh-oleh tetangga',
+  'stok dapur', 'bahan rujak', 'bekal mancing', 'kiriman tetangga',
 ];
 const GRADE_REASONS = [
   'pameran desa', 'masakan istimewa', 'pengin lihat ikan bagus',
@@ -158,7 +162,7 @@ function baseOrders(room: string, day: number): BaseOrder[] {
     npcId: npc0.id, npcName: npc0.name,
     speciesId: fish.id, count: 1,
     coins: Math.round(fish.value * 1.6) + 12,
-    request: `${npc0.name} butuh 1 ${fish.label} buat ${pick(FISH_REASONS, `${seed}:fr`)}.`,
+    request: `Butuh 1 ${fish.label} buat ${pick(FISH_REASONS, `${seed}:fr`)}.`,
     subject: fish.label,
   });
 
@@ -172,7 +176,7 @@ function baseOrders(room: string, day: number): BaseOrder[] {
     npcId: npc1.id, npcName: npc1.name,
     cropId: crop, count,
     coins: Math.round(info.sell * 1.5 * count) + 10,
-    request: `${npc1.name} minta ${count} ${info.label} segar buat ${pick(CROP_REASONS, `${seed}:cr`)}.`,
+    request: `Minta ${count} ${info.label} segar buat ${pick(CROP_REASONS, `${seed}:cr`)}.`,
     subject: info.label,
   });
 
@@ -187,7 +191,7 @@ function baseOrders(room: string, day: number): BaseOrder[] {
       npcId: npc2.id, npcName: npc2.name,
       minGrade: tier, gradeLabel: rare ? 'Langka' : 'Bagus', count: 1,
       coins: rare ? 320 : 160,
-      request: `${npc2.name} cari 1 ikan grade ${rare ? 'Langka' : 'Bagus'} ke atas buat ${pick(GRADE_REASONS, `${seed}:gr`)}.`,
+      request: `Cari 1 ikan ${rare ? 'Langka' : 'Bagus'} ke atas buat ${pick(GRADE_REASONS, `${seed}:gr`)}.`,
       subject: `ikan ${rare ? 'Langka' : 'Bagus'}`,
     });
   } else {
@@ -197,7 +201,7 @@ function baseOrders(room: string, day: number): BaseOrder[] {
       npcId: npc2.id, npcName: npc2.name,
       spotId: spot.id, spotLabel: spot.label, count: 1,
       coins: 140,
-      request: `${npc2.name} mau 1 ikan ${spot.label}, ${pick(PLACE_REASONS, `${seed}:pr`)}.`,
+      request: `Mau 1 ikan dari ${spot.label}, ${pick(PLACE_REASONS, `${seed}:pr`)}.`,
       subject: `ikan ${spot.label}`,
     });
   }
@@ -261,7 +265,7 @@ function whyNot(order: BaseOrder, farm: Farm): string {
     return `panen ${CROP_INFO[order.cropId ?? '']?.label ?? '?'} kurang (${have}/${order.count})`;
   }
   if (order.kind === 'grade') {
-    return `belum ada ikan grade ${order.gradeLabel}+ di keranjang`;
+    return `belum ada ikan ${order.gradeLabel} ke atas di keranjang`;
   }
   if (order.kind === 'place') {
     return `belum ada ikan dari ${order.spotLabel} di keranjang`;
@@ -345,7 +349,7 @@ export function submitOrder(
   return {
     ok: true,
     message: bonus
-      ? `pesanan ${base.npcName} selesai - +${base.coins} koin - bonus 3/3 +30 koin & 6 umpan cacing`
+      ? `pesanan ${base.npcName} selesai - +${base.coins} koin - bonus 3/3: +30 koin, +6 umpan cacing`
       : `pesanan ${base.npcName} selesai - +${base.coins} koin`,
     gift: { npcId: base.npcId, subject: base.subject },
     bonus,

@@ -362,6 +362,89 @@ export const LORE: LoreFragment[] = [
       '"Dan yang sekarang, belum menulis namanya."',
     ],
   },
+  // ------------------------------------------- Benang sistem 1.0
+  // Four notes that tie the older history to things the game now asks
+  // players to care about: the keep's moat and Koi Pusaka, the warm-water
+  // fish of the quay, the Naga Nila of the grove, and the first lantern
+  // night behind Malam Lampion. They keep the same rule as the rest:
+  // nobody writing here had the whole picture.
+  {
+    id: 'kunci-parit', region: 'benteng', form: 'plaque',
+    title: 'Pesan Penjaga Parit',
+    dx: -4, dy: -2,
+    body: [
+      'Di belakang papan jaga, tintanya sudah pudar:',
+      '',
+      '"Koi Pusaka tidak menjaga parit.',
+      'Parit yang menjaga Koi Pusaka.',
+      '',
+      'Kuncinya bukan di gerbang. Gerbang sudah',
+      'tak punya pintu. Kunci itu ada di air,',
+      'di tempat yang paling tak mau digali."',
+      '',
+      'Di bawahnya, tangan lain menambahkan:',
+      '"Sudah kucari. Airnya tidak mengaku."',
+    ],
+  },
+  {
+    id: 'stasiun-hangat', region: 'neon', form: 'terminal',
+    title: 'Log Stasiun Hangat',
+    dx: 8, dy: 9,
+    body: [
+      'STASIUN PANAS DERMAGA: CATATAN MALAM',
+      '',
+      '23:10 Air keluar 4 derajat lebih hangat.',
+      '23:12 Ikan yang tak ada di buku mendekat.',
+      '23:40 Petugas mencatat tiga nama baru:',
+      '  sirip panel, kabel, solder.',
+      '',
+      '01:00 Nama-nama itu terdengar seperti',
+      'nama benda, bukan nama ikan.',
+      '',
+      '01:05 "Mungkin mereka ikut belajar',
+      'dari kita."',
+    ],
+  },
+  {
+    id: 'batu-naga-nila', region: 'rimbun', form: 'runestone',
+    title: 'Batu Naga Nila',
+    dx: -8, dy: 5,
+    body: [
+      'Diukir dalam-dalam, seolah oleh orang yang',
+      'takut dilupakan:',
+      '',
+      '"Naga Nila tidak menjaga kolam.',
+      'Ia yang menggali kolam, supaya langit',
+      'punya tempat untuk bercermin.',
+      '',
+      'Setiap sisik yang tanggal menjadi ikan.',
+      'Yang paling muda masih berenang di sini."',
+      '',
+      'Tidak ada yang tahu ke mana naganya pergi.',
+      'Tapi kolam ini belum pernah kering.',
+    ],
+  },
+  {
+    id: 'malam-pertama', region: 'kolam', form: 'signpost',
+    title: 'Catatan Malam Pertama',
+    dx: -6, dy: 4,
+    body: [
+      'Ditulis di papan desa, tangannya masih rapi:',
+      '',
+      '"Malam pertama lampion dinyalakan, tak ada',
+      'yang menyuruh. Tiap rumah cuma menaruh satu',
+      'di jendela. Kata orang, Ikan Lentera naik',
+      'kalau melihat cahaya."',
+      '',
+      'Di baris bawahnya, dengan spidol lain:',
+      '"Yang datang malam itu bukan cuma ikan.',
+      'Ada yang pulang, ada yang cuma mampir, lalu',
+      'pergi sebelum pagi."',
+      '',
+      '"Kalau begitu, kita nyalakan lagi tiap',
+      'hari ketujuh. Biar tak ada yang lupa pulang."',
+    ],
+  },
 ];
 
 export function fragmentsFor(region: LoreRegion): LoreFragment[] {

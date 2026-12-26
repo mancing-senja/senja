@@ -18,6 +18,7 @@
  *  like a log file. */
 
 import { Rng } from '../art/canvas';
+import { castFor } from './cast';
 import { REGISTERS, fill, type Register } from './registers';
 
 export interface Personality {
@@ -229,7 +230,12 @@ export function speak(mind: Mind, ctx: TalkCtx): string {
 function firstMeeting(mind: Mind, ctx: TalkCtx, rng: Rng): string {
   remember(mind, { kind: 'meet', day: ctx.day, weight: 5, subject: ctx.playerName });
   const R = REGISTERS[mind.register];
-  const line = pick(mind, `${mind.register}-meet`, R.meet, rng);
+  // A villager with a cast card introduces themself in their own words;
+  // generic or modded NPCs still fall back to the district's meet pool.
+  const own = castFor(mind.id)?.own.meet;
+  const line = own?.length
+    ? fill(pick(mind, `${mind.register}-own-meet`, own, rng), ctx.playerName, '')
+    : pick(mind, `${mind.register}-meet`, R.meet, rng);
   // The name is appended rather than baked into the pool, so a line reads
   // naturally whether or not this particular person offers their name.
   const gives = mind.personality.warmth > 0.5 || mind.register === 'cozy';
@@ -248,6 +254,7 @@ function topicLine(mind: Mind, ctx: TalkCtx, rng: Rng): string {
     ['place', ctx.place ? 1.8 : 0],
     ['money', p.greed * 2],
     ['story', p.superstition * 2.4],
+    ['order', 0.8 + p.greed * 0.6],
     ['joke', p.humor * 1.8],
     ['people', p.warmth * 1.4 + (ctx.others > 0 ? 1.2 : 0)],
     ['self', p.talkative * 1.3],
@@ -285,8 +292,19 @@ function topicLine(mind: Mind, ctx: TalkCtx, rng: Rng): string {
     case 'money':
       return say('money', R.money);
 
-    case 'story':
-      return say('story', R.story);
+    case 'story': {
+      // A named villager tells their own rumours first; the district pool
+      // remains for cast-less NPCs and as the shared fallback.
+      const own = castFor(mind.id)?.own.story;
+      return own?.length
+        ? fill(pick(mind, `${mind.register}-own-story`, own, rng), ctx.playerName, fish)
+        : say('story', R.story);
+    }
+
+    case 'order': {
+      const own = castFor(mind.id)?.own.order ?? [];
+      return say('order', [...own, ...R.order]);
+    }
 
     case 'joke':
       return say('joke', R.joke);
@@ -294,8 +312,12 @@ function topicLine(mind: Mind, ctx: TalkCtx, rng: Rng): string {
     case 'people':
       return ctx.others > 0 ? say('ppl-many', R.peopleMany) : say('ppl-few', R.peopleFew);
 
-    default:
-      return say('self', R.self);
+    default: {
+      const own = castFor(mind.id)?.own.self;
+      return own?.length
+        ? fill(pick(mind, `${mind.register}-own-self`, own, rng), ctx.playerName, fish)
+        : say('self', R.self);
+    }
   }
 }
 
@@ -357,6 +379,18 @@ function memoryLine(mind: Mind, ctx: TalkCtx, rng: Rng): string | null {
     for (const l of R.memRare) {
       candidates.push(fill(l, ctx.playerName, '', rare.subject ?? '', rare.value ?? ''));
     }
+  }
+
+  // Order hand-ins leave a 'gift' memory on the villager who received it.
+  // Bring up the newest one, in their own words plus the district's thanks.
+  let gift: Memory | undefined;
+  for (let i = mind.memories.length - 1; i >= 0; i--) {
+    if (mind.memories[i].kind === 'gift') { gift = mind.memories[i]; break; }
+  }
+  if (gift && gift.subject) {
+    const own = castFor(mind.id)?.own.gift ?? [];
+    for (const l of own) candidates.push(fill(l, ctx.playerName, '', gift.subject));
+    for (const l of R.memGift) candidates.push(fill(l, ctx.playerName, '', gift.subject));
   }
 
   const prom = recall(mind, 'promise');

@@ -76,6 +76,15 @@ Kalimatnya dirakit saat ngomong dari watak + mood + ingatan + keadaan dunia.
 kantong acak: satu kalimat ga keluar lagi sebelum semua kalimat di topik
 itu kepakai.
 
+`cast.ts` nentuin *siapa yang bicara*: 23 kartu warga berisi peran, bio,
+cara bicara, ikatan, dan hal yang mereka tahu. Kalimat pertama orang
+(`meet`), `self`, dan `story` memakai pool milik warga itu sendiri;
+`order` dan memori `gift` dari Pesanan Warga digabung dengan pool
+register. Kartu yang sama dikirim sebagai `persona` opsional ke
+`/api/npc-talk` dan `/api/npc-thought` supaya dialog AI tetap sesuai
+karakter. Kalau field `persona` tidak dikirim (klien lama), server tetap
+jalan seperti biasa. Kanon lengkap dan kit teks ada di `docs/CERITA.md`.
+
 ### Musik (`game/music.ts`)
 
 Band generatif: pad nahan akor, bass di root, melodi diundi ulang tiap bar
