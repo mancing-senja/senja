@@ -1,19 +1,19 @@
 /** Daily villager orders.
  *
- *  Senja has a lake full of fish and a garden full of crops, but until now
- *  nothing asked the player to go looking for a particular one. These three
- *  orders are the day's small, gentle direction: one fish, one harvest, and
- *  one excuse to visit a corner of the map.
+ *  Three small, deterministic requests per room and in-game day: one fish,
+ *  one harvest, and one excuse to visit a corner of the lake. Everyone in
+ *  the same room sees the same list without the server having to generate
+ *  it. Claims are stored locally for solo play and mirrored through the room
+ *  server while online so two anglers cannot hand in the same order twice.
  *
- *  The list is deterministic per room code and in-game day, so everyone in
- *  the same room sees the same three requests without the server having to
- *  send anything. Completion is stored locally per room/day for now; the
- *  reward is paid by the client, which matches how coins, the basket and the
- *  farm already work. No AI is involved and the game stays playable offline. */
+ *  Rewards follow paket desain v2: coins and Poin Lembah, plus one bonus for
+ *  a clean 3/3 sweep. During Malam Lampion the coins are multiplied by 1.5
+ *  (rounded down to the nearest 5) and the points gain +5. */
 
 import { CROP_INFO, type Farm } from './farm';
 import { SPECIES, type Catch } from './fishing';
 import { grantBaitCasts } from './shop';
+import { FISHERIES, lampionOrderCoins } from '../../shared/progression';
 
 export type OrderKind = 'fish' | 'crop' | 'grade' | 'place';
 
@@ -30,7 +30,10 @@ export interface DailyOrder {
   gradeLabel?: string;
   spotId?: string;
   spotLabel?: string;
+  /** Coins after the current Lampion multiplier, if any. */
   coins: number;
+  /** Poin Lembah after the current Lampion bonus, if any. */
+  points: number;
   /** One-line request shown in the panel. */
   request: string;
   /** What the villager remembers receiving. */
@@ -77,7 +80,7 @@ const VILLAGERS: readonly NpcRef[] = [
 
 const FISH_REASONS = [
   'hidangan malam', 'stok warung', 'oleh-oleh buat keluarganya',
-  'bahan sup', 'buat dibakar bareng', 'bekal besok pagi',
+  'bahan sup', 'dibakar bareng', 'bekal besok pagi',
 ];
 const CROP_REASONS = [
   'stok dapur', 'bahan rujak', 'bekal mancing', 'oleh-oleh tetangga',
@@ -88,6 +91,20 @@ const GRADE_REASONS = [
 const PLACE_REASONS = [
   'pengin tahu rasa airnya', 'buat cerita pos ronda', 'penasaran isinya',
 ];
+
+/** The 41 fish that paket desain v2 lists as fair daily requests: base value
+ *  <= 100 and a best-habitat chance of at least 3.5%. Keeping the list
+ *  explicit means a later data edit cannot quietly ask for a fish that only
+ *  appears once in a blue moon. */
+export const ORDERABLE_FISH_IDS: ReadonlySet<string> = new Set([
+  'bader', 'nilem', 'sepatsiam', 'sepat', 'beunteur', 'waderpari', 'paray',
+  'wader', 'seluang', 'kelabau', 'gurame', 'jelawat', 'sunfish', 'tawes',
+  'nila', 'koibenteng', 'hampalaraja', 'duskeel', 'jambal', 'emberkoi',
+  'hampala', 'lais', 'ikankabel', 'ikanstatik', 'ikanakar', 'toman',
+  'belutparit', 'lelemenara', 'sisikembun', 'kromsirip', 'sidatmuda', 'sili',
+  'lelemail', 'betikapi', 'lelebulan', 'ikankaca', 'baung', 'moonperch',
+  'udanggalah', 'gabus', 'lele',
+]);
 
 /** FNV-1a. Small, fast and identical on every client; the same string always
  *  gives the same order list, which is what makes reloads feel fair. */
@@ -108,24 +125,14 @@ function roomKey(room: string): string {
   return (room || 'solo').trim().toLowerCase() || 'solo';
 }
 
-/** Fish that can reasonably be asked for: not junk, not treasure, and not
- *  the handful of trophy species whose base value puts them out of reach of
- *  a casual afternoon. */
 function orderableFish(): typeof SPECIES {
-  return SPECIES.filter((s) => s.value >= 8 && s.value <= 90);
+  return SPECIES.filter((s) => ORDERABLE_FISH_IDS.has(s.id));
 }
 
-const SPOTS: readonly { id: string; label: string }[] = [
-  { id: 'dermaga', label: 'Dermaga Tua' },
-  { id: 'teluk', label: 'Teluk Eceng' },
-  { id: 'tanjung', label: 'Tanjung Batu' },
-  { id: 'muara', label: 'Muara Sungai' },
-  { id: 'sungai', label: 'Sungai Bening' },
-  { id: 'rawa', label: 'Rawa Teduh' },
-  { id: 'lubuk', label: 'Lubuk Dalam' },
-];
-
-interface BaseOrder extends Omit<DailyOrder, 'done' | 'doneBy'> {}
+interface BaseOrder extends Omit<DailyOrder, 'done' | 'doneBy' | 'coins' | 'points'> {
+  baseCoins: number;
+  basePoints: number;
+}
 
 let cacheKey = '';
 let cacheBase: BaseOrder[] = [];
@@ -157,28 +164,31 @@ function baseOrders(room: string, day: number): BaseOrder[] {
     id: `${seed}:0`, slot: 0, kind: 'fish',
     npcId: npc0.id, npcName: npc0.name,
     speciesId: fish.id, count: 1,
-    coins: Math.round(fish.value * 1.6) + 12,
+    baseCoins: Math.round(fish.value * 1.6) + 12,
+    basePoints: 20,
     request: `${npc0.name} butuh 1 ${fish.label} buat ${pick(FISH_REASONS, `${seed}:fr`)}.`,
     subject: fish.label,
   });
 
   // Slot 1 — one harvest. Cheap crops ask for two, pricier ones for one.
+  // The threshold follows the rebalanced sell prices: >= 120 asks for one.
   const crops = Object.keys(CROP_INFO);
   const crop = pick(crops, `${seed}:crop`);
   const info = CROP_INFO[crop];
-  const count = info.sell >= 40 ? 1 : 2;
+  const count = info.sell >= 120 ? 1 : 2;
   out.push({
     id: `${seed}:1`, slot: 1, kind: 'crop',
     npcId: npc1.id, npcName: npc1.name,
     cropId: crop, count,
-    coins: Math.round(info.sell * 1.5 * count) + 10,
+    baseCoins: Math.round(info.sell * 1.5 * count) + 10,
+    basePoints: 20,
     request: `${npc1.name} minta ${count} ${info.label} segar buat ${pick(CROP_REASONS, `${seed}:cr`)}.`,
     subject: info.label,
   });
 
   // Slot 2 — alternates by day: a grade request on odd days, a place
-  // request on even days. Both are deliberately loose so any good session
-  // can satisfy them without a checklist.
+  // request on even days. Place orders cover all ten fisheries, including
+  // the three district pools.
   if (day % 2 === 1) {
     const rare = day % 3 === 0;
     const tier = rare ? 2 : 1;
@@ -186,18 +196,20 @@ function baseOrders(room: string, day: number): BaseOrder[] {
       id: `${seed}:2`, slot: 2, kind: 'grade',
       npcId: npc2.id, npcName: npc2.name,
       minGrade: tier, gradeLabel: rare ? 'Langka' : 'Bagus', count: 1,
-      coins: rare ? 320 : 160,
+      baseCoins: rare ? 320 : 160,
+      basePoints: rare ? 45 : 30,
       request: `${npc2.name} cari 1 ikan grade ${rare ? 'Langka' : 'Bagus'} ke atas buat ${pick(GRADE_REASONS, `${seed}:gr`)}.`,
       subject: `ikan ${rare ? 'Langka' : 'Bagus'}`,
     });
   } else {
-    const spot = pick(SPOTS, `${seed}:spot`);
+    const spot = pick(FISHERIES, `${seed}:spot`);
     out.push({
       id: `${seed}:2`, slot: 2, kind: 'place',
       npcId: npc2.id, npcName: npc2.name,
       spotId: spot.id, spotLabel: spot.label, count: 1,
-      coins: 140,
-      request: `${npc2.name} mau 1 ikan ${spot.label}, ${pick(PLACE_REASONS, `${seed}:pr`)}.`,
+      baseCoins: 140,
+      basePoints: 25,
+      request: `${npc2.name} mau 1 ikan dari ${spot.label}, ${pick(PLACE_REASONS, `${seed}:pr`)}.`,
       subject: `ikan ${spot.label}`,
     });
   }
@@ -208,6 +220,7 @@ function baseOrders(room: string, day: number): BaseOrder[] {
 }
 
 const STORE_KEY = 'senja.orders';
+const BONUS_POINTS = 25;
 
 interface OrderStore {
   claims: Record<string, string>;
@@ -242,8 +255,12 @@ function saveStore(store: OrderStore): void {
   } catch { /* storage is a convenience, never a hard requirement */ }
 }
 
+function dayId(room: string, day: number): string {
+  return `${roomKey(room)}:${day}`;
+}
+
 /** Which basket entry would satisfy this order, or -1. */
-function matchingCatch(order: BaseOrder, basket: Catch[]): number {
+function matchingCatch(order: Pick<BaseOrder, 'kind' | 'speciesId' | 'minGrade' | 'spotId'>, basket: Catch[]): number {
   for (let i = 0; i < basket.length; i++) {
     const c = basket[i];
     // Junk and treasure are never a successful villager errand.
@@ -277,15 +294,30 @@ function isReady(order: BaseOrder, farm: Farm): boolean {
   return matchingCatch(order, farm.basket) >= 0;
 }
 
+/** Applies the Lampion payout rules to one base order. */
+function resolvedReward(base: BaseOrder, lampion: boolean): { coins: number; points: number } {
+  return {
+    coins: lampion ? lampionOrderCoins(base.baseCoins) : base.baseCoins,
+    points: base.basePoints + (lampion ? 5 : 0),
+  };
+}
+
 /** Current orders with completion and readiness filled in for the HUD. */
-export function ordersFor(room: string, day: number, farm: Farm): OrderView[] {
+export function ordersFor(
+  room: string, day: number, farm: Farm, opts: { lampion?: boolean } = {},
+): OrderView[] {
   const store = loadStore();
+  const lampion = opts.lampion === true;
   return baseOrders(room, day).map((o) => {
     const doneBy = store.claims[o.id] ?? '';
     const done = doneBy.length > 0;
     const ready = !done && isReady(o, farm);
+    const reward = resolvedReward(o, lampion);
+    const { baseCoins: _bc, basePoints: _bp, ...rest } = o;
     return {
-      ...o,
+      ...rest,
+      coins: reward.coins,
+      points: reward.points,
       done, doneBy, ready,
       status: done
         ? `selesai - oleh ${doneBy}`
@@ -296,6 +328,55 @@ export function ordersFor(room: string, day: number, farm: Farm): OrderView[] {
   });
 }
 
+/** A quote is everything needed to request or settle one hand-in. It is
+ *  computed before the basket is touched so a rejected server claim never
+ *  consumes the player's fish. */
+export interface OrderQuote {
+  ok: boolean;
+  message: string;
+  room: string;
+  day: number;
+  slot: number;
+  coins: number;
+  /** Points including the 3/3 bonus, and the Lampion +5 when active. */
+  points: number;
+  bonus: boolean;
+  gift?: { npcId: string; subject: string };
+  npcName: string;
+}
+
+export function quoteOrder(
+  room: string, day: number, farm: Farm, slot: number,
+  opts: { lampion?: boolean } = {},
+): OrderQuote {
+  const base = baseOrders(room, day).find((o) => o.slot === slot);
+  if (!base) {
+    return { ok: false, message: 'pesanan tidak ada', room, day, slot, coins: 0, points: 0, bonus: false, npcName: '' };
+  }
+  const store = loadStore();
+  const empty = (message: string): OrderQuote => ({
+    ok: false, message, room, day, slot, coins: 0, points: 0, bonus: false, npcName: base.npcName,
+  });
+  if (store.claims[base.id]) return empty(`sudah disetor ${store.claims[base.id]}`);
+  if (!isReady(base, farm)) return empty(whyNot(base, farm));
+
+  const reward = resolvedReward(base, opts.lampion === true);
+  const allOthersDone = baseOrders(room, day)
+    .filter((o) => o.slot !== slot)
+    .every((o) => Boolean(store.claims[o.id]));
+  const bonus = allOthersDone && !store.bonuses.includes(dayId(room, day));
+  return {
+    ok: true,
+    message: 'siap',
+    room, day, slot,
+    coins: reward.coins,
+    points: reward.points + (bonus ? BONUS_POINTS : 0),
+    bonus,
+    gift: { npcId: base.npcId, subject: base.subject },
+    npcName: base.npcName,
+  };
+}
+
 export interface SubmitResult {
   ok: boolean;
   message: string;
@@ -303,41 +384,82 @@ export interface SubmitResult {
   gift?: { npcId: string; subject: string };
   /** True when this hand-in also completed all three orders for the day. */
   bonus?: boolean;
+  /** Poin Lembah from this order, including bonus and Lampion. */
+  points: number;
+  /** Coins paid for this order. */
+  coins: number;
 }
 
-/** Hands in one order. Consumes exactly one matching basket entry or the
- *  requested harvest count, pays the reward, and marks the day complete. */
-export function submitOrder(
-  room: string, day: number, farm: Farm, slot: number, playerName: string,
-): SubmitResult {
-  const store = loadStore();
+/** Records a claim in the local mirror. Online, this is called when the room
+ *  server broadcasts the accepted claim (or the join snapshot); offline it is
+ *  called just before settling a local hand-in. */
+export function recordOrderClaim(room: string, day: number, slot: number, who: string): boolean {
   const base = baseOrders(room, day).find((o) => o.slot === slot);
-  if (!base) return { ok: false, message: 'pesanan tidak ada' };
-  if (store.claims[base.id]) {
-    return { ok: false, message: `sudah disetor ${store.claims[base.id]}` };
+  if (!base) return false;
+  const store = loadStore();
+  if (store.claims[base.id]) return false;
+  const cleanWho = (who || 'pemancing').slice(0, 24);
+  store.claims[base.id] = cleanWho;
+  saveStore(store);
+  return true;
+}
+
+export interface SharedClaim {
+  day: number;
+  slot: number;
+  who: string;
+}
+
+/** Replaces the local claim mirror for one room/day with the server's list.
+ *  Called on join so a browser that still remembers a previous server run
+ *  does not keep stale done marks. */
+export function syncOrderClaims(room: string, day: number, claims: SharedClaim[]): void {
+  const store = loadStore();
+  const prefix = `${dayId(room, day)}:`;
+  for (const key of Object.keys(store.claims)) {
+    if (key.startsWith(prefix)) delete store.claims[key];
   }
+  for (const claim of claims) {
+    if (claim.day !== day) continue;
+    const base = baseOrders(room, day).find((o) => o.slot === claim.slot);
+    if (!base) continue;
+    store.claims[base.id] = String(claim.who || 'pemancing').slice(0, 24);
+  }
+  saveStore(store);
+}
+
+/** Consumes the basket item or harvest for a quoted order and pays its coins.
+ *  Points are paid by the caller (solo) or by the room server (online), so
+ *  this function deliberately never touches the valley. */
+export function settleOrder(
+  room: string, day: number, farm: Farm, slot: number,
+  _playerName: string, quote: OrderQuote,
+): SubmitResult {
+  const base = baseOrders(room, day).find((o) => o.slot === slot);
+  if (!base || !quote.ok) return { ok: false, message: quote.message || 'pesanan tidak ada', points: 0, coins: 0 };
   if (base.kind === 'crop') {
     const have = farm.harvested[base.cropId ?? ''] ?? 0;
-    if (have < base.count) return { ok: false, message: whyNot(base, farm) };
+    if (have < base.count) {
+      return { ok: false, message: whyNot(base, farm), points: 0, coins: 0 };
+    }
     farm.harvested[base.cropId!] = have - base.count;
     if (farm.harvested[base.cropId!] <= 0) delete farm.harvested[base.cropId!];
   } else {
     const index = matchingCatch(base, farm.basket);
-    if (index < 0) return { ok: false, message: whyNot(base, farm) };
+    if (index < 0) return { ok: false, message: whyNot(base, farm), points: 0, coins: 0 };
     farm.basket.splice(index, 1);
   }
 
-  const who = (playerName || 'pemancing').slice(0, 24);
-  store.claims[base.id] = who;
-  farm.coins += base.coins;
+  farm.coins += quote.coins;
 
-  const allDone = baseOrders(room, day).every((o) => Boolean(store.claims[o.id]));
+  const store = loadStore();
   let bonus = false;
-  if (allDone && !store.bonuses.includes(base.id.split(':').slice(0, -1).join(':'))) {
-    const dayId = base.id.split(':').slice(0, -1).join(':');
-    store.bonuses.push(dayId);
-    farm.coins += 30;
-    grantBaitCasts('cacing', 6);
+  const bid = dayId(room, day);
+  if (quote.bonus && !store.bonuses.includes(bid)) {
+    store.bonuses.push(bid);
+    // Design v2: a 3/3 sweep gives +25 Poin Lembah and one pack of Udang
+    // Sungai (5 casts), instead of the old 30 coins and cacing.
+    grantBaitCasts('udang', 5);
     bonus = true;
   }
   saveStore(store);
@@ -345,9 +467,24 @@ export function submitOrder(
   return {
     ok: true,
     message: bonus
-      ? `pesanan ${base.npcName} selesai - +${base.coins} koin - bonus 3/3 +30 koin & 6 umpan cacing`
-      : `pesanan ${base.npcName} selesai - +${base.coins} koin`,
+      ? `pesanan ${base.npcName} selesai - +${quote.coins} koin, +${quote.points} poin - bonus 3/3: +25 poin & 5 umpan udang`
+      : `pesanan ${base.npcName} selesai - +${quote.coins} koin, +${quote.points} poin`,
     gift: { npcId: base.npcId, subject: base.subject },
     bonus,
+    points: quote.points,
+    coins: quote.coins,
   };
+}
+
+/** Solo/offline hand-in: quote, claim locally, consume, pay. Online play uses
+ *  quoteOrder + a server claim + settleOrder so a duplicate claim never eats
+ *  a player's fish. */
+export function submitOrder(
+  room: string, day: number, farm: Farm, slot: number, playerName: string,
+  opts: { lampion?: boolean } = {},
+): SubmitResult {
+  const quote = quoteOrder(room, day, farm, slot, opts);
+  if (!quote.ok) return { ok: false, message: quote.message, points: 0, coins: 0 };
+  recordOrderClaim(room, day, slot, playerName);
+  return settleOrder(room, day, farm, slot, playerName, quote);
 }

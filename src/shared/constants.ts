@@ -50,7 +50,10 @@ export const MAX_PLAYERS_PER_ROOM = 8;
 export const MAX_CHAT_LEN = 120;
 export const MAX_NAME_LEN = 14;
 
+/** Base community beds always available. Four more open at Pemulihan Lembah
+ *  tier 3; the room always carries all sixteen plot records. */
 export const FARM_PLOT_COUNT = 12;
+export const FARM_TOTAL_PLOT_COUNT = 16;
 
 /** Growth time per crop stage, in in-game day fractions. */
 export const CROP_STAGES = 4;

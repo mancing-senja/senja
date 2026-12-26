@@ -11,11 +11,13 @@ import {
   type BoardEntry,
   type ClientMsg,
   type FeedItem,
+  type OrderClaimData,
   type PlayerState,
   type PlotState,
   type ProfileData,
   type ServerMsg,
 } from '../../shared/protocol';
+import type { ValleyView } from '../../shared/progression';
 import { RemotePlayer } from './player';
 import { exportProfileMinds, mergeProfileMinds } from './mind-sync';
 
@@ -83,11 +85,22 @@ export class Net {
   /** Server clock. The client eases toward it rather than snapping. */
   serverTime = -1;
   serverRain = 0;
+  /** Pemulihan Lembah for this room, as last sent by the server. */
+  valley: ValleyView = { points: 0, contributors: [] };
+  /** Villager orders already reserved in this room during this server run. */
+  orderClaims: OrderClaimData[] = [];
 
   onFeed: ((item: FeedItem) => void) | null = null;
   /** Fired once on connect when the server recognises this player. */
   onProfile: ((p: ProfileData) => void) | null = null;
   onPlots: ((plots: PlotState[]) => void) | null = null;
+  onValley: ((valley: ValleyView) => void) | null = null;
+  onOrderSnapshot: ((claims: OrderClaimData[]) => void) | null = null;
+  onOrderClaimed: ((claim: OrderClaimData) => void) | null = null;
+  onOrderAccept: ((msg: { day: number; slot: number; ok: boolean; reason?: string }) => void) | null = null;
+  onValleyAccepted: ((msg: {
+    accepted: number; pointsAdded: number; unlocked: string | null; reason?: string;
+  }) => void) | null = null;
 
   constructor(private name: string, private hue: number) {
     this.room = readRoomFromUrl();
@@ -215,6 +228,33 @@ export class Net {
 
       case 'board':
         this.board = msg.entries;
+        break;
+
+      case 'valley':
+        this.valley = msg.valley;
+        this.onValley?.(msg.valley);
+        break;
+
+      case 'valley:accepted':
+        this.onValleyAccepted?.(msg);
+        break;
+
+      case 'order:snapshot':
+        this.orderClaims = msg.claims;
+        this.onOrderSnapshot?.(msg.claims);
+        break;
+
+      case 'order:claimed': {
+        const claim: OrderClaimData = { day: msg.day, slot: msg.slot, who: msg.who };
+        if (!this.orderClaims.some((c) => c.day === claim.day && c.slot === claim.slot)) {
+          this.orderClaims.push(claim);
+        }
+        this.onOrderClaimed?.(claim);
+        break;
+      }
+
+      case 'order:accept':
+        this.onOrderAccept?.(msg);
         break;
 
       case 'feed':

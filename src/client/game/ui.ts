@@ -24,6 +24,10 @@ import type { Farm } from './farm';
 import type { NetStatus, RoomPlayerSummary } from './net';
 import { drawWorldMapPanel } from './world-map-panel';
 import type { OrderView } from './orders';
+import {
+  VALLEY_MAX_POINTS, VALLEY_TIERS, acceptedDonation, nextValleyTier,
+  valleyTier, type ValleyView,
+} from '../../shared/progression';
 
 interface FeedLine {
   item: FeedItem;
@@ -76,6 +80,10 @@ export interface HudCtx {
   guide?: { index: number; total: number; text: string };
   /** Latest collection title earned, shown in the orders panel. */
   title?: string | null;
+  /** Pemulihan Lembah state for the current room. */
+  valley: ValleyView;
+  /** True during dusk on day 7 of a season. */
+  lampion?: boolean;
 }
 
 // Board swatches come straight from the character looks, so a row is
@@ -108,6 +116,7 @@ export class Ui {
   showPlayers = false;
   showMap = false;
   showOrders = false;
+  showValley = false;
 
   constructor(private input: Input, private onSend: (text: string) => void) {
     window.addEventListener('keydown', (e) => this.onKey(e));
@@ -131,6 +140,7 @@ export class Ui {
           this.inspecting = false;
           this.showBoard = false;
           this.showOrders = false;
+          this.showValley = false;
           this.reading = null;
         }
         return;
@@ -273,11 +283,16 @@ export class Ui {
     if (this.showLog && this.inspecting) this.drawInspect(d, ctx);
     if (this.showBoard) this.drawBoardPanel(d, ctx);
     if (this.showOrders) this.drawOrdersPanel(d, ctx);
+    if (this.showValley) this.drawValleyPanel(d, ctx);
     if (this.reading) this.drawLorePanel(d);
     if (this.showMap) drawWorldMapPanel(d);
-    if (ctx.guide && !this.showHelp && !this.showLog && !this.showBoard
-      && !this.showOrders && !this.showMap && !this.chatOpen && !this.reading) {
+    const quiet = !this.showHelp && !this.showLog && !this.showBoard
+      && !this.showOrders && !this.showValley && !this.showMap
+      && !this.chatOpen && !this.reading;
+    if (ctx.guide && quiet) {
       this.drawGuide(d, ctx.guide);
+    } else if (ctx.lampion && quiet) {
+      this.drawLampionBanner(d);
     }
   }
 
@@ -399,7 +414,8 @@ export class Ui {
       if (e.online) d.rect(x + w - 12, ry + 2, 3, 3, C.Grass);
     }
 
-    d.textCentered('b tutup', view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);
+    const footer = `lembah ${ctx.valley.points}/${VALLEY_MAX_POINTS} poin · l buka · b tutup`;
+    d.textCentered(footer, view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.72);
   }
 
   /** The catch log: every species, greyed out until you have landed one.
@@ -604,8 +620,13 @@ export class Ui {
     d.panel(x, y, w, h, 1, C.Amber);
     d.text('CATATAN TANGKAPAN', x + 8, y + 6, C.Lantern);
 
-    const known = Object.keys(ctx.farm.log).length;
-    const label = `${known}/${SPECIES.length}`;
+    // 80 fish + 6 treasures are tracked separately: a rusty can is a find,
+    // not one of the eighty fish in the collection.
+    const fishKnown = SPECIES.filter((s) => s.value >= 7 && (ctx.farm.log[s.id]?.count ?? 0) > 0).length;
+    const fishTotal = SPECIES.filter((s) => s.value >= 7).length;
+    const found = SPECIES.filter((s) => s.value < 7 && (ctx.farm.log[s.id]?.count ?? 0) > 0).length;
+    const treasures = SPECIES.length - fishTotal;
+    const label = `${fishKnown}/${fishTotal} ikan · ${found}/${treasures} temuan`;
     d.text(label, x + w - textWidth(label) - 8, y + 6, C.Pale, 0.85);
 
     const from = page * perPage;
@@ -715,8 +736,11 @@ export class Ui {
     d.text('PESANAN WARGA', x + 8, y + 6, C.Lantern);
     const count = `${ctx.ordersDone}/${ctx.ordersTotal}`;
     d.text(count, x + w - textWidth(count) - 8, y + 6, C.Pale, 0.85);
-    if (ctx.title) {
-      const t = clipTo(ctx.title, 90);
+    if (ctx.lampion) {
+      const tag = 'MALAM LAMPION';
+      d.text(tag, x + w - textWidth(count) - textWidth(tag) - 16, y + 6, C.Amber, 0.85);
+    } else if (ctx.title) {
+      const t = clipTo(ctx.title, 96);
       d.text(t, x + 112, y + 6, C.Gold, 0.8);
     }
     d.rect(x + 6, y + 16, w - 12, 1, C.Slate, 0.6);
@@ -728,17 +752,107 @@ export class Ui {
       d.rect(x + 5, ry - 2, w - 10, 27, o.ready ? C.Amber : C.InkDeep, o.ready ? 0.16 : 0.34);
       const key = `[${i + 1}]`;
       d.text(key, x + 9, ry, o.done ? C.Slate : o.ready ? C.Lantern : C.Amber);
-      const name = clipTo(o.npcName, 74);
-      d.text(name, x + 28, ry, o.done ? C.Mist : C.White, 0.95);
-      const reward = `+${o.coins} koin`;
+      const reward = `+${o.coins} koin · +${o.points} poin`;
       d.text(reward, x + w - textWidth(reward) - 9, ry, o.done ? C.Slate : C.Gold, 0.9);
+      const nameWidth = Math.max(36, x + w - textWidth(reward) - 9 - (x + 28) - 6);
+      const name = clipTo(o.npcName, nameWidth);
+      d.text(name, x + 28, ry, o.done ? C.Mist : C.White, 0.95);
       const req = clipTo(o.request, w - 24);
       d.text(req, x + 12, ry + 10, o.done ? C.Slate : C.Pale, o.done ? 0.78 : 0.95);
       d.text(clipTo(o.status, w - 24), x + 12, ry + 19,
         o.done ? C.GrassLt : o.ready ? C.GrassLt : C.Mist, 0.88);
     }
 
-    d.textCentered('tekan 1 / 2 / 3 buat setor - o tutup', view.w / 2, y + h - 11, C.Mist, C.InkDeep, 0.72);
+    const footer = ctx.lampion
+      ? 'Lampion: koin x1,5, poin +5 · 1/2/3 setor · o tutup'
+      : 'tekan 1 / 2 / 3 buat setor · poin masuk ke Lembah · o tutup';
+    d.textCentered(footer, view.w / 2, y + h - 11, C.Mist, C.InkDeep, 0.72);
+  }
+
+  /** A small top-centre ribbon during Malam Lampion, in the same slot as the
+   *  first-day guide once that has been dismissed. */
+  private drawLampionBanner(d: Draw): void {
+    const line = 'MALAM LAMPION · Ikan Lentera x3';
+    const w = Math.min(view.w - 8, textWidth(line) + 14);
+    const x = Math.round(view.w / 2 - w / 2);
+    d.panel(x, 4, w, 13, 0.86, C.Amber);
+    d.textCentered(line, view.w / 2, 7, C.Lantern, C.InkDeep, 0.95);
+  }
+
+  /** Pemulihan Lembah: four shared stages, the next reward, top contributors
+   *  and the three donation buttons. Keys 1..3 are handled in main.ts. */
+  private drawValleyPanel(d: Draw, ctx: HudCtx): void {
+    const w = 300;
+    const h = 164;
+    const x = Math.round(view.w / 2 - w / 2);
+    const y = 8;
+    const points = ctx.valley.points;
+    const tier = valleyTier(points);
+    const next = nextValleyTier(points);
+    const textX = x + 8;
+
+    d.panel(x, y, w, h, 1, C.Amber);
+    d.text('LEMBAH SENJA', textX, y + 6, C.Lantern);
+    if (ctx.lampion) {
+      d.textCentered('Malam Lampion', view.w / 2, y + 6, C.Amber, C.InkDeep, 0.95);
+    }
+    const score = `${points}/${VALLEY_MAX_POINTS} poin`;
+    d.text(score, x + w - textWidth(score) - 8, y + 6, C.Pale, 0.9);
+    d.rect(x + 6, y + 17, w - 12, 1, C.Slate, 0.6);
+
+    for (const def of VALLEY_TIERS) {
+      const reached = tier >= def.tier;
+      const rowY = y + 21 + (def.tier - 1) * 17;
+      const mark = reached ? 'OK' : '  ';
+      d.rect(x + 7, rowY + 1, 12, 8, reached ? C.GrassDk : C.InkDeep, 0.85);
+      d.textCentered(mark, x + 13, rowY + 2, reached ? C.White : C.Slate, C.InkDeep, 0.9);
+      d.text(`${def.tier}. ${def.label}`, x + 23, rowY, reached ? C.GrassLt : C.White, 0.95);
+      const need = reached ? 'tercapai' : `${def.points} poin`;
+      d.text(need, x + w - textWidth(need) - 8, rowY, reached ? C.GrassLt : C.Amber, 0.85);
+      d.text(clipTo(def.blurb, w - 36), x + 23, rowY + 8, reached ? C.Pale : C.Mist, 0.82);
+    }
+    d.rect(x + 6, y + 90, w - 12, 1, C.Slate, 0.6);
+
+    const nextLine = next
+      ? `Berikutnya: ${next.label} (${next.points} poin)`
+      : 'Lembah Pulih - desa sudah kembali hidup.';
+    d.text(nextLine, textX, y + 94, next ? C.Amber : C.GrassLt, 0.92);
+    if (next) {
+      const gap = next.points - points;
+      const gapText = `${gap} poin lagi`;
+      d.text(gapText, x + w - textWidth(gapText) - 8, y + 94, C.Pale, 0.85);
+    }
+
+    d.text('Penyumbang teratas', textX, y + 104, C.Mist, 0.8);
+    const top = ctx.valley.contributors.slice(0, 3);
+    if (top.length === 0) {
+      d.text('belum ada - tekan 1 buat mulai merawat desa', textX, y + 113, C.Pale, 0.85);
+    } else {
+      for (let i = 0; i < top.length; i++) {
+        const c = top[i];
+        const cy = y + 113 + i * 9;
+        const line = `${i + 1}. ${clipTo(c.name, 120)}  ${c.coins} koin  (+${c.points} poin)`;
+        d.text(line, textX, cy, i === 0 ? C.White : C.Pale, 0.88);
+      }
+    }
+
+    // Three quick donations. Disabled when the purse is short or the gift
+    // would exceed the remaining points.
+    const buttons: Array<[string, number]> = [['1', 100], ['2', 500], ['3', 2000]];
+    let bx = textX;
+    const by = y + 140;
+    for (const [key, amount] of buttons) {
+      const accepted = acceptedDonation(points, amount);
+      const enabled = accepted > 0 && ctx.coins >= accepted;
+      const label = amount >= 1000 ? `2.000` : `${amount}`;
+      const txt = `[${key}] ${label} koin`;
+      d.text(txt, bx, by, enabled ? C.Lantern : C.Slate, enabled ? 0.96 : 0.65);
+      bx += textWidth(txt) + 8;
+    }
+    const footer = ctx.lampion
+      ? 'Malam Lampion aktif! 500+ minta konfirmasi · l tutup'
+      : '500+ minta konfirmasi · l tutup';
+    d.textCentered(footer, view.w / 2, y + h - 12, C.Mist, C.InkDeep, 0.7);
   }
 
   private drawRoom(d: Draw, ctx: HudCtx): void {
@@ -806,9 +920,9 @@ export class Ui {
       ['r / t / y', 'umpan / rod action / ukuran kail'],
       ['f', 'atur drag · bisa saat fight'],
       ['v', 'naik / turun perahu'],
-      ['j', 'catatan tangkapan'],
-      ['o', 'pesanan warga harian'],
-      ['b', 'papan komunitas'],
+      ['j / o', 'jurnal / pesanan warga'],
+      ['l / b', 'lembah / papan komunitas'],
+      ['1 / 2 / 3', 'setor pesanan / sumbang'],
       ['k / p', 'peta dunia / pemain online'],
       ['enter / c', 'chat / salin link room'],
       ['g / m', 'ganti karakter / suara on-off'],

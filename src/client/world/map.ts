@@ -6,7 +6,7 @@
  *  identically on every client — so the server never has to send terrain,
  *  only the things that change (players, crops, weather). */
 
-import { MAP_H, MAP_W, TILE, FARM_PLOT_COUNT } from '../../shared/constants';
+import { MAP_H, MAP_W, TILE, FARM_PLOT_COUNT, FARM_TOTAL_PLOT_COUNT } from '../../shared/constants';
 import { Rng, valueNoise } from '../art/canvas';
 import { VARIANTS } from '../art/atlas';
 import { buildSpots, type Spot } from './spots';
@@ -301,9 +301,14 @@ export function buildMap(): WorldMap {
   carvePath(set, get, PLOT_TX * TILE + 60, (PLOT_TY + 6) * TILE, riverPath.bridgeX * TILE, riverPath.bridgeY * TILE);
 
   // --- farm plots
-  for (let i = 0; i < FARM_PLOT_COUNT; i++) {
-    const tx = PLOT_TX + (i % 6) * 2;
-    const ty = PLOT_TY + Math.floor(i / 6) * 3;
+  // The first twelve beds keep their original places. Four more sit in a
+  // third row, offset past the footpath, and open at Lembah tier 3.
+  for (let i = 0; i < FARM_TOTAL_PLOT_COUNT; i++) {
+    const extra = i >= FARM_PLOT_COUNT;
+    const tx = extra
+      ? PLOT_TX + 4 + (i - FARM_PLOT_COUNT) * 2
+      : PLOT_TX + (i % 6) * 2;
+    const ty = extra ? PLOT_TY + 6 : PLOT_TY + Math.floor(i / 6) * 3;
     plots.push({ i, tx, ty });
     set(tx, ty, Tile.Plot);
     set(tx + 1, ty, Tile.Plot);

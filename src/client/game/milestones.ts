@@ -16,7 +16,7 @@ import type { LogEntry } from './farm';
 
 export interface Milestone {
   id: string;
-  scope: 'species' | 'grade';
+  scope: 'species' | 'grade' | 'clean';
   /** Short line for the toast, e.g. "5 spesies" or "3 ikan Epik+". */
   label: string;
   threshold: number;
@@ -29,12 +29,12 @@ export interface Milestone {
 export const MILESTONES: readonly Milestone[] = [
   // Species ladder — the shape of the collection.
   { id: 'spesies:1', scope: 'species', label: 'spesies pertama', threshold: 1, coins: 50, title: 'Pemancing Baru' },
-  { id: 'spesies:5', scope: 'species', label: '5 spesies', threshold: 5, coins: 150, bait: { id: 'kilau', casts: 6 }, title: 'Pengenal Air' },
+  { id: 'spesies:5', scope: 'species', label: '5 spesies', threshold: 5, coins: 150, bait: { id: 'cacing', casts: 6 }, title: 'Pengenal Air' },
   { id: 'spesies:10', scope: 'species', label: '10 spesies', threshold: 10, coins: 350, title: 'Penjaga Dermaga' },
-  { id: 'spesies:20', scope: 'species', label: '20 spesies', threshold: 20, coins: 800, bait: { id: 'kilau', casts: 12 }, title: 'Pencari Arus' },
-  { id: 'spesies:35', scope: 'species', label: '35 spesies', threshold: 35, coins: 1500, title: 'Pembaca Danau' },
-  { id: 'spesies:50', scope: 'species', label: '50 spesies', threshold: 50, coins: 2500, bait: { id: 'kilau', casts: 18 }, title: 'Penjelajah Empat Rasa' },
-  { id: 'spesies:65', scope: 'species', label: '65 spesies', threshold: 65, coins: 4000, title: 'Pemburu Senja' },
+  { id: 'spesies:20', scope: 'species', label: '20 spesies', threshold: 20, coins: 800, bait: { id: 'serangga', casts: 6 }, title: 'Pencari Arus' },
+  { id: 'spesies:35', scope: 'species', label: '35 spesies', threshold: 35, coins: 1500, bait: { id: 'udang', casts: 5 }, title: 'Pembaca Danau' },
+  { id: 'spesies:50', scope: 'species', label: '50 spesies', threshold: 50, coins: 2500, bait: { id: 'kilau', casts: 4 }, title: 'Penjelajah Empat Rasa' },
+  { id: 'spesies:65', scope: 'species', label: '65 spesies', threshold: 65, coins: 4000, bait: { id: 'kilau', casts: 4 }, title: 'Pemburu Senja' },
   { id: 'spesies:80', scope: 'species', label: '80 spesies', threshold: 80, coins: 8000, title: 'Legenda Lembah' },
 
   // Grade ladder — bestGrade ever landed, counted per species.
@@ -53,6 +53,12 @@ export const MILESTONES: readonly Milestone[] = [
   { id: 'grade:5:1', scope: 'grade', label: 'ikan Mitos pertama', threshold: 1, gradeTier: 5, coins: 1500 },
   { id: 'grade:5:5', scope: 'grade', label: '5 ikan Mitos+', threshold: 5, gradeTier: 5, coins: 6000 },
   { id: 'grade:5:20', scope: 'grade', label: '20 ikan Mitos+', threshold: 20, gradeTier: 5, coins: 15000 },
+
+  // Landing mastery — distinct fish ever brought ashore with a "mulus"
+  // landing. Rapi landings do not count, so this rewards clean control.
+  { id: 'mulus:10', scope: 'clean', label: '10 ikan landing Mulus', threshold: 10, coins: 300 },
+  { id: 'mulus:40', scope: 'clean', label: '40 ikan landing Mulus', threshold: 40, coins: 1200 },
+  { id: 'mulus:80', scope: 'clean', label: '80 ikan landing Mulus', threshold: 80, coins: 3000 },
 ];
 
 /** Real fish only: the six oddities worth six coins or less are logged and
@@ -85,24 +91,29 @@ export interface MilestoneProgress {
   total: number;
   /** Animals with bestGrade >= tier, indexed by tier 1..5. */
   grades: number[];
+  /** Real fish landed at least once with a "mulus" landing. */
+  clean: number;
 }
 
 export function milestoneProgress(log: Record<string, LogEntry>): MilestoneProgress {
   let species = 0;
+  let clean = 0;
   const grades = [0, 0, 0, 0, 0, 0];
   for (const fish of REAL_FISH) {
     const entry = log[fish.id];
     if (!entry || entry.count <= 0) continue;
     species++;
+    if ((entry.cleanCount ?? 0) > 0) clean++;
     for (let t = 1; t <= 5; t++) {
       if ((entry.bestGrade ?? 0) >= t) grades[t]++;
     }
   }
-  return { species, total: REAL_FISH.length, grades };
+  return { species, total: REAL_FISH.length, grades, clean };
 }
 
 function reached(m: Milestone, p: MilestoneProgress): boolean {
   if (m.scope === 'species') return p.species >= m.threshold;
+  if (m.scope === 'clean') return p.clean >= m.threshold;
   return p.grades[m.gradeTier ?? 0] >= m.threshold;
 }
 
@@ -124,6 +135,16 @@ export function collectMilestones(
   }
   if (gained.length) saveMilestones([...claimed]);
   return gained;
+}
+
+/** Distinct real fish caught (treasures excluded). Used for the room board
+ *  and the journal header so "80 ikan" never counts a rusty can. */
+export function caughtFishSpecies(log: Record<string, LogEntry>): number {
+  let count = 0;
+  for (const fish of REAL_FISH) {
+    if ((log[fish.id]?.count ?? 0) > 0) count++;
+  }
+  return count;
 }
 
 /** Latest collection title earned, or null before the first milestone. */

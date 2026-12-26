@@ -116,10 +116,15 @@ export interface TackleState {
   baits: Record<BaitId, number>;
 }
 
+/** Five comfort tiers. Levels 0–2 keep V2's feel; Senja and Lembah continue
+ *  the same curve so the endgame is about shorter waits and calmer heavy
+ *  fish, never about unlocking species that were already catchable. */
 export const RODS: readonly RodStats[] = [
   { label: 'Joran Bambu', cost: 0, waitMul: 1, sizeBias: 0, strength: 1.10, shockAbsorb: 0.18 },
-  { label: 'Joran Serat', cost: 90, waitMul: 0.90, sizeBias: 0.04, strength: 1.62, shockAbsorb: 0.28 },
-  { label: 'Joran Danau', cost: 220, waitMul: 0.82, sizeBias: 0.08, strength: 2.30, shockAbsorb: 0.38 },
+  { label: 'Joran Serat', cost: 700, waitMul: 0.86, sizeBias: 0.05, strength: 1.62, shockAbsorb: 0.28 },
+  { label: 'Joran Danau', cost: 2800, waitMul: 0.74, sizeBias: 0.10, strength: 2.30, shockAbsorb: 0.38 },
+  { label: 'Joran Senja', cost: 8500, waitMul: 0.64, sizeBias: 0.16, strength: 2.95, shockAbsorb: 0.48 },
+  { label: 'Joran Lembah', cost: 19000, waitMul: 0.55, sizeBias: 0.22, strength: 3.60, shockAbsorb: 0.58 },
 ];
 
 export const LINES: readonly LineStats[] = [
@@ -128,19 +133,19 @@ export const LINES: readonly LineStats[] = [
     strength: 1.00, abrasionResist: 0.42, elasticity: 0.38, capacity: 1.00,
   },
   {
-    label: 'Senar Kepang', cost: 75, slackGrace: 0.45, failGrace: 0.04,
+    label: 'Senar Kepang', cost: 450, slackGrace: 0.45, failGrace: 0.04,
     strength: 1.52, abrasionResist: 0.72, elasticity: 0.08, capacity: 1.12,
   },
   {
-    label: 'Senar Danau', cost: 185, slackGrace: 0.90, failGrace: 0.08,
+    label: 'Senar Danau', cost: 1600, slackGrace: 0.90, failGrace: 0.08,
     strength: 2.18, abrasionResist: 0.90, elasticity: 0.22, capacity: 1.26,
   },
 ];
 
 export const HOOKS: readonly HookStats[] = [
   { label: 'Kail Biasa', cost: 0, cleanWindow: 0.65, biteWindow: 2.10, strength: 0.98 },
-  { label: 'Kail Tajam', cost: 65, cleanWindow: 0.78, biteWindow: 2.18, strength: 1.42 },
-  { label: 'Kail Lingkar', cost: 170, cleanWindow: 0.90, biteWindow: 2.28, strength: 2.02 },
+  { label: 'Kail Tajam', cost: 400, cleanWindow: 0.78, biteWindow: 2.18, strength: 1.42 },
+  { label: 'Kail Lingkar', cost: 1400, cleanWindow: 0.90, biteWindow: 2.28, strength: 2.02 },
 ];
 
 export const DRAGS: readonly DragStats[] = [
@@ -166,10 +171,10 @@ const ROD_ACTION_IDS = ROD_ACTIONS.map((a) => a.id) as RodActionId[];
 const HOOK_SIZE_IDS = HOOK_SIZES.map((h) => h.id) as HookSizeId[];
 
 export const BAITS: readonly BaitStats[] = [
-  { id: 'cacing', label: 'Cacing Tanah', cost: 12, casts: 6, hint: 'serbaguna · ikan tenang' },
+  { id: 'cacing', label: 'Cacing Tanah', cost: 24, casts: 6, hint: 'serbaguna · ikan tenang' },
   { id: 'serangga', label: 'Serangga Air', cost: 18, casts: 6, hint: 'ikan kecil · lincah' },
-  { id: 'udang', label: 'Udang Sungai', cost: 26, casts: 5, hint: 'predator · ikan berat' },
-  { id: 'kilau', label: 'Umpan Kilau', cost: 34, casts: 4, hint: 'langka · ikan aneh' },
+  { id: 'udang', label: 'Udang Sungai', cost: 70, casts: 5, hint: 'predator · ikan berat' },
+  { id: 'kilau', label: 'Umpan Kilau', cost: 96, casts: 4, hint: 'langka · ikan aneh' },
 ];
 
 const BAIT_IDS = BAITS.map((b) => b.id) as BaitId[];
@@ -274,11 +279,13 @@ export function repairCost(): number {
   const rodBase = Math.max(18, Math.round((rodStats().cost || 35) * 0.28));
   const lineBase = Math.max(12, Math.round((lineStats().cost || 24) * 0.25));
   const hookBase = Math.max(8, Math.round((hookStats().cost || 18) * 0.22));
-  return Math.ceil(
+  // Servicing the best set from zero stays meaningful without costing more
+  // than a mid-tier rod in one visit.
+  return Math.min(2000, Math.ceil(
     rodBase * missingRod / 100
     + lineBase * missingLine / 100
     + hookBase * missingHook / 100
-  );
+  ));
 }
 
 export function repairAll(): number {

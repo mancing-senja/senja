@@ -12,7 +12,10 @@ import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
-const PORT = 4173;
+// Defaults match CI, but both ports can be overridden so two teammates can
+// run the smoke test at the same time without stepping on each other.
+const PORT = Number(process.env.SMOKE_PORT ?? 4173);
+const ROOM_PORT = Number(process.env.SENJA_PORT ?? 8787);
 const URL = `http://localhost:${PORT}/`;
 
 // The room server has to be up too. Without it the client falls back to
@@ -27,14 +30,23 @@ const room = spawn(
     shell: process.platform === 'win32',
     // Exercise the full room protocol without creating anonymous CI rows in
     // the production Supabase project.
-    env: { ...process.env, SENJA_DISABLE_PERSISTENCE: '1' },
+    env: {
+      ...process.env,
+      SENJA_DISABLE_PERSISTENCE: '1',
+      SENJA_PORT: String(ROOM_PORT),
+    },
   },
 );
 
 const preview = spawn(
   'npx',
   ['vite', 'preview', '--port', String(PORT), '--strictPort'],
-  { stdio: 'inherit', shell: process.platform === 'win32' },
+  {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+    // Vite reads SENJA_PORT when it builds the /room proxy config.
+    env: { ...process.env, SENJA_PORT: String(ROOM_PORT) },
+  },
 );
 
 let browser;
