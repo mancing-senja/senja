@@ -3,6 +3,7 @@ import { C } from '../art/palette';
 import { LINE_H, textWidth, wrapText } from '../art/font';
 import { PORTRAIT_H, PORTRAIT_W, portraitKey, type Mood as PortraitMood } from '../art/portrait';
 import { view } from '../engine/view';
+import { touchPanelBarGamePx } from '../engine/touch';
 import type { Draw } from '../render/draw';
 import { moodFor, remember, speak, type Mind, type TalkCtx } from './dialogue';
 import { cacheMinds } from './mind-sync';
@@ -152,7 +153,11 @@ export class NpcConversation {
     const hintRows = this.choices.length > 0 ? 1 : 0;
     const totalRows = dialogueLines.length + (choiceLines.length ? 1 + choiceLines.length : 0) + hintRows;
     const h = Math.max(46, totalRows * LINE_H + 20);
-    const y = view.h - h - 6;
+    // On a phone the contextual dialogue bar owns the bottom strip. Lift the
+    // panel and portrait above it instead of letting thumbs cover the text.
+    const barReserve = touchPanelBarGamePx(view.w);
+    const edge = barReserve > 0 ? barReserve + 4 : 6;
+    const y = view.h - h - edge;
 
     d.panel(x, y, w, h, a, C.Amber);
     const nw = textWidth(this.name) + 12;
@@ -174,7 +179,7 @@ export class NpcConversation {
     }
 
     const px = x + w - PORTRAIT_W - 4;
-    const py = view.h - PORTRAIT_H - 2;
+    const py = view.h - edge - PORTRAIT_H + 2;
     d.sprite(portraitKey(this.hue, this.portraitMood), px + 1, py + 2, {
       tint: [0, 0, 0], flat: true, alpha: a * 0.35,
     });
@@ -285,7 +290,17 @@ function clean(value: unknown, max: number): string {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('keydown', (e) => {
-    if (!active || !active.talking || !active.hasChoices) return;
+    if (!active || !active.talking) return;
+    // Escape lets a reader dismiss a line early, including the closing
+    // remark that has no numbered choices. Phones expose this as TUTUP in
+    // the contextual dialogue bar.
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      active.close();
+      return;
+    }
+    if (!active.hasChoices) return;
     const k = e.key.toLowerCase();
     if (k === 'w' || e.key === 'ArrowUp') {
       e.preventDefault();

@@ -98,6 +98,8 @@ function playerLook(): number {
 
 function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   installTouchControls();
+  const reduceMotion = typeof matchMedia === 'function'
+    && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const gl = createContext(canvas);
 
@@ -207,7 +209,14 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       // Solo play still shows what you typed, so the box is never a dead end.
       ui.push({ id: Date.now(), tone: 'chat', who: name, text, t: Date.now() });
     }
+  }, {
+    onSubmitOrder: (slot) => submitDailyOrder(slot),
   });
+  ui.onModalChange = (open) => {
+    // Panels pause the player's own rod, not the shared world. Reeling in a
+    // live cast avoids leaving a bobber fighting behind an opaque sheet.
+    if (open) fishing.cancel(player);
+  };
   net.onFeed = (item) => ui.push(item);
 
   /** The server's copy of this player wins on connect.
@@ -439,50 +448,18 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     audio.start();
     canvas.focus();
   };
-  window.addEventListener('pointerdown', kick, { once: true });
-  window.addEventListener('keydown', kick, { once: true });
+  // Capture so the very first tap on an on-screen button also unlocks audio:
+  // those buttons stop propagation so the event never reaches a bubble-phase
+  // window listener.
+  window.addEventListener('pointerdown', kick, { once: true, capture: true });
+  window.addEventListener('keydown', kick, { once: true, capture: true });
 
   window.addEventListener('keydown', (e) => {
-    if (ui.chatOpen) return;
-    if (e.key === 'h' || e.key === 'H') ui.showHelp = !ui.showHelp;
-    if (e.key === 'j' || e.key === 'J') {
-      ui.showLog = !ui.showLog;
-      ui.logPage = 0;
-      ui.logSel = 0;
-      ui.inspecting = false;
-    }
-    // Journal navigation. All guarded on the panel being open, so these
-    // keys keep walking the player the rest of the time.
-    if (ui.showLog) {
-      const k = e.key.toLowerCase();
-      if (k === 'e') {
-        ui.inspecting = !ui.inspecting;
-      } else if (!ui.inspecting) {
-        if (k === 'a' || e.key === 'ArrowLeft') ui.logPage--;
-        if (k === 'd' || e.key === 'ArrowRight') ui.logPage++;
-        // Down the column first, then wrap into the next one — that is the
-        // order the page is laid out in, so the cursor follows the eye.
-        if (k === 'w' || e.key === 'ArrowUp') ui.logSel--;
-        if (k === 's' || e.key === 'ArrowDown') ui.logSel++;
-        const per = Ui.LOG_PER_PAGE;
-        ui.logSel = ((ui.logSel % per) + per) % per;
-      }
-    }
-    if (e.key === 'o' || e.key === 'O') {
-      ui.showOrders = !ui.showOrders;
-      if (ui.showOrders) {
-        ui.showHelp = false;
-        ui.showLog = false;
-        ui.showBoard = false;
-        ui.showMap = false;
-        ui.reading = null;
-      }
-    }
-    if (ui.showOrders && (e.key === '1' || e.key === '2' || e.key === '3')) {
-      submitDailyOrder(Number(e.key) - 1);
-    }
-    if (e.key === 'b' || e.key === 'B') ui.showBoard = !ui.showBoard;
+    // Panel keys, Escape, chat and journal navigation belong to Ui. This
+    // listener keeps only global controls that are valid everywhere.
+    if (ui.chatOpen || ui.creatorOpen) return;
     if (e.key === 'm' || e.key === 'M') audio.toggleMute();
+    if (ui.modalOpen) return;
     // Zoom. Changing it re-fits the buffer, so the pixel grid stays whole.
     if (e.key === '-' || e.key === '_') setZoom(zoomIndex - 1);
     if (e.key === '=' || e.key === '+') setZoom(zoomIndex + 1);
@@ -603,6 +580,12 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     px: Math.round(player.x),
     py: Math.round(player.y),
     time: Number(time.toFixed(3)),
+    panel: ui.panelId,
+    inspecting: ui.inspecting,
+    logPage: ui.logPage,
+    logSel: ui.logSel,
+    talking: ui.talking,
+    talkChoices: ui.talkChoices,
   });
   (window as unknown as Record<string, unknown>).__tp = (tx: number, ty: number): void => {
     player.x = tx * 16;
@@ -698,12 +681,9 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     L.ambient[2] *= season.warmth[2];
 
     // While the creator is open it owns the keyboard and the world is paused.
-    // Letting the player walk behind a full-screen overlay means arriving
-     // somewhere unexpected on close, and the arrow keys would do two things
-    // at once.
-    // The creator owns the keyboard, including Enter — which Ui otherwise
-    // grabs for chat before the frame ever runs.
-    ui.modal = creator.open;
+    // Ui gets the same flag so panel hotkeys cannot fire underneath it and
+    // phones swap in creator controls.
+    ui.creatorOpen = creator.open;
     if (creator.open) {
       const chosen = creator.update(dt, input);
       if (chosen !== null) {
@@ -714,11 +694,13 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         // The name travels on `join`, so a rename lands for other players on
         // the next connect rather than immediately. Saying so beats a silent
         // half-change.
-        ui.say('karakter disimpan · nama tampil ke pemain lain setelah reconnect');
+        ui.say('karakter disimpan · nama tampil setelah reconnect');
         // One rebake, on confirm only. The preview never touched the atlas.
         draw.reload(buildAtlas(handDrawn, season, extraLooks()));
         player.hue = LOOK_COUNT;
       }
+      ui.creatorOpen = creator.open;
+      ui.syncShell();
       return;
     }
     // `G` for ganti karakter — the third key this has been on.
@@ -733,7 +715,11 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     // Free letters when this was written: f g i l n o u v x y z. `g` is the
     // only one with a mnemonic in Indonesian, and it is listed in the help
     // screen so the next person adding a binding can see it is taken.
-    if (input.pressed('g') && !ui.chatOpen) creator.show();
+    if (input.pressed('g') && !ui.chatOpen) {
+      creator.show();
+      ui.creatorOpen = true;
+      ui.syncShell();
+    }
 
     if (indoors) player.updateIndoors(dt, input, indoors);
     else player.update(dt, input, map);
@@ -814,10 +800,10 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     }
     if (marker && input.pressed('e')) {
       const frag = LORE.find((f) => f.id === marker!.lore) ?? null;
-      if (ui.reading) {
-        ui.reading = null;
-      } else if (frag) {
-        ui.reading = frag;
+      if (frag) {
+        // Closing is handled by Ui's captured E/Escape listener, so the
+        // reading panel does not depend on the world interaction loop.
+        ui.openReading(frag);
         if (!loreRead.has(frag.id)) {
           loreRead.add(frag.id);
           saveRead(loreRead);
@@ -849,12 +835,15 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     if (atBoard && !marker) {
       farm.prompt = { text: '[E] papan komunitas', x: boardProp!.x, y: boardProp!.y - 34 };
       if (input.pressed('e')) {
-        ui.showBoard = !ui.showBoard;
+        ui.togglePanel('board');
         audio.blip(620, 0.06, 0.12);
       }
     }
     // A conversation is running if anybody nearby still has a line up.
-    ui.talking = (indoors ? peopleIn(indoors) : npcs).some((n) => n.sayT > 0);
+    const talkers = (indoors ? peopleIn(indoors) : npcs).filter((n) => n.sayT > 0);
+    ui.talking = talkers.length > 0;
+    ui.talkChoices = talkers.some((n) => n.hasChoices);
+    ui.syncShell();
 
     if (who && who.sayT <= 0) {
       // Sit clear above the name tag (which ends at who.y - 25). At -30 the
@@ -1238,7 +1227,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       0.55,
       [1, 1, 1],
       L.night,
-      fishing.flash * 0.35,
+      fishing.flash * (reduceMotion ? 0.06 : 0.35),
     );
   }
 

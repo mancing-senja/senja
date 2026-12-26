@@ -85,10 +85,12 @@ Secara default server memakai port 8787. Bisa diubah lewat `PORT` atau
 | `B` | papan komunitas |
 | `O` | pesanan warga harian (tekan `1`/`2`/`3` buat setor) |
 | `K` | peta dunia |
+| `P` | daftar pemain di room |
 | `V` | naik / turun perahu |
 | `-` / `=` | zoom keluar / masuk |
 | `H` | bantuan |
 | `M` | suara on/off |
+| `Esc` | tutup lapisan teratas (detail ikan, panel, atau dialog) |
 
 Ukuran layar nyesuaiin sendiri: skalanya selalu bilangan bulat (biar pixel
 tetap kotak), dan resolusi internalnya yang dilebarin buat nutup jendela —
@@ -98,10 +100,19 @@ layar yang pakai display scaling.
 Di HP, buka dalam mode **landscape**. Kontrol sentuh muncul otomatis: D-pad
 kiri-bawah buat jalan, tombol **AKSI** (cangkul, tanam, ngobrol) dan
 **LEMPAR** (lempar kail, tarik, gulung), plus **PETA**, **JURNAL**, dan **?**
-buat bantuan. Tombol **MENU** membuka lembar tombol lain: **PESANAN**,
+buat bantuan. Tombol **MENU** membuka lembar 5 kolom berisi **PESANAN**,
 **PAPAN**, **UMPAN**, **DRAG**, **ROD**, **KAIL**, **GANTI**, **PERAHU**,
-**PEMAIN**, **KARAKTER**, **SUARA**, **UNDANG**, dan zoom. Kalau dibuka portrait,
-game bakal minta diputar dulu.
+**PEMAIN**, **KARAKTER**, **SUARA**, **UNDANG**, dan zoom; tap **MENU** lagi
+atau tap danau buat menutupnya.
+
+Pas panel, dialog, jurnal, atau pembuat karakter kebuka, tombol dunia
+diganti satu bar kecil di bawah yang cuma berisi tombol relevan: **SETOR
+1/2/3** dan **TUTUP** untuk pesanan, panah + **LIHAT** + **TUTUP** untuk
+jurnal, **KEMBALI** / **TUTUP JURNAL** untuk detail ikan, angka + **JAWAB** +
+**TUTUP** untuk dialog, serta panah + **ACAK** + **MULAI** untuk pembuat
+karakter. Jadi panel tidak ketutupan jempol. Kalau dibuka portrait, game
+minta diputar dulu. Rincian alur dan aturannya ada di
+[docs/UI_UX.md](docs/UI_UX.md).
 
 ## Isinya
 
@@ -296,6 +307,7 @@ src/
 | `npm run serve` | build lalu jalankan server produksi satu proses |
 | `npm run fight` | simulasi headless sistem fight ikan |
 | `node scripts/smoke.mjs` | boot game di headless Chromium, gagal kalau ada error runtime |
+| `npm run check:ui` | 69 cek alur HUD/panel/kontrol HP di Chromium (butuh `npm run build`) |
 
 ### Verifikasi waktu development
 
@@ -308,6 +320,7 @@ bisa dipakai untuk memaksa tangkapan saat menguji grade/journal.
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — cara jalanin, gaya kode, resep nambah ikan/warga/distrik
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — peta kode
+- [docs/UI_UX.md](docs/UI_UX.md) — alur layar, HUD, panel, kontrol HP, aksesibilitas
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 Ga bisa ngoding tapi ngerti pixel art? Tetap kepake — buka issue label

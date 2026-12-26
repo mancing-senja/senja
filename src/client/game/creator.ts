@@ -219,7 +219,7 @@ export class Creator {
       this.typing
         ? 'ketik nama  ·  enter/esc selesai ngetik'
         : touch
-          ? 'dpad pilih  ·  tekan LEMPAR buat mulai'
+          ? 'tombol panah pilih baris · kiri/kanan ubah nilai'
           : 'wasd/panah pilih  ·  enter di nama buat ngetik  ·  r acak',
       cx, 20, C.Mist, C.InkDeep, 0.8,
     );
@@ -298,18 +298,20 @@ export class Creator {
       ly += 11;
     }
 
-    // The top hint only explains typing; it never told anyone how to leave
-    // this screen. Enter on the name row starts typing, so the confirmation
-    // key has to be named somewhere visible.
-    const startHint = this.typing
-      ? 'enter / esc selesai ngetik'
-      : touch
-        ? 'geser kiri / kanan buat ganti pilihan, lalu tekan LEMPAR'
-        : 'turun ke bawah, lalu enter / spasi buat mulai';
-    d.textCentered(startHint, Math.round(view.w / 2), view.h - 26, C.Lantern, C.InkDeep, 0.95);
-
+    // On desktop the confirmation key has to be named somewhere visible,
+    // because Enter on the name row starts typing. On touch the contextual
+    // bar already carries ACAK and MULAI, and the bottom strip belongs to
+    // that bar, so no second line is drawn over it.
     const code = `kode ${this.code.toString(36)}`;
-    d.text(code, view.w - textWidth(code) - 8, view.h - 12, C.Slate, 0.8);
+    if (touch) {
+      d.text(code, view.w - textWidth(code) - 8, 10, C.Slate, 0.85);
+    } else {
+      const startHint = this.typing
+        ? 'enter / esc selesai ngetik'
+        : 'turun ke bawah, lalu enter / spasi buat mulai';
+      d.textCentered(startHint, Math.round(view.w / 2), view.h - 26, C.Lantern, C.InkDeep, 0.95);
+      d.text(code, view.w - textWidth(code) - 8, view.h - 12, C.Slate, 0.8);
+    }
   }
 }
 

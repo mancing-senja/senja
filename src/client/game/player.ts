@@ -402,13 +402,32 @@ export function beginActorLabels(): void {
   pendingLabels = [];
 }
 
-/** Paint the queued name tags above the world, still below the HUD. */
+/** Paint the queued name tags above the world, still below the HUD.
+ *
+ *  Two actors standing close enough to talk also share a label baseline.
+ *  Without collision handling "Mbah Tarno" and "Tester (kamu)" merge into
+ *  one unreadable word. The local player's tag keeps its anchor row and
+ *  other tags step up or down a row until they no longer overlap. */
 export function drawActorLabels(d: Draw): void {
-  for (const l of pendingLabels) {
+  if (pendingLabels.length === 0) return;
+  const placed: Array<{ x: number; y: number; w: number; h: number }> = [];
+  const ordered = [...pendingLabels].sort((a, b) => Number(b.mine) - Number(a.mine));
+  const collides = (x: number, y: number, w: number, h: number): boolean =>
+    placed.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
+  for (const l of ordered) {
     const w = textWidth(l.text);
     const nx = Math.round(l.x - w / 2);
-    d.rect(nx - 2, l.y - 1, w + 4, 9, C.InkDeep, 0.45 * l.alpha);
-    d.text(l.text, nx, l.y, l.mine ? C.Lantern : C.White, l.alpha);
+    let ny = l.y;
+    for (const off of [0, -9, 9, -18, 18, -27, 27]) {
+      if (!collides(nx - 2, l.y + off - 1, w + 4, 9)) {
+        ny = l.y + off;
+        break;
+      }
+    }
+    const box = { x: nx - 2, y: ny - 1, w: w + 4, h: 9 };
+    placed.push(box);
+    d.rect(box.x, box.y, box.w, box.h, C.InkDeep, 0.48 * l.alpha);
+    d.text(l.text, nx, ny, l.mine ? C.Lantern : C.White, l.alpha);
   }
   pendingLabels = [];
 }

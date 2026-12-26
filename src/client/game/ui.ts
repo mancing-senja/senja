@@ -11,6 +11,9 @@ import { LINE_H, textWidth, wrapText } from '../art/font';
 import type { Draw } from '../render/draw';
 import type { Lighting } from '../world/lighting';
 import type { Input } from '../engine/input';
+import {
+  syncTouchShell, touchPanelBarGamePx, type TouchPanelMode,
+} from '../engine/touch';
 import { CROP_INFO } from './farm';
 import { mouthTypeForSpecies, SPECIES, weatherWeightForSpecies } from './fishing';
 import { styleFor } from './fight';
@@ -48,8 +51,53 @@ function clipTo(text: string, px: number): string {
   return out + '.';
 }
 
+function isTouch(): boolean {
+  return typeof document !== 'undefined' && document.body.classList.contains('touch');
+}
+
 const FEED_HOLD = 11;
 const FEED_FADE = 1.6;
+
+export interface UiHooks {
+  /** Setor satu pesanan warga dari panel pesanan (tombol 1..3). */
+  onSubmitOrder?: (slot: number) => void;
+}
+
+type UiPanel = 'help' | 'log' | 'orders' | 'board' | 'map' | 'players';
+
+const HELP_ROWS: ReadonlyArray<readonly [string, string]> = [
+  ['wasd / panah', 'jalan'],
+  ['spasi', 'lempar kail, tarik, gulung'],
+  ['e', 'cangkul, tanam, siram, jual, ngobrol'],
+  ['q', 'ganti bibit / menu kios'],
+  ['r / t / y', 'umpan / rod action / ukuran kail'],
+  ['f', 'atur drag · bisa saat fight'],
+  ['v', 'naik / turun perahu'],
+  ['j', 'catatan tangkapan'],
+  ['o', 'pesanan warga harian'],
+  ['1 / 2 / 3', 'setor pesanan saat panel terbuka'],
+  ['b', 'papan komunitas'],
+  ['k / p', 'peta dunia / pemain online'],
+  ['enter / c', 'chat / salin link room'],
+  ['g / m', 'ganti karakter / suara on-off'],
+  ['- / =', 'zoom keluar / masuk'],
+  ['h / esc', 'tutup bantuan'],
+];
+
+/** Shorter rows for phones: the visible labels are the key names, so the
+ *  panel explains gestures instead of listing keys that do not exist. */
+const TOUCH_HELP_ROWS: ReadonlyArray<readonly [string, string]> = [
+  ['D-PAD', 'jalan ke 8 arah'],
+  ['AKSI', 'ngobrol, tanam, siram, jual'],
+  ['LEMPAR', 'tahan lalu lepas buat lempar'],
+  ['', 'tarik saat ikan gigit'],
+  ['MENU', 'pesanan, papan, umpan, drag, rod'],
+  ['', 'kail, perahu, pemain, karakter, suara'],
+  ['', 'undang, ganti bibit, zoom'],
+  ['PETA', 'peta dunia'],
+  ['JURNAL', 'catatan tangkapan dan detail ikan'],
+  ['?', 'bantuan ini'],
+];
 
 export interface HudCtx {
   coins: number;
@@ -90,26 +138,34 @@ export class Ui {
    *  the way of it. */
   reeling = false;
 
-  /** Set by the frame while a full-screen screen owns the keyboard.
-   *
-   *  This class listens for keydown on `window` itself, and opening chat calls
-   *  `input.capture(true)`, which clears the frame's pressed keys. So without
-   *  this the character creator never saw its own Enter: chat swallowed the
-   *  key and then wiped it, and the only visible symptom was a confirm that
-   *  did nothing. */
-  modal = false;
+  /** True while the character creator owns the keyboard (set by the frame).
+   *  Ui still listens to window keydown, so without this H or K would open a
+   *  panel behind the full-screen creator. */
+  creatorOpen = false;
   /** True while a conversation panel is on screen. The controls hint lives
    *  in the same strip of screen, and two panels stacked there is unreadable. */
   talking = false;
+  /** True when the active villager conversation is offering numbered answers.
+   *  Phones use it to show only the keys the dialogue actually accepts. */
+  talkChoices = false;
   private toast = '';
   private toastT = 0;
   private roomPlayers: RoomPlayerSummary[] = [];
+  private shellApplied: TouchPanelMode | null = null;
+  private srEl: HTMLElement | null = null;
+  /** Called once when a full-screen panel opens or closes so the frame can
+   *  reel in a live cast instead of leaving a bobber unattended behind it. */
+  onModalChange: ((open: boolean) => void) | null = null;
   showHelp = false;
   showPlayers = false;
   showMap = false;
   showOrders = false;
 
-  constructor(private input: Input, private onSend: (text: string) => void) {
+  constructor(
+    private input: Input,
+    private onSend: (text: string) => void,
+    private hooks: UiHooks = {},
+  ) {
     window.addEventListener('keydown', (e) => this.onKey(e));
     window.addEventListener('senja:players', (e) => {
       const detail = (e as CustomEvent<RoomPlayerSummary[]>).detail;
@@ -117,66 +173,246 @@ export class Ui {
     });
   }
 
+  /** The current shell layer, in priority order. Public for HUD tests and
+   *  the debug snapshot. */
+  get panelId(): TouchPanelMode {
+    if (this.creatorOpen) return 'creator';
+    if (this.showMap) return 'map';
+    if (this.reading) return 'reading';
+    if (this.showOrders) return 'orders';
+    if (this.showBoard) return 'board';
+    if (this.showLog) return this.inspecting ? 'inspect' : 'log';
+    if (this.showHelp) return 'help';
+    if (this.showPlayers) return 'players';
+    return '';
+  }
+
+  /** True only for panels drawn by this class (the creator has its own
+   *  full-screen state and input capture). */
+  get modalOpen(): boolean {
+    return !this.creatorOpen && this.panelId !== '';
+  }
+
+  /** Touch shell mode: panels win, then dialogue, then the world. */
+  get shellMode(): TouchPanelMode {
+    const panel = this.panelId;
+    if (panel) return panel;
+    if (this.talking) return this.talkChoices ? 'talk-choice' : 'talk-line';
+    return '';
+  }
+
+  /** Pushes the current shell state to the DOM when it actually changes. */
+  syncShell(force = false): void {
+    const mode = this.shellMode;
+    if (!force && mode === this.shellApplied) return;
+    this.shellApplied = mode;
+    syncTouchShell(mode);
+  }
+
+  private srSay(text: string): void {
+    const el = this.srEl ?? (this.srEl = document.getElementById('sr-status'));
+    if (!el) return;
+    // Clearing first makes repeated messages announce again in live regions.
+    el.textContent = '';
+    window.setTimeout(() => { el.textContent = text; }, 20);
+  }
+
+  private announcePanel(panel: TouchPanelMode): void {
+    const copy: Record<string, string> = {
+      help: 'Bantuan dibuka. Tekan H atau Escape untuk menutup.',
+      orders: 'Pesanan warga dibuka. Tekan 1, 2, atau 3 untuk menyetor. Escape untuk menutup.',
+      log: 'Catatan tangkapan dibuka. Tekan A D untuk halaman, W S untuk memilih, E untuk melihat, Escape untuk menutup.',
+      inspect: 'Detail ikan dibuka. Tekan E atau Escape untuk kembali ke jurnal.',
+      map: 'Peta dunia dibuka. Tekan K atau Escape untuk menutup.',
+      board: 'Papan komunitas dibuka. Tekan B atau Escape untuk menutup.',
+      players: 'Daftar pemain dibuka. Tekan P atau Escape untuk menutup.',
+      reading: 'Catatan sejarah dibuka. Tekan E atau Escape untuk menutup.',
+    };
+    if (copy[panel]) this.srSay(copy[panel]);
+  }
+
+  private closeAllPanels(): void {
+    this.showHelp = false;
+    this.showPlayers = false;
+    this.showMap = false;
+    this.showOrders = false;
+    this.showLog = false;
+    this.inspecting = false;
+    this.showBoard = false;
+    this.reading = null;
+  }
+
+  private setPanelFlag(panel: UiPanel, on: boolean): void {
+    if (panel === 'help') this.showHelp = on;
+    else if (panel === 'log') this.showLog = on;
+    else if (panel === 'orders') this.showOrders = on;
+    else if (panel === 'board') this.showBoard = on;
+    else if (panel === 'map') this.showMap = on;
+    else if (panel === 'players') this.showPlayers = on;
+  }
+
+  private afterPanelChange(was: TouchPanelMode): void {
+    if (!this.creatorOpen) this.input.capture(this.modalOpen || this.chatOpen);
+    const wasModal = was !== '' && was !== 'creator' && was !== 'talk-choice' && was !== 'talk-line';
+    if (!wasModal && this.modalOpen) this.onModalChange?.(true);
+    else if (wasModal && !this.modalOpen) this.onModalChange?.(false);
+    this.syncShell(true);
+    const now = this.panelId;
+    if (now !== was) {
+      if (now) this.announcePanel(now);
+      else this.srSay('Panel ditutup.');
+    }
+  }
+
+  /** Opens one panel, closing any other. */
+  togglePanel(panel: UiPanel): void {
+    if (this.creatorOpen || this.chatOpen) return;
+    const was = this.panelId;
+    const same = panel === 'log' ? this.showLog : was === panel;
+    this.closeAllPanels();
+    if (!same) {
+      this.setPanelFlag(panel, true);
+      if (panel === 'log') {
+        this.logPage = 0;
+        this.logSel = 0;
+      }
+    }
+    this.afterPanelChange(was);
+  }
+
+  /** Opens a found lore fragment. Reading is modal like any other panel. */
+  openReading(fragment: LoreFragment): void {
+    if (this.creatorOpen || this.chatOpen) return;
+    const was = this.panelId;
+    this.closeAllPanels();
+    this.reading = fragment;
+    this.afterPanelChange(was);
+  }
+
+  /** Opens or closes the species sheet without dropping back to the world. */
+  toggleInspect(): void {
+    if (!this.showLog || this.creatorOpen) return;
+    this.inspecting = !this.inspecting;
+    if (this.inspecting) this.inspectT = 0;
+    this.syncShell(true);
+    this.srSay(this.inspecting
+      ? 'Detail ikan dibuka. Tekan E atau Escape untuk kembali ke jurnal.'
+      : 'Kembali ke catatan tangkapan.');
+  }
+
+  closePanels(): void {
+    if (!this.panelId) return;
+    const was = this.panelId;
+    this.closeAllPanels();
+    this.afterPanelChange(was);
+  }
+
+  private moveLogSel(delta: number): void {
+    const per = Ui.LOG_PER_PAGE;
+    this.logSel = ((this.logSel + delta) % per + per) % per;
+  }
+
   private onKey(e: KeyboardEvent): void {
-    if (!this.chatOpen) {
-      if (e.key === 'k' || e.key === 'K') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        this.showMap = !this.showMap;
-        this.input.capture(this.showMap);
-        if (this.showMap) {
-          this.showPlayers = false;
-          this.showHelp = false;
-          this.showLog = false;
-          this.inspecting = false;
-          this.showBoard = false;
-          this.showOrders = false;
-          this.reading = null;
-        }
-        return;
-      }
-      // The map is modal. Swallow gameplay shortcuts while it is open so
-      // reading the map cannot make the character walk/fish behind it.
-      if (this.showMap) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        return;
-      }
-      if (e.key === 'p' || e.key === 'P') {
-        e.preventDefault();
-        this.showPlayers = !this.showPlayers;
-        return;
-      }
-      if (e.key === 'c' || e.key === 'C') {
-        e.preventDefault();
-        void this.copyInvite();
-        return;
-      }
-      if (this.modal) return;
-      if (e.key === 'Enter' || e.key === 't' || e.key === 'T') {
-        // Only open on Enter; t is a shortcut but must not fire while the
-        // player is walking with a hand on the keyboard.
-        if (e.key === 'Enter') {
-          this.chatOpen = true;
-          this.chatText = '';
-          this.input.capture(true);
-          e.preventDefault();
-        }
+    // The creator is a full-screen screen with its own key handling.
+    if (this.creatorOpen) return;
+
+    if (this.chatOpen) {
+      e.preventDefault();
+      if (e.key === 'Escape') {
+        this.closeChat();
+      } else if (e.key === 'Enter') {
+        const text = this.chatText.trim();
+        if (text) this.onSend(text);
+        this.closeChat();
+      } else if (e.key === 'Backspace') {
+        this.chatText = this.chatText.slice(0, -1);
+      } else if (e.key.length === 1 && this.chatText.length < MAX_CHAT_LEN) {
+        this.chatText += e.key;
       }
       return;
     }
 
-    e.preventDefault();
-    if (e.key === 'Escape') {
-      this.close();
-    } else if (e.key === 'Enter') {
-      const text = this.chatText.trim();
-      if (text) this.onSend(text);
-      this.close();
-    } else if (e.key === 'Backspace') {
-      this.chatText = this.chatText.slice(0, -1);
-    } else if (e.key.length === 1 && this.chatText.length < MAX_CHAT_LEN) {
-      this.chatText += e.key;
+    if (e.repeat) return;
+    const k = e.key.toLowerCase();
+
+    // While a panel is open it owns navigation. Escape peels one layer:
+    // the species sheet first, then the journal itself.
+    if (this.modalOpen) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (this.showLog && this.inspecting) this.toggleInspect();
+        else this.closePanels();
+        return;
+      }
+      if (this.showLog && k === 'e') {
+        e.preventDefault();
+        this.toggleInspect();
+        return;
+      }
+      if (this.reading && k === 'e') {
+        e.preventDefault();
+        this.closePanels();
+        return;
+      }
+      if (this.showOrders && (e.key === '1' || e.key === '2' || e.key === '3')) {
+        e.preventDefault();
+        this.hooks.onSubmitOrder?.(Number(e.key) - 1);
+        return;
+      }
+      if (this.showLog && !this.inspecting) {
+        if (k === 'a' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          this.logPage--;
+          return;
+        }
+        if (k === 'd' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          this.logPage++;
+          return;
+        }
+        if (k === 'w' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          this.moveLogSel(-1);
+          return;
+        }
+        if (k === 's' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          this.moveLogSel(1);
+          return;
+        }
+      }
+    }
+
+    // Panel shortcuts. Another panel's key switches straight to it; pressing
+    // the same key again closes it. J always restarts at page one.
+    if (k === 'h') { e.preventDefault(); this.togglePanel('help'); return; }
+    if (k === 'j') { e.preventDefault(); this.togglePanel('log'); return; }
+    if (k === 'o') { e.preventDefault(); this.togglePanel('orders'); return; }
+    if (k === 'b') { e.preventDefault(); this.togglePanel('board'); return; }
+    if (k === 'k') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      this.togglePanel('map');
+      return;
+    }
+    if (k === 'p') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      this.togglePanel('players');
+      return;
+    }
+    if (this.modalOpen) return;
+
+    if (k === 'c') {
+      e.preventDefault();
+      void this.copyInvite();
+      return;
+    }
+    if (e.key === 'Enter') {
+      this.chatOpen = true;
+      this.chatText = '';
+      this.input.capture(true);
+      e.preventDefault();
     }
   }
 
@@ -192,10 +428,10 @@ export class Ui {
     }
   }
 
-  private close(): void {
+  private closeChat(): void {
     this.chatOpen = false;
     this.chatText = '';
-    this.input.capture(false);
+    if (!this.creatorOpen) this.input.capture(this.modalOpen);
   }
 
   push(item: FeedItem): void {
@@ -206,6 +442,7 @@ export class Ui {
   say(text: string): void {
     this.toast = text;
     this.toastT = 2.4;
+    this.srSay(text);
   }
 
   private place = '';
@@ -220,12 +457,16 @@ export class Ui {
     this.placeT = 4.2;
   }
 
+  private placeLines(): string[] {
+    return this.placeSub ? wrapText(this.placeSub, 190) : [];
+  }
+
   private drawPlace(d: Draw): void {
     const t = this.placeT;
     const a = Math.min(1, Math.min((4.2 - t) * 3, t * 1.4));
     if (a <= 0) return;
     const y = 40;
-    const lines = this.placeSub ? wrapText(this.placeSub, 190) : [];
+    const lines = this.placeLines();
     const w = Math.max(textWidth(this.place), 40, ...lines.map((l) => textWidth(l)));
     // Busy cobble and dark neon signs swallowed the bare shadowed text. A
     // translucent plate keeps the region card readable in every district.
@@ -247,38 +488,93 @@ export class Ui {
     this.placeT = Math.max(0, this.placeT - dt);
   }
 
+  /** Top edge for a panel, leaving room for the phone's contextual bar when
+   *  it is visible. Falls back to a 4px inset on very short viewports. */
+  private topFor(h: number): number {
+    const reserve = touchPanelBarGamePx(view.w);
+    return Math.max(4, Math.round((view.h - reserve - h) / 2));
+  }
+
+  private toastPlan(guideVisible: boolean): { y: number; lines: string[]; w: number; h: number } {
+    let lines: string[];
+    let y = 4;
+    if (this.modalOpen) {
+      // Inside a panel the corner HUD is already dimmed by the scrim, so the
+      // toast can use the full width and stay a single line.
+      const msg = textWidth(this.toast) > view.w - 22 ? clipTo(this.toast, view.w - 22) : this.toast;
+      lines = [msg];
+    } else {
+      // In the world keep clear of the clock (left) and purse (right); long
+      // feedback wraps to a second row instead of covering either corner.
+      const maxTextW = Math.max(120, view.w - 140);
+      lines = wrapText(this.toast, maxTextW);
+      if (lines.length > 2) {
+        lines = lines.slice(0, 2);
+        let tail = lines[1];
+        while (tail.length > 1 && textWidth(`${tail}...`) > maxTextW) tail = tail.slice(0, -1);
+        lines[1] = `${tail}...`;
+      }
+      if (guideVisible && lines.length === 1) y = 20;
+    }
+    const w = Math.min(view.w - 8, Math.max(...lines.map((l) => textWidth(l))) + 14);
+    const h = 12 + (lines.length - 1) * LINE_H;
+    return { y, lines, w, h };
+  }
+
+  private drawToast(d: Draw, plan: { y: number; lines: string[]; w: number; h: number }): void {
+    const a = Math.min(1, this.toastT * 2);
+    const x = Math.round(view.w / 2 - plan.w / 2);
+    d.panel(x, plan.y, plan.w, plan.h, 0.96 * a, C.Amber);
+    for (let i = 0; i < plan.lines.length; i++) {
+      d.textCentered(plan.lines[i], view.w / 2, plan.y + 2 + i * LINE_H, C.Lantern, C.InkDeep, Math.min(1, a + 0.08));
+    }
+  }
+
   draw(d: Draw, ctx: HudCtx): void {
+    const touch = isTouch();
+    this.syncShell();
+
+    // --- base HUD
     this.drawClock(d, ctx);
     this.drawPurse(d, ctx);
     this.drawRoom(d, ctx);
-    if (this.showPlayers) this.drawPlayersPanel(d, ctx);
+    if (this.placeT > 0 && !this.modalOpen) this.drawPlace(d);
     this.drawFeed(d);
-    if (this.placeT > 0) this.drawPlace(d);
-    if (this.chatOpen) this.drawChatInput(d);
-    if (this.toastT > 0) {
-      const a = Math.min(1, this.toastT * 2);
-      // The reel bar owns the strip from view.h-53 to view.h-18: its fish
-      // style line and rare-fish warning sit above the bar. A toast there
-      // draws straight through both, so while reeling it moves up a row.
-      const ty = this.reeling ? view.h - 68 : view.h - 46;
-      d.textCentered(this.toast, view.w / 2, ty, C.Lantern, C.InkDeep, a);
-    }
-    // Not while a fish is on. The reel bar sits exactly here, and nobody
-    // fighting a Mitos needs telling which key walks.
-    if (this.helpT > 0 && !this.chatOpen && !this.talking && !this.reeling && !this.showMap) {
-      this.drawHelpHint(d);
-    }
+
+    // The guide is world guidance, not part of a modal screen or a villager
+    // conversation. A two-line toast borrows its row for a moment so the two
+    // never overlap.
+    const guideWanted = Boolean(ctx.guide) && !this.modalOpen && !this.chatOpen && !this.talking;
+    const toast = this.toastT > 0 ? this.toastPlan(guideWanted) : null;
+    const guideDrawn = guideWanted && !(toast && toast.lines.length > 1);
+    if (guideDrawn && ctx.guide) this.drawGuide(d, ctx.guide);
+
+    // --- modal stack. One scrim separates every panel from the live world
+    // and HUD behind it; the inspect sheet adds a second scrim so journal
+    // text cannot bleed through its rows.
+    if (this.modalOpen) d.rect(0, 0, view.w, view.h, C.InkDeep, 0.66);
     if (this.showHelp) this.drawHelpPanel(d);
     if (this.showLog) this.drawLogPanel(d, ctx);
-    if (this.showLog && this.inspecting) this.drawInspect(d, ctx);
+    if (this.showLog && this.inspecting) {
+      d.rect(0, 0, view.w, view.h, C.InkDeep, 0.6);
+      this.drawInspect(d, ctx);
+    }
     if (this.showBoard) this.drawBoardPanel(d, ctx);
     if (this.showOrders) this.drawOrdersPanel(d, ctx);
     if (this.reading) this.drawLorePanel(d);
-    if (this.showMap) drawWorldMapPanel(d);
-    if (ctx.guide && !this.showHelp && !this.showLog && !this.showBoard
-      && !this.showOrders && !this.showMap && !this.chatOpen && !this.reading) {
-      this.drawGuide(d, ctx.guide);
+    if (this.showMap) drawWorldMapPanel(d, { top: this.topFor(160), touch });
+    if (this.showPlayers) this.drawPlayersPanel(d, ctx);
+
+    // Toasts belong above panels: an order handed in from the orders panel
+    // has to be readable immediately, and a top slot also clears dialogues.
+    if (toast) this.drawToast(d, toast);
+
+    // The keyboard strip is desktop-only and never competes with a panel,
+    // a fight, or a conversation.
+    if (this.helpT > 0 && !touch && !this.chatOpen && !this.talking && !this.reeling && !this.modalOpen) {
+      this.drawHelpHint(d);
     }
+    if (this.chatOpen) this.drawChatInput(d);
   }
 
   showLog = false;
@@ -305,7 +601,7 @@ export class Ui {
     const w = 230;
     const h = 34 + f.body.length * LINE_H;
     const x = Math.round(view.w / 2 - w / 2);
-    const y = Math.round(view.h / 2 - h / 2);
+    const y = this.topFor(h);
     const accent = f.form === 'terminal' ? C.NeonMint
       : f.form === 'runestone' ? C.Arcane
       : f.form === 'plaque' ? C.Gold
@@ -322,59 +618,70 @@ export class Ui {
 
     const count = `${this.loreRead}/${this.loreTotal}`;
     d.text(count, x + w - textWidth(count) - 8, y + 6, C.Mist, 0.8);
-    d.textCentered('e tutup', view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);
+    d.textCentered(isTouch() ? 'tutup lewat tombol bawah' : 'e / esc tutup',
+      view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);
   }
 
   /** The people actually connected right now. Kept separate from the
    * community board because a newcomer should appear here before catching
    * their first fish. */
   private drawPlayersPanel(d: Draw, ctx: HudCtx): void {
+    const touch = isTouch();
     const visible = this.roomPlayers.slice(0, 8);
     const extra = Math.max(0, this.roomPlayers.length - visible.length);
-    let widest = textWidth(`PEMAIN · ${ctx.room}`);
+    let widest = textWidth('PEMAIN DI ROOM');
     for (const p of visible) {
       const label = p.mine ? `${p.name} (kamu)` : p.name;
       widest = Math.max(widest, textWidth(label) + 18);
     }
-    const w = Math.min(150, Math.max(94, widest + 16));
-    const rows = Math.max(1, visible.length) + (extra > 0 ? 1 : 0);
-    const h = 20 + rows * 10;
-    const x = 4;
-    const y = view.h - 18 - h;
+    const w = Math.min(236, view.w - 12, Math.max(160, widest + 24));
+    const x = Math.round((view.w - w) / 2);
+    const rows = visible.length === 0 ? 2 : visible.length + (extra > 0 ? 1 : 0);
+    const h = 40 + rows * 10 + 10;
+    const y = this.topFor(h);
 
-    d.panel(x, y, w, h, 0.92, C.GrassLt);
-    d.text(`PEMAIN · ${ctx.room}`, x + 6, y + 5, C.GrassLt, 0.95);
-    d.rect(x + 5, y + 15, w - 10, 1, C.Slate, 0.5);
+    d.panel(x, y, w, h, 1, C.GrassLt);
+    d.text('PEMAIN DI ROOM', x + 8, y + 6, C.GrassLt);
+    const count = `${this.roomPlayers.length} pemain`;
+    d.text(count, x + w - textWidth(count) - 8, y + 6, C.Mist, 0.85);
+    d.rect(x + 6, y + 16, w - 12, 1, C.Slate, 0.6);
 
     if (visible.length === 0) {
       const empty = ctx.status === 'connecting' ? 'lagi nyambung...' : 'belum ada yang online';
-      d.text(clipTo(empty, w - 12), x + 6, y + 20, C.Mist, 0.8);
-      return;
+      const sub = touch ? 'bagikan link lewat UNDANG di MENU' : 'bagikan link room pakai C';
+      d.textCentered(empty, view.w / 2, y + 21, C.Pale, C.InkDeep, 0.9);
+      d.textCentered(clipTo(sub, w - 16), view.w / 2, y + 31, C.Mist, C.InkDeep, 0.75);
+    } else {
+      for (let i = 0; i < visible.length; i++) {
+        const p = visible[i];
+        const ry = y + 21 + i * 10;
+        const label = p.mine ? `${p.name} (kamu)` : p.name;
+        if (p.mine) d.rect(x + 5, ry - 1, w - 10, 9, C.Amber, 0.14);
+        d.rect(x + 7, ry + 1, 4, 5, lookColour(p.hue));
+        d.rect(x + 14, ry + 2, 3, 3, C.Grass);
+        d.text(clipTo(label, w - 28), x + 21, ry, p.mine ? C.Lantern : C.Pale, 0.95);
+      }
+      if (extra > 0) {
+        d.text(`+${extra} pemain lain`, x + 21, y + 21 + visible.length * 10, C.Mist, 0.8);
+      }
     }
 
-    for (let i = 0; i < visible.length; i++) {
-      const p = visible[i];
-      const ry = y + 20 + i * 10;
-      const label = p.mine ? `${p.name} (kamu)` : p.name;
-      d.rect(x + 6, ry + 1, 4, 5, lookColour(p.hue));
-      d.rect(x + 13, ry + 2, 3, 3, C.Grass);
-      d.text(clipTo(label, w - 25), x + 20, ry, p.mine ? C.Lantern : C.Pale, 0.92);
-    }
-    if (extra > 0) {
-      d.text(`+${extra} lagi`, x + 20, y + 20 + visible.length * 10, C.Mist, 0.8);
-    }
+    const footer = touch ? 'tutup lewat tombol bawah' : 'p / esc tutup';
+    d.textCentered(footer, view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.72);
   }
 
   /** The community board: everyone in the room, ranked by how much of the
    *  lake they have actually seen rather than by how long they idled. */
   private drawBoardPanel(d: Draw, ctx: HudCtx): void {
-    const w = 236;
+    const touch = isTouch();
+    const w = Math.min(236, view.w - 12);
     const h = 148;
-    const x = Math.round(view.w / 2 - w / 2);
-    const y = Math.round(view.h / 2 - h / 2);
+    const x = Math.round((view.w - w) / 2);
+    const y = this.topFor(h);
     d.panel(x, y, w, h, 1, C.Amber);
     d.text('PAPAN KOMUNITAS', x + 8, y + 6, C.Lantern);
-    d.text(ctx.room, x + w - textWidth(ctx.room) - 8, y + 6, C.Mist, 0.85);
+    const roomLabel = clipTo(ctx.room, Math.max(24, w - textWidth('PAPAN KOMUNITAS') - 24));
+    d.text(roomLabel, x + w - textWidth(roomLabel) - 8, y + 6, C.Mist, 0.85);
 
     d.rect(x + 6, y + 17, w - 12, 1, C.Slate, 0.6);
     d.text('nama', x + 8, y + 20, C.Mist, 0.75);
@@ -382,8 +689,8 @@ export class Ui {
     d.text('rekor', x + 150, y + 20, C.Mist, 0.75);
 
     if (ctx.board.length === 0) {
-      d.textCentered('belum ada yang dapat apa-apa', view.w / 2, y + 44, C.Mist, C.InkDeep, 0.8);
-      d.textCentered('lempar kail dulu, nanti muncul di sini', view.w / 2, y + 56, C.Slate, C.InkDeep, 0.7);
+      d.textCentered('belum ada yang dapat apa-apa', view.w / 2, y + 44, C.Pale, C.InkDeep, 0.85);
+      d.textCentered('lempar kail dulu, nanti muncul di sini', view.w / 2, y + 56, C.Mist, C.InkDeep, 0.75);
     }
 
     for (let i = 0; i < Math.min(9, ctx.board.length); i++) {
@@ -391,15 +698,16 @@ export class Ui {
       const ry = y + 32 + i * 11;
       const mine = e.name === ctx.myName;
       if (mine) d.rect(x + 5, ry - 2, w - 10, 10, C.Slate, 0.35);
-      d.text(`${i + 1}`, x + 8, ry, i === 0 ? C.Lantern : C.Slate, 0.9);
+      d.text(`${i + 1}`, x + 8, ry, i === 0 ? C.Lantern : C.Mist, 0.9);
       d.rect(x + 20, ry + 1, 4, 5, lookColour(e.hue));
-      d.text(e.name, x + 28, ry, mine ? C.Lantern : C.White, 0.95);
+      d.text(clipTo(e.name, 78), x + 28, ry, mine ? C.Lantern : C.White, 0.95);
       d.text(`${e.species}`, x + 112, ry, C.GrassLt, 0.9);
-      d.text(e.bestCm > 0 ? `${e.bestSpecies} ${e.bestCm}` : '-', x + 150, ry, C.Amber, 0.9);
+      d.text(e.bestCm > 0 ? clipTo(`${e.bestSpecies} ${e.bestCm}`, 70) : '-', x + 150, ry, C.Amber, 0.9);
       if (e.online) d.rect(x + w - 12, ry + 2, 3, 3, C.Grass);
     }
 
-    d.textCentered('b tutup', view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);
+    d.textCentered(touch ? 'tutup lewat tombol bawah' : 'b / esc tutup',
+      view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.72);
   }
 
   /** The catch log: every species, greyed out until you have landed one.
@@ -434,10 +742,11 @@ export class Ui {
     // Two columns with a hard divide between them. The first pass let the
     // blurb run under the whole panel width and it landed straight across
     // the bite-time bars — the two halves have to own their own space.
+    const touch = isTouch();
     const w = 224;
-    const h = 180;
+    const h = touch ? 168 : 180;
     const x = Math.round(view.w / 2 - w / 2);
-    const y = Math.round(view.h / 2 - h / 2);
+    const y = this.topFor(h);
     const tier = e ? (e.bestGrade ?? 0) : 0;
     const grade = GRADES[Math.min(GRADES.length - 1, Math.max(0, tier))];
     const accent = e ? grade.colour : C.Slate;
@@ -447,13 +756,13 @@ export class Ui {
     d.panel(x, y, w, h, 1, accent);
 
     if (!e) {
-      d.text('BELUM PERNAH KETANGKAP', LEFT, y + 8, C.Slate);
-      d.textCentered('?', view.w / 2, y + 56, C.Slate, C.InkDeep, 0.9);
+      d.text('BELUM PERNAH KETANGKAP', LEFT, y + 8, C.Mist);
+      d.textCentered('?', view.w / 2, y + 56, C.Mist, C.InkDeep, 0.9);
       d.textCentered(
         'catat sendiri, jangan dikasih tau',
-        view.w / 2, y + 78, C.Slate, C.InkDeep, 0.7,
+        view.w / 2, y + 78, C.Mist, C.InkDeep, 0.8,
       );
-      d.textCentered('e tutup', view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);
+      if (!touch) d.textCentered('e / esc tutup', view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);
       return;
     }
 
@@ -580,7 +889,7 @@ export class Ui {
       d.rect(bx, by + 1, fill, 5, best ? C.Lantern : C.Water, 0.95);
     }
 
-    d.textCentered('e tutup', view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);
+    if (!isTouch()) d.textCentered('e / esc tutup', view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);
   }
 
   /** Seconds the inspect sheet has been open, for its animation. */
@@ -592,10 +901,11 @@ export class Ui {
     // panel. Three columns of eleven fits the box exactly; anything that
     // does not fit gets a page rather than being drawn off the bottom edge
     // where nobody can see it.
-    const w = 306;
+    const touch = isTouch();
+    const w = Math.min(306, view.w - 8);
     const h = 156;
-    const x = Math.round(view.w / 2 - w / 2);
-    const y = Math.round(view.h / 2 - h / 2);
+    const x = Math.round((view.w - w) / 2);
+    const y = this.topFor(h);
     const ROWS = Ui.LOG_ROWS;
     const perPage = Ui.LOG_PER_PAGE;
     const pages = Math.max(1, Math.ceil(SPECIES.length / perPage));
@@ -626,15 +936,19 @@ export class Ui {
         d.text(clipTo(s.label, 58), cx + 17, cy, C.White, 0.95);
         d.text(`${e.best}`, cx + 90 - textWidth(`${e.best}`), cy, C.Amber, 0.9);
       } else {
-        d.rect(cx + 2, cy + 1, 10, 5, C.Slate, 0.5);
-        d.text('- - -', cx + 17, cy, C.Slate, 0.8);
+        d.rect(cx + 2, cy + 1, 10, 5, C.Slate, 0.42);
+        d.text('- - -', cx + 17, cy, C.Mist, 0.45);
       }
     }
 
-    const nav = pages > 1
-      ? `< ${page + 1}/${pages} >   a d halaman   w s pilih   e lihat   j tutup`
-      : 'w s pilih   e lihat   j tutup';
-    d.textCentered(nav, view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);
+    const nav = touch
+      ? (pages > 1
+        ? `${page + 1}/${pages} · kiri/kanan halaman · atas/bawah pilih`
+        : 'atas/bawah pilih · LIHAT detail')
+      : pages > 1
+        ? `< ${page + 1}/${pages} >   a d halaman   w s pilih   e lihat   j tutup`
+        : 'w s pilih   e lihat   j tutup';
+    d.textCentered(nav, view.w / 2, y + h - 10, touch ? C.Pale : C.Mist, C.InkDeep, 0.78);
   }
 
   private drawClock(d: Draw, ctx: HudCtx): void {
@@ -707,10 +1021,11 @@ export class Ui {
   /** Daily villager orders. Keys 1..3 hand in the matching row; the actual
    *  hand-in lives in main.ts because it touches the basket and coins. */
   private drawOrdersPanel(d: Draw, ctx: HudCtx): void {
-    const w = 300;
+    const touch = isTouch();
+    const w = Math.min(300, view.w - 8);
     const h = 126;
-    const x = Math.round(view.w / 2 - w / 2);
-    const y = Math.round(view.h / 2 - h / 2);
+    const x = Math.round((view.w - w) / 2);
+    const y = this.topFor(h);
     d.panel(x, y, w, h, 1, C.Amber);
     d.text('PESANAN WARGA', x + 8, y + 6, C.Lantern);
     const count = `${ctx.ordersDone}/${ctx.ordersTotal}`;
@@ -720,6 +1035,10 @@ export class Ui {
       d.text(t, x + 112, y + 6, C.Gold, 0.8);
     }
     d.rect(x + 6, y + 16, w - 12, 1, C.Slate, 0.6);
+
+    if (ctx.orders.length === 0) {
+      d.textCentered('memuat pesanan...', view.w / 2, y + 62, C.Mist, C.InkDeep, 0.8);
+    }
 
     for (let i = 0; i < ctx.orders.length; i++) {
       const o = ctx.orders[i];
@@ -738,11 +1057,30 @@ export class Ui {
         o.done ? C.GrassLt : o.ready ? C.GrassLt : C.Mist, 0.88);
     }
 
-    d.textCentered('tekan 1 / 2 / 3 buat setor - o tutup', view.w / 2, y + h - 11, C.Mist, C.InkDeep, 0.72);
+    const footer = touch
+      ? 'SETOR 1/2/3 lewat tombol bawah · TUTUP buat kembali'
+      : 'tekan 1 / 2 / 3 buat setor · o / esc tutup';
+    d.textCentered(footer, view.w / 2, y + h - 11, C.Mist, C.InkDeep, 0.78);
   }
 
   private drawRoom(d: Draw, ctx: HudCtx): void {
     const dot = ctx.status === 'online' ? C.Grass : ctx.status === 'connecting' ? C.Amber : C.Slate;
+    if (isTouch()) {
+      // The thumb clusters own the bottom corners on a phone. A compact room
+      // pill in the clear centre-bottom strip keeps the room code readable
+      // without stacking a second full-width row behind AKSI/LEMPAR.
+      if (this.talking || this.reeling) return;
+      const label = ctx.status === 'online'
+        ? `${ctx.room} · ${ctx.playerCount}`
+        : ctx.status === 'connecting' ? 'nyambung...' : 'solo';
+      const w = textWidth(label) + 15;
+      const x = Math.round(view.w / 2 - w / 2);
+      const y = view.h - 15;
+      d.panel(x, y, w, 12, 0.78);
+      d.rect(x + 4, y + 4, 3, 3, dot);
+      d.text(label, x + 10, y + 3, C.Pale, 0.92);
+      return;
+    }
     const label = ctx.status === 'online'
       ? `${ctx.room} · ${ctx.playerCount} · p pemain · c undang`
       : ctx.status === 'connecting' ? 'nyambung...' : 'sendirian';
@@ -756,11 +1094,11 @@ export class Ui {
 
   private drawFeed(d: Draw): void {
     const x = 4;
-    // The clock panel ends at y=34. Starting the feed at y=30 put the newest
-    // line inside the clock's last row, which is where "BARU GABUNG" kept
-    // colliding with the season label. Start below it, and keep the column
-    // narrow enough to clear the centred place banner.
+    // The clock panel ends at y=34. The feed starts below it, and below the
+    // place banner whenever one is still on screen so the first seconds of
+    // a session never stack two left-aligned messages on each other.
     let y = 38;
+    if (!this.modalOpen && this.placeT > 0.02) y = 54 + this.placeLines().length * LINE_H;
     for (const l of this.lines) {
       const fade = l.age < FEED_HOLD ? 1 : Math.max(0, 1 - (l.age - FEED_HOLD) / FEED_FADE);
       if (fade <= 0) continue;
@@ -798,45 +1136,30 @@ export class Ui {
   }
 
   private drawHelpPanel(d: Draw): void {
-    const rows: Array<[string, string]> = [
-      ['wasd / panah', 'jalan'],
-      ['spasi', 'lempar kail, tarik, gulung'],
-      ['e', 'cangkul, tanam, siram, jual, ngobrol'],
-      ['q', 'ganti bibit / menu kios'],
-      ['r / t / y', 'umpan / rod action / ukuran kail'],
-      ['f', 'atur drag · bisa saat fight'],
-      ['v', 'naik / turun perahu'],
-      ['j', 'catatan tangkapan'],
-      ['o', 'pesanan warga harian'],
-      ['b', 'papan komunitas'],
-      ['k / p', 'peta dunia / pemain online'],
-      ['enter / c', 'chat / salin link room'],
-      ['g / m', 'ganti karakter / suara on-off'],
-      ['- / =', 'zoom keluar / masuk'],
-      ['h', 'tutup panel ini'],
-    ];
-    // Height follows the row count instead of a hard-coded 132px, which was
-    // shorter than the 15 rows it had to hold and pushed the last five keys
-    // through the bottom border. On short windows the rhythm tightens so
-    // the whole card still fits.
-    const compact = view.h < 206;
-    // d.text() has no scale argument: the fifth parameter is alpha. Widths
-    // are therefore the full unscaled textWidth values.
-    const w = 248;
+    const touch = isTouch();
+    const rows = touch ? TOUCH_HELP_ROWS : HELP_ROWS;
+    // Height follows the row count. On short desktop windows the rhythm
+    // tightens so the whole card still fits above the bottom border.
+    const compact = view.h < (touch ? 204 : 220);
+    const w = Math.min(264, view.w - 8);
     const step = compact ? 8 : 10;
     const titleH = 18;
     const footerH = 15;
     const h = titleH + rows.length * step + footerH + 4;
-    const x = Math.round(view.w / 2 - w / 2);
-    const y = Math.max(4, Math.round(view.h / 2 - h / 2));
+    const x = Math.round((view.w - w) / 2);
+    const y = this.topFor(h);
     d.panel(x, y, w, h, 1, C.Amber);
-    d.text('CARA MAIN', x + 8, y + 7, C.Lantern);
+    d.text(touch ? 'CARA MAIN · SENTUH' : 'CARA MAIN', x + 8, y + 7, C.Lantern);
+    const valueX = x + (touch ? 62 : 72);
     let ry = y + titleH;
     for (const [k, v] of rows) {
-      d.text(k, x + 8, ry, C.Amber, compact ? 0.85 : 0.95);
-      d.text(v, x + 72, ry, C.Pale, compact ? 0.85 : 0.95);
+      if (k) d.text(k, x + 8, ry, C.Amber, compact ? 0.88 : 0.95);
+      d.text(v, valueX, ry, k ? C.Pale : C.Mist, compact ? 0.88 : 0.95);
       ry += step;
     }
-    d.text('kirim linknya ke temen, langsung satu room', x + 8, ry + 3, C.Mist, 0.8);
+    d.text(
+      touch ? 'semua tombol sentuh ada di layar' : 'kirim linknya ke teman, langsung satu room',
+      x + 8, ry + 3, C.Mist, 0.82,
+    );
   }
 }

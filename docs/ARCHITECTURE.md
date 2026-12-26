@@ -104,13 +104,28 @@ Tiga modul kecil memberi arah tanpa mengunci pemain:
 tangkapan, jurnal, bibit, hasil panen, dan isi keranjang. Server tetap sumber
 utama saat online; cermin lokal menjaga sesi solo dan reload tetap utuh.
 
-### Kontrol sentuh (`engine/touch.ts`, `index.html`)
+### Kontrol sentuh & shell UI (`engine/touch.ts`, `game/ui.ts`, `index.html`)
 
 Tombol sentuh tidak punya jalur input kedua: tiap tombol mengirim
-`KeyboardEvent` yang sama dengan keyboard fisik. Tombol tetap di layar cuma
-D-pad, AKSI, LEMPAR, PETA, JURNAL, ?, dan MENU. MENU membuka lembar tombol
-sekali-tap untuk kunci yang ditambah setelah v2 (pesanan, umpan, drag, rod
-action, ukuran kail, perahu, dan lain-lain), lalu menutup sendiri.
+`KeyboardEvent` yang sama dengan keyboard fisik. Di dunia bebas, tombol tetap
+di layar cuma D-pad, AKSI, LEMPAR, PETA, JURNAL, ?, dan MENU. MENU membuka
+lembar 5 kolom di atas kedua baris tombol, jadi MENU tetap bisa ditekan untuk
+menutup; mengetuk dunia atau menekan `Esc` juga menutup lembar.
+
+Saat panel, dialog, atau pembuat karakter terbuka, `Ui.shellMode` memanggil
+`syncTouchShell()` dan `body` mendapat `data-panel` + kelas `panel-open`.
+Tombol dunia disembunyikan dan diganti satu bar kontekstual di bawah
+(`#t-panelbar`): SETOR 1/2/3 untuk pesanan, panah + LIHAT untuk jurnal,
+KEMBALI/TUTUP JURNAL untuk detail ikan, angka/JAWAB/TUTUP untuk dialog, dan
+TUTUP untuk panel lain. Tinggi bar diukur nyata lalu dikonversi ke koordinat
+game oleh `touchPanelBarGamePx()`, sehingga panel dan dialog selalu duduk di
+atasnya.
+
+`Ui` adalah satu-satunya pemilik state panel: satu panel terbuka pada satu
+waktu, membuka panel memanggil `input.capture(true)` dan menarik kail aktif,
+`Esc` menutup lapisan teratas (detail ikan dulu, lalu jurnal), dan menutup
+panel terakhir mengembalikan input dunia. Detail lengkap, tabel mode, dan
+panduan menambah panel ada di [UI_UX.md](UI_UX.md).
 
 ## Alat bantu dev
 
@@ -121,7 +136,7 @@ Di console browser, saat dev:
 | `__snap(time?, steps?)` | Render satu frame, balikin PNG data URL |
 | `__step(n)` | Maju simulasi tanpa gambar (jauh lebih cepat) |
 | `__tp(tx, ty)` | Pindahin pemain ke koordinat tile |
-| `__dbg()` | State: mancing, koin, jaringan, posisi |
+| `__dbg()` | State: mancing, koin, jaringan, posisi, panel aktif, dialog |
 | `__map()` | Objek peta lengkap |
 | `__plots()` | Petak kebun sekarang |
 
