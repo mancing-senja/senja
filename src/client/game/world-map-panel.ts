@@ -5,6 +5,7 @@ import { view } from '../engine/view';
 import { DISTRICTS } from '../world/districts';
 import { EAST_OUTPOST, SOUTH_OUTPOST } from '../world/map';
 import { observedPlayerPosition } from './ai-thoughts';
+import { textWidth } from '../art/font';
 
 interface Mark {
   label: string;
@@ -19,15 +20,67 @@ interface Mark {
  * spot or NPC: enough to stop getting lost without turning exploration into
  * a checklist/GPS. */
 const MARKS: Mark[] = [
-  { label: 'Kampung Danau', tx: 92, ty: 22, col: C.Lantern, dx: -24, dy: 6 },
-  { label: 'Dermaga', tx: 74, ty: 20, col: C.Foam, dx: -18, dy: -10 },
-  { label: 'Kebun', tx: 86, ty: 38, col: C.GrassLt, dx: 5, dy: 4 },
-  { label: 'Benteng Lama', tx: 18, ty: 30, col: C.StonePale, dx: 6, dy: 3 },
-  { label: 'Dermaga Neon', tx: 158, ty: 26, col: C.NeonCyan, dx: 6, dy: 3 },
-  { label: 'Rimbun Cahaya', tx: 84, ty: 82, col: C.ArcaneLt, dx: 6, dy: 3 },
-  { label: 'Pos Timur', tx: EAST_OUTPOST.cx, ty: EAST_OUTPOST.cy, col: C.Amber, dx: -30, dy: 5 },
-  { label: 'Kampung Selatan', tx: SOUTH_OUTPOST.cx, ty: SOUTH_OUTPOST.cy, col: C.GrassLt, dx: 6, dy: -9 },
+  { label: 'Kampung Danau', tx: 92, ty: 22, col: C.Lantern },
+  { label: 'Dermaga', tx: 74, ty: 20, col: C.Foam },
+  { label: 'Kebun', tx: 86, ty: 38, col: C.GrassLt },
+  { label: 'Benteng Lama', tx: 18, ty: 30, col: C.StonePale },
+  { label: 'Dermaga Neon', tx: 158, ty: 26, col: C.NeonCyan },
+  { label: 'Rimbun Cahaya', tx: 84, ty: 82, col: C.ArcaneLt },
+  { label: 'Pos Timur', tx: EAST_OUTPOST.cx, ty: EAST_OUTPOST.cy, col: C.Amber },
+  { label: 'Kampung Selatan', tx: SOUTH_OUTPOST.cx, ty: SOUTH_OUTPOST.cy, col: C.GrassLt },
 ];
+
+interface Rect { x: number; y: number; w: number; h: number; }
+
+function overlaps(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+/** Picks a label corner around a mark that stays inside the map and does
+ *  not collide with the legend, another label, or a marker pip. The old
+ *  hand-tuned dx/dy pairs put "Kampung Danau" straight through "Benteng
+ *  Lama" because the two points are only ~10px apart on this projection. */
+function placeLabel(
+  label: string, px: number, py: number, mx: number, my: number, mw: number, mh: number,
+  taken: Rect[],
+): Rect {
+  const w = textWidth(label);
+  const h = 7;
+  const pad = 2;
+  const candidates: Array<[number, number]> = [
+    [px + 5, py - 4],                 // right
+    [px - w - 5, py - 4],             // left
+    [px + 5, py - 12],                // up-right
+    [px - w - 5, py - 12],            // up-left
+    [px - Math.round(w / 2), py + 5], // below
+    [px - Math.round(w / 2), py - 13],// above
+    [px + 4, py + 5],                 // down-right
+    [px - w - 4, py + 5],             // down-left
+    [px + 11, py - 18],
+    [px - w - 11, py - 18],
+    [px - Math.round(w / 2), py + 13],
+    [px - Math.round(w / 2), py - 21],
+    [px + 12, py + 11],
+    [px - w - 12, py + 11],
+  ];
+  const fits = (r: Rect): boolean =>
+    r.x >= mx + 3 && r.y >= my + 2
+    && r.x + r.w <= mx + mw - 3 && r.y + r.h <= my + mh - 3;
+
+  for (const [cx, cy] of candidates) {
+    const r: Rect = { x: Math.round(cx), y: Math.round(cy), w, h };
+    if (!fits(r)) continue;
+    const block: Rect = { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 };
+    if (taken.some((o) => overlaps(block, o))) continue;
+    return r;
+  }
+  // Last resort: clip into the map rather than drawing over the border.
+  return {
+    x: Math.max(mx + 3, Math.min(mx + mw - w - 3, Math.round(px + 5))),
+    y: Math.max(my + 2, Math.min(my + mh - h - 3, Math.round(py - 4))),
+    w, h,
+  };
+}
 
 export function drawWorldMapPanel(d: Draw): void {
   const w = 286;
@@ -75,11 +128,26 @@ export function drawWorldMapPanel(d: Draw): void {
   markArea(d, mx, my, sx, sy, EAST_OUTPOST.cx, EAST_OUTPOST.cy, EAST_OUTPOST.reach, C.Amber);
   markArea(d, mx, my, sx, sy, SOUTH_OUTPOST.cx, SOUTH_OUTPOST.cy, SOUTH_OUTPOST.reach, C.GrassLt);
 
+  // The legend sits in the top-left corner of the map; reserve it before
+  // placing any labels so nothing is drawn through it.
+  const legendW = textWidth('utara / danau');
+  const taken: Rect[] = [
+    { x: 2, y: 2, w: legendW + 8, h: 12 },
+    ...MARKS.map((m) => ({
+      x: mx + Math.round(m.tx * sx) - 3,
+      y: my + Math.round(m.ty * sy) - 3,
+      w: 7,
+      h: 7,
+    })),
+  ];
+
   for (const mark of MARKS) {
     const px = mx + Math.round(mark.tx * sx);
     const py = my + Math.round(mark.ty * sy);
     d.rect(px - 1, py - 1, 3, 3, mark.col, 0.95);
-    d.text(mark.label, px + (mark.dx ?? 4), py + (mark.dy ?? -7), mark.col, 0.86);
+    const r = placeLabel(mark.label, px, py, mx, my, mw, mh, taken);
+    taken.push({ x: r.x - 2, y: r.y - 2, w: r.w + 4, h: r.h + 4 });
+    d.text(mark.label, r.x, r.y, mark.col, 0.9);
   }
 
   drawPlayerMark(d, mx, my, sx, sy);

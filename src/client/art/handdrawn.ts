@@ -16,7 +16,7 @@
  *  is the switch. A game with no hand-drawn art boots exactly as it did
  *  before this file existed.
  *
- *  Drawings are quantised to the game's 48-colour palette on the way in.
+ *  Drawings are quantised to the game's fixed palette on the way in.
  *  An off-palette portrait sitting in a strictly-palettised game reads as
  *  a screenshot pasted into a drawing, and the fix for a colour you need
  *  but do not have is to add it to the palette, not to exempt one sprite. */

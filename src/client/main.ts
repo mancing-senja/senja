@@ -9,6 +9,7 @@ import type { PlotState } from '../shared/protocol';
 import { RenderTarget, createContext } from './engine/gl';
 import { Input } from './engine/input';
 import { DEFAULT_ZOOM_INDEX, ZOOM_STEPS, applyView, fitView, view } from './engine/view';
+import { installTouchControls } from './engine/touch';
 import { buildAtlas } from './art/atlas';
 import {
   SEASON_DAYS, dayOfSeason, seasonForDay, type Season,
@@ -36,7 +37,7 @@ import {
 import { DEFAULT_SPOT, spotAt } from './world/spots';
 import { districtAt } from './world/districts';
 import {
-  LocalPlayer, drawActor, drawActorReflection, drawFishingLine, poseOf, canStand,
+  LocalPlayer, beginActorLabels, drawActor, drawActorLabels, drawActorReflection, drawFishingLine, poseOf, canStand,
 } from './game/player';
 import { Fishing, phaseLabel, speciesById } from './game/fishing';
 import { Farm } from './game/farm';
@@ -49,7 +50,7 @@ import { Audio } from './game/audio';
 
 /** How much of the sprite shading the normal maps do. Under a half the
  *  effect is invisible; over about 0.75 the palette starts banding, because
- *  a continuous light curve has only 48 colours to land on. */
+ *  a continuous light curve has only so many palette steps to land on. */
 const LIGHT_AMOUNT = 0.62;
 
 const NAMES = ['Rian', 'Sari', 'Bayu', 'Nadia', 'Adit', 'Tari', 'Galih', 'Wulan', 'Dimas', 'Ayu'];
@@ -86,6 +87,7 @@ function playerLook(): number {
 }
 
 function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
+  installTouchControls();
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const gl = createContext(canvas);
 
@@ -717,7 +719,9 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     ui.talking = (indoors ? peopleIn(indoors) : npcs).some((n) => n.sayT > 0);
 
     if (who && who.sayT <= 0) {
-      farm.prompt = { text: `[E] ngobrol sama ${who.name}`, x: who.x, y: who.y - 30 };
+      // Sit clear above the name tag (which ends at who.y - 25). At -30 the
+      // bubble landed straight on top of both the NPC and player names.
+      farm.prompt = { text: `[E] ngobrol sama ${who.name}`, x: who.x, y: who.y - 46 };
       if (input.pressed('e')) {
         who.faceToward(player.x, player.y);
         who.talk(talkCtx());
@@ -916,6 +920,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       // The room is lit by its own lamps, so the clock barely reaches it.
       draw.ambient = indoorAmbient(L.night);
       draw.begin(cx, cy);
+      beginActorLabels();
       drawRoom(draw, indoors, clock);
 
       const items: Renderable[] = furnitureRenderables(draw, indoors);
@@ -929,6 +934,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       });
       items.sort((a, b) => a.y - b.y);
       for (const it of items) it.draw();
+      drawActorLabels(draw);
 
       drawRoomLight(draw, indoors, clock);
       drawRoomVignette(draw, indoors, cx, cy);
@@ -947,6 +953,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       draw.setSun(L, LIGHT_AMOUNT);
       draw.setLamps(collectLamps(map, cx, cy, L.night));
       draw.begin(cx, cy);
+      beginActorLabels();
 
       drawGround(draw, map, cx, cy, clock, L);
       drawReflections(draw, map, cx, cy, clock);
@@ -995,6 +1002,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
 
       items.sort((a, b) => a.y - b.y);
       for (const it of items) it.draw();
+      drawActorLabels(draw);
 
       fishing.drawWorld(draw, clock);
       drawLampLight(draw, map, clock, L);

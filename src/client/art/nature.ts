@@ -635,3 +635,94 @@ export function makeSandTile(seed: number): PixelCanvas {
   }
   return c;
 }
+
+/** Ragged lip where land meets water. One 10px-wide strip drawn across a
+ *  16px tile edge: the water side stays transparent (apart from a few foam
+ *  pixels) so the shader water shows through, while the land side spills
+ *  unevenly over the tile boundary. That is what stops every shoreline from
+ *  reading as a row of 16px stairs. */
+export type ShoreMaterial = 'earth' | 'grass' | 'stone' | 'concrete' | 'grove';
+
+export function makeShoreLip(
+  seed: number, dir: 0 | 1 | 2 | 3, material: ShoreMaterial,
+): PixelCanvas {
+  const along = 16;
+  const across = 10;
+  const sideways = dir === 1 || dir === 3;
+  const c = new PixelCanvas(sideways ? across : along, sideways ? along : across);
+  const rng = new Rng(seed * 6151 + dir * 977 + 31);
+
+  // Keep the boundary in the middle band so the lip overlaps both the water
+  // tile and the land tile, hiding the square corner underneath.
+  const edge = (i: number): number => {
+    const wob = Math.sin(i * 0.95 + seed * 1.7) * 1.25
+      + Math.sin(i * 0.37 + seed * 0.6) * 0.85
+      + (rng.next() - 0.5) * 0.9;
+    return Math.max(1, Math.min(6, Math.round(3.6 + wob)));
+  };
+
+  for (let i = 0; i < along; i++) {
+    const e = edge(i);
+    for (let a = e; a < across; a++) {
+      const depth = a - e;
+      const n = valueNoise(i * 0.55 + seed * 7, a * 0.5 + seed * 3, 61 + seed);
+      let col: number;
+      switch (material) {
+        case 'grass':
+          col = depth === 0 ? C.GrassLt
+            : depth === 1 ? (n > 0.45 ? C.Grass : C.GrassDk)
+            : n > 0.64 ? C.GrassDk : n > 0.3 ? C.Forest : C.ForestDp;
+          break;
+        case 'stone':
+          col = depth === 0 ? C.StoneLt
+            : depth === 1 ? (n > 0.5 ? C.Stone : C.StoneLt)
+            : n > 0.72 ? C.Stone : n > 0.3 ? C.StoneDk : C.StoneShadow;
+          if (rng.chance(0.08)) col = C.Forest;
+          break;
+        case 'concrete':
+          col = depth === 0 ? C.CyberSteel
+            : depth === 1 ? (n > 0.5 ? C.CyberSlate : C.CyberSteel)
+            : n > 0.7 ? C.CyberSlate : C.CyberVoid;
+          break;
+        case 'grove':
+          col = depth === 0 ? C.ArcaneLt
+            : depth === 1 ? (n > 0.5 ? C.Arcane : C.ArcaneLt)
+            : n > 0.6 ? C.Arcane : C.ForestDp;
+          break;
+        default: // earth (sand, dirt, tilled silt)
+          col = depth === 0 ? C.WoodDk
+            : depth === 1 ? (n > 0.48 ? C.Wood : C.WoodDk)
+            : n > 0.74 ? C.Amber : n > 0.32 ? C.Wood : C.WoodDk;
+          break;
+      }
+      put(c, i, a, dir, col);
+    }
+    // A broken foam line on the water side, one pixel out from the lip.
+    if (e >= 2 && (i + seed) % 3 !== 0) {
+      put(c, i, e - 1, dir, material === 'grove' ? C.ArcaneLt : C.Foam);
+    }
+  }
+
+  // Hanging tufts: a couple of grass blades dangling one pixel further into
+  // the water, so the silhouette is not a clean parallel curve.
+  if (material === 'grass' || material === 'earth') {
+    for (let k = 0; k < 3; k++) {
+      const i = rng.int(1, 14);
+      const e = edge(i);
+      if (e > 1) {
+        put(c, i, e - 1, dir, material === 'grass' ? C.GrassDk : C.WoodDk);
+        if (rng.chance(0.5) && e > 2) put(c, i, e - 2, dir, material === 'grass' ? C.Forest : C.WoodDk);
+      }
+    }
+  }
+  return c;
+}
+
+function put(c: PixelCanvas, along: number, across: number, dir: 0 | 1 | 2 | 3, col: number): void {
+  switch (dir) {
+    case 0: c.set(along, across, col); break;                      // water above (north)
+    case 1: c.set(9 - across, along, col); break;                  // water right (east)
+    case 2: c.set(along, 9 - across, col); break;                  // water below (south)
+    default: c.set(across, along, col); break;                     // water left (west)
+  }
+}

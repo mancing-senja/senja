@@ -370,14 +370,40 @@ export function drawActor(
 
   const showLabel = (showName || label.mine) && Boolean(label.text);
   if (showLabel) {
-    const w = textWidth(label.text);
-    const nx = Math.round(a.x - w / 2);
-    const ny = y - 10;
-    d.rect(nx - 2, ny - 1, w + 4, 9, C.InkDeep, 0.45 * alpha);
-    d.text(label.text, nx, ny, label.mine ? C.Lantern : C.White, alpha);
+    // Labels are queued and painted after every world sprite. Drawn inline
+    // with the actor, a house or tree with a taller y-sort key painted over
+    // the name and cut "Nadia (kamu)" in half whenever she stood beside a
+    // doorway.
+    pendingLabels.push({ text: label.text, x: a.x, y: y - 10, mine: label.mine, alpha });
   }
 
   drawActorBubble(d, a, y - (showLabel ? 20 : 10), alpha);
+}
+
+interface PendingLabel {
+  text: string;
+  x: number;
+  y: number;
+  mine: boolean;
+  alpha: number;
+}
+
+let pendingLabels: PendingLabel[] = [];
+
+/** Clear the name-label queue once per frame, before actors are drawn. */
+export function beginActorLabels(): void {
+  pendingLabels = [];
+}
+
+/** Paint the queued name tags above the world, still below the HUD. */
+export function drawActorLabels(d: Draw): void {
+  for (const l of pendingLabels) {
+    const w = textWidth(l.text);
+    const nx = Math.round(l.x - w / 2);
+    d.rect(nx - 2, l.y - 1, w + 4, 9, C.InkDeep, 0.45 * l.alpha);
+    d.text(l.text, nx, l.y, l.mine ? C.Lantern : C.White, l.alpha);
+  }
+  pendingLabels = [];
 }
 
 function thoughtSnapshot(a: Actor): ThoughtActorSnapshot | null {

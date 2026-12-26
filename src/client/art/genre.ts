@@ -21,7 +21,11 @@ import { C } from './palette';
 export function makeCobbleTile(seed: number): PixelCanvas {
   const rng = new Rng(seed * 9973 + 7);
   const c = new PixelCanvas(16, 16);
-  c.fill(C.StoneShadow);
+  // Dark violet-grey mortar, not near-black: the keep floor used to read as
+  // a field of black holes because more than a third of every tile was
+  // StoneShadow. One step up keeps the seams while letting the stone shapes
+  // and a little moss carry the surface.
+  c.fill(C.StoneDk);
 
   // Scatter stone centres, then grow each one until it meets a neighbour.
   // Four big stones per tile, not seven small ones: at this scale more
@@ -45,22 +49,32 @@ export function makeCobbleTile(seed: number): PixelCanvas {
         else if (d < second) second = d;
       }
       // Near-equal distance to two centres means we are on a mortar seam.
-      if (second - best < 1.4) continue;
+      if (second - best < 1.1) { c.set(x, y, C.StoneShadow); continue; }
       // Each stone takes one flat value with only a little grain, so the
       // shapes of the stones are what you see.
-      const base = [C.StoneDk, C.Stone, C.StoneLt][bi % 3];
+      const base = [C.Stone, C.Stone, C.StoneLt][bi % 3];
       const n = valueNoise(x * 0.35 + bi * 7, y * 0.35, 11);
-      c.set(x, y, n > 0.72 ? C.StoneLt : n < 0.28 ? C.StoneDk : base);
+      c.set(x, y, n > 0.76 ? C.StoneLt : n < 0.24 ? C.StoneDk : base);
     }
   }
   // Light catches the upper-left of each stone.
   for (let y = 15; y >= 0; y--) {
     for (let x = 15; x >= 0; x--) {
-      if (c.get(x, y) === C.StoneShadow) continue;
+      const here = c.get(x, y);
+      if (here === C.StoneShadow) continue;
       if (c.get(x - 1, y) === C.StoneShadow || c.get(x, y - 1) === C.StoneShadow) {
-        c.set(x, y, C.StoneLt);
+        c.set(x, y, C.StonePale);
       }
     }
+  }
+  // Moss creeping out of the joints; enough to feel old, not enough to turn
+  // the courtyard into a lawn.
+  for (let i = 0; i < rng.int(2, 4); i++) {
+    const mx = rng.int(1, 14);
+    const my = rng.int(1, 14);
+    c.set(mx, my, C.Forest);
+    if (rng.chance(0.6)) c.set((mx + 1) % 16, my, C.GrassDk);
+    if (rng.chance(0.4)) c.set(mx, (my + 1) % 16, C.ForestDp);
   }
   return c;
 }
@@ -261,7 +275,10 @@ export function makeConcreteTile(seed: number): PixelCanvas {
       // Slate-dominant rather than void-dominant: the ground has to be
       // readable as a surface, or the neon has nothing to sit on.
       const n = valueNoise((x + seed * 16) * 0.32, (y + seed * 16) * 0.32, 53);
-      c.set(x, y, n > 0.62 ? C.CyberSteel : n > 0.26 ? C.CyberSlate : C.CyberVoid);
+      // Slate first, steel second, void only in the low spots: a readable
+      // surface under the dark district tint, so neon light has something
+      // to sit on instead of vanishing into blue-black.
+      c.set(x, y, n > 0.66 ? C.CyberSteel : n > 0.2 ? C.CyberSlate : C.CyberVoid);
     }
   }
   // Panel seams on a grid, with the odd stain.
@@ -274,11 +291,12 @@ export function makeConcreteTile(seed: number): PixelCanvas {
     c.disc(px, py, rng.range(1.5, 3), rng.range(1, 2), C.CyberVoid);
   }
   // A puddle that catches a little sign light.
-  if (rng.chance(0.4)) {
+  if (rng.chance(0.55)) {
     const px = rng.int(3, 11);
     const py = rng.int(3, 11);
-    c.ditherDisc(px, py, rng.range(2, 4), rng.range(1.5, 2.5), C.CyberSlate, C.CyberSteel, 0.6);
+    c.ditherDisc(px, py, rng.range(2, 4), rng.range(1.5, 2.5), C.CyberSteel, C.CyberSlate, 0.55);
     c.set(px, py, rng.chance(0.5) ? C.NeonCyan : C.NeonMagenta);
+    if (rng.chance(0.5)) c.set(px + 1, py, C.CyberSteel);
   }
   return c;
 }

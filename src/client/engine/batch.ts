@@ -59,7 +59,7 @@ void main(){
   if (u_lightAmt > 0.001) {
     vec3 n = normalize(texture(u_norm, v_uv).rgb * 2.0 - 1.0);
     // Half-lambert. Straight N.L drives the away-facing half to black, and
-    // on a 48-colour palette that means every sprite grows a dead flat
+    // on a fixed palette that means every sprite grows a dead flat
     // silhouette on its shadow side. Wrapping it keeps shape in the dark.
     float lam = dot(n, u_lightDir) * 0.5 + 0.5;
     float key = mix(1.0, lam * lam * 1.4, u_lightAmt);

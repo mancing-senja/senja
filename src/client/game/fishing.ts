@@ -1225,7 +1225,11 @@ export class Fishing {
 }
 
 function facingWater(p: LocalPlayer, map: WorldMap): boolean {
-  const reach = 30;
+  // 48px (three tiles) rather than 30px: the spawn point is two tiles back
+  // from the pier tip so the player does not stand inside Mbah Tarno, and
+  // at 30px the water was just out of reach until they walked forward.
+  // Casting from the pier near the tip should work on the first press.
+  const reach = 48;
   let dx = 0;
   let dy = -1;
   if (p.facing === 'left') dx = -1, dy = 0;

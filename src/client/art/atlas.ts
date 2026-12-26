@@ -25,7 +25,7 @@ import {
 import {
   makeBush, makeDeadTree, makeDirtTile, makeFlowerTuft, makeFringe, makeGrassTile,
   makeLilyPad, makePebbles, makePlotBed, makeReed, makeRock, makeSandTile,
-  makeTallGrass, makeTree,
+  makeShoreLip, makeTallGrass, makeTree, type ShoreMaterial,
 } from './nature';
 import {
   BLOCK_SPECS, HOUSE_SPECS, makeCyberBlock, makeTownhouse, makeWaterTank,
@@ -108,6 +108,7 @@ export const VARIANTS = {
   sand: 3,
   dock: 3,
   fringe: 4,
+  shore: 4,
   tallgrass: 6,
   pebbles: 4,
   deadtree: 5,
@@ -165,7 +166,7 @@ export function buildAtlas(
    *  quilt of embossed squares. */
   const SURFACE = [
     'grass', 'dirt', 'till', 'sand', 'cobble', 'masonry', 'concrete',
-    'grate', 'grove', 'floor', 'iwall', 'dockv', 'dockh', 'rug', 'dots',
+    'grate', 'grove', 'floor', 'iwall', 'dockv', 'dockh', 'rug', 'dots', 'shore',
   ];
   const isSurface = (name: string): boolean =>
     SURFACE.some((p) => name.startsWith(p));
@@ -221,6 +222,16 @@ export function buildAtlas(
   for (let d = 0; d < 4; d++) {
     for (let i = 0; i < VARIANTS.fringe; i++) {
       add(`fringe${d}_${i}`, makeFringe(i + 1, d as 0 | 1 | 2 | 3));
+    }
+  }
+  // Shore lip variants per bank material and side. Small 10px strips, so the
+  // whole set is a few thousand pixels in the atlas.
+  const shoreMats: ShoreMaterial[] = ['earth', 'grass', 'stone', 'concrete', 'grove'];
+  for (const mat of shoreMats) {
+    for (let d = 0; d < 4; d++) {
+      for (let i = 0; i < VARIANTS.shore; i++) {
+        add(`shore_${mat}_${d}_${i}`, makeShoreLip(i + 1, d as 0 | 1 | 2 | 3, mat));
+      }
     }
   }
   for (let i = 0; i < 3; i++) add(`bed${i}`, makePlotBed(i + 1));

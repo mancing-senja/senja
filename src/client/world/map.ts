@@ -81,7 +81,9 @@ export interface WorldMap {
   plots: Plot[];
   spots: Spot[];
   doors: Door[];
-  /** Where a new player spawns: end of the pier, looking at the water. */
+  /** Where a new player spawns: on the pier, a couple of tiles back from
+   *  the tip. The tip itself belongs to Mbah Tarno; spawning on top of him
+   *  stacked two name tags and the talk prompt on the very first frame. */
   spawnX: number;
   spawnY: number;
   /** Tile row of the waterline per column, for shoreline effects. */
@@ -598,7 +600,7 @@ export function buildMap(): WorldMap {
     tiles, variant, props, plots, shore, spots, doors,
     dockX: PIER_TX,
     spawnX: (PIER_TX + 1) * TILE + 8,
-    spawnY: (dockTip + 1) * TILE,
+    spawnY: (dockTip + 3) * TILE,
     landmarks: {
       villageX: VILLAGE_TX, villageY: VILLAGE_TY,
       pierX: PIER_TX + 2, pierTipY: dockTip + 1,
