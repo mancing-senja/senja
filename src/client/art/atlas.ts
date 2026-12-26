@@ -8,7 +8,7 @@ import { C, PALETTE } from './palette';
 import {
   makeAntenna, makeBanner, makeChainFence, makeCobbleTile, makeConcreteTile,
   makeCrystal, makeGlowMushroom, makeGrateTile, makeGroveTile, makeMasonryTile,
-  makeNeonSign, makeNotice, makePipe, makePlaque, makeRuneStone, makeSpiritTree,
+  makeNeonPuddle, makeNeonSign, makeNotice, makePipe, makePlaque, makeRuneStone, makeSpiritTree,
   makeTablet, makeTerminal, makeTorch, makeTower, makeWallSegment,
 } from './genre';
 import { GLYPH_H, glyph } from './font';
@@ -28,10 +28,12 @@ import {
   makeShoreLip, makeTallGrass, makeTree, type ShoreMaterial,
 } from './nature';
 import {
-  BLOCK_SPECS, HOUSE_SPECS, makeCyberBlock, makeTownhouse, makeWaterTank,
+  BLOCK_SPECS, FAR_TOWER_SPECS, HOUSE_SPECS, makeCyberBlock, makeFarTower, makeTownhouse,
+  makeWaterTank,
 } from './buildings';
 import {
-  makeCampfire, makeGatehouse, makeKeepHall, makeMilestone, makePylon,
+  makeCampfire, makeCart, makeChapelRuin, makeFirewood, makeGatehouse, makeKeepHall,
+  makeMilestone, makePylon, makeStable, makeWallStairs,
 } from './keep';
 import {
   CROP_LOOKS, FISH_LOOKS, makeBarrel, makeBobber, makeBucket,
@@ -113,7 +115,8 @@ export const VARIANTS = {
   pebbles: 4,
   deadtree: 5,
   house: 6,
-  block: 5,
+  block: 6,
+  farblock: 5,
   tank: 3,
   // genre districts
   cobble: 4,
@@ -122,6 +125,7 @@ export const VARIANTS = {
   wallseg: 3,
   banner: 4,
   concrete: 4,
+  puddle: 4,
   sign: 6,
   antenna: 3,
   grove: 4,
@@ -271,6 +275,11 @@ export function buildAtlas(
   add('torch', makeTorch());
   add('keephall', makeKeepHall(1));
   add('gatehouse', makeGatehouse(1));
+  add('stable', makeStable(1));
+  add('chapelruin', makeChapelRuin(1));
+  add('wallstairs', makeWallStairs(1));
+  add('firewood', makeFirewood(1));
+  add('cart', makeCart(1));
   add('milestone', makeMilestone(1));
   add('campfire', makeCampfire());
   add('pylon', makePylon(1));
@@ -286,6 +295,7 @@ export function buildAtlas(
     }));
   }
   add('pipe', makePipe());
+  for (let i = 0; i < VARIANTS.puddle; i++) add(`puddle${i}`, makeNeonPuddle(i + 1));
   for (let i = 0; i < VARIANTS.antenna; i++) add(`antenna${i}`, makeAntenna(i + 1));
   add('chainfence', makeChainFence());
 
@@ -333,6 +343,7 @@ export function buildAtlas(
   add('cabin', makeCabin());
   for (let i = 0; i < HOUSE_SPECS.length; i++) add(`house${i}`, makeTownhouse(HOUSE_SPECS[i], i + 1));
   for (let i = 0; i < BLOCK_SPECS.length; i++) add(`block${i}`, makeCyberBlock(BLOCK_SPECS[i], i + 1));
+  for (let i = 0; i < FAR_TOWER_SPECS.length; i++) add(`farblock${i}`, makeFarTower(FAR_TOWER_SPECS[i], i + 1));
   for (let i = 0; i < VARIANTS.tank; i++) add(`tank${i}`, makeWaterTank(i + 1));
   add('well', makeWell());
   add('board', makeNoticeBoard());

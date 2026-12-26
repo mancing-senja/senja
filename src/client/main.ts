@@ -22,8 +22,8 @@ import { Creator } from './game/creator';
 import { col01, C } from './art/palette';
 import { Draw } from './render/draw';
 import {
-  Particles, collectLamps, drawGround, drawLampLight, drawNeonWash, drawReflections,
-  propRenderable,
+  Particles, collectLamps, drawFarTowers, drawGround, drawLampLight, drawNeonWash,
+  drawPuddles, drawReflections, propRenderable,
   type Renderable,
 } from './render/scene';
 import { SkyWater } from './world/skywater';
@@ -1002,6 +1002,10 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       beginActorLabels();
 
       drawGround(draw, map, cx, cy, clock, L);
+      drawPuddles(draw, map, cx, cy);
+      // Far city towers are a backdrop, not street furniture: drawn before
+      // the y-sorted props so they stay behind the near blocks and actors.
+      drawFarTowers(draw, map, cx, cy);
       drawReflections(draw, map, cx, cy, clock);
 
       // Reflections of anyone standing out over the water, drawn before the
@@ -1013,6 +1017,9 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
 
       const items: Renderable[] = [];
       for (const p of map.props) {
+        // Far towers and puddles belong to the backdrop pass above, not to
+        // the y-sort.
+        if (p.kind === 'farblock' || p.kind === 'puddle') continue;
         // Cheap cull: props are sorted by y, but the x test is what saves the
         // draw calls on a wide map.
         if (p.x < cx - 60 || p.x > cx + view.w + 60) continue;
