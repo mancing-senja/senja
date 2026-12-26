@@ -1,0 +1,634 @@
+{
+  "versi": "2.0-draf",
+  "tanggal": "2026-12-26",
+  "basis_repo": "mancing-senja/senja@a69eb9c (Fishing Gameplay V2 merged)",
+  "status": "usulan desain, belum dirakit dan belum diuji di build",
+  "asumsi_model": {
+    "kualitas_landing": "rapi (x1,10)",
+    "waktu_tetap_per_tangkapan_detik": 13.85,
+    "waktu_tunggu_rata_detik": 6.15,
+    "musim": "semi",
+    "jarak_lempar_px": 100,
+    "bait": null,
+    "feeding": "normal",
+    "hujan": 0.0
+  },
+  "ekonomi": {
+    "koin_awal": 90,
+    "bibit_awal": {
+      "tomat": 3,
+      "jagung": 2
+    },
+    "petak_kebun": 12,
+    "bibit_darurat": "Bila semua bibit 0 dan koin < 28: papan bibit memberi 2 bibit Cabai gratis (1x per hari).",
+    "joran": [
+      {
+        "level": 0,
+        "id": "bambu",
+        "label": "Joran Bambu",
+        "cost": 0,
+        "waitMul": 1.0,
+        "sizeBias": 0.0,
+        "strength": 1.1,
+        "shockAbsorb": 0.18
+      },
+      {
+        "level": 1,
+        "id": "serat",
+        "label": "Joran Serat",
+        "cost": 700,
+        "waitMul": 0.86,
+        "sizeBias": 0.05,
+        "strength": 1.62,
+        "shockAbsorb": 0.28
+      },
+      {
+        "level": 2,
+        "id": "danau",
+        "label": "Joran Danau",
+        "cost": 2800,
+        "waitMul": 0.74,
+        "sizeBias": 0.1,
+        "strength": 2.3,
+        "shockAbsorb": 0.38
+      },
+      {
+        "level": 3,
+        "id": "senja",
+        "label": "Joran Senja",
+        "cost": 8500,
+        "waitMul": 0.64,
+        "sizeBias": 0.16,
+        "strength": 2.95,
+        "shockAbsorb": 0.48
+      },
+      {
+        "level": 4,
+        "id": "lembah",
+        "label": "Joran Lembah",
+        "cost": 19000,
+        "waitMul": 0.55,
+        "sizeBias": 0.22,
+        "strength": 3.6,
+        "shockAbsorb": 0.58
+      }
+    ],
+    "senar": [
+      {
+        "level": 0,
+        "id": "nilon",
+        "label": "Senar Nilon",
+        "cost": 0,
+        "costNow": 0,
+        "strength": 1.0,
+        "elasticity": 0.38,
+        "capacity": 1.0,
+        "abrasionResist": 0.42,
+        "slackGrace": 0.0,
+        "failGrace": 0.0
+      },
+      {
+        "level": 1,
+        "id": "kepang",
+        "label": "Senar Kepang",
+        "cost": 450,
+        "costNow": 75,
+        "strength": 1.52,
+        "elasticity": 0.08,
+        "capacity": 1.12,
+        "abrasionResist": 0.72,
+        "slackGrace": 0.45,
+        "failGrace": 0.04
+      },
+      {
+        "level": 2,
+        "id": "danau",
+        "label": "Senar Danau",
+        "cost": 1600,
+        "costNow": 185,
+        "strength": 2.18,
+        "elasticity": 0.22,
+        "capacity": 1.26,
+        "abrasionResist": 0.9,
+        "slackGrace": 0.9,
+        "failGrace": 0.08
+      }
+    ],
+    "kail": [
+      {
+        "level": 0,
+        "id": "biasa",
+        "label": "Kail Biasa",
+        "cost": 0,
+        "costNow": 0,
+        "strength": 0.98,
+        "cleanWindow": 0.65,
+        "biteWindow": 2.1
+      },
+      {
+        "level": 1,
+        "id": "tajam",
+        "label": "Kail Tajam",
+        "cost": 400,
+        "costNow": 65,
+        "strength": 1.42,
+        "cleanWindow": 0.78,
+        "biteWindow": 2.18
+      },
+      {
+        "level": 2,
+        "id": "lingkar",
+        "label": "Kail Lingkar",
+        "cost": 1400,
+        "costNow": 170,
+        "strength": 2.02,
+        "cleanWindow": 0.9,
+        "biteWindow": 2.28
+      }
+    ],
+    "servis": {
+      "cap": 2000,
+      "note": "rumus sama, harga dasar ikut harga baru, total per servis dibatasi maksimal 2.000 koin"
+    },
+    "umpan": [
+      {
+        "id": "cacing",
+        "label": "Cacing Tanah",
+        "costNow": 12,
+        "cost": 24,
+        "casts": 6,
+        "hint": "serbaguna · ikan tenang"
+      },
+      {
+        "id": "serangga",
+        "label": "Serangga Air",
+        "costNow": 18,
+        "cost": 18,
+        "casts": 6,
+        "hint": "ikan kecil · lincah"
+      },
+      {
+        "id": "udang",
+        "label": "Udang Sungai",
+        "costNow": 26,
+        "cost": 70,
+        "casts": 5,
+        "hint": "predator · ikan berat"
+      },
+      {
+        "id": "kilau",
+        "label": "Umpan Kilau",
+        "costNow": 34,
+        "cost": 96,
+        "casts": 4,
+        "hint": "langka · ikan aneh"
+      }
+    ],
+    "tanaman": {
+      "cabai": {
+        "label": "Cabai",
+        "seedNow": 7,
+        "sellNow": 19,
+        "seed": 28,
+        "sell": 76,
+        "growMul": 0.6666666666666666,
+        "cycleSeconds": 200,
+        "profit": 48,
+        "profitPerMin": 14.4
+      },
+      "jagung": {
+        "label": "Jagung",
+        "seedNow": 8,
+        "sellNow": 22,
+        "seed": 32,
+        "sell": 88,
+        "growMul": 0.6666666666666666,
+        "cycleSeconds": 200,
+        "profit": 56,
+        "profitPerMin": 16.8
+      },
+      "tomat": {
+        "label": "Tomat",
+        "seedNow": 10,
+        "sellNow": 26,
+        "seed": 40,
+        "sell": 112,
+        "growMul": 1.0,
+        "cycleSeconds": 300,
+        "profit": 72,
+        "profitPerMin": 14.4
+      },
+      "kacangpanjang": {
+        "label": "Kacang Panjang",
+        "seedNow": 12,
+        "sellNow": 32,
+        "seed": 48,
+        "sell": 132,
+        "growMul": 1.0,
+        "cycleSeconds": 300,
+        "profit": 84,
+        "profitPerMin": 16.8
+      },
+      "terong": {
+        "label": "Terong",
+        "seedNow": 13,
+        "sellNow": 34,
+        "seed": 52,
+        "sell": 136,
+        "growMul": 1.0,
+        "cycleSeconds": 300,
+        "profit": 84,
+        "profitPerMin": 16.8
+      },
+      "labu": {
+        "label": "Labu",
+        "seedNow": 16,
+        "sellNow": 44,
+        "seed": 64,
+        "sell": 176,
+        "growMul": 1.3333333333333333,
+        "cycleSeconds": 400,
+        "profit": 112,
+        "profitPerMin": 16.8
+      }
+    },
+    "poin_lembah_per_koin": 0.1,
+    "donasi_koin": [
+      100,
+      500,
+      2000
+    ]
+  },
+  "habitat": {
+    "tambahan_distrik": {
+      "benteng": {
+        "ikankunci": 3.0,
+        "koipusaka": 2.8,
+        "lelemenara": 2.8,
+        "ikanlonceng": 2.8,
+        "ikanperisai": 3.0,
+        "belutparit": 3.2,
+        "guramibatu": 2.6,
+        "lele": 1.6,
+        "bawal": 1.2
+      },
+      "neon": {
+        "ikansolder": 3.2,
+        "sirippanel": 3.0,
+        "ikankabel": 3.0,
+        "parineon": 2.6,
+        "ikanglitch": 2.4,
+        "bawalkrom": 2.8,
+        "lelevoltase": 3.0,
+        "ikanpendingin": 2.8
+      },
+      "rimbun": {
+        "ikanlentera": 3.2,
+        "sisikkabut": 3.0,
+        "ikanakar": 3.0,
+        "ikandoa": 2.6,
+        "naganilamuda": 2.8,
+        "ikanpurnama": 2.2,
+        "ikanbisik": 3.0,
+        "sidatcahaya": 1.8
+      }
+    },
+    "tambahan_spot": {
+      "dermaga": {
+        "emberkoi": 3.2,
+        "sunfish": 2.2,
+        "bawal": 2.0,
+        "jambal": 1.8,
+        "tawes": 1.6,
+        "nila": 1.4,
+        "oldboot": 2.5,
+        "papandermaga": 4.0,
+        "botolkaca": 2.0
+      },
+      "teluk": {
+        "waderpari": 3.2,
+        "paray": 3.2,
+        "beunteur": 3.0,
+        "sepatsiam": 2.8,
+        "genggehek": 2.8,
+        "tambakan": 2.4,
+        "moonperch": 1.8,
+        "kepitingrawa": 2.0,
+        "ikankaca": 1.6,
+        "lukas": 2.6,
+        "oldboot": 4.0,
+        "kaleng": 4.0,
+        "botolkaca": 4.0,
+        "jaringsobek": 4.0,
+        "rantaikarat": 4.0,
+        "papandermaga": 0.5
+      },
+      "tanjung": {
+        "toman": 2.2,
+        "gabusraja": 2.2,
+        "jambal": 2.2,
+        "sidatcahaya": 1.6,
+        "hampalaraja": 1.6,
+        "kaleng": 0.2,
+        "oldboot": 0.2,
+        "botolkaca": 0.2,
+        "jaringsobek": 0.2,
+        "rantaikarat": 0.2,
+        "papandermaga": 0.2
+      },
+      "muara": {
+        "patin": 2.0,
+        "lais": 3.0,
+        "baung": 2.8,
+        "kelabau": 2.6,
+        "tengadak": 2.2,
+        "gurame": 2.2,
+        "keting": 2.0,
+        "nilem": 2.2,
+        "kaleng": 2.5,
+        "botolkaca": 2.5,
+        "jaringsobek": 2.5,
+        "oldboot": 1.5
+      },
+      "sungai": {
+        "sidatmuda": 3.4,
+        "betikapi": 3.2,
+        "udanggalah": 3.0,
+        "ikankaca": 3.0,
+        "moonperch": 2.8,
+        "sili": 2.6,
+        "betutu": 2.4,
+        "baung": 2.2,
+        "keting": 2.0,
+        "kepitingrawa": 1.6,
+        "lele": 1.2,
+        "gabus": 1.0,
+        "bader": 2.4,
+        "jaringsobek": 2.5,
+        "botolkaca": 2.5,
+        "kaleng": 2.0,
+        "oldboot": 1.5
+      },
+      "rawa": {
+        "lelebulan": 3.4,
+        "gabusraja": 3.0,
+        "toman": 2.4,
+        "betutu": 2.2,
+        "sili": 2.0,
+        "baung": 2.2,
+        "kepitingrawa": 2.4,
+        "jaringsobek": 2.5,
+        "oldboot": 2.5,
+        "rantaikarat": 2.0,
+        "kaleng": 1.5
+      },
+      "lubuk": {
+        "sidatcahaya": 1.8,
+        "kaleng": 0.15,
+        "oldboot": 0.15
+      }
+    },
+    "bobot_temuan": [
+      4.0,
+      4.0,
+      3.2,
+      3.2
+    ],
+    "spot_biteMul": {
+      "dermaga": 1.0,
+      "teluk": 0.7,
+      "tanjung": 1.15,
+      "muara": 0.95,
+      "sungai": 0.9,
+      "rawa": 1.05,
+      "lubuk": 1.25
+    },
+    "temuan_dihitung_terpisah_dari_spesies": true
+  },
+  "pesanan": {
+    "per_hari": 3,
+    "poin_ikan": 20,
+    "poin_panen": 20,
+    "poin_kualitas_bagus": 30,
+    "poin_kualitas_langka": 45,
+    "poin_tempat": 25,
+    "bonus_semua_selesai": {
+      "poin": 25,
+      "umpan": "1 bungkus Udang Sungai (5 lempar)"
+    },
+    "formula_koin": {
+      "ikan": "round(1,6 * nilai_dasar) + 12",
+      "panen": "round(1,5 * harga_jual * jumlah) + 10",
+      "kualitas_bagus": 160,
+      "kualitas_langka": 320,
+      "tempat": 140
+    },
+    "jumlah_panen": "1 bila harga_jual >= 120, selain itu 2"
+  },
+  "milestone": {
+    "spesies": [
+      {
+        "spesies": 1,
+        "koin": 50,
+        "umpan": "-",
+        "gelar": "Pemancing Baru"
+      },
+      {
+        "spesies": 5,
+        "koin": 150,
+        "umpan": "1 bungkus Cacing Tanah (6 lempar)",
+        "gelar": "Pengenal Air"
+      },
+      {
+        "spesies": 10,
+        "koin": 350,
+        "umpan": "-",
+        "gelar": "Penjaga Dermaga"
+      },
+      {
+        "spesies": 20,
+        "koin": 800,
+        "umpan": "1 bungkus Serangga Air (6 lempar)",
+        "gelar": "Pencari Arus"
+      },
+      {
+        "spesies": 35,
+        "koin": 1500,
+        "umpan": "1 bungkus Udang Sungai (5 lempar)",
+        "gelar": "Pembaca Danau"
+      },
+      {
+        "spesies": 50,
+        "koin": 2500,
+        "umpan": "1 bungkus Umpan Kilau (4 lempar)",
+        "gelar": "Penjelajah Empat Rasa"
+      },
+      {
+        "spesies": 65,
+        "koin": 4000,
+        "umpan": "1 bungkus Umpan Kilau (4 lempar)",
+        "gelar": "Pemburu Senja"
+      },
+      {
+        "spesies": 80,
+        "koin": 8000,
+        "umpan": "-",
+        "gelar": "Legenda Lembah"
+      }
+    ],
+    "grade": {
+      "bagus": [
+        [
+          10,
+          200
+        ],
+        [
+          40,
+          800
+        ],
+        [
+          80,
+          2000
+        ]
+      ],
+      "langka": [
+        [
+          5,
+          300
+        ],
+        [
+          25,
+          1200
+        ],
+        [
+          60,
+          3000
+        ]
+      ],
+      "epik": [
+        [
+          3,
+          500
+        ],
+        [
+          15,
+          2000
+        ],
+        [
+          40,
+          5000
+        ]
+      ],
+      "legendaris": [
+        [
+          1,
+          800
+        ],
+        [
+          5,
+          3000
+        ],
+        [
+          15,
+          8000
+        ]
+      ],
+      "mitos": [
+        [
+          1,
+          1500
+        ],
+        [
+          5,
+          6000
+        ],
+        [
+          20,
+          15000
+        ]
+      ],
+      "mulus": [
+        [
+          10,
+          300
+        ],
+        [
+          40,
+          1200
+        ],
+        [
+          80,
+          3000
+        ]
+      ]
+    }
+  },
+  "pemulihan": [
+    {
+      "tahap": 1,
+      "id": "lapak_ramai",
+      "label": "Lapak Ramai",
+      "poin": 100,
+      "reward": "Diskon 10% semua pembelian di kios pancing (joran, senar, kail, umpan) dan papan bibit; harga baru = max(1, round(harga x 0,9))."
+    },
+    {
+      "tahap": 2,
+      "id": "dermaga_terang",
+      "label": "Dermaga Terang",
+      "poin": 400,
+      "reward": "Pengali x1,25 untuk ikan bernilai dasar >= 70 di Dermaga Tua; lentera menyala di dermaga (visual)."
+    },
+    {
+      "tahap": 3,
+      "id": "kebun_berbunga",
+      "label": "Kebun Berbunga",
+      "poin": 1200,
+      "reward": "Petak kebun 12 -> 16; bunga bermekaran di desa (visual)."
+    },
+    {
+      "tahap": 4,
+      "id": "lembah_pulih",
+      "label": "Lembah Pulih",
+      "poin": 3000,
+      "reward": "Gelar room \"Lembah Pulih\"; lampion permanen; Pesta Raya saat Malam Lampion (bobot ikan bernilai >= 90 x1,5 di semua perairan selama senja)."
+    }
+  ],
+  "malam_lampion": {
+    "nama": "Malam Lampion",
+    "hari_ke": 7,
+    "jendela_waktu": [
+      0.66,
+      0.86
+    ],
+    "ikan": "ikanlentera",
+    "bobot_ikan_x": 3.0,
+    "hadiah_koin_pesanan_x": 1.5,
+    "poin_pesanan_tambahan": 5
+  },
+  "onboarding": [
+    {
+      "id": "sapa_warga",
+      "label": "Ngobrol dengan 1 warga"
+    },
+    {
+      "id": "lepas_kail",
+      "label": "Lempar kail dan tangkap 1 ikan"
+    },
+    {
+      "id": "jual_keranjang",
+      "label": "Jual hasil di keranjang desa"
+    },
+    {
+      "id": "beli_bibit",
+      "label": "Beli 1 bibit di papan bibit"
+    },
+    {
+      "id": "tanam_siram",
+      "label": "Tanam dan siram 1 petak"
+    },
+    {
+      "id": "baca_prasasti",
+      "label": "Baca 1 prasasti atau catatan"
+    }
+  ]
+}

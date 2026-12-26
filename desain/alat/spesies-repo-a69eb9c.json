@@ -1,0 +1,1292 @@
+[
+ {
+  "id": "wader",
+  "label": "Wader",
+  "value": 8,
+  "min": 6,
+  "max": 14,
+  "w": [
+   6.0,
+   5.0,
+   3.0,
+   2.0
+  ],
+  "fight": 0.4,
+  "blurb": "Kecil, ramai, ga pernah bikin kecewa."
+ },
+ {
+  "id": "seluang",
+  "label": "Seluang",
+  "value": 7,
+  "min": 5,
+  "max": 12,
+  "w": [
+   5.0,
+   4.0,
+   3.0,
+   2.0
+  ],
+  "fight": 0.3,
+  "blurb": "Datang serombongan, pergi serombongan."
+ },
+ {
+  "id": "sepat",
+  "label": "Sepat",
+  "value": 11,
+  "min": 8,
+  "max": 18,
+  "w": [
+   4.0,
+   4.0,
+   4.0,
+   2.0
+  ],
+  "fight": 0.5,
+  "blurb": "Suka nyempil di sela eceng gondok."
+ },
+ {
+  "id": "betok",
+  "label": "Betok",
+  "value": 14,
+  "min": 9,
+  "max": 20,
+  "w": [
+   3.0,
+   3.0,
+   3.0,
+   3.0
+  ],
+  "fight": 0.8,
+  "blurb": "Siripnya tajam. Pegang yang bener."
+ },
+ {
+  "id": "nila",
+  "label": "Nila",
+  "value": 18,
+  "min": 12,
+  "max": 30,
+  "w": [
+   4.0,
+   5.0,
+   3.0,
+   1.0
+  ],
+  "fight": 0.9,
+  "blurb": "Ikan kolam paling jujur."
+ },
+ {
+  "id": "tawes",
+  "label": "Tawes",
+  "value": 20,
+  "min": 14,
+  "max": 32,
+  "w": [
+   3.0,
+   4.0,
+   3.0,
+   1.0
+  ],
+  "fight": 0.9,
+  "blurb": "Perak bersih, kayak duit receh gede."
+ },
+ {
+  "id": "sunfish",
+  "label": "Ikan Matahari",
+  "value": 22,
+  "min": 10,
+  "max": 24,
+  "w": [
+   3.0,
+   6.0,
+   3.0,
+   0.6
+  ],
+  "fight": 0.7,
+  "blurb": "Sisiknya nangkep cahaya siang."
+ },
+ {
+  "id": "jelawat",
+  "label": "Jelawat",
+  "value": 26,
+  "min": 18,
+  "max": 40,
+  "w": [
+   2.5,
+   3.0,
+   3.0,
+   1.0
+  ],
+  "fight": 1.1,
+  "blurb": "Makan daun jatuh, gede pelan-pelan."
+ },
+ {
+  "id": "lele",
+  "label": "Lele",
+  "value": 24,
+  "min": 20,
+  "max": 45,
+  "w": [
+   1.0,
+   0.8,
+   3.0,
+   5.0
+  ],
+  "fight": 1.2,
+  "blurb": "Nunggu di dasar sampai lampu nyala."
+ },
+ {
+  "id": "gabus",
+  "label": "Gabus",
+  "value": 32,
+  "min": 22,
+  "max": 50,
+  "w": [
+   1.5,
+   1.5,
+   3.5,
+   4.0
+  ],
+  "fight": 1.5,
+  "blurb": "Predator sabar. Kamu juga harus sabar."
+ },
+ {
+  "id": "moonperch",
+  "label": "Betik Bulan",
+  "value": 34,
+  "min": 14,
+  "max": 30,
+  "w": [
+   0.8,
+   0.6,
+   3.0,
+   6.0
+  ],
+  "fight": 0.9,
+  "blurb": "Cuma naik pas air udah gelap."
+ },
+ {
+  "id": "patin",
+  "label": "Patin",
+  "value": 36,
+  "min": 25,
+  "max": 60,
+  "w": [
+   1.0,
+   1.5,
+   3.0,
+   3.5
+  ],
+  "fight": 1.4,
+  "blurb": "Berat, halus, ga banyak drama."
+ },
+ {
+  "id": "hampala",
+  "label": "Hampala",
+  "value": 40,
+  "min": 20,
+  "max": 45,
+  "w": [
+   2.0,
+   3.0,
+   3.5,
+   1.0
+  ],
+  "fight": 1.5,
+  "blurb": "Nyamber umpan kayak lagi buru-buru."
+ },
+ {
+  "id": "emberkoi",
+  "label": "Koi Bara",
+  "value": 48,
+  "min": 20,
+  "max": 42,
+  "w": [
+   0.8,
+   1.5,
+   5.0,
+   2.0
+  ],
+  "fight": 1.3,
+  "blurb": "Warnanya kayak langit jam enam sore."
+ },
+ {
+  "id": "bawal",
+  "label": "Bawal",
+  "value": 44,
+  "min": 18,
+  "max": 38,
+  "w": [
+   1.5,
+   2.0,
+   2.5,
+   2.0
+  ],
+  "fight": 1.2,
+  "blurb": "Bulat, tebal, giginya bikin kaget."
+ },
+ {
+  "id": "duskeel",
+  "label": "Belut Senja",
+  "value": 58,
+  "min": 30,
+  "max": 70,
+  "w": [
+   0.4,
+   0.4,
+   3.5,
+   3.0
+  ],
+  "fight": 1.6,
+  "blurb": "Panjang, sabar, lebih sabar dari kamu."
+ },
+ {
+  "id": "belida",
+  "label": "Belida",
+  "value": 70,
+  "min": 30,
+  "max": 65,
+  "w": [
+   0.4,
+   0.5,
+   1.5,
+   2.0
+  ],
+  "fight": 1.7,
+  "blurb": "Pipih kayak pisau. Susah ketemu sekarang."
+ },
+ {
+  "id": "arwana",
+  "label": "Arwana",
+  "value": 110,
+  "min": 35,
+  "max": 80,
+  "w": [
+   0.3,
+   0.4,
+   0.9,
+   1.1
+  ],
+  "fight": 1.9,
+  "blurb": "Naik ke permukaan sekali, terus ilang."
+ },
+ {
+  "id": "glassfin",
+  "label": "Sirip Kaca",
+  "value": 95,
+  "min": 12,
+  "max": 26,
+  "w": [
+   0.4,
+   0.5,
+   0.9,
+   1.2
+  ],
+  "fight": 1.1,
+  "blurb": "Nyaris tembus pandang. Jarang keliatan."
+ },
+ {
+  "id": "ikanhantu",
+  "label": "Ikan Hantu",
+  "value": 140,
+  "min": 40,
+  "max": 95,
+  "w": [
+   0.05,
+   0.05,
+   0.5,
+   1.2
+  ],
+  "fight": 2.0,
+  "blurb": "Katanya cuma cerita. Katanya."
+ },
+ {
+  "id": "bintangair",
+  "label": "Bintang Air",
+  "value": 165,
+  "min": 10,
+  "max": 22,
+  "w": [
+   0.05,
+   0.05,
+   0.3,
+   1.0
+  ],
+  "fight": 1.0,
+  "blurb": "Kecil, terang, cuma muncul pas langit bersih."
+ },
+ {
+  "id": "lelemail",
+  "label": "Lele Zirah",
+  "value": 52,
+  "min": 25,
+  "max": 55,
+  "w": [
+   1.2,
+   1.0,
+   2.0,
+   3.0
+  ],
+  "fight": 1.5,
+  "blurb": "Kulitnya keras kayak dilapis pelat."
+ },
+ {
+  "id": "koibenteng",
+  "label": "Koi Benteng",
+  "value": 78,
+  "min": 22,
+  "max": 48,
+  "w": [
+   1.5,
+   2.0,
+   2.2,
+   1.2
+  ],
+  "fight": 1.3,
+  "blurb": "Katanya keturunan koi peliharaan penghuni benteng."
+ },
+ {
+  "id": "ikanpanji",
+  "label": "Ikan Panji",
+  "value": 96,
+  "min": 18,
+  "max": 40,
+  "w": [
+   0.8,
+   1.0,
+   1.6,
+   1.4
+  ],
+  "fight": 1.6,
+  "blurb": "Siripnya berkibar persis panji di menara itu."
+ },
+ {
+  "id": "kromsirip",
+  "label": "Krom Sirip",
+  "value": 64,
+  "min": 16,
+  "max": 38,
+  "w": [
+   1.5,
+   1.5,
+   2.0,
+   2.6
+  ],
+  "fight": 1.4,
+  "blurb": "Siripnya memantul cahaya papan reklame."
+ },
+ {
+  "id": "ikanstatik",
+  "label": "Ikan Statik",
+  "value": 88,
+  "min": 12,
+  "max": 30,
+  "w": [
+   1.0,
+   1.0,
+   1.8,
+   2.8
+  ],
+  "fight": 1.2,
+  "blurb": "Kalau dipegang, tangan kesemutan sedikit."
+ },
+ {
+  "id": "nikelmas",
+  "label": "Nikel Mas",
+  "value": 118,
+  "min": 20,
+  "max": 44,
+  "w": [
+   0.6,
+   0.8,
+   1.2,
+   1.6
+  ],
+  "fight": 1.7,
+  "blurb": "Berat ga wajar buat ukuran segitu."
+ },
+ {
+  "id": "sisikembun",
+  "label": "Sisik Embun",
+  "value": 72,
+  "min": 10,
+  "max": 24,
+  "w": [
+   1.6,
+   1.2,
+   1.6,
+   2.4
+  ],
+  "fight": 0.9,
+  "blurb": "Sisiknya basah terus, walau sudah lama di darat."
+ },
+ {
+  "id": "ikanrembulan",
+  "label": "Ikan Rembulan",
+  "value": 135,
+  "min": 20,
+  "max": 46,
+  "w": [
+   0.4,
+   0.4,
+   1.4,
+   2.6
+  ],
+  "fight": 1.5,
+  "blurb": "Cuma naik kalau air kolamnya lagi terang."
+ },
+ {
+  "id": "naganila",
+  "label": "Naga Nila",
+  "value": 190,
+  "min": 45,
+  "max": 110,
+  "w": [
+   0.15,
+   0.15,
+   0.8,
+   1.6
+  ],
+  "fight": 2.2,
+  "blurb": "Panjang, pelan, dan sama sekali tidak takut."
+ },
+ {
+  "id": "gurame",
+  "label": "Gurame",
+  "value": 28,
+  "min": 18,
+  "max": 40,
+  "w": [
+   3.0,
+   4.0,
+   3.0,
+   1.0
+  ],
+  "fight": 1.0,
+  "blurb": "Tenang, tebal, ga suka buru-buru."
+ },
+ {
+  "id": "nilem",
+  "label": "Nilem",
+  "value": 13,
+  "min": 10,
+  "max": 22,
+  "w": [
+   4.0,
+   4.0,
+   3.0,
+   1.5
+  ],
+  "fight": 0.6,
+  "blurb": "Mulutnya nyedot lumut di batu."
+ },
+ {
+  "id": "bader",
+  "label": "Bader",
+  "value": 15,
+  "min": 10,
+  "max": 24,
+  "w": [
+   4.0,
+   4.0,
+   3.0,
+   1.0
+  ],
+  "fight": 0.7,
+  "blurb": "Perak tipis, gampang lepas dari tangan."
+ },
+ {
+  "id": "lukas",
+  "label": "Lukas",
+  "value": 17,
+  "min": 12,
+  "max": 26,
+  "w": [
+   3.0,
+   4.0,
+   3.0,
+   1.5
+  ],
+  "fight": 0.8,
+  "blurb": "Suka nunggu di bawah rakit bambu."
+ },
+ {
+  "id": "keting",
+  "label": "Keting",
+  "value": 19,
+  "min": 12,
+  "max": 28,
+  "w": [
+   2.0,
+   2.0,
+   3.0,
+   4.0
+  ],
+  "fight": 0.9,
+  "blurb": "Patilnya kecil tapi bikin kapok."
+ },
+ {
+  "id": "baung",
+  "label": "Baung",
+  "value": 38,
+  "min": 24,
+  "max": 55,
+  "w": [
+   1.0,
+   1.0,
+   3.0,
+   4.0
+  ],
+  "fight": 1.4,
+  "blurb": "Naik pas air keruh habis hujan."
+ },
+ {
+  "id": "tambakan",
+  "label": "Tambakan",
+  "value": 21,
+  "min": 14,
+  "max": 30,
+  "w": [
+   3.0,
+   3.0,
+   3.0,
+   1.5
+  ],
+  "fight": 0.8,
+  "blurb": "Bibirnya tebal, kayak lagi cemberut."
+ },
+ {
+  "id": "sepatsiam",
+  "label": "Sepat Siam",
+  "value": 12,
+  "min": 8,
+  "max": 18,
+  "w": [
+   4.0,
+   4.0,
+   3.0,
+   2.0
+  ],
+  "fight": 0.4,
+  "blurb": "Sepupu sepat yang lebih ramai."
+ },
+ {
+  "id": "lais",
+  "label": "Lais",
+  "value": 34,
+  "min": 22,
+  "max": 48,
+  "w": [
+   1.5,
+   1.5,
+   3.0,
+   3.0
+  ],
+  "fight": 1.2,
+  "blurb": "Pipih panjang, licin luar biasa."
+ },
+ {
+  "id": "toman",
+  "label": "Toman",
+  "value": 86,
+  "min": 40,
+  "max": 95,
+  "w": [
+   1.0,
+   1.0,
+   2.0,
+   2.5
+  ],
+  "fight": 2.0,
+  "blurb": "Anaknya oranye. Induknya bukan main."
+ },
+ {
+  "id": "kelabau",
+  "label": "Kelabau",
+  "value": 42,
+  "min": 26,
+  "max": 52,
+  "w": [
+   2.0,
+   2.5,
+   2.5,
+   1.5
+  ],
+  "fight": 1.3,
+  "blurb": "Sisiknya gede, kayak uang logam lama."
+ },
+ {
+  "id": "betutu",
+  "label": "Betutu",
+  "value": 66,
+  "min": 20,
+  "max": 45,
+  "w": [
+   0.5,
+   0.5,
+   2.0,
+   3.5
+  ],
+  "fight": 1.1,
+  "blurb": "Diam di dasar sampai kamu lupa dia ada."
+ },
+ {
+  "id": "sili",
+  "label": "Sili",
+  "value": 54,
+  "min": 28,
+  "max": 64,
+  "w": [
+   0.6,
+   0.6,
+   2.5,
+   3.5
+  ],
+  "fight": 1.5,
+  "blurb": "Bentuknya belut, tabiatnya bukan."
+ },
+ {
+  "id": "tengadak",
+  "label": "Tengadak",
+  "value": 30,
+  "min": 18,
+  "max": 36,
+  "w": [
+   2.5,
+   3.0,
+   3.0,
+   1.0
+  ],
+  "fight": 1.0,
+  "blurb": "Siripnya merah kalau kena senja."
+ },
+ {
+  "id": "genggehek",
+  "label": "Genggehek",
+  "value": 16,
+  "min": 11,
+  "max": 22,
+  "w": [
+   3.5,
+   3.5,
+   3.0,
+   1.0
+  ],
+  "fight": 0.7,
+  "blurb": "Kecil, tapi larinya paling kencang."
+ },
+ {
+  "id": "waderpari",
+  "label": "Wader Pari",
+  "value": 10,
+  "min": 7,
+  "max": 15,
+  "w": [
+   5.0,
+   4.5,
+   3.0,
+   1.5
+  ],
+  "fight": 0.4,
+  "blurb": "Punggungnya bergaris kayak jalur setapak."
+ },
+ {
+  "id": "paray",
+  "label": "Paray",
+  "value": 9,
+  "min": 6,
+  "max": 14,
+  "w": [
+   5.0,
+   4.0,
+   3.0,
+   2.0
+  ],
+  "fight": 0.35,
+  "blurb": "Suka loncat sendiri kalau kaget."
+ },
+ {
+  "id": "beunteur",
+  "label": "Beunteur",
+  "value": 11,
+  "min": 7,
+  "max": 16,
+  "w": [
+   4.5,
+   4.0,
+   3.0,
+   2.0
+  ],
+  "fight": 0.5,
+  "blurb": "Ramai di air dangkal berbatu."
+ },
+ {
+  "id": "hampalaraja",
+  "label": "Hampala Raja",
+  "value": 72,
+  "min": 38,
+  "max": 70,
+  "w": [
+   1.5,
+   2.0,
+   2.5,
+   1.0
+  ],
+  "fight": 1.9,
+  "blurb": "Yang tua. Sudah pernah lepas sekali."
+ },
+ {
+  "id": "jambal",
+  "label": "Jambal",
+  "value": 58,
+  "min": 30,
+  "max": 72,
+  "w": [
+   1.0,
+   1.5,
+   2.5,
+   2.5
+  ],
+  "fight": 1.6,
+  "blurb": "Berat, tenang, dan susah dibujuk."
+ },
+ {
+  "id": "lelebulan",
+  "label": "Lele Bulan",
+  "value": 46,
+  "min": 25,
+  "max": 52,
+  "w": [
+   0.4,
+   0.3,
+   2.0,
+   5.0
+  ],
+  "fight": 1.3,
+  "blurb": "Kumisnya panjang, ingatannya lebih panjang."
+ },
+ {
+  "id": "udanggalah",
+  "label": "Udang Galah",
+  "value": 33,
+  "min": 12,
+  "max": 26,
+  "w": [
+   1.0,
+   1.0,
+   2.5,
+   4.0
+  ],
+  "fight": 0.6,
+  "blurb": "Bukan ikan. Tetap masuk keranjang."
+ },
+ {
+  "id": "sidatmuda",
+  "label": "Sidat Muda",
+  "value": 62,
+  "min": 30,
+  "max": 68,
+  "w": [
+   0.5,
+   0.4,
+   2.0,
+   4.5
+  ],
+  "fight": 1.6,
+  "blurb": "Lahir jauh di laut, pulang ke sungai ini."
+ },
+ {
+  "id": "ikankaca",
+  "label": "Ikan Kaca",
+  "value": 44,
+  "min": 8,
+  "max": 16,
+  "w": [
+   0.6,
+   0.6,
+   2.0,
+   4.0
+  ],
+  "fight": 0.5,
+  "blurb": "Tulangnya kelihatan kalau diangkat ke lampu."
+ },
+ {
+  "id": "betikapi",
+  "label": "Betik Api",
+  "value": 52,
+  "min": 14,
+  "max": 28,
+  "w": [
+   0.3,
+   0.3,
+   2.5,
+   4.5
+  ],
+  "fight": 1.0,
+  "blurb": "Siripnya menyala sedikit di air gelap."
+ },
+ {
+  "id": "kepitingrawa",
+  "label": "Kepiting Rawa",
+  "value": 26,
+  "min": 10,
+  "max": 20,
+  "w": [
+   1.5,
+   1.5,
+   2.0,
+   3.0
+  ],
+  "fight": 0.7,
+  "blurb": "Capitnya lebih cepat dari tanganmu."
+ },
+ {
+  "id": "gabusraja",
+  "label": "Gabus Raja",
+  "value": 124,
+  "min": 45,
+  "max": 88,
+  "w": [
+   0.3,
+   0.3,
+   1.2,
+   2.2
+  ],
+  "fight": 2.1,
+  "blurb": "Yang paling sabar di rawa ini."
+ },
+ {
+  "id": "ikanperisai",
+  "label": "Ikan Perisai",
+  "value": 68,
+  "min": 22,
+  "max": 46,
+  "w": [
+   1.0,
+   1.0,
+   1.8,
+   2.4
+  ],
+  "fight": 1.6,
+  "blurb": "Sisiknya tersusun rapi seperti pelat zirah."
+ },
+ {
+  "id": "lelemenara",
+  "label": "Lele Menara",
+  "value": 74,
+  "min": 30,
+  "max": 62,
+  "w": [
+   0.8,
+   0.8,
+   2.0,
+   2.8
+  ],
+  "fight": 1.7,
+  "blurb": "Ditemukan di dasar parit, dekat pondasi."
+ },
+ {
+  "id": "ikanlonceng",
+  "label": "Ikan Lonceng",
+  "value": 88,
+  "min": 16,
+  "max": 34,
+  "w": [
+   0.8,
+   1.0,
+   1.6,
+   1.8
+  ],
+  "fight": 1.2,
+  "blurb": "Kalau diangkat, siripnya berbunyi pelan."
+ },
+ {
+  "id": "koipusaka",
+  "label": "Koi Pusaka",
+  "value": 132,
+  "min": 28,
+  "max": 55,
+  "w": [
+   0.8,
+   1.2,
+   1.6,
+   1.0
+  ],
+  "fight": 1.5,
+  "blurb": "Coraknya tidak berubah sejak benteng masih berdiri."
+ },
+ {
+  "id": "ikankunci",
+  "label": "Ikan Kunci",
+  "value": 104,
+  "min": 14,
+  "max": 30,
+  "w": [
+   0.5,
+   0.6,
+   1.2,
+   1.6
+  ],
+  "fight": 1.1,
+  "blurb": "Bentuknya persis kunci gerbang yang hilang."
+ },
+ {
+  "id": "guramibatu",
+  "label": "Gurami Batu",
+  "value": 59,
+  "min": 20,
+  "max": 42,
+  "w": [
+   1.2,
+   1.4,
+   1.6,
+   1.2
+  ],
+  "fight": 1.3,
+  "blurb": "Abu-abu seperti tembok yang menaunginya."
+ },
+ {
+  "id": "belutparit",
+  "label": "Belut Parit",
+  "value": 77,
+  "min": 32,
+  "max": 70,
+  "w": [
+   0.6,
+   0.6,
+   1.8,
+   2.6
+  ],
+  "fight": 1.8,
+  "blurb": "Hidup di celah batu yang tidak ada yang ukur."
+ },
+ {
+  "id": "ikansolder",
+  "label": "Ikan Solder",
+  "value": 70,
+  "min": 14,
+  "max": 32,
+  "w": [
+   1.2,
+   1.2,
+   1.8,
+   2.4
+  ],
+  "fight": 1.2,
+  "blurb": "Baunya seperti bengkel. Rasanya jangan tanya."
+ },
+ {
+  "id": "sirippanel",
+  "label": "Sirip Panel",
+  "value": 82,
+  "min": 18,
+  "max": 36,
+  "w": [
+   1.0,
+   1.2,
+   1.8,
+   2.4
+  ],
+  "fight": 1.4,
+  "blurb": "Siripnya datar dan bersegi, seperti dicetak."
+ },
+ {
+  "id": "ikankabel",
+  "label": "Ikan Kabel",
+  "value": 94,
+  "min": 26,
+  "max": 58,
+  "w": [
+   0.8,
+   0.8,
+   1.6,
+   2.6
+  ],
+  "fight": 1.6,
+  "blurb": "Panjang, berlapis, dan hangat waktu dipegang."
+ },
+ {
+  "id": "parineon",
+  "label": "Pari Neon",
+  "value": 148,
+  "min": 24,
+  "max": 50,
+  "w": [
+   0.5,
+   0.6,
+   1.4,
+   2.2
+  ],
+  "fight": 1.5,
+  "blurb": "Melayang, bukan berenang."
+ },
+ {
+  "id": "ikanglitch",
+  "label": "Ikan Glitch",
+  "value": 176,
+  "min": 12,
+  "max": 28,
+  "w": [
+   0.3,
+   0.3,
+   1.0,
+   2.0
+  ],
+  "fight": 1.0,
+  "blurb": "Warnanya tidak sama dua kali."
+ },
+ {
+  "id": "bawalkrom",
+  "label": "Bawal Krom",
+  "value": 86,
+  "min": 18,
+  "max": 38,
+  "w": [
+   1.0,
+   1.2,
+   1.6,
+   1.8
+  ],
+  "fight": 1.3,
+  "blurb": "Memantulkan papan reklame di seberang."
+ },
+ {
+  "id": "lelevoltase",
+  "label": "Lele Voltase",
+  "value": 112,
+  "min": 28,
+  "max": 60,
+  "w": [
+   0.6,
+   0.6,
+   1.6,
+   2.8
+  ],
+  "fight": 1.9,
+  "blurb": "Pegang di ekor. Serius."
+ },
+ {
+  "id": "ikanpendingin",
+  "label": "Ikan Pendingin",
+  "value": 96,
+  "min": 20,
+  "max": 42,
+  "w": [
+   1.0,
+   1.0,
+   1.4,
+   2.0
+  ],
+  "fight": 1.2,
+  "blurb": "Dingin walau airnya hangat."
+ },
+ {
+  "id": "ikanlentera",
+  "label": "Ikan Lentera",
+  "value": 126,
+  "min": 14,
+  "max": 30,
+  "w": [
+   0.6,
+   0.5,
+   1.6,
+   2.8
+  ],
+  "fight": 1.0,
+  "blurb": "Membawa cahayanya sendiri ke dasar."
+ },
+ {
+  "id": "sisikkabut",
+  "label": "Sisik Kabut",
+  "value": 108,
+  "min": 16,
+  "max": 34,
+  "w": [
+   1.2,
+   1.0,
+   1.6,
+   2.2
+  ],
+  "fight": 0.9,
+  "blurb": "Batasnya kabur, seperti belum selesai digambar."
+ },
+ {
+  "id": "ikanakar",
+  "label": "Ikan Akar",
+  "value": 88,
+  "min": 22,
+  "max": 48,
+  "w": [
+   1.4,
+   1.2,
+   1.4,
+   1.8
+  ],
+  "fight": 1.4,
+  "blurb": "Sirip belakangnya bercabang seperti akar."
+ },
+ {
+  "id": "ikandoa",
+  "label": "Ikan Doa",
+  "value": 158,
+  "min": 18,
+  "max": 38,
+  "w": [
+   0.4,
+   0.4,
+   1.4,
+   2.4
+  ],
+  "fight": 1.2,
+  "blurb": "Yang menangkapnya konon berhenti meminta."
+ },
+ {
+  "id": "naganilamuda",
+  "label": "Naga Nila Muda",
+  "value": 96,
+  "min": 25,
+  "max": 52,
+  "w": [
+   0.6,
+   0.6,
+   1.4,
+   2.0
+  ],
+  "fight": 1.7,
+  "blurb": "Belum panjang. Sudah tidak takut."
+ },
+ {
+  "id": "ikanpurnama",
+  "label": "Ikan Purnama",
+  "value": 184,
+  "min": 22,
+  "max": 46,
+  "w": [
+   0.2,
+   0.2,
+   1.0,
+   2.4
+  ],
+  "fight": 1.5,
+  "blurb": "Hanya naik kalau bulannya bulat."
+ },
+ {
+  "id": "ikanbisik",
+  "label": "Ikan Bisik",
+  "value": 142,
+  "min": 10,
+  "max": 22,
+  "w": [
+   0.5,
+   0.4,
+   1.2,
+   2.2
+  ],
+  "fight": 0.8,
+  "blurb": "Kecil dan tidak pernah membuat riak."
+ },
+ {
+  "id": "sidatcahaya",
+  "label": "Sidat Cahaya",
+  "value": 206,
+  "min": 40,
+  "max": 95,
+  "w": [
+   0.15,
+   0.15,
+   0.8,
+   1.8
+  ],
+  "fight": 2.3,
+  "blurb": "Panjangnya diukur dari cerita, bukan dari meteran."
+ },
+ {
+  "id": "jaringsobek",
+  "label": "Jaring Sobek",
+  "value": 3,
+  "min": 20,
+  "max": 40,
+  "w": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "fight": 0.4,
+  "blurb": "Punya siapa ini, tidak ada yang mengaku."
+ },
+ {
+  "id": "botolkaca",
+  "label": "Botol Kaca",
+  "value": 4,
+  "min": 12,
+  "max": 20,
+  "w": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "fight": 0.3,
+  "blurb": "Ada kertas di dalamnya. Sudah hancur."
+ },
+ {
+  "id": "rantaikarat",
+  "label": "Rantai Karat",
+  "value": 6,
+  "min": 15,
+  "max": 30,
+  "w": [
+   0.8,
+   0.8,
+   1.0,
+   1.0
+  ],
+  "fight": 0.6,
+  "blurb": "Ujung satunya masih di dasar."
+ },
+ {
+  "id": "papandermaga",
+  "label": "Papan Dermaga",
+  "value": 5,
+  "min": 25,
+  "max": 45,
+  "w": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "fight": 0.5,
+  "blurb": "Dari dermaga yang mana, tidak jelas."
+ },
+ {
+  "id": "oldboot",
+  "label": "Sepatu Butut",
+  "value": 2,
+  "min": 25,
+  "max": 30,
+  "w": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "fight": 0.3,
+  "blurb": "Seseorang kehilangan ini. Lama sekali lalu."
+ },
+ {
+  "id": "kaleng",
+  "label": "Kaleng Kosong",
+  "value": 1,
+  "min": 10,
+  "max": 14,
+  "w": [
+   1.0,
+   1.0,
+   0.8,
+   0.8
+  ],
+  "fight": 0.2,
+  "blurb": "Setidaknya danaunya jadi lebih bersih."
+ }
+]
