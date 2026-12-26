@@ -118,7 +118,7 @@ game bakal minta diputar dulu.
   jaringan jalan dan punya warga yang berkegiatan di luar rumah.
 - **Jalan utama dan jalur cabang** nyambungin area-area penting, lengkap sama
   tetenger, pos terbengkalai, dan barisan tiang listrik.
-- **16 catatan sejarah** tersebar di prasasti, terminal, batu bertulis, dan
+- **24 catatan sejarah** tersebar di prasasti, terminal, batu bertulis, dan
   papan. Dibaca pakai `E`; sebagian catatannya sengaja saling bertentangan.
 - **23 warga outdoor** yang jalan, bekerja, ngobrol, dan punya watak masing-masing.
 - **Papan komunitas** (`B`) — papan peringkat serumah: siapa dapat berapa
