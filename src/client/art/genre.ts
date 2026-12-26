@@ -21,18 +21,14 @@ import { C } from './palette';
 export function makeCobbleTile(seed: number): PixelCanvas {
   const rng = new Rng(seed * 9973 + 7);
   const c = new PixelCanvas(16, 16);
-  // Dark violet-grey mortar, not near-black: the keep floor used to read as
-  // a field of black holes because more than a third of every tile was
-  // StoneShadow. One step up keeps the seams while letting the stone shapes
-  // and a little moss carry the surface.
-  c.fill(C.StoneDk);
-
-  // Scatter stone centres, then grow each one until it meets a neighbour.
-  // Four big stones per tile, not seven small ones: at this scale more
-  // centres stop reading as cobbles and start reading as gravel.
+  // Three big worn slabs per tile. Fewer centres means wider faces and
+  // thinner joints; four variants of dense small stones read as gravel or
+  // camouflage once a whole courtyard is tiled. Faces are flat values —
+  // the normal map supplies the bevel, so baked highlights on every edge
+  // just doubled the busyness.
   const pts: Array<[number, number, number]> = [];
-  for (let i = 0; i < 4; i++) {
-    pts.push([rng.range(0, 16), rng.range(0, 16), rng.range(0.85, 1.15)]);
+  for (let i = 0; i < 3; i++) {
+    pts.push([rng.range(0, 16), rng.range(0, 16), rng.range(0.9, 1.15)]);
   }
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
@@ -49,23 +45,19 @@ export function makeCobbleTile(seed: number): PixelCanvas {
         else if (d < second) second = d;
       }
       // Near-equal distance to two centres means we are on a mortar seam.
-      if (second - best < 1.1) { c.set(x, y, C.StoneShadow); continue; }
-      // Each stone takes one flat value with only a little grain, so the
-      // shapes of the stones are what you see.
-      const base = [C.Stone, C.Stone, C.StoneLt][bi % 3];
-      const n = valueNoise(x * 0.35 + bi * 7, y * 0.35, 11);
-      c.set(x, y, n > 0.76 ? C.StoneLt : n < 0.24 ? C.StoneDk : base);
-    }
-  }
-  // Light catches the upper-left of each stone.
-  for (let y = 15; y >= 0; y--) {
-    for (let x = 15; x >= 0; x--) {
-      const here = c.get(x, y);
-      if (here === C.StoneShadow) continue;
-      if (c.get(x - 1, y) === C.StoneShadow || c.get(x, y - 1) === C.StoneShadow) {
-        c.set(x, y, C.StonePale);
+      if (second - best < 0.95) {
+        c.set(x, y, C.StoneShadow);
+      } else {
+        const base = bi === 1 ? C.StoneLt : C.Stone;
+        c.set(x, y, base);
       }
     }
+  }
+  // A few dim jobs in the stone faces, not one on every pixel.
+  for (let i = 0; i < 3; i++) {
+    const jx = rng.int(0, 15);
+    const jy = rng.int(0, 15);
+    if (c.get(jx, jy) !== C.StoneShadow) c.set(jx, jy, C.StoneDk);
   }
   // Moss creeping out of the joints; enough to feel old, not enough to turn
   // the courtyard into a lawn.
@@ -265,38 +257,69 @@ export function makeTorch(): PixelCanvas {
 
 // ================================================================ cyberpunk
 
-/** Wet concrete slab. Very dark and cool so the neon has something to sit
- *  against; the puddles are where the signs get to reflect. */
+/** Wet concrete slab. Quiet, low-contrast mottling and only sparse pour
+ *  seams: puddles and hairline cracks are separate decal sprites placed by
+ *  hand, because one puddle and one crack per 16 px tile repeated into a
+ *  honeycomb of identical craters once the quay had a real plaza. */
 export function makeConcreteTile(seed: number): PixelCanvas {
   const rng = new Rng(seed * 5051 + 13);
   const c = new PixelCanvas(16, 16);
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      // Slate-dominant rather than void-dominant: the ground has to be
-      // readable as a surface, or the neon has nothing to sit on.
-      const n = valueNoise((x + seed * 16) * 0.32, (y + seed * 16) * 0.32, 53);
-      // Slate first, steel second, void only in the low spots: a readable
-      // surface under the dark district tint, so neon light has something
-      // to sit on instead of vanishing into blue-black.
-      c.set(x, y, n > 0.66 ? C.CyberSteel : n > 0.2 ? C.CyberSlate : C.CyberVoid);
+  // Practically a flat fill on purpose. The renderer derives normal maps
+  // from colour changes inside a surface tile, so any per-pixel noise gets
+  // lit as embossed gravel; a calm value with a couple of isolated marks
+  // keeps the plaza flat while puddle decals and signs carry the detail.
+  c.fill(C.CyberSteel);
+  // One faint pour joint on some tiles only; broken every few pixels so
+  // four variants don't line up into a grid across the plaza.
+  if (seed % 2 === 0) {
+    for (let x = 0; x < 16; x++) if ((x * 3 + seed) % 5 !== 0) c.set(x, 0, C.CyberSlate);
+  }
+  if (seed === 3) {
+    for (let y = 1; y < 15; y++) if (y % 4 !== 0) c.set(1, y, C.CyberSlate);
+  }
+  // A couple of isolated grit pixels, never a repeated blob.
+  for (let i = 0; i < 2; i++) {
+    c.set(rng.int(2, 13), rng.int(2, 14), rng.chance(0.6) ? C.CyberSlate : C.SlateLt);
+  }
+  return c;
+}
+
+/** A shallow puddle with a little neon caught in it. Decal, not a tile:
+ *  the irregular silhouette and the glint should be occasional, so a wide
+ *  plaza reads as wet concrete instead of wallpaper. */
+export function makeNeonPuddle(seed: number): PixelCanvas {
+  const rng = new Rng(seed * 3529 + 7);
+  const w = 44;
+  const h = 18;
+  const c = new PixelCanvas(w, h);
+  const cx = w / 2;
+  const cy = h / 2;
+  const rx = rng.range(13, 19);
+  const ry = rng.range(5.0, 7.0);
+  const hue = [C.NeonCyan, C.NeonMagenta, C.NeonMint][seed % 3];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      const wobble = valueNoise(x * 0.18, y * 0.32, seed * 5) - 0.5;
+      const r = Math.sqrt(dx * dx + dy * dy) + wobble * 0.32;
+      if (r > 1) continue;
+      // Rim catches a little sky; the body is a dark mirror.
+      if (r > 0.86 && dy < 0.1) c.set(x, y, C.SlateLt);
+      else if (r > 0.92) c.set(x, y, C.CyberSteel);
+      else c.set(x, y, dx > 0.25 ? C.CyberVoid : C.CyberSlate);
     }
   }
-  // Panel seams on a grid, with the odd stain.
-  c.hline(0, 0, 16, C.CyberVoid);
-  c.vline(0, 0, 16, C.CyberVoid);
-  c.hline(0, 1, 16, C.CyberSteel);
-  for (let i = 0; i < rng.int(1, 4); i++) {
-    const px = rng.int(2, 12);
-    const py = rng.int(2, 12);
-    c.disc(px, py, rng.range(1.5, 3), rng.range(1, 2), C.CyberVoid);
-  }
-  // A puddle that catches a little sign light.
-  if (rng.chance(0.55)) {
-    const px = rng.int(3, 11);
-    const py = rng.int(3, 11);
-    c.ditherDisc(px, py, rng.range(2, 4), rng.range(1.5, 2.5), C.CyberSteel, C.CyberSlate, 0.55);
-    c.set(px, py, rng.chance(0.5) ? C.NeonCyan : C.NeonMagenta);
-    if (rng.chance(0.5)) c.set(px + 1, py, C.CyberSteel);
+  // Horizontal reflection strokes: the puddle mirrors a sign, not a photo.
+  const strokes = rng.int(3, 5);
+  for (let i = 0; i < strokes; i++) {
+    const sy = Math.round(cy - ry * 0.35 + rng.range(0, ry * 0.9));
+    const sx = Math.round(cx - rx * 0.5 + rng.range(0, rx * 0.6));
+    const len = rng.int(3, 8);
+    for (let k = 0; k < len; k++) {
+      if (c.get(sx + k, sy) === TRANSPARENT) break;
+      c.set(sx + k, sy, k === 0 || k === len - 1 ? C.CyberSteel : k === (len >> 1) ? hue : C.WaterSh);
+    }
   }
   return c;
 }

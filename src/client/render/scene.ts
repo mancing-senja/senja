@@ -504,10 +504,19 @@ export function propRenderable(d: Draw, p: Prop, time: number, L: Lighting): Ren
           break;
         }
         case 'keephall':
-        case 'gatehouse': {
+        case 'gatehouse':
+        case 'stable':
+        case 'chapelruin': {
           const f = d.frame(p.kind);
           if (!f) return;
           d.castShadow(p.x, p.y - 2, f.w * 0.6, 12, L.sunX, L.sunY, 0.30 * (1 - L.night * 0.55));
+          d.spriteFoot(p.kind, p.x, p.y);
+          break;
+        }
+        case 'wallstairs': {
+          const f = d.frame(p.kind);
+          if (!f) return;
+          d.castShadow(p.x, p.y - 2, f.w * 0.5, 7, L.sunX, L.sunY, 0.26 * (1 - L.night * 0.55));
           d.spriteFoot(p.kind, p.x, p.y);
           break;
         }
@@ -613,6 +622,33 @@ export function drawNeonWash(d: Draw, map: WorldMap, camX: number, camY: number,
       const w = 6 + k * 4;
       d.rectRGB(p.x - w / 2 + wob, ty * TILE, w, TILE, hue[0], hue[1], hue[2], fade);
     }
+  }
+}
+
+/** Puddles on the neon quay. Decals drawn with the ground, before the
+ *  backdrop and the y-sorted props, so feet and crates always sit on top. */
+export function drawPuddles(d: Draw, map: WorldMap, camX: number, camY: number): void {
+  for (const p of map.props) {
+    if (p.kind !== 'puddle') continue;
+    if (p.x < camX - 40 || p.x > camX + view.w + 40) continue;
+    if (p.y < camY - 20 || p.y > camY + view.h + 30) continue;
+    d.spriteFoot(`puddle${p.variant % VARIANTS.puddle}`, p.x, p.y);
+  }
+}
+
+/** Distant cyberpunk towers for the neon quay. Drawn as a backdrop layer
+ *  after the ground and before the y-sorted props, so they sit behind the
+ *  near blocks without ever sorting over the player. Their haze is baked
+ *  into the sprite palette, not a runtime blur. */
+export function drawFarTowers(d: Draw, map: WorldMap, camX: number, camY: number): void {
+  for (const p of map.props) {
+    if (p.kind !== 'farblock') continue;
+    if (p.x < camX - 90 || p.x > camX + view.w + 90) continue;
+    // Towers run up to ~290 px tall; cull only when the whole silhouette is
+    // outside the viewport.
+    if (p.y < camY - 20 || p.y - 300 > camY + view.h) continue;
+    const name = `farblock${p.variant % VARIANTS.farblock}`;
+    d.spriteFoot(name, p.x, p.y);
   }
 }
 

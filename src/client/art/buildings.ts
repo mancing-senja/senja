@@ -265,14 +265,21 @@ export interface BlockSpec {
   accent: number;
   /** Ground floor is a lit shopfront rather than more wall. */
   shopfront: boolean;
+  /** Roofline silhouette: flat parapet, stepped penthouse, or a slim spire.
+   *  The three crowns keep neighbouring blocks from reading as one wall. */
+  crown?: 'flat' | 'step' | 'spire';
 }
 
+/** Near blocks of the neon quay. Widths are whole tiles (16 px) because the
+ *  map blocks the bottom two tile rows behind each facade as collision; a
+ *  narrower sprite would leave grass peeking out at the building's feet. */
 export const BLOCK_SPECS: BlockSpec[] = [
-  { w: 68, h: 128, base: C.CyberVoid, mid: C.CyberSlate, lit: C.CyberSteel, accent: C.NeonCyan, shopfront: true },
-  { w: 54, h: 96, base: C.CyberVoid, mid: C.CyberSlate, lit: C.CyberSteel, accent: C.NeonMagenta, shopfront: true },
-  { w: 82, h: 150, base: C.Ink, mid: C.CyberSlate, lit: C.CyberSteel, accent: C.NeonMint, shopfront: false },
-  { w: 46, h: 82, base: C.CyberVoid, mid: C.CyberSlate, lit: C.Slate, accent: C.NeonCyan, shopfront: true },
-  { w: 74, h: 112, base: C.Ink, mid: C.CyberSteel, lit: C.Slate, accent: C.NeonMagenta, shopfront: false },
+  { w: 64, h: 108, base: C.CyberVoid, mid: C.CyberSlate, lit: C.CyberSteel, accent: C.NeonCyan, shopfront: true, crown: 'step' },
+  { w: 48, h: 142, base: C.CyberVoid, mid: C.CyberSlate, lit: C.CyberSteel, accent: C.NeonMagenta, shopfront: true, crown: 'spire' },
+  { w: 80, h: 82, base: C.CyberVoid, mid: C.CyberSlate, lit: C.CyberSteel, accent: C.NeonMint, shopfront: true, crown: 'flat' },
+  { w: 64, h: 128, base: C.Ink, mid: C.CyberSlate, lit: C.CyberSteel, accent: C.NeonMagenta, shopfront: false, crown: 'step' },
+  { w: 64, h: 74, base: C.CyberVoid, mid: C.CyberSlate, lit: C.Slate, accent: C.NeonCyan, shopfront: true, crown: 'flat' },
+  { w: 64, h: 154, base: C.Ink, mid: C.CyberSteel, lit: C.Slate, accent: C.NeonMint, shopfront: false, crown: 'spire' },
 ];
 
 /** A city block: window grid, service clutter, roof gear, and one bright
@@ -285,7 +292,10 @@ export function makeCyberBlock(spec: BlockSpec, seed: number): PixelCanvas {
   const c = new PixelCanvas(w, h);
 
   const shopH = spec.shopfront ? 22 : 0;
-  const bodyTop = 10;
+  const crown = spec.crown ?? 'flat';
+  // Stepped and spired crowns need head-room above the parapet; the body
+  // starts lower in the same canvas so the total silhouette stays in bounds.
+  const bodyTop = crown === 'step' ? 22 : crown === 'spire' ? 14 : 10;
 
   // ---------------------------------------------------------------- shell
   for (let y = bodyTop; y < h; y++) {
@@ -397,19 +407,77 @@ export function makeCyberBlock(spec: BlockSpec, seed: number): PixelCanvas {
   c.rect(0, bodyTop - 4, w, 4, spec.mid);
   c.hline(0, bodyTop - 4, w, spec.lit);
   c.hline(0, bodyTop - 1, w, C.InkDeep);
-  // Parapet, water tank, aerials.
-  for (let i = 0; i < rng.int(2, 5); i++) {
-    const bx = rng.int(2, Math.max(3, w - 12));
-    const bh = rng.int(4, 10);
-    c.rect(bx, bodyTop - 4 - bh, 9, bh, spec.base);
-    c.hline(bx, bodyTop - 4 - bh, 9, spec.mid);
-    c.vline(bx, bodyTop - 4 - bh, bh, spec.lit);
-  }
-  for (let i = 0; i < rng.int(1, 4); i++) {
-    const ax = rng.int(3, Math.max(4, w - 4));
-    const ah = rng.int(6, 14);
-    c.vline(ax, bodyTop - 4 - ah, ah, C.CyberSteel);
-    if (rng.chance(0.5)) c.set(ax, bodyTop - 5 - ah, C.NeonMagenta);
+
+  if (crown === 'step') {
+    // Set-back penthouse: breaks the flat-topped box into two masses so the
+    // roofline has a shoulder instead of reading as one long wall.
+    const tw = Math.round(w * 0.52);
+    const tx0 = Math.round((w - tw) / 2);
+    const topY = bodyTop - 12;
+    for (let y = topY; y < bodyTop - 4; y++) {
+      for (let x = tx0; x < tx0 + tw; x++) {
+        const n = valueNoise(x * 0.3, y * 0.22, seed + 41);
+        c.set(x, y, n > 0.62 ? spec.mid : n > 0.25 ? spec.base : C.InkDeep);
+      }
+    }
+    c.hline(tx0, topY, tw, spec.lit);
+    c.hline(tx0 + 1, topY + 1, tw - 2, C.InkDeep);
+    c.vline(tx0, topY, bodyTop - 4 - topY, spec.mid);
+    c.vline(tx0 + tw - 1, topY, bodyTop - 4 - topY, C.InkDeep);
+    // A couple of dim windows so the penthouse reads as a floor, not a lid.
+    for (let i = 0; i < Math.max(2, Math.floor(tw / 12)); i++) {
+      const wx = tx0 + 4 + i * 11;
+      if (wx + 5 >= tx0 + tw) break;
+      c.rect(wx, topY + 3, 5, 4, C.InkDeep);
+      if (rng.chance(0.45)) c.rect(wx + 1, topY + 4, 3, 2, C.Amber);
+      else c.hline(wx, topY + 3, 5, spec.mid);
+    }
+    // Roof plant on the shoulders, clear of the step.
+    for (const bx of [2, w - 10]) {
+      if (rng.chance(0.6)) {
+        c.rect(bx, bodyTop - 8, 8, 4, spec.base);
+        c.hline(bx, bodyTop - 8, 8, spec.lit);
+      }
+    }
+  } else if (crown === 'spire') {
+    // A slim crown storey plus mast — the tallest point between flat roofs.
+    const tw = Math.max(14, Math.round(w * 0.3));
+    const tx0 = Math.round((w - tw) / 2);
+    const topY = 2;
+    for (let y = topY; y < bodyTop - 4; y++) {
+      for (let x = tx0; x < tx0 + tw; x++) {
+        const n = valueNoise(x * 0.35, y * 0.3, seed + 29);
+        c.set(x, y, n > 0.6 ? spec.lit : n > 0.25 ? spec.mid : spec.base);
+      }
+    }
+    c.hline(tx0, topY, tw, spec.lit);
+    c.vline(tx0, topY, bodyTop - 4 - topY, spec.lit);
+    c.vline(tx0 + tw - 1, topY, bodyTop - 4 - topY, C.InkDeep);
+    // Mast with a single indicator light.
+    const mx = Math.round(w / 2);
+    c.vline(mx, 0, topY + 1, C.CyberSteel);
+    c.set(mx, 0, spec.accent);
+    c.set(mx + 1, 1, C.InkDeep);
+    // Small shoulders on the main roof.
+    c.rect(tx0 - 5, bodyTop - 8, 4, 4, spec.base);
+    c.rect(tx0 + tw + 1, bodyTop - 7, 5, 3, spec.base);
+    c.hline(tx0 - 5, bodyTop - 8, 4, spec.lit);
+    c.hline(tx0 + tw + 1, bodyTop - 7, 5, spec.mid);
+  } else {
+    // Parapet clutter: water tanks and aerials break the flat silhouette.
+    for (let i = 0; i < rng.int(2, 4); i++) {
+      const bx = rng.int(2, Math.max(3, w - 12));
+      const bh = rng.int(4, 9);
+      c.rect(bx, bodyTop - 4 - bh, 9, bh, spec.base);
+      c.hline(bx, bodyTop - 4 - bh, 9, spec.mid);
+      c.vline(bx, bodyTop - 4 - bh, bh, spec.lit);
+    }
+    for (let i = 0; i < rng.int(1, 3); i++) {
+      const ax = rng.int(3, Math.max(4, w - 4));
+      const ah = rng.int(6, 12);
+      c.vline(ax, bodyTop - 4 - ah, ah, C.CyberSteel);
+      if (rng.chance(0.5)) c.set(ax, bodyTop - 5 - ah, spec.accent);
+    }
   }
 
   // ---------------------------------------------------------------- service
@@ -452,6 +520,154 @@ export function makeCyberBlock(spec: BlockSpec, seed: number): PixelCanvas {
   }
 
   c.outline(C.InkDeep, false);
+  return c;
+}
+
+/** Far cyberpunk towers, drawn as a backdrop behind the near blocks.
+ *
+ *  Depth in a city reads through atmosphere, not just overlap: near facades
+ *  stay dark silhouettes, while the next row is lighter and lower-contrast,
+ *  its detail eaten by the fog. These sprites use the lighter end of the
+ *  cyber ramp (steel → slate → mist) and keep windows tiny and sparse so
+ *  they sit clearly behind the near row. Widths are whole tiles for the same
+ *  hidden-footprint rule as the near blocks. */
+export interface FarTowerSpec {
+  w: number;
+  h: number;
+  /** Top tier width as a fraction of the base width. */
+  taper: number;
+  accent: number;
+}
+
+export const FAR_TOWER_SPECS: FarTowerSpec[] = [
+  { w: 64, h: 224, taper: 0.56, accent: C.NeonCyan },
+  { w: 80, h: 286, taper: 0.44, accent: C.NeonMagenta },
+  { w: 48, h: 196, taper: 0.62, accent: C.NeonMint },
+  { w: 80, h: 264, taper: 0.50, accent: C.NeonMagenta },
+  { w: 64, h: 240, taper: 0.48, accent: C.NeonCyan },
+];
+
+export function makeFarTower(spec: FarTowerSpec, seed: number): PixelCanvas {
+  const rng = new Rng(seed * 41117 + 5);
+  const { w, h } = spec;
+  const c = new PixelCanvas(w, h);
+  const cx = Math.round(w / 2);
+  const topW = Math.max(16, Math.round(w * spec.taper));
+  const midW = Math.round((w + topW) / 2);
+  const yTop = 8 + rng.int(0, 5);
+  const yMid = Math.round(h * 0.30) + rng.int(-4, 4);
+  const yBase = Math.round(h * 0.57) + rng.int(-6, 6);
+
+  const band = (y0: number, y1: number, bandW: number, tier: number): void => {
+    const left = Math.round(cx - bandW / 2);
+    for (let y = y0; y < y1; y++) {
+      for (let x = 0; x < bandW; x++) {
+        const px = left + x;
+        const nx = x / Math.max(1, bandW - 1);
+        const n = valueNoise(px * 0.16, y * 0.1, seed + tier * 11);
+        let col: number;
+        if (nx < 0.28) col = n > 0.35 ? C.SlateLt : C.CyberSteel;
+        else if (nx < 0.72) col = n > 0.6 ? C.SlateLt : C.CyberSteel;
+        else col = n > 0.5 ? C.CyberSteel : C.CyberSlate;
+        if (x === 0) col = C.Mist;
+        if (x === bandW - 1) col = C.CyberSlate;
+        c.set(px, y, col);
+      }
+    }
+    // Lit roof edge with a shadow line tucked under it.
+    c.hline(left, y0, bandW, C.Mist);
+    c.hline(left + 1, y0 + 1, bandW - 2, C.CyberSteel);
+    c.set(left, y0 + 1, C.SlateLt);
+    c.vline(left + bandW - 1, y0, y1 - y0, C.CyberSlate);
+  };
+
+  band(yBase, h, w, 0);
+  band(yMid, yBase, midW, 1);
+  band(yTop, yMid, topW, 2);
+
+  // Window slits: low contrast because distance eats detail. Lit ones are
+  // rare and tiny, the way a distant tower shows only a few lamps.
+  const windows = (y0: number, y1: number, bandW: number, gx: number, gy: number, pLit: number): void => {
+    const left = Math.round(cx - bandW / 2);
+    for (let y = y0 + 5; y < y1 - 4; y += gy) {
+      for (let x = left + 4; x < left + bandW - 6; x += gx) {
+        const roll = rng.next();
+        if (roll < 0.24) continue;
+        if (roll < 0.24 + pLit) {
+          c.rect(x, y, 2, 3, rng.chance(0.35) ? C.Pale : C.Mist);
+          if (rng.chance(0.2)) c.set(x, y, spec.accent);
+        } else if (roll < 0.86) {
+          c.rect(x, y, 2, 3, C.CyberSlate);
+          c.hline(x, y, 2, C.CyberSteel);
+        } else {
+          c.rect(x, y, 2, 3, C.CyberSteel);
+        }
+      }
+    }
+  };
+  windows(yMid + 3, yBase - 2, midW, 8, 10, 0.07);
+  windows(yTop + 3, yMid - 2, topW, 8, 9, 0.07);
+  windows(yBase + 5, h - 4, w, 9, 12, 0.055);
+
+  // Rooftop mast with a single indicator light.
+  const mastX = cx + rng.int(-Math.max(1, Math.floor(topW / 5)), Math.max(1, Math.floor(topW / 5)));
+  const mastTop = rng.int(0, Math.max(0, yTop - 6));
+  c.vline(mastX, mastTop, yTop - mastTop, C.SlateLt);
+  c.set(mastX, mastTop, spec.accent);
+  if (mastTop + 1 < yTop) c.set(mastX, mastTop + 1, C.Mist);
+  if (rng.chance(0.7)) {
+    const sx = cx + (rng.chance(0.5) ? -1 : 1) * Math.round(topW * 0.28);
+    const sh = rng.int(4, 8);
+    c.vline(sx, yTop - sh, sh, C.SlateLt);
+  }
+
+  // Ground-floor plinth. An alley that sees all the way to a tower's feet
+  // should find a dark base with a lit doorway, not a slab floating in haze;
+  // the windows are already painted by now, so this overwrites them here.
+  const baseLeft = Math.round(cx - w / 2);
+  const plinthTop = h - 21;
+  for (let y = plinthTop; y < h; y++) {
+    for (let x = baseLeft; x < baseLeft + w; x++) {
+      const n = valueNoise(x * 0.22, y * 0.2, seed + 61);
+      let col = n > 0.58 ? C.CyberSteel : C.CyberSlate;
+      if (x - baseLeft < 2) col = C.CyberSteel;
+      if (x - baseLeft > w - 3) col = C.CyberSlate;
+      c.set(x, y, col);
+    }
+  }
+  c.hline(baseLeft + 1, plinthTop, w - 2, C.SlateLt);
+  c.hline(baseLeft + 1, plinthTop + 1, w - 2, C.CyberSlate);
+  // Lit doorway and a shuttered service bay at street level.
+  const doorW = Math.max(8, Math.round(w * 0.15));
+  const dx0 = cx - Math.round(w * 0.22);
+  c.rect(dx0, h - 16, doorW, 14, C.InkDeep);
+  c.rect(dx0 + 1, h - 15, doorW - 2, 12, C.Amber);
+  c.rect(dx0 + 2, h - 12, doorW - 4, 8, C.CyberSlate);
+  c.vline(dx0 + Math.floor(doorW / 2), h - 15, 12, C.InkDeep);
+  c.hline(dx0 - 1, h - 17, doorW + 2, C.SlateLt);
+  const shW = Math.max(10, Math.round(w * 0.24));
+  const sx0 = cx + Math.round(w * 0.1);
+  c.rect(sx0, h - 16, shW, 13, C.CyberSteel);
+  for (let y = h - 15; y < h - 4; y += 3) c.hline(sx0 + 1, y, shW - 2, C.CyberSlate);
+  c.hline(sx0, h - 17, shW, C.SlateLt);
+  c.set(sx0 + (shW >> 1), h - 17, spec.accent);
+
+  // A stepped shoulder on the base tier breaks the pure three-tier ziggurat.
+  if (rng.chance(0.8)) {
+    const sw = Math.max(7, Math.round(w * 0.16));
+    const side = rng.chance(0.5) ? 0 : 1;
+    const bx = side === 0 ? cx - Math.round(w / 2) : cx + Math.round(w / 2) - sw;
+    const bh = rng.int(10, 18);
+    for (let y = yBase - bh; y < yBase; y++) {
+      for (let x = bx; x < bx + sw; x++) {
+        const n = valueNoise(x * 0.2, y * 0.14, seed + 91);
+        c.set(x, y, n > 0.6 ? C.SlateLt : n > 0.25 ? C.CyberSteel : C.CyberSlate);
+      }
+    }
+    c.hline(bx, yBase - bh, sw, C.Mist);
+    c.vline(bx + sw - 1, yBase - bh, bh, C.CyberSlate);
+  }
+
   return c;
 }
 

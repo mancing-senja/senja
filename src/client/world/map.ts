@@ -40,9 +40,11 @@ export interface Prop {
       | 'crate' | 'barrel' | 'sign' | 'dockpost' | 'tallgrass' | 'pebbles' | 'deadtree'
       | 'house' | 'well' | 'fence0' | 'fence1' | 'stall' | 'board'
       | 'tower' | 'wallseg' | 'banner' | 'torch'
-      | 'sign' | 'pipe' | 'antenna' | 'chainfence'
+      | 'sign' | 'pipe' | 'antenna' | 'chainfence' | 'farblock'
       | 'mushroom' | 'crystal' | 'rune' | 'spirittree' | 'block' | 'tank'
-      | 'plaque' | 'terminal' | 'tablet' | 'notice' | 'keephall' | 'gatehouse' | 'milestone' | 'ruinwall' | 'campfire' | 'pylon';
+      | 'plaque' | 'terminal' | 'tablet' | 'notice' | 'keephall' | 'gatehouse'
+      | 'milestone' | 'ruinwall' | 'campfire' | 'pylon' | 'puddle'
+      | 'stable' | 'chapelruin' | 'wallstairs' | 'firewood' | 'cart';
   /** World pixel position of the prop's *base* (feet), for y-sorting. */
   x: number;
   y: number;
@@ -678,13 +680,15 @@ function buildKeep(
     set(tx + 1, ty, Tile.Blocked);
   }
 
-  // Towers at the corners and one keeping the gate.
+  // Towers at the corners and one keeping the gate. Only the row behind
+  // the opaque tower body is blocked: blocking the row below the feet as
+  // well used to leave a strip of grass sticking out under every tower.
   for (const [tx, ty] of [[kx - 12, ky - 7], [kx + 14, ky + 10], [kx + 14, ky - 7]] as const) {
     props.push({
       kind: 'tower', x: tx * TILE + 16, y: ty * TILE + 20,
       variant: rng.int(0, VARIANTS.tower - 1), solidW: 14, solidH: 10, sways: false,
     });
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) set(tx + i, ty + j, Tile.Blocked);
+    for (let i = 0; i < 2; i++) set(tx + i, ty, Tile.Blocked);
   }
 
   // The great hall fills the middle of the yard, so it stops being a flat
@@ -693,8 +697,11 @@ function buildKeep(
     kind: 'keephall', x: (kx + 3) * TILE, y: (ky + 4) * TILE,
     variant: 0, solidW: 34, solidH: 18, sways: false,
   });
-  for (let ty = ky + 1; ty <= ky + 4; ty++) {
-    for (let tx = kx - 1; tx <= kx + 6; tx++) set(tx, ty, Tile.Blocked);
+  // Collision only under the facade stone itself (4 x 3 tiles). The old
+  // 8 x 4 rectangle stuck out past the sprite and left a bright grass patch
+  // around the hall, because Blocked ground renders as grass.
+  for (let ty = ky + 1; ty <= ky + 3; ty++) {
+    for (let tx = kx + 1; tx <= kx + 4; tx++) set(tx, ty, Tile.Blocked);
   }
   props.push({
     kind: 'gatehouse', x: kx * TILE, y: (ky + 11) * TILE + 8,
@@ -723,7 +730,8 @@ function buildKeep(
     });
   }
 
-  // Fallen masonry scattered through the yard.
+  // Fallen masonry scattered through the yard. It consumes shared rng draws,
+  // so it has to stay after the fixed props below in the same order as before.
   for (let i = 0; i < 20; i++) {
     const tx = kx + rng.int(-11, 13);
     const ty = ky + rng.int(-7, 9);
@@ -733,10 +741,49 @@ function buildKeep(
       variant: rng.int(0, VARIANTS.rock - 1), solidW: 0, solidH: 0, sways: false,
     });
   }
+
+  // --- yard furniture: the working parts of a lived-in fortress. Fixed
+  // positions, no shared-rng draws, so existing rocks and every district
+  // generated after the keep keep their layout. Blocked tiles below only
+  // cover pixels hidden by opaque walls; otherwise grass would show through.
+  //
+  // Stable: against the west curtain wall, north-west quarter of the yard.
+  props.push({
+    kind: 'stable', x: 152, y: 32 * TILE, variant: 0, solidW: 0, solidH: 0, sways: false,
+  });
+  for (let ty = 29; ty <= 31; ty++) for (let tx = 8; tx <= 10; tx++) set(tx, ty, Tile.Blocked);
+
+  // Ruined chapel: east side, opposite the hall.
+  props.push({
+    kind: 'chapelruin', x: 440, y: 33 * TILE, variant: 0, solidW: 0, solidH: 0, sways: false,
+  });
+  for (let ty = 29; ty <= 32; ty++) for (let tx = 26; tx <= 27; tx++) set(tx, ty, Tile.Blocked);
+
+  // Stairs to the wall-walk, in the gap between banners east of the gate.
+  props.push({
+    kind: 'wallstairs', x: 424, y: 41 * TILE, variant: 0, solidW: 0, solidH: 0, sways: false,
+  });
+  // Row 40 is already blocked by the curtain wall itself.
+  for (let ty = 38; ty <= 39; ty++) set(kx + 8, ty, Tile.Blocked);
+
+  // Well, woodpile and broken cart: small read-at-a-glance props. They stay
+  // out of the Gerald/Bunda Maret walking line on row ky+6 and off the hall
+  // doorway tile so no route ever walks through a solid silhouette.
+  props.push({
+    kind: 'well', x: 232, y: 36 * TILE, variant: 0, solidW: 0, solidH: 0, sways: false,
+  });
+  props.push({
+    kind: 'firewood', x: 191, y: 34 * TILE, variant: 0, solidW: 0, solidH: 0, sways: false,
+  });
+  props.push({
+    kind: 'cart', x: 442, y: 35 * TILE + 8, variant: 0, solidW: 0, solidH: 0, sways: false,
+  });
 }
 
-/** Cyberpunk: a straight concrete quay cut into the eastern shore, lit by
- *  signs, with outfall pipes warming the water. */
+/** Cyberpunk: a broad concrete quay cut into the eastern shore. A city
+ *  reads as a street, not a wall, so the blocks are built in two layers:
+ *  a hazy far skyline (drawn as a backdrop) and a staggered near row with
+ *  real alleys between buildings for the neon wash to land in. */
 function buildQuay(
   set: (tx: number, ty: number, t: Tile) => void,
   get: (tx: number, ty: number) => Tile,
@@ -747,66 +794,160 @@ function buildQuay(
 ): void {
   const qx = QUAY_TX;
   const qy = QUAY_TY;
+  const x0 = qx - 17;
+  const x1 = qx + 19;
+  // 22-26 tile rows of concrete instead of the old 10-16: the previous
+  // building line started right behind the player, so the facades filled
+  // the bottom of the screen and no street surface was left to read.
+  const DEPTH_BASE = 22;
+  const DEPTH_JITTER = 4;
+  const depthAt = (tx: number): number =>
+    DEPTH_BASE + Math.round(valueNoise(tx * 0.3, 0, 97) * DEPTH_JITTER);
 
   // Square off the shoreline: the city does not do wandering coastlines.
-  for (let tx = qx - 16; tx <= qx + 18; tx++) {
+  for (let tx = x0; tx <= x1; tx++) {
     if (tx < 0 || tx >= MAP_W) continue;
-    const edge = qy;
-    shore[tx] = edge;
+    shore[tx] = qy;
+    const depth = depthAt(tx);
     for (let ty = 0; ty < MAP_H; ty++) {
-      if (ty < edge - 1) set(tx, ty, Tile.Water);
-      else if (ty === edge - 1) set(tx, ty, Tile.Water);
-      else if (ty === edge) set(tx, ty, Tile.Grate);
-      else if (ty < edge + 16) set(tx, ty, Tile.Concrete);
+      if (ty < qy - 1) set(tx, ty, Tile.Water);
+      else if (ty === qy - 1) set(tx, ty, Tile.Water);
+      else if (ty === qy) set(tx, ty, Tile.Grate);
+      else if (ty < qy + depth) set(tx, ty, Tile.Concrete);
     }
   }
   // Ragged inland edge where concrete gives way to grass again.
-  for (let tx = qx - 16; tx <= qx + 18; tx++) {
-    const depth = 10 + Math.round(valueNoise(tx * 0.3, 0, 97) * 6);
-    for (let ty = qy + depth; ty < qy + 18; ty++) {
+  for (let tx = x0; tx <= x1; tx++) {
+    const depth = depthAt(tx);
+    for (let ty = qy + depth; ty < qy + depth + 4; ty++) {
       if (get(tx, ty) === Tile.Concrete) set(tx, ty, Tile.Grass);
     }
   }
 
-  // A wall of blocks set back from the water. The quay is the stage; the
-  // buildings are the backdrop that tells you it is a city and not a yard.
-  let bx = qx - 16;
-  while (bx < qx + 18) {
-    const variant = rng.int(0, VARIANTS.block - 1);
-    const widthTiles = 4 + (variant % 3);
-    const setback = qy + 10 + rng.int(0, 6);
+  // Puddles are decals, not props in the y-sort: a handful of irregular
+  // wet patches the neon can pool in, instead of one identical puddle in
+  // every 16 px tile.
+  const puddleSpots: Array<[number, number, number]> = [
+    // tileX, tileY, variant (0 cyan, 1 magenta, 2 mint, 3 cyan)
+    [qx - 12, qy + 5, 0],
+    [qx - 7, qy + 8, 1],
+    [qx - 2, qy + 4, 2],
+    [qx + 4, qy + 8, 0],
+    [qx + 9, qy + 5, 1],
+    [qx + 14, qy + 7, 2],
+    [qx - 13, qy + 17, 1],
+    [qx - 7, qy + 18, 2],
+    [qx + 1, qy + 18, 0],
+    [qx + 8, qy + 18, 3],
+    [qx + 15, qy + 17, 1],
+  ];
+  for (const [tx, ty, variant] of puddleSpots) {
+    if (get(tx, ty) !== Tile.Concrete) continue;
     props.push({
-      kind: 'block', x: bx * TILE + widthTiles * 8, y: setback * TILE,
-      variant, solidW: widthTiles * 8, solidH: 10, sways: false,
+      kind: 'puddle', x: tx * TILE + 8, y: ty * TILE + 13,
+      variant, solidW: 0, solidH: 0, sways: false,
     });
-    for (let ty = setback - 2; ty <= setback; ty++) {
-      for (let tx = bx; tx < bx + widthTiles; tx++) set(tx, ty, Tile.Blocked);
-    }
-    // Rooftop tank on the taller ones.
-    if (rng.chance(0.45)) {
-      props.push({
-        kind: 'tank', x: bx * TILE + widthTiles * 8, y: (setback - 7) * TILE,
-        variant: rng.int(0, VARIANTS.tank - 1), solidW: 0, solidH: 0, sways: false,
-      });
-    }
-    // Real gaps between blocks: alleys. A continuous run of towers reads as
-    // one dark wall, and the alleys are where the neon wash gets to land on
-    // ground you can actually see.
-    doors.push({
-      id: `blok-${bx}`, tx: bx + Math.floor(widthTiles / 2), ty: setback + 1,
-      size: 'medium', style: 'cyber', label: 'Toko Lantai Dasar',
-    });
-    bx += widthTiles + rng.int(2, 4);
   }
 
-  // Signs on masts along the quay.
-  for (let i = 0; i < 9; i++) {
-    const tx = qx - 14 + i * 4;
+  // --- far skyline: a backdrop layer, not part of the street. It is laid
+  // down before the near row so the near blocks cover its feet, and the
+  // renderer draws farblock props before every y-sorted prop. Bases sit at
+  // the back of the street; the towers are tall enough to peek 30-90 px
+  // above the near roofline. Widths are whole tiles so the blocked footprint
+  // stays hidden behind the opaque base.
+  const farLayout: Array<[number, number, number, number]> = [
+    // tileX, specIndex, baseTy, tileWidth
+    [qx - 18, 0, 48, 4],
+    [qx - 13, 1, 49, 5],
+    [qx - 6, 2, 48, 3],
+    [qx - 1, 3, 49, 5],
+    [qx + 6, 4, 48, 4],
+    [qx + 10, 1, 49, 5],
+    [qx + 16, 2, 48, 3],
+  ];
+  for (const [tx, specIdx, baseTy, tw] of farLayout) {
+    const px = tx * TILE + tw * 8;
+    const py = baseTy * TILE;
     props.push({
-      kind: 'sign', x: tx * TILE + 8, y: (qy + 2 + (i % 3)) * TILE,
-      variant: rng.int(0, VARIANTS.sign - 1), solidW: 3, solidH: 3, sways: false,
+      kind: 'farblock', x: px, y: py,
+      variant: specIdx, solidW: 0, solidH: 0, sways: false,
+    });
+    // Block two rows under the opaque base so an alley ends at the tower
+    // backdrop instead of letting the player walk through it.
+    for (let r = baseTy - 2; r < baseTy; r++) {
+      for (let c = tx; c < tx + tw; c++) set(c, r, Tile.Blocked);
+    }
+  }
+
+  // --- near row: heights step tall -> low -> tall along the water, base rows
+  // stagger by up to three tiles, and the gaps are real 2-3 tile alleys.
+  const nearLayout: Array<[number, number, number, number]> = [
+    // tileX, tileWidth, specIndex, baseTy
+    [qx - 17, 4, 0, 44], // mid, stepped shopfront
+    [qx - 10, 3, 1, 46], // tall narrow spire
+    [qx - 5, 5, 2, 43],  // low, wide market hall
+    [qx + 3, 4, 3, 45],  // mid block, no shopfront
+    [qx + 10, 4, 4, 43], // low shopfront
+    [qx + 16, 4, 5, 46], // tall spire
+  ];
+  for (const [tx, tw, specIdx, baseTy] of nearLayout) {
+    const px = tx * TILE + tw * 8;
+    const py = baseTy * TILE;
+    props.push({
+      kind: 'block', x: px, y: py,
+      variant: specIdx, solidW: 0, solidH: 0, sways: false,
+    });
+    // Only the bottom two tile rows are blocked, both fully behind the
+    // opaque facade. The old code blocked the tile row below the sprite
+    // too, which is where the bright grass strip under each building came
+    // from (Blocked tiles render as grass).
+    for (let r = baseTy - 2; r < baseTy; r++) {
+      for (let c = tx; c < tx + tw; c++) set(c, r, Tile.Blocked);
+    }
+    doors.push({
+      id: `blok-${tx}`, tx: tx + Math.floor(tw / 2), ty: baseTy + 1,
+      size: 'medium', style: 'cyber', label: 'Toko Lantai Dasar',
+    });
+    // Shopfront neon spills onto the wet apron in front of the store.
+    const shopfront = specIdx === 0 || specIdx === 1 || specIdx === 2 || specIdx === 4;
+    if (shopfront) {
+      const signVariant = specIdx === 4 ? 3 : specIdx;
+      const sx = px + (specIdx % 2 === 0 ? -Math.min(14, tw * 3) : Math.min(14, tw * 3));
+      props.push({
+        kind: 'sign', x: sx, y: (baseTy + 1) * TILE + 4,
+        variant: signVariant, solidW: 0, solidH: 0, sways: false,
+      });
+    }
+  }
+
+  // Rooftop water tanks on the two low blocks. Their bases sit just inside
+  // the roofline so y-sorting tucks the legs behind the parapet.
+  for (const [tx, tw, tankY] of [[qx - 5, 5, 612], [qx + 10, 4, 620]] as const) {
+    props.push({
+      kind: 'tank', x: tx * TILE + tw * 8 - 12, y: tankY,
+      variant: rng.int(0, VARIANTS.tank - 1), solidW: 0, solidH: 0, sways: false,
     });
   }
+
+  // Signs on masts along the quay edge, watching the water. Spacing is
+  // deliberately uneven so the glow doesn't become a picket line.
+  const mastSigns: Array<[number, number, number]> = [
+    [qx - 14, qy + 2, 4],
+    [qx - 10, qy + 3, 0],
+    [qx - 6, qy + 2, 2],
+    [qx - 1, qy + 4, 1],
+    [qx + 4, qy + 2, 5],
+    [qx + 8, qy + 3, 0],
+    [qx + 12, qy + 2, 2],
+    [qx + 15, qy + 4, 4],
+  ];
+  for (const [tx, ty, variant] of mastSigns) {
+    props.push({
+      kind: 'sign', x: tx * TILE + 8, y: ty * TILE,
+      variant, solidW: 3, solidH: 3, sways: false,
+    });
+  }
+
   // Outfall pipes, mouths at the water.
   for (let i = 0; i < 4; i++) {
     const tx = qx - 12 + i * 8;
@@ -815,31 +956,44 @@ function buildQuay(
       variant: 0, solidW: 0, solidH: 0, sways: false,
     });
   }
-  // Antenna masts set back from the water.
-  for (let i = 0; i < 4; i++) {
-    const tx = qx - 12 + i * 9;
+
+  // A pair of antenna masts at the edge of the deck (kept off the centre of
+  // the promenade so they don't read as clutter in the middle of the walk).
+  for (const [tx, ty, variant] of [[qx - 12, qy + 9, 0], [qx + 13, qy + 8, 1]] as const) {
     props.push({
-      kind: 'antenna', x: tx * TILE + 8, y: (qy + 9 + (i % 2) * 3) * TILE,
-      variant: rng.int(0, VARIANTS.antenna - 1), solidW: 5, solidH: 4, sways: false,
+      kind: 'antenna', x: tx * TILE + 8, y: ty * TILE + 8,
+      variant, solidW: 0, solidH: 0, sways: false,
     });
   }
-  // Fencing along the back edge.
+
+  // Crates and barrels: a working dock, not a showroom. Kept to the
+  // promenade so they never hide the alleys or the shopfronts.
   for (let i = 0; i < 16; i++) {
-    const tx = qx - 15 + i * 2;
-    props.push({
-      kind: 'chainfence', x: tx * TILE + 8, y: (qy + 13) * TILE + 20,
-      variant: 0, solidW: 8, solidH: 3, sways: false,
-    });
-  }
-  // Crates and barrels: a working dock, not a showroom.
-  for (let i = 0; i < 14; i++) {
-    const tx = qx + rng.int(-14, 16);
-    const ty = qy + rng.int(2, 11);
+    const tx = qx + rng.int(-15, 16);
+    const ty = qy + rng.int(2, 10);
     if (get(tx, ty) !== Tile.Concrete) continue;
     props.push({
       kind: rng.chance(0.5) ? 'crate' : 'barrel',
       x: tx * TILE + 8, y: ty * TILE + 14,
       variant: 0, solidW: 5, solidH: 4, sways: false,
+    });
+  }
+
+  // Low signboards at the alley mouths. Neon wash runs four tiles south of
+  // a sign; placed here it colours the canyon floor instead of the facade,
+  // which is what makes the gaps read as streets rather than as holes.
+  const alleySigns: Array<[number, number, number]> = [
+    [qx - 13, 42, 1],
+    [qx - 7, 42, 2],
+    [qx + 1, 42, 0],
+    [qx + 8, 42, 4],
+    [qx + 15, 42, 1],
+  ];
+  for (const [tx, ty, variant] of alleySigns) {
+    if (get(tx, ty) !== Tile.Concrete) continue;
+    props.push({
+      kind: 'sign', x: tx * TILE + 8, y: ty * TILE + 12,
+      variant, solidW: 0, solidH: 0, sways: false,
     });
   }
 }
