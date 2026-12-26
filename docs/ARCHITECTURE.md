@@ -117,12 +117,16 @@ register. Kartu yang sama dikirim sebagai `persona` opsional ke
 karakter. Kalau field `persona` tidak dikirim (klien lama), server tetap
 jalan seperti biasa. Kanon lengkap dan kit teks ada di `docs/CERITA.md`.
 
-### Musik (`game/music.ts`)
+### Musik & suara (`game/music.ts`, `game/audio.ts`, `game/audio-ui.ts`)
 
-Band generatif: pad nahan akor, bass di root, melodi diundi ulang tiap bar
-terhadap akor yang lagi jalan, perkusi sikat. Empat mood ikut distrik.
-Dijadwalin ke `AudioContext.currentTime`, bukan ke frame — timing dari
-`requestAnimationFrame` kedengeran tersendat.
+Empat tema distrik ditulis sebagai data (akor, melodi, bass, arpeggio, pola
+drum) dan dijadwalkan ke `AudioContext.currentTime`, bukan ke frame. Distrik
+berganti lewat crossfade dua band; jam dan hujan mengubah aransemen (drum,
+filter, tempo), malam menipiskan drum. `audio.ts` memegang tiga bus (Musik,
+Efek, Alam) dengan limiter, ambience berlapis yang mengikuti posisi (air,
+arus, hujan, dedaunan, gema ruangan, drone distrik), dan seluruh SFX sintetis.
+Volume per bus lewat panel `U` dan tersimpan di `senja.audio.v1`. Detail ada
+di `docs/AUDIO.md`.
 
 ### Tujuan harian & progresi (`orders.ts`, `milestones.ts`, `guide.ts`)
 

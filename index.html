@@ -137,6 +137,47 @@
       }
       body.touch.sheet-open #touch .sheet { display: grid; }
       #touch .sheet .tbtn { height: 34px; padding: 0 10px; font-size: 10px; white-space: nowrap; }
+      /* --- volume panel. DOM sliders are the one part of the UI that should
+         not be custom-drawn: native range inputs already work with touch,
+         arrow keys, Home/End and screen readers. It sits above the canvas
+         and never covers the whole screen, so the world stays visible while
+         the music responds to a drag. */
+      #audio-panel {
+        position: fixed;
+        left: 50%;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        z-index: 18;
+        width: min(328px, calc(100vw - 24px));
+        padding: 10px 12px 9px;
+        display: grid;
+        gap: 7px;
+        background: rgba(13, 15, 26, 0.96);
+        border: 2px solid #f7b978;
+        border-radius: 8px;
+        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+        font: 700 11px/1.2 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+        color: var(--ink);
+        text-align: left;
+      }
+      #audio-panel[hidden] { display: none; }
+      #audio-panel .ap-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+      #audio-panel .ap-title { color: #f7b978; letter-spacing: 0.18em; }
+      #audio-panel .ap-hint { opacity: 0.62; font-weight: 400; font-size: 10px; }
+      #audio-panel .ap-row { display: grid; grid-template-columns: 52px 1fr 30px; align-items: center; gap: 8px; }
+      #audio-panel .ap-row span { opacity: 0.9; }
+      #audio-panel output { text-align: right; color: #f7b978; font-variant-numeric: tabular-nums; }
+      #audio-panel input[type="range"] {
+        width: 100%;
+        height: 22px;
+        margin: 0;
+        accent-color: #f7b978;
+        touch-action: pan-x;
+        cursor: pointer;
+      }
+      #audio-panel input[type="range"]:focus-visible { outline: 2px solid #f3e9d2; outline-offset: 2px; }
+      #audio-panel .ap-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 1px; }
+      #audio-panel .tbtn { height: 30px; }
       #rotate .mark { font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; }
       #rotate .sub { margin-top: 10px; font-size: 12px; opacity: 0.65; }
       @media (orientation: portrait) {
@@ -190,6 +231,7 @@
         <button class="tbtn tkey" data-key="p">PEMAIN</button>
         <button class="tbtn tkey" data-key="g">KARAKTER</button>
         <button class="tbtn tkey" data-key="m">SUARA</button>
+        <button class="tbtn tkey" data-key="u">VOLUME</button>
         <button class="tbtn tkey" data-key="c">UNDANG</button>
         <button class="tbtn tkey" data-key="-">ZOOM -</button>
         <button class="tbtn tkey" data-key="=">ZOOM +</button>
@@ -198,6 +240,19 @@
     <div id="rotate">
       <div class="mark">putar hp ke landscape</div>
       <div class="sub">biar danau dan tombolnya muat</div>
+    </div>
+    <div id="audio-panel" role="dialog" aria-label="Volume suara" hidden>
+      <div class="ap-head">
+        <span class="ap-title">SUARA</span>
+        <span class="ap-hint">U tutup · M bisukan</span>
+      </div>
+      <label class="ap-row"><span>Musik</span><input id="ap-music" type="range" min="0" max="100" step="5" value="80" aria-label="Volume musik"><output id="ap-music-v" for="ap-music">80</output></label>
+      <label class="ap-row"><span>Efek</span><input id="ap-sfx" type="range" min="0" max="100" step="5" value="90" aria-label="Volume efek suara"><output id="ap-sfx-v" for="ap-sfx">90</output></label>
+      <label class="ap-row"><span>Alam</span><input id="ap-amb" type="range" min="0" max="100" step="5" value="75" aria-label="Volume suara alam"><output id="ap-amb-v" for="ap-amb">75</output></label>
+      <div class="ap-foot">
+        <button id="ap-mute" type="button" class="tbtn sm" aria-pressed="false">BISUKAN (M)</button>
+        <button id="ap-close" type="button" class="tbtn sm">TUTUP</button>
+      </div>
     </div>
     <div id="veil"><div class="mark">senja</div></div>
     <script type="module" src="/src/client/main.ts"></script>

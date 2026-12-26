@@ -32,7 +32,7 @@ import {
 import { SkyWater } from './world/skywater';
 import { Post } from './world/post';
 import { lightingAt } from './world/lighting';
-import { buildMap, isWater, tileAt } from './world/map';
+import { Tile, buildMap, isWater, tileAt } from './world/map';
 import { buildInterior, type Interior } from './world/interior';
 import {
   drawRoom, drawRoomLight, drawRoomVignette, furnitureRenderables, indoorAmbient,
@@ -50,7 +50,8 @@ import { Npc, nearestNpc, villagerDefs } from './game/npc';
 import { setLocalNpcWorld } from './game/npc-schedule';
 import { loadMinds, remember, saveMinds, witnessCatch } from './game/dialogue';
 import { LORE, loadRead, saveRead } from './game/lore';
-import { Audio } from './game/audio';
+import { Audio, type Surface } from './game/audio';
+import { installAudioPanel } from './game/audio-ui';
 import {
   baitCount, cycleBait, cycleDrag, cycleHookSize, cycleRodAction,
   dragStats, gearCondition, grantBaitCasts, hookSizeStats, rodActionStats, selectedBait,
@@ -226,6 +227,12 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     }
   });
   net.onFeed = (item) => ui.push(item);
+  // `U` opens the volume panel unless a text field, map or modal screen
+  // currently owns the keyboard.
+  const audioPanel = installAudioPanel(
+    audio, input,
+    () => !ui.chatOpen && !ui.showMap && !ui.showPlayers && !creator.open,
+  );
 
   /** The server's copy of this player wins on connect.
    *
@@ -323,11 +330,11 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       farm.coins += 100;
       grantBaitCasts('cacing', 6);
       ui.say('Panduan selesai! +100 koin, 6 umpan cacing');
-      audio.catchJingle(true);
+      audio.fanfare('guide');
       farm.saveLocal(player.caught);
       pushProfile();
     } else {
-      audio.blip(600, 0.05, 0.1);
+      audio.uiConfirm();
     }
   }
 
@@ -360,7 +367,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       const first = gained[0];
       const more = gained.length > 1 ? ` - +${gained.length - 1} langkah lain` : '';
       ui.say(`KOLEKSI - ${first.label} - +${first.coins} koin${first.title ? ' - ' + first.title : ''}${more}`);
-      audio.catchJingle(true);
+      audio.fanfare('milestone');
       pushProfile();
     }
     refreshOrders();
@@ -372,12 +379,12 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     const res = submitOrder(net.room || 'solo', dayCount, farm, slot, player.name);
     if (!res.ok) {
       ui.say(res.message);
-      audio.blip(220, 0.07, 0.1);
+      audio.error();
       refreshOrders();
       return;
     }
     ui.say(res.message);
-    audio.catchJingle(res.bonus === true);
+    audio.fanfare('order');
     if (res.gift) {
       const npc = npcs.find((n) => n.mind.id === res.gift!.npcId);
       if (npc) {
@@ -435,6 +442,13 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   let lastSpot = '';
   let lastDistrict = '';
   let prevTime = time;
+  // Ambience follows where you stand; scanning 11×11 tiles four times a
+  // second is plenty to notice the shoreline.
+  let waterNear = 0.55;
+  let waterScanT = 0;
+  let wasChatOpen = false;
+  let wasMapOpen = false;
+  let wasPlayersOpen = false;
 
   // --- camera
   let camX = player.x - view.w / 2;
@@ -486,12 +500,16 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
 
   window.addEventListener('keydown', (e) => {
     if (ui.chatOpen) return;
-    if (e.key === 'h' || e.key === 'H') ui.showHelp = !ui.showHelp;
+    if (e.key === 'h' || e.key === 'H') {
+      ui.showHelp = !ui.showHelp;
+      if (ui.showHelp) audio.uiOpen(); else audio.uiClose();
+    }
     if (e.key === 'j' || e.key === 'J') {
       ui.showLog = !ui.showLog;
       ui.logPage = 0;
       ui.logSel = 0;
       ui.inspecting = false;
+      if (ui.showLog) audio.uiOpen(); else audio.uiClose();
     }
     // Journal navigation. All guarded on the panel being open, so these
     // keys keep walking the player the rest of the time.
@@ -499,7 +517,9 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       const k = e.key.toLowerCase();
       if (k === 'e') {
         ui.inspecting = !ui.inspecting;
+        audio.uiMove();
       } else if (!ui.inspecting) {
+        const before = ui.logPage * 1000 + ui.logSel;
         if (k === 'a' || e.key === 'ArrowLeft') ui.logPage--;
         if (k === 'd' || e.key === 'ArrowRight') ui.logPage++;
         // Down the column first, then wrap into the next one — that is the
@@ -508,6 +528,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         if (k === 's' || e.key === 'ArrowDown') ui.logSel++;
         const per = Ui.LOG_PER_PAGE;
         ui.logSel = ((ui.logSel % per) + per) % per;
+        if (ui.logPage * 1000 + ui.logSel !== before) audio.uiMove();
       }
     }
     if (e.key === 'o' || e.key === 'O') {
@@ -518,13 +539,22 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         ui.showBoard = false;
         ui.showMap = false;
         ui.reading = null;
+        audio.uiOpen();
+      } else {
+        audio.uiClose();
       }
     }
     if (ui.showOrders && (e.key === '1' || e.key === '2' || e.key === '3')) {
       submitDailyOrder(Number(e.key) - 1);
     }
-    if (e.key === 'b' || e.key === 'B') ui.showBoard = !ui.showBoard;
-    if (e.key === 'm' || e.key === 'M') audio.toggleMute();
+    if (e.key === 'b' || e.key === 'B') {
+      ui.showBoard = !ui.showBoard;
+      if (ui.showBoard) audio.uiOpen(); else audio.uiClose();
+    }
+    if (e.key === 'm' || e.key === 'M') {
+      const muted = audio.toggleMute();
+      ui.say(muted ? 'suara mati' : 'suara nyala');
+    }
     // Zoom. Changing it re-fits the buffer, so the pixel grid stays whole.
     if (e.key === '-' || e.key === '_') setZoom(zoomIndex - 1);
     if (e.key === '=' || e.key === '+') setZoom(zoomIndex + 1);
@@ -619,6 +649,13 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     speciesId: string, gradeId: string,
   ) => fishing.debugFight(speciesId, gradeId, player);
 
+  /** Audio read-out for automated checks: settings, music arrangement and
+   *  the latest limiter peak/RMS at the time of the call. */
+  (window as unknown as Record<string, unknown>).__audio = () => ({
+    ...audio.debugInfo(),
+    panelOpen: audioPanel.isOpen,
+  });
+
   (window as unknown as Record<string, unknown>).__dbg = () => ({
     season: season.id,
     fishing: fishing.state,
@@ -707,6 +744,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         // One rebake, on confirm only. The preview never touched the atlas.
         draw.reload(buildAtlas(handDrawn, season, extraLooks()));
         player.hue = LOOK_COUNT;
+        audio.uiConfirm();
       }
       return;
     }
@@ -761,8 +799,10 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         season = next;
         draw.reload(buildAtlas(handDrawn, season, extraLooks()));
         ui.say(`musim ${season.label.toLowerCase()} · ${season.blurb}`);
+        audio.fanfare('season');
       } else {
         ui.say(`hari ke-${dayCount + 1} · ${season.label.toLowerCase()}`);
+        audio.fanfare('day');
       }
       persistWorld();
     }
@@ -798,17 +838,27 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     // Free letters when this was written: f g i l n o u v x y z. `g` is the
     // only one with a mnemonic in Indonesian, and it is listed in the help
     // screen so the next person adding a binding can see it is taken.
-    if (input.pressed('g') && !ui.chatOpen) creator.show();
+    if (input.pressed('g') && !ui.chatOpen) {
+      creator.show();
+      audio.uiOpen();
+    }
 
+    const posX = player.x;
+    const posY = player.y;
     if (indoors) player.updateIndoors(dt, input, indoors);
     else player.update(dt, input, map);
 
     fishing.season = season;
+    const prevFishing = fishing.state;
     fishing.update(
       dt, input, player, map, time, rain, particles, audio,
       (c) => handleCatch(c, false),
       (x, y) => net.send({ t: 'cast', bx: x, by: y }),
     );
+    audio.updateReel(dt, fishing.state === 'reel', fishing.lineFeel.tension);
+    if (prevFishing === 'reel' && fishing.state === 'miss') audio.escape();
+    const walked = Math.hypot(player.x - posX, player.y - posY) > 0.12;
+    audio.updateFootsteps(dt, walked && player.action === 'walk' && !ui.chatOpen, footSurface());
     player.bobber = fishing.bobber;
     const lineFeel = fishing.lineFeel;
     player.fishingTension = lineFeel.tension;
@@ -836,7 +886,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         player.facing = 'down';
         doorCooldown = 0.6;
         ui.showPlace('Keluar', '');
-        audio.blip(420, 0.09, 0.12);
+        audio.door();
         indoors = null;
         snapCamera = true;
       }
@@ -861,7 +911,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         player.facing = 'up';
         fishing.cancel(player);
         ui.showPlace(room.label, '');
-        audio.blip(520, 0.09, 0.12);
+        audio.door();
         snapCamera = true;
         doorCooldown = 0.6;
       }
@@ -890,7 +940,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
           ui.say(`catatan ditemukan  ${loreRead.size}/${LORE.length}`);
           guideFire('baca_prasasti');
         }
-        audio.blip(560, 0.07, 0.12);
+        if (ui.reading) audio.lore(); else audio.uiClose();
       }
     }
     if (marker && !ui.reading) {
@@ -915,7 +965,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       farm.prompt = { text: '[E] papan komunitas', x: boardProp!.x, y: boardProp!.y - 34 };
       if (input.pressed('e')) {
         ui.showBoard = !ui.showBoard;
-        audio.blip(620, 0.06, 0.12);
+        if (ui.showBoard) audio.uiOpen(); else audio.uiClose();
       }
     }
     // A conversation is running if anybody nearby still has a line up.
@@ -929,7 +979,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         who.faceToward(player.x, player.y);
         who.talk(talkCtx());
         saveMinds(allMinds());
-        audio.blip(700, 0.05, 0.1);
+        audio.talk(voicePitch(who));
         guideFire('sapa_warga');
       }
     }
@@ -941,29 +991,35 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
             applyPlotLocally(action.i, action.op, action.crop);
             persistWorld();
           }
-          audio.blip(action.op === 'harvest' ? 720 : 480, 0.08, 0.14);
+          if (action.op === 'till') audio.till();
+          else if (action.op === 'plant') audio.plant();
+          else if (action.op === 'water') audio.water();
+          else audio.harvest();
           if (action.op === 'water') guideFire('tanam_siram');
         } else if (action.kind === 'sell') {
-          audio.catchJingle(false);
+          audio.sell();
           ui.say('laku!');
           guideFire('jual_keranjang');
         } else {
-          audio.blip(600, 0.07, 0.14);
+          audio.buy();
           if (action.kind === 'buy' && !action.shop) guideFire('beli_bibit');
         }
         refreshOrders();
         farm.saveLocal(player.caught);
         pushProfile();
       } else {
-        audio.blip(200, 0.09, 0.12);
+        audio.error();
         ui.say(action.kind === 'buy' ? 'koin kurang' : 'ga bisa');
       }
     }
-    if (input.pressed('q')) farm.cycleCrop();
+    if (input.pressed('q')) {
+      farm.cycleCrop();
+      audio.uiMove();
+    }
     if (input.pressed('r') && !fishing.busy && !ui.chatOpen) {
       const bait = cycleBait();
       ui.say(`${bait.label} · ${baitCount(bait.id)} lempar`);
-      audio.blip(560, 0.05, 0.1);
+      audio.uiMove();
     }
     if (
       input.pressed('f')
@@ -972,17 +1028,17 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     ) {
       const drag = cycleDrag();
       ui.say(`${drag.label} · ${Math.round(drag.hold * 100)}% tahan`);
-      audio.blip(fishing.state === 'reel' ? 470 : 510, 0.05, 0.1);
+      audio.uiMove();
     }
     if (input.pressed('t') && !fishing.busy && !ui.chatOpen) {
       const action = cycleRodAction();
       ui.say(`${action.label} · ${Math.round(action.loadMul * 100)}% beban`);
-      audio.blip(540, 0.05, 0.1);
+      audio.uiMove();
     }
     if (input.pressed('y') && !fishing.busy && !ui.chatOpen) {
       const size = cycleHookSize();
       ui.say(`${size.label} · setup kail aktif`);
-      audio.blip(580, 0.05, 0.1);
+      audio.uiMove();
     }
 
     if (input.pressed('v')) {
@@ -991,10 +1047,10 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         player.boat = nextBoat;
         net.send({ t: 'boat', active: player.boat });
         ui.say(player.boat ? 'naik perahu' : 'turun perahu');
-        audio.blip(500, 0.1, 0.2);
+        audio.boat(nextBoat);
       } else {
         ui.say(player.boat ? 'pinggirin dulu' : 'harus di air/dermaga');
-        audio.blip(200, 0.09, 0.12);
+        audio.error();
       }
     }
 
@@ -1023,8 +1079,35 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     net.update(dt, player.x, player.y, player.facing, player.action);
     particles.air = { kind: season.air, rate: season.airRate };
     particles.update(dt, camX, camY, L, rain);
+    // Panels that Ui owns itself (chat, map, online players) get their panel
+    // sounds by watching the state change instead of editing every handler.
+    if (ui.chatOpen !== wasChatOpen) {
+      wasChatOpen = ui.chatOpen;
+      if (wasChatOpen) audio.uiOpen(); else audio.uiClose();
+    }
+    if (ui.showMap !== wasMapOpen) {
+      wasMapOpen = ui.showMap;
+      if (wasMapOpen) audio.uiOpen(); else audio.uiClose();
+    }
+    if (ui.showPlayers !== wasPlayersOpen) {
+      wasPlayersOpen = ui.showPlayers;
+      if (wasPlayersOpen) audio.uiOpen(); else audio.uiClose();
+    }
+    waterScanT -= dt;
+    if (waterScanT <= 0) {
+      waterNear = player.boat ? 1 : scanWater(player.x, player.y);
+      waterScanT = 0.25;
+    }
     ui.update(dt);
-    audio.update(dt, L.night, rain);
+    const zone = dz.weight > 0.5 && dz.district ? dz.district.genre : 'pastoral';
+    audio.update(dt, L.night, rain, {
+      genre: zone,
+      weight: zone === 'pastoral' ? 1 : Math.min(1, dz.weight),
+      indoors: !!indoors,
+      nearWater: indoors ? 0 : Math.max(waterNear, player.boat ? 1 : 0),
+      flow: indoors || here.id === 'kolam' ? 0.05 : here.current,
+      season: season.id,
+    });
 
     // --- camera: the player sits below centre so there is sky to look at
     // Indoors the camera is bounded by the room, not the world — and a room
@@ -1107,6 +1190,38 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   function overWater(x: number, y: number): boolean {
     const t = tileAt(map, Math.floor(x / 16), Math.floor(y / 16) + 1);
     return isWater(t);
+  }
+
+  /** Which footstep family the tile under the player's feet belongs to. */
+  function footSurface(): Surface {
+    if (indoors) return 'wood';
+    if (player.boat) return 'water';
+    const t = tileAt(map, Math.floor(player.x / 16), Math.floor((player.y - 2) / 16));
+    if (t === Tile.Dock) return 'wood';
+    if (t === Tile.Cobble || t === Tile.Concrete || t === Tile.Grate) return 'stone';
+    if (t === Tile.Dirt || t === Tile.Plot || t === Tile.Sand) return 'dirt';
+    return 'grass';
+  }
+
+  /** 0..1 water proximity, sampled on a small tile grid around the player. */
+  function scanWater(x: number, y: number): number {
+    const tx = Math.floor(x / 16);
+    const ty = Math.floor(y / 16);
+    let best = 6;
+    for (let dy = -5; dy <= 5; dy++) {
+      for (let dx = -5; dx <= 5; dx++) {
+        if (!isWater(tileAt(map, tx + dx, ty + dy))) continue;
+        best = Math.min(best, Math.max(Math.abs(dx), Math.abs(dy)));
+      }
+    }
+    return Math.max(0, 1 - best / 5);
+  }
+
+  /** Stable 0.82..1.30 voice pitch per villager, from name and hue. */
+  function voicePitch(n: { name: string; hue: number }): number {
+    let h = 0;
+    for (let i = 0; i < n.name.length; i++) h = (h * 31 + n.name.charCodeAt(i)) | 0;
+    return 0.82 + ((Math.abs(h) + n.hue * 37) % 100) / 100 * 0.48;
   }
 
   /** The natural light of the hour, bent toward whichever district the
