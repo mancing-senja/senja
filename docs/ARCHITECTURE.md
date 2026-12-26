@@ -30,7 +30,7 @@ main.ts
 
 ```
 1. SkyWater      shader fullscreen  → langit, bukit, danau + pantulan
-2. drawGround    tile              → rumput, tanah, batu, beton, kolam roh
+2. drawGround    tile + tepi air   → rumput, tanah, batu, beton, kolam roh + mask tepi air
 3. drawReflections                 → benda yang berdiri di atas air
 4. renderables   y-sorted          → prop, tanaman, NPC, pemain
 5. drawLampLight additive          → lentera, obor, papan neon, jamur
@@ -45,6 +45,38 @@ disampling di koordinat cermin. Makanya matahari terbenam otomatis jatuh ke
 danau, dan pantulannya ga pernah beda sama langit di atasnya.
 
 ## Sistem yang perlu dijelasin
+
+### Tepi air ber-mask (`art/water-edge.ts`, `world/map.ts`, `render/scene.ts`)
+
+Air tidak lagi digambar sebagai kotak 16px penuh. Tepi kolam roh, rawa,
+teluk, dan sungai memakai **47 mask tepi air 8-tetangga** yang dipanggang ke
+atlas saat boot: sisi yang bertemu darat dipotong, sudut air dibulatkan, dan
+takik diagonal memotong sudut air tempat darat menonjol. Tabrakan tetap
+memakai grid tile; yang berubah cuma bentuk gambar.
+
+- **Kolam roh (`Spirit`) dan rawa (`Swamp`)** airnya opaque. Tile tepi
+  menggambar bidang darat tetangga dulu (grove untuk kolam, dirt untuk rawa),
+  lalu mask air menutup di atasnya supaya potongan sudut memperlihatkan darat,
+  bukan shader danau.
+- **Teluk (`Shallow`) dan sungai (`River`)** permukaannya tetap shader
+  langit-air. Sprite tepinya justru sebaliknya: bagian darat yang terpotong
+  jadi opaque (pasir/rumput basah) plus busa putus-putus, sementara air di
+  dalam mask transparan. Dinding batu (cobble/concrete/grate) sengaja tidak
+  diberi mask rumput supaya garis lurus dermaga/benteng tetap tegas.
+- **Tidak bocor ke darat.** Kilau, riak, dan pusaran kolam roh serta kilau
+  rawa dipotong per piksel memakai bentuk mask yang sama
+  (`isWaterEdgePixel`/`spiritSurfaceAtWorld`). Fringe ungu lama yang menutupi
+  tangga tile kolam sudah dihapus.
+- **Musim.** Sprite tebing rumput memakai prefix `wbankg` sehingga ikut
+  diwarnai ulang musim seperti tile rumput di sebelahnya; tebing pasir
+  (`wbanks`) dan air tetap.
+- **Performa.** `waterEdgeMaskAt()` dan `edgeWaterUnderlay()` di-cache per
+  objek peta dan gaya air. Tanpa cache, setiap kilau yang dipotong akan
+  membaca 8 tetangga berulang kali tiap frame.
+- **Jaga invarian.** `npm run check:water` (`tools/water-edge-check.ts`)
+  memeriksa 47 mask, 556 sprite (palet, lubang, bocor, bentuk), dan memastikan
+  setiap tile tepi air di peta nyata mendapat sprite yang memang dipanggang.
+  CI menjalankannya sebelum build.
 
 ### Ukuran layar (`engine/view.ts`)
 

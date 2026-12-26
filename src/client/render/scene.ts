@@ -7,7 +7,15 @@ import { view } from '../engine/view';
 import { valueNoise } from '../art/canvas';
 import { C } from '../art/palette';
 import { VARIANTS } from '../art/atlas';
-import { Tile, isWater, tileAt, type Prop, type WorldMap } from '../world/map';
+import {
+  EDGE_FULL, SPIRIT_WATER_TINT, isWaterEdgePixel, opaqueEdgeSpriteName,
+  shallowBankSpriteName, waterBaseSpriteName, waterEdgeVariant,
+  type OpaqueWaterStyle, type ShallowBank,
+} from '../art/water-edge';
+import {
+  Tile, edgeWaterUnderlay, isWater, tileAt, waterEdgeMaskAt,
+  type EdgeLandNeighbour, type Prop, type WorldMap,
+} from '../world/map';
 import type { Lighting } from '../world/lighting';
 import { Blend } from '../engine/batch';
 import type { Draw } from './draw';
@@ -49,16 +57,19 @@ export function drawGround(
             const sy = (y + drift + k * 8) % (y + TILE) + (y - (y % TILE));
             d.rect(x + 2 + ((tx * 5 + k * 7) % 10), sy, 4, 1, C.Foam, 0.22);
           }
+          // River joins the same bank-mask family as Shallow (both continue
+          // into deep water and docks), so its natural banks round off too.
+          drawShallowBank(d, map, tx, ty, x, y, i);
           break;
         }
-        case Tile.Swamp: {
-          // Still, dark, and slightly green. Nothing moves here on purpose.
-          d.rect(x, y, TILE, TILE, C.ForestDp, 0.55);
-          d.rect(x, y, TILE, TILE, C.InkDeep, 0.22);
-          const n = valueNoise(tx * 0.6, ty * 0.6 + time * 0.05, 23);
-          if (n > 0.72) d.rect(x + ((tx * 3) % 12), y + ((ty * 5) % 12), 3, 1, C.Forest, 0.5);
+        case Tile.Swamp:
+        case Tile.Spirit:
+          // Opaque water is drawn by a baked partial-fill mask. Edge tiles
+          // put the neighbouring bank tile underneath so the cut-away
+          // corners reveal land, not the sky shader. Full tiles use the
+          // matching centre piece; all three share one fill texture.
+          drawOpaqueWater(d, map, tx, ty, t === Tile.Spirit ? 'spirit' : 'swamp', x, y, i);
           break;
-        }
         case Tile.Cobble:
           d.sprite(`cobble${v % VARIANTS.cobble}`, x, y);
           break;
@@ -71,21 +82,14 @@ export function drawGround(
         case Tile.Grove:
           d.sprite(`grove${v % VARIANTS.grove}`, x, y);
           break;
-        case Tile.Spirit: {
-          // The pool is painted opaque so the lake shader does not turn it
-          // back into ordinary blue water. The old per-tile bands made a
-          // flat striped slab; the depth glow, drifting ripples and sparkles
-          // are now painted in world space after the tile loop (see
-          // drawSpiritPool), so nothing lines up with the 16px grid.
-          d.rect(x, y, TILE, TILE, C.CyberVoid, 1);
-          d.rect(x, y, TILE, TILE, C.Arcane, 0.46);
-          break;
-        }
         case Tile.Shallow: {
           // A translucent lightening over the shader water, breathing
-          // slowly so the waterline never looks like a hard cut.
+          // slowly so the waterline never looks like a hard cut. When this
+          // shallow tile borders land, a bank overlay paints the rounded
+          // cut-out corner while the shader stays visible over open water.
           const pulse = 0.5 + 0.5 * Math.sin(time * 0.9 + tx * 0.6);
           d.rect(x, y, TILE, TILE, C.Foam, 0.10 + pulse * 0.07);
+          drawShallowBank(d, map, tx, ty, x, y, i);
           break;
         }
         case Tile.Sand:
@@ -98,49 +102,27 @@ export function drawGround(
           d.sprite(`dirt${v % VARIANTS.dirt}`, x, y);
           break;
         case Tile.Dock:
-          d.sprite(`dock${tx % 3 === 0 ? 'v' : 'v'}${v % VARIANTS.dock}`, x, y);
+          d.sprite(`dockv${v % VARIANTS.dock}`, x, y);
           break;
-        default: {
+        default:
           // Large soft patches of light and shade across the field, from a
           // low-frequency noise. Uniform grass is what makes a big lawn
           // look like a placeholder.
-          // Jittering the threshold per tile breaks the boundary between
-          // tones into a ragged edge instead of a straight line of tiles.
-          const patch = valueNoise(tx * 0.075, ty * 0.075, 131)
-            + (valueNoise(tx * 1.7, ty * 1.7, 17) - 0.5) * 0.13;
-          const tone = patch > 0.60 ? 2 : patch > 0.38 ? 1 : 0;
-          d.sprite(`grass${tone}_${v % VARIANTS.grass}`, x, y);
+          d.sprite(grassSpriteName(tx, ty, v), x, y);
           break;
-        }
       }
     }
   }
 
-  // Pool surface and shoreline lips, both in world space so the eye never
-  // catches a tile seam. Drawn before the ragged fringe pass, which then
-  // finishes the banks and dirt patches on top.
+  // Pool surface, swamp glints, and shoreline lips are painted in world
+  // space so the eye never catches a tile seam. The old purple grass fringe
+  // that used to hide the Spirit pool's tile staircase is gone: the mask
+  // itself now cuts the curved bank.
   if (tx1 > 60 && tx0 < 112 && ty1 > 66 && ty0 < 99) {
     drawSpiritPool(d, map, tx0, tx1, ty0, ty1, time);
   }
+  drawSwampMotion(d, map, tx0, tx1, ty0, ty1, time);
   drawShoreLips(d, map, tx0, tx1, ty0, ty1);
-
-  // The spirit pool's bank. Its outline is an ellipse quantised to tiles,
-  // which shows as a staircase unless something breaks the edge up. The
-  // grass fringes already have the right raggedness, so they get reused as
-  // a silhouette and flood-filled with the pool's own colour.
-  for (let ty = ty0; ty < ty1; ty++) {
-    for (let tx = tx0; tx < tx1; tx++) {
-      if ((map.tiles[ty * MAP_W + tx] as Tile) !== Tile.Grove) continue;
-      const v = map.variant[ty * MAP_W + tx] % VARIANTS.fringe;
-      const x = tx * TILE;
-      const y = ty * TILE;
-      const opts = { flat: true, tint: [0.37, 0.21, 0.64] as [number, number, number], alpha: 0.85 };
-      if (tileAt(map, tx, ty - 1) === Tile.Spirit) d.sprite(`fringe0_${v}`, x, y, opts);
-      if (tileAt(map, tx + 1, ty) === Tile.Spirit) d.sprite(`fringe1_${(v + 1) % VARIANTS.fringe}`, x, y, opts);
-      if (tileAt(map, tx, ty + 1) === Tile.Spirit) d.sprite(`fringe2_${(v + 2) % VARIANTS.fringe}`, x, y, opts);
-      if (tileAt(map, tx - 1, ty) === Tile.Spirit) d.sprite(`fringe3_${(v + 3) % VARIANTS.fringe}`, x, y, opts);
-    }
-  }
 
   // The pier's own shadow on the water. Without it the planks look like a
   // sticker laid on the lake instead of a structure standing above it.
@@ -190,9 +172,13 @@ export function drawGround(
     d.sprite(`bed${plot.i % 3}`, x, y - 2);
   }
 
-  // Foam line right where land meets water, animated per column.
+  // Animated foam on the lake columns that still meet the shader directly:
+  // the quay wall and any built edge. Ordinary sand/grass lakefronts now
+  // carry their own broken foam in the shallow bank mask, so painting the
+  // old straight tile-row line over them would cut across the rounded bank.
   for (let tx = tx0; tx < tx1 && tx < map.shore.length; tx++) {
     const row = map.shore[tx];
+    if (tileAt(map, tx, row - 1) !== Tile.Water) continue;
     const wob = Math.sin(time * 1.3 + tx * 0.8) * 1.5;
     const y = row * TILE + wob;
     d.rect(tx * TILE, y, TILE, 1, C.Foam, 0.32 + 0.18 * Math.sin(time * 2 + tx));
@@ -202,10 +188,170 @@ export function drawGround(
   void L;
 }
 
+/** Grass tone and sprite name are shared by the tile loop and by bank
+ *  underlays, so a cut-out corner shows exactly the grass its neighbour
+ *  would have drawn. */
+function grassToneAt(tx: number, ty: number): 0 | 1 | 2 {
+  const patch = valueNoise(tx * 0.075, ty * 0.075, 131)
+    + (valueNoise(tx * 1.7, ty * 1.7, 17) - 0.5) * 0.13;
+  return patch > 0.60 ? 2 : patch > 0.38 ? 1 : 0;
+}
+
+function grassSpriteName(tx: number, ty: number, v: number): string {
+  return `grass${grassToneAt(tx, ty)}_${v % VARIANTS.grass}`;
+}
+
+/** Opaque water tile: the baked centre piece for open water, or a rounded
+ *  edge mask over the adjacent land texture for a bank tile. */
+function drawOpaqueWater(
+  d: Draw, map: WorldMap, tx: number, ty: number,
+  style: OpaqueWaterStyle, x: number, y: number, i: number,
+): void {
+  const mask = waterEdgeMaskAt(map, tx, ty, style);
+  const ev = waterEdgeVariant(map.variant[i], tx, ty);
+  // Dusk is lifted toward the old violet pool base without leaving the
+  // palette: the sprite is baked from palette colours and tinted on draw.
+  const opts = style === 'spirit'
+    ? { tint: [
+        d.ambient[0] * SPIRIT_WATER_TINT[0],
+        d.ambient[1] * SPIRIT_WATER_TINT[1],
+        d.ambient[2] * SPIRIT_WATER_TINT[2],
+      ] as [number, number, number] }
+    : {};
+  if (mask === EDGE_FULL) {
+    d.sprite(waterBaseSpriteName(style, ev), x, y, opts);
+    return;
+  }
+  const bank = edgeWaterUnderlay(map, tx, ty, style);
+  if (bank) drawLandUnderlay(d, bank, x, y);
+  d.sprite(opaqueEdgeSpriteName(style, mask, ev), x, y, opts);
+}
+
+/** Paints the land texture of a neighbouring tile into the water tile's
+ *  own square. The edge mask covers all but the cut-away corner, so the
+ *  result is a continuous bank instead of a transparent hole down to the
+ *  sky shader. */
+function drawLandUnderlay(d: Draw, bank: EdgeLandNeighbour, x: number, y: number): void {
+  const v = bank.variant;
+  switch (bank.tile) {
+    case Tile.Sand:
+      d.sprite(`sand${v % VARIANTS.sand}`, x, y);
+      break;
+    case Tile.Dirt:
+    case Tile.Plot:
+      d.sprite(`dirt${v % VARIANTS.dirt}`, x, y);
+      break;
+    case Tile.Grove:
+      d.sprite(`grove${v % VARIANTS.grove}`, x, y);
+      break;
+    case Tile.Cobble:
+      d.sprite(`cobble${v % VARIANTS.cobble}`, x, y);
+      break;
+    case Tile.Concrete:
+      d.sprite(`concrete${v % VARIANTS.concrete}`, x, y);
+      break;
+    case Tile.Grate:
+      d.sprite('grate', x, y);
+      break;
+    case Tile.Dock:
+      d.sprite(`dockv${v % VARIANTS.dock}`, x, y);
+      break;
+    default:
+      d.sprite(grassSpriteName(bank.tx, bank.ty, v), x, y);
+      break;
+  }
+}
+
+/** Shallow bank mask. The baked overlay paints the cut-out land and a
+ *  broken foam rim; shader water stays visible everywhere else. */
+function drawShallowBank(
+  d: Draw, map: WorldMap, tx: number, ty: number, x: number, y: number, i: number,
+): void {
+  const mask = waterEdgeMaskAt(map, tx, ty, 'shallow');
+  if (mask === EDGE_FULL) return;
+  const bank = edgeWaterUnderlay(map, tx, ty, 'shallow');
+  if (!bank) return;
+  // Stone quays, keep walls and their steps stay straight on purpose: a
+  // grass cut-out in front of a dressed wall reads like a hole. They simply
+  // keep the hard tile edge, while natural river/lakefronts get the curve.
+  if (bank.tile === Tile.Cobble || bank.tile === Tile.Concrete || bank.tile === Tile.Grate) {
+    return;
+  }
+  const ev = waterEdgeVariant(map.variant[i], tx, ty);
+  const type: ShallowBank = bank.tile === Tile.Sand
+    ? `s${bank.variant % 3}` as ShallowBank
+    : 'g1';
+  d.sprite(shallowBankSpriteName(type, mask, ev), x, y);
+}
+
+/** Swamp motion: a few slow mossy glints per pool. They are clipped by the
+ *  same mask as the water surface, so no sparkle ever floats over a bank. */
+function drawSwampMotion(
+  d: Draw, map: WorldMap, tx0: number, tx1: number, ty0: number, ty1: number, time: number,
+): void {
+  for (let ty = ty0; ty < ty1; ty++) {
+    for (let tx = tx0; tx < tx1; tx++) {
+      const i = ty * MAP_W + tx;
+      if ((map.tiles[i] as Tile) !== Tile.Swamp) continue;
+      const mask = waterEdgeMaskAt(map, tx, ty, 'swamp');
+      const ev = waterEdgeVariant(map.variant[i], tx, ty);
+      const x = tx * TILE;
+      const y = ty * TILE;
+      const h = (Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 0;
+      for (let k = 0; k < 2; k++) {
+        const hh = (h + k * 7919) >>> 0;
+        const px = 2 + ((hh >>> 3) % 11);
+        const py = 2 + ((hh >>> 9) % 11);
+        const drift = Math.round(Math.sin(time * 0.45 + (hh % 17)) * 1.4);
+        const tw = 0.5 + 0.5 * Math.sin(time * (0.55 + k * 0.18) + (hh % 23));
+        if (tw < 0.35) continue;
+        const gx = px + drift;
+        if (!isWaterEdgePixel('swamp', mask, ev, gx, py)) continue;
+        const len = 2 + ((hh >>> 15) % 2);
+        for (let j = 0; j < len; j++) {
+          if (!isWaterEdgePixel('swamp', mask, ev, gx + j, py)) continue;
+          const a = (tw - 0.35) * (k === 0 ? 0.42 : 0.28);
+          d.rect(x + gx + j, y + py, 1, 1, k === 0 ? C.Forest : C.WaterSh, a);
+        }
+      }
+    }
+  }
+}
+
+/** Whether a water surface is painted at a world pixel. Uses the baked
+ *  edge shape for bank tiles, so ripples and glints stop at the curved
+ *  shoreline instead of running out onto land. */
+function spiritSurfaceAtWorld(map: WorldMap, wx: number, wy: number): boolean {
+  const tx = Math.floor(wx / TILE);
+  const ty = Math.floor(wy / TILE);
+  if (tileAt(map, tx, ty) !== Tile.Spirit) return false;
+  const px = Math.floor(wx - tx * TILE);
+  const py = Math.floor(wy - ty * TILE);
+  if (px < 0 || py < 0 || px >= TILE || py >= TILE) return false;
+  const i = ty * MAP_W + tx;
+  const mask = waterEdgeMaskAt(map, tx, ty, 'spirit');
+  if (mask === EDGE_FULL) return true;
+  const ev = waterEdgeVariant(map.variant[i], tx, ty);
+  return isWaterEdgePixel('spirit', mask, ev, px, py);
+}
+
+/** Fills a small world-space rectangle only on spirit water pixels. Used for
+ *  soft depth dots, so their 2x2 footprints cannot bleed over a curved bank. */
+function spiritRectClipped(
+  d: Draw, map: WorldMap, x: number, y: number, w: number, h: number, col: number, alpha: number,
+): void {
+  for (let j = 0; j < h; j++) {
+    for (let k = 0; k < w; k++) {
+      if (spiritSurfaceAtWorld(map, x + k, y + j)) d.rect(x + k, y + j, 1, 1, col, alpha);
+    }
+  }
+}
+
 /** Still, luminous water for the grove pool. Everything here is placed in
- *  world pixels, not per tile: one soft additive depth glow, a handful of
- *  drifting glints inside each water tile, expanding elliptical ripples and
- *  slow-twinkling pinpricks of light. */
+ *  world pixels, not per tile: three soft depth rings, drifting glints,
+ *  expanding ripples, and slow-twinkling lights. Each mark is clipped to
+ *  the baked water mask, so effects stop at the curved bank instead of
+ *  stepping onto the grove floor. */
 function drawSpiritPool(
   d: Draw, map: WorldMap, tx0: number, tx1: number, ty0: number, ty1: number, time: number,
 ): void {
@@ -216,10 +362,8 @@ function drawSpiritPool(
   const rx = 9.5 * TILE;
   const ry = 5.5 * TILE;
 
-  // Soft depth: three low-alpha elliptical bands painted in world space so
-  // the centre reads brighter than the rim without 16px tile steps. (A
-  // stretched glow sprite was tried first and its 4x4 dither became a
-  // checkerboard at this size.)
+  // Soft depth: three low-alpha elliptical rings painted in world space so
+  // the centre reads brighter than the rim without 16px tile steps.
   const breathe = 0.92 + 0.08 * Math.sin(time * 0.6);
   for (const [k, col, a] of [
     [0.92, C.Arcane, 0.16],
@@ -229,14 +373,13 @@ function drawSpiritPool(
     const steps = 36;
     for (let i = 0; i < steps; i++) {
       const ang = (i / steps) * Math.PI * 2;
-      const px = pcx + Math.cos(ang) * rx * k;
-      const py = pcy + Math.sin(ang) * ry * k;
-      if (tileAt(map, Math.floor(px / TILE), Math.floor(py / TILE)) !== Tile.Spirit) continue;
-      d.rect(Math.round(px), Math.round(py), 2, 2, col, a * breathe);
+      const px = Math.round(pcx + Math.cos(ang) * rx * k);
+      const py = Math.round(pcy + Math.sin(ang) * ry * k);
+      spiritRectClipped(d, map, px, py, 2, 2, col, a * breathe);
     }
   }
 
-  // Glints and little wavelets, confined to the water tiles so the bank
+  // Glints and little wavelets, confined to the water surface so the bank
   // stays crisp.
   for (let ty = Math.max(ty0, gy - 7); ty <= Math.min(ty1 - 1, gy + 7); ty++) {
     for (let tx = Math.max(tx0, gx - 12); tx <= Math.min(tx1 - 1, gx + 12); tx++) {
@@ -255,14 +398,17 @@ function drawSpiritPool(
         const x1 = Math.min(15, dx + dashW);
         if (x1 - x0 >= 2) {
           const a = 0.16 + 0.12 * (0.5 + 0.5 * Math.sin(time * 0.9 + hh));
-          d.rect(x + x0, y + dy, x1 - x0, 1, k === 0 ? C.ArcaneLt : C.NeonMint, a);
+          const col = k === 0 ? C.ArcaneLt : C.NeonMint;
+          for (let px = x0; px < x1; px++) {
+            if (spiritSurfaceAtWorld(map, x + px, y + dy)) d.rect(x + px, y + dy, 1, 1, col, a);
+          }
         }
       }
       // One slow twinkle per tile at a deterministic spot.
       const sx = 2 + ((h >>> 9) % 12);
       const sy = 2 + ((h >>> 15) % 12);
       const tw = 0.5 + 0.5 * Math.sin(time * (0.6 + ((h >>> 4) % 5) * 0.12) + (h % 17));
-      if (tw > 0.72) {
+      if (tw > 0.72 && spiritSurfaceAtWorld(map, x + sx, y + sy)) {
         d.rect(x + sx, y + sy, 1, 1, tw > 0.9 ? C.Pale : C.NeonMint, 0.35 + (tw - 0.72) * 2.2);
       }
     }
@@ -278,11 +424,13 @@ function drawSpiritPool(
     for (let i = 0; i < steps; i++) {
       const a = (i / steps) * Math.PI * 2;
       const wob = Math.sin(a * 3 + time * 0.5 + ring) * 2.5;
-      const px = pcx + Math.cos(a) * (rx * scale + wob);
-      const py = pcy + Math.sin(a) * (ry * scale + wob * 0.5);
-      if (tileAt(map, Math.floor(px / TILE), Math.floor(py / TILE)) !== Tile.Spirit) continue;
-      d.rect(Math.round(px), Math.round(py), i % 3 === 0 ? 2 : 1, 1,
-        ring === 1 ? C.NeonMint : C.ArcaneLt, alpha);
+      const px = Math.round(pcx + Math.cos(a) * (rx * scale + wob));
+      const py = Math.round(pcy + Math.sin(a) * (ry * scale + wob * 0.5));
+      const col = ring === 1 ? C.NeonMint : C.ArcaneLt;
+      const w = i % 3 === 0 ? 2 : 1;
+      for (let j = 0; j < w; j++) {
+        if (spiritSurfaceAtWorld(map, px + j, py)) d.rect(px + j, py, 1, 1, col, alpha);
+      }
     }
   }
 
@@ -296,44 +444,25 @@ function drawSpiritPool(
     const rr = Math.sqrt(v) * 0.82;
     const px = Math.round(pcx + Math.cos(a) * rx * rr);
     const py = Math.round(pcy + Math.sin(a) * ry * rr);
+    if (!spiritSurfaceAtWorld(map, px, py)) continue;
     const tw = 0.5 + 0.5 * Math.sin(time * (0.7 + (i % 4) * 0.17) + i * 1.9);
     if (tw < 0.35) continue;
     const lit = tw > 0.8;
     const col = i % 3 === 0 ? C.Pale : i % 3 === 1 ? C.NeonMint : C.ArcaneLt;
     d.rect(px, py, 1, 1, col, 0.2 + tw * 0.55);
     if (lit) {
-      d.rect(px - 1, py, 1, 1, col, 0.22);
-      d.rect(px + 1, py, 1, 1, col, 0.22);
-      d.rect(px, py - 1, 1, 1, col, 0.22);
-      d.rect(px, py + 1, 1, 1, col, 0.22);
-    }
-  }
-
-  // A breathing lit rim where the pool meets the grove bank.
-  const pulse = 0.5 + 0.5 * Math.sin(time * 0.8);
-  for (let ty = Math.max(ty0, gy - 7); ty <= Math.min(ty1 - 1, gy + 7); ty++) {
-    for (let tx = Math.max(tx0, gx - 12); tx <= Math.min(tx1 - 1, gx + 12); tx++) {
-      if (tileAt(map, tx, ty) !== Tile.Spirit) continue;
-      const x = tx * TILE;
-      const y = ty * TILE;
-      if (tileAt(map, tx, ty - 1) !== Tile.Spirit) {
-        d.rect(x, y, TILE, 1, C.ArcaneLt, 0.35 + pulse * 0.25);
-        d.rect(x, y + 1, TILE, 1, C.NeonMint, 0.10 + pulse * 0.14);
-      }
-      if (tileAt(map, tx, ty + 1) !== Tile.Spirit) d.rect(x, y + TILE - 1, TILE, 1, C.Arcane, 0.65);
-      if (tileAt(map, tx - 1, ty) !== Tile.Spirit) {
-        d.rect(x, y, 1, TILE, C.ArcaneLt, 0.40 + pulse * 0.18);
-        d.rect(x + 1, y, 1, TILE, C.NeonMint, 0.08 + pulse * 0.10);
-      }
-      if (tileAt(map, tx + 1, ty) !== Tile.Spirit) d.rect(x + TILE - 1, y, 1, TILE, C.Arcane, 0.65);
+      if (spiritSurfaceAtWorld(map, px - 1, py)) d.rect(px - 1, py, 1, 1, col, 0.22);
+      if (spiritSurfaceAtWorld(map, px + 1, py)) d.rect(px + 1, py, 1, 1, col, 0.22);
+      if (spiritSurfaceAtWorld(map, px, py - 1)) d.rect(px, py - 1, 1, 1, col, 0.22);
+      if (spiritSurfaceAtWorld(map, px, py + 1)) d.rect(px, py + 1, 1, 1, col, 0.22);
     }
   }
 }
 
-/** Ragged land lip wherever a walkable tile meets the lake, river or swamp.
- *  The map itself stays a tile grid (collision has to), but the painted
- *  shoreline no longer steps in clean 16px blocks: each bank tile overlaps
- *  the water with a wavy, material-coloured edge plus a broken foam line. */
+/** Ragged land lip wherever a walkable tile meets shader water: the lake
+ *  and the river. Shallow, Swamp and Spirit banks now use their own baked
+ *  edge masks, so drawing the old overlay there too would double the bank
+ *  and put a straight rim on top of a curved one. */
 function drawShoreLips(
   d: Draw, map: WorldMap, tx0: number, tx1: number, ty0: number, ty1: number,
 ): void {
@@ -346,12 +475,18 @@ function drawShoreLips(
       const v = (map.variant[i] + tx + ty) % VARIANTS.shore;
       const x = tx * TILE;
       const y = ty * TILE;
-      if (isLakeWater(tileAt(map, tx, ty - 1))) d.sprite(`shore_${mat}_0_${v}`, x, y - 4);
-      if (isLakeWater(tileAt(map, tx + 1, ty))) d.sprite(`shore_${mat}_1_${(v + 1) % VARIANTS.shore}`, x + 10, y);
-      if (isLakeWater(tileAt(map, tx, ty + 1))) d.sprite(`shore_${mat}_2_${(v + 2) % VARIANTS.shore}`, x, y + 10);
-      if (isLakeWater(tileAt(map, tx - 1, ty))) d.sprite(`shore_${mat}_3_${(v + 3) % VARIANTS.shore}`, x - 4, y);
+      if (needsShoreLip(tileAt(map, tx, ty - 1))) d.sprite(`shore_${mat}_0_${v}`, x, y - 4);
+      if (needsShoreLip(tileAt(map, tx + 1, ty))) d.sprite(`shore_${mat}_1_${(v + 1) % VARIANTS.shore}`, x + 10, y);
+      if (needsShoreLip(tileAt(map, tx, ty + 1))) d.sprite(`shore_${mat}_2_${(v + 2) % VARIANTS.shore}`, x, y + 10);
+      if (needsShoreLip(tileAt(map, tx - 1, ty))) d.sprite(`shore_${mat}_3_${(v + 3) % VARIANTS.shore}`, x - 4, y);
     }
   }
+}
+
+function needsShoreLip(t: Tile): boolean {
+  // Open lake deep water is the only surface left on the old land-side lip;
+  // Shallow, River, Swamp and Spirit banks all carry their own baked mask.
+  return t === Tile.Water;
 }
 
 function shoreMaterial(t: Tile): 'earth' | 'grass' | 'stone' | 'concrete' | 'grove' | null {
@@ -372,11 +507,6 @@ function shoreMaterial(t: Tile): 'earth' | 'grass' | 'stone' | 'concrete' | 'gro
     default:
       return null;
   }
-}
-
-function isLakeWater(t: Tile): boolean {
-  return t === Tile.Water || t === Tile.Shallow || t === Tile.River
-    || t === Tile.Swamp || t === Tile.Spirit;
 }
 
 function grassy(map: WorldMap, tx: number, ty: number): boolean {
