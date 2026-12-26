@@ -90,7 +90,7 @@ export const LORE: LoreFragment[] = [
   {
     id: 'dermaga', region: 'kolam', form: 'signpost',
     title: 'Tiang Dermaga',
-    dx: 4, dy: 3,
+    dx: 4, dy: 4,
     body: [
       'Dipaku di tiang dermaga, cat sudah mengelupas:',
       '',
