@@ -129,6 +129,9 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   const player = new LocalPlayer(name, face === null ? hue : LOOK_COUNT, map);
   const fishing = new Fishing();
   const farm = new Farm();
+  // Coins, basket, seeds, harvest and journal survive reloads even without
+  // a room server; the server profile still merges on top when present.
+  player.caught = Math.max(player.caught, farm.savedCaught);
   /** The character creator. Opens on `G`, and unprompted the first time
    *  somebody arrives with no saved appearance — a game that hands you a
    *  random stranger and never mentions you can change it is a game where
@@ -256,12 +259,14 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       ? `koleksi - ${backfilled[0].label} - +${backfilled[0].coins} koin`
       : 'progres dimuat');
     refreshOrders();
+    farm.saveLocal(player.caught);
   };
 
   /** Pushes this player's record up. Called on a timer and on the way out;
    *  the server rate-limits and merges forward, so sending too often is
    *  wasteful rather than harmful. */
   const pushProfile = (): void => {
+    farm.saveLocal(player.caught);
     if (net.status !== 'online') return;
     net.send({
       t: 'save',
@@ -299,6 +304,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       grantBaitCasts('cacing', 6);
       ui.say('Panduan selesai! +100 koin, 6 umpan cacing');
       audio.catchJingle(true);
+      farm.saveLocal(player.caught);
       pushProfile();
     } else {
       audio.blip(600, 0.05, 0.1);
@@ -338,6 +344,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       pushProfile();
     }
     refreshOrders();
+    farm.saveLocal(player.caught);
   }
 
   /** Hands in one daily order (keys 1..3 while the orders panel is open). */
@@ -361,6 +368,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       }
     }
     refreshOrders();
+    farm.saveLocal(player.caught);
     pushProfile();
   }
 
@@ -876,6 +884,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
           if (action.kind === 'buy' && !action.shop) guideFire('beli_bibit');
         }
         refreshOrders();
+        farm.saveLocal(player.caught);
         pushProfile();
       } else {
         audio.blip(200, 0.09, 0.12);

@@ -151,6 +151,22 @@ try {
   ) {
     problems.push(`landing mastery journal invalid: ${JSON.stringify(masteryInfo)}`);
   }
+  // Daily orders, collection milestones, and the first-day guide: the catch
+  // above should have ticked "lepas_kail", paid the first-species milestone,
+  // and left three order cards available for the room/day.
+  const progressInfo = await page.evaluate(() => {
+    const d = window.__dbg ? window.__dbg() : null;
+    return d ? { guide: d.guide, orders: d.orders, milestones: d.milestones, title: d.title } : null;
+  });
+  if (!progressInfo || !progressInfo.guide || !progressInfo.guide.done.includes('lepas_kail')) {
+    problems.push(`first-day guide did not record first catch: ${JSON.stringify(progressInfo)}`);
+  }
+  if (!progressInfo || !Array.isArray(progressInfo.orders) || progressInfo.orders.length !== 3) {
+    problems.push(`daily orders missing: ${JSON.stringify(progressInfo && progressInfo.orders)}`);
+  }
+  if (!progressInfo || !Array.isArray(progressInfo.milestones) || !progressInfo.milestones.includes('spesies:1')) {
+    problems.push(`first species milestone not awarded: ${JSON.stringify(progressInfo && progressInfo.milestones)}`);
+  }
 
   // Exercise the richer reel state, not just boot. A chosen fight should
   // start with real line off the spool and expose the new landing/run state.

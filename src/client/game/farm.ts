@@ -15,7 +15,8 @@ import { Blend } from '../engine/batch';
 import type { Draw } from '../render/draw';
 import type { Renderable } from '../render/scene';
 import type { WorldMap } from '../world/map';
-import type { Catch } from './fishing';
+import { speciesById, type Catch } from './fishing';
+import { gradeById } from './grade';
 import type { LocalPlayer } from './player';
 import {
   addBait, baitCount, gearCondition, nextHook, nextLine, nextRod,
@@ -58,6 +59,22 @@ export interface LogEntry {
   cleanCount: number;
 }
 
+/** Local mirror of the farm half of the profile. The server keeps coins and
+ *  the journal when it is reachable; this keeps the basket, seeds, harvest
+ *  and offline solo progress from vanishing whenever the tab closes. */
+const LOCAL_KEY = 'senja.farm.v1';
+
+interface SavedCatch {
+  s: string;
+  cm: number;
+  coins: number;
+  perfect: boolean;
+  quality: string;
+  qualityScore: number;
+  grade: string;
+  where?: string;
+}
+
 export class Farm {
   coins = 30;
   seeds: Record<string, number> = {
@@ -66,8 +83,16 @@ export class Farm {
   basket: Catch[] = [];
   harvested: Record<string, number> = {};
   selected = 0;
+  /** Highest catch count already written to local storage; main.ts keeps
+   *  player.caught in step with it so veteran detection and offline stats
+   *  survive a reload. */
+  savedCaught = 0;
   private shopSelected: 'rod' | 'line' | 'hook' | 'bait' | 'service' = 'rod';
   private promptMode: 'crop' | 'shop' = 'crop';
+
+  constructor() {
+    this.loadLocal();
+  }
 
   /** Set each frame by `findPrompt`. */
   prompt: Prompt | null = null;
@@ -107,6 +132,88 @@ export class Farm {
     e.bestQuality = Math.max(e.bestQuality ?? 0, qualityTier);
     if (c.quality === 'mulus') e.cleanCount = (e.cleanCount ?? 0) + 1;
     this.log[c.species.id] = e;
+    this.saveLocal();
+  }
+
+  /** Writes the local mirror. Pass the player's catch counter so it stays in
+   *  sync; callers that only touch the farm can omit it. */
+  saveLocal(caught?: number): void {
+    if (typeof caught === 'number' && Number.isFinite(caught)) {
+      this.savedCaught = Math.max(this.savedCaught, Math.max(0, Math.floor(caught)));
+    }
+    try {
+      const basket: SavedCatch[] = this.basket.slice(-64).map((c) => ({
+        s: c.species.id, cm: c.cm, coins: c.coins, perfect: c.perfect,
+        quality: c.quality, qualityScore: c.qualityScore, grade: c.grade.id,
+        ...(c.where ? { where: c.where } : {}),
+      }));
+      localStorage.setItem(LOCAL_KEY, JSON.stringify({
+        coins: this.coins, caught: this.savedCaught, seeds: this.seeds,
+        harvested: this.harvested, basket, log: this.log,
+      }));
+    } catch { /* private mode or full storage: game continues in memory */ }
+  }
+
+  private loadLocal(): void {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? 'null') as Record<string, unknown> | null;
+      if (!raw || typeof raw !== 'object') return;
+      const num = (v: unknown, lo: number, hi: number, fallback: number): number => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
+      };
+      if (Number.isFinite(Number(raw.coins))) this.coins = Math.max(0, Math.floor(Number(raw.coins)));
+      this.savedCaught = Math.max(0, Math.floor(num(raw.caught, 0, 1e7, 0)));
+
+      if (raw.seeds && typeof raw.seeds === 'object') {
+        for (const crop of CROPS) {
+          const n = (raw.seeds as Record<string, unknown>)[crop];
+          if (n !== undefined) this.seeds[crop] = Math.floor(num(n, 0, 9999, this.seeds[crop] ?? 0));
+        }
+      }
+      if (raw.harvested && typeof raw.harvested === 'object') {
+        this.harvested = {};
+        for (const crop of CROPS) {
+          const n = Math.floor(num((raw.harvested as Record<string, unknown>)[crop], 0, 9999, 0));
+          if (n > 0) this.harvested[crop] = n;
+        }
+      }
+      if (raw.log && typeof raw.log === 'object' && !Array.isArray(raw.log)) {
+        this.log = {};
+        for (const [id, value] of Object.entries(raw.log as Record<string, unknown>)) {
+          if (!value || typeof value !== 'object' || !speciesById(id)) continue;
+          const e = value as Record<string, unknown>;
+          const entry: LogEntry = {
+            count: Math.floor(num(e.count, 0, 1e7, 0)),
+            best: num(e.best, 0, 999, 0),
+            bestGrade: Math.floor(num(e.bestGrade, 0, 5, 0)),
+            bestQuality: Math.floor(num(e.bestQuality, 0, 2, 0)),
+            cleanCount: Math.floor(num(e.cleanCount, 0, 1e7, 0)),
+          };
+          if (entry.count > 0) this.log[id] = entry;
+        }
+      }
+      if (Array.isArray(raw.basket)) {
+        this.basket = [];
+        for (const item of raw.basket.slice(-64)) {
+          if (!item || typeof item !== 'object') continue;
+          const c = item as Partial<SavedCatch>;
+          const species = typeof c.s === 'string' ? speciesById(c.s) : undefined;
+          if (!species) continue;
+          const quality = c.quality === 'mulus' ? 'mulus' : c.quality === 'rapi' ? 'rapi' : 'kasar';
+          this.basket.push({
+            species,
+            cm: num(c.cm, species.minCm, species.maxCm, species.minCm),
+            coins: Math.floor(num(c.coins, 0, 1e6, 1)),
+            perfect: c.perfect === true,
+            quality,
+            qualityScore: num(c.qualityScore, 0, 1, quality === 'mulus' ? 0.9 : quality === 'rapi' ? 0.65 : 0.3),
+            grade: gradeById(typeof c.grade === 'string' ? (c.grade as Parameters<typeof gradeById>[0]) : 'biasa'),
+            ...(typeof c.where === 'string' ? { where: c.where.slice(0, 24) } : {}),
+          });
+        }
+      }
+    } catch { /* corrupt save: start clean rather than crash the boot */ }
   }
 
   get basketValue(): number {
@@ -273,13 +380,15 @@ export class Farm {
    *  planting only spends the seed here and the plot updates when the
    *  server echoes it back. */
   apply(a: FarmAction): boolean {
+    let ok = false;
     switch (a.kind) {
       case 'sell': {
         if (this.basketCount === 0) return false;
         this.coins += this.basketValue;
         this.basket = [];
         this.harvested = {};
-        return true;
+        ok = true;
+        break;
       }
       case 'buy': {
         if (a.shop === 'rod') {
@@ -287,42 +396,39 @@ export class Farm {
           if (!next || this.coins < next.cost) return false;
           this.coins -= next.cost;
           upgradeRod();
-          return true;
-        }
-        if (a.shop === 'line') {
+          ok = true;
+        } else if (a.shop === 'line') {
           const next = nextLine();
           if (!next || this.coins < next.cost) return false;
           this.coins -= next.cost;
           upgradeLine();
-          return true;
-        }
-        if (a.shop === 'hook') {
+          ok = true;
+        } else if (a.shop === 'hook') {
           const next = nextHook();
           if (!next || this.coins < next.cost) return false;
           this.coins -= next.cost;
           upgradeHook();
-          return true;
-        }
-        if (a.shop === 'bait') {
+          ok = true;
+        } else if (a.shop === 'bait') {
           const bait = selectedBait();
           if (baitCount(bait.id) >= 60 || this.coins < bait.cost) return false;
           this.coins -= bait.cost;
           addBait();
-          return true;
-        }
-        if (a.shop === 'service') {
+          ok = true;
+        } else if (a.shop === 'service') {
           const cost = repairCost();
           if (cost <= 0 || this.coins < cost) return false;
           this.coins -= cost;
           repairAll();
-          return true;
+          ok = true;
+        } else {
+          const info = a.crop ? CROP_INFO[a.crop] : undefined;
+          if (!info || !a.crop || this.coins < info.seed) return false;
+          this.coins -= info.seed;
+          this.seeds[a.crop] = (this.seeds[a.crop] ?? 0) + 1;
+          ok = true;
         }
-
-        const info = a.crop ? CROP_INFO[a.crop] : undefined;
-        if (!info || !a.crop || this.coins < info.seed) return false;
-        this.coins -= info.seed;
-        this.seeds[a.crop] = (this.seeds[a.crop] ?? 0) + 1;
-        return true;
+        break;
       }
       case 'plot': {
         if (a.op === 'plant') {
@@ -331,14 +437,18 @@ export class Farm {
           this.seeds[crop]--;
         }
         if (a.op === 'harvest' && a.crop) this.collect(a.crop);
-        return true;
+        ok = true;
+        break;
       }
     }
+    if (ok) this.saveLocal();
+    return ok;
   }
 
   /** Called when the server confirms a harvest that this player triggered. */
   collect(crop: string): void {
     this.harvested[crop] = (this.harvested[crop] ?? 0) + 1;
+    this.saveLocal();
   }
 
   /** Crops are entities, not tiles — they need to y-sort against players. */
