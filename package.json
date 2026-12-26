@@ -14,7 +14,9 @@
     "start": "tsx src/server/index.ts",
     "serve": "npm run build && npm run start",
     "fight": "tsx tools/fight-check.ts",
-    "qa": "node scripts/qa-audit.mjs"
+    "qa": "node scripts/qa-audit.mjs",
+    "check:water": "tsx tools/water-edge-check.ts",
+    "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

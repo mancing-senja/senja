@@ -28,6 +28,11 @@ import {
   makeShoreLip, makeTallGrass, makeTree, type ShoreMaterial,
 } from './nature';
 import {
+  EDGE_EDGE_MASKS, SHALLOW_BANKS, WATER_EDGE_VARIANTS, makeOpaqueEdgeTile,
+  makeShallowBankTile, makeWaterBaseTile, opaqueEdgeSpriteName,
+  shallowBankSpriteName, waterBaseSpriteName,
+} from './water-edge';
+import {
   BLOCK_SPECS, FAR_TOWER_SPECS, HOUSE_SPECS, makeCyberBlock, makeFarTower, makeTownhouse,
   makeWaterTank,
 } from './buildings';
@@ -171,6 +176,7 @@ export function buildAtlas(
   const SURFACE = [
     'grass', 'dirt', 'till', 'sand', 'cobble', 'masonry', 'concrete',
     'grate', 'grove', 'floor', 'iwall', 'dockv', 'dockh', 'rug', 'dots', 'shore',
+    'wbase', 'wedge', 'wbank',
   ];
   const isSurface = (name: string): boolean =>
     SURFACE.some((p) => name.startsWith(p));
@@ -180,7 +186,7 @@ export function buildAtlas(
    *  the palette is what makes a seasonal filter read as a broken monitor. */
   const FOLIAGE = [
     'grass', 'fringe', 'tree', 'bush', 'reed', 'grove', 'shrub', 'hedge',
-    'canopy', 'leaf', 'vine', 'lily',
+    'canopy', 'leaf', 'vine', 'lily', 'wbankg',
   ];
   const isFoliage = (name: string): boolean =>
     FOLIAGE.some((p) => name.startsWith(p));
@@ -235,6 +241,24 @@ export function buildAtlas(
     for (let d = 0; d < 4; d++) {
       for (let i = 0; i < VARIANTS.shore; i++) {
         add(`shore_${mat}_${d}_${i}`, makeShoreLip(i + 1, d as 0 | 1 | 2 | 3, mat));
+      }
+    }
+  }
+  // Partial-fill water edges (#10). Open water uses a centre piece; the 46
+  // edge masks cover every side/corner/notch combination the 8-neighbour
+  // rule can make. The shallow set swaps the fill around: transparent over
+  // water, opaque land over the cut-out, because its surface is still the
+  // sky/water shader.
+  for (let v = 0; v < WATER_EDGE_VARIANTS; v++) {
+    add(waterBaseSpriteName('spirit', v), makeWaterBaseTile('spirit', v));
+    add(waterBaseSpriteName('swamp', v), makeWaterBaseTile('swamp', v));
+  }
+  for (const mask of EDGE_EDGE_MASKS) {
+    for (let v = 0; v < WATER_EDGE_VARIANTS; v++) {
+      add(opaqueEdgeSpriteName('spirit', mask, v), makeOpaqueEdgeTile('spirit', mask, v));
+      add(opaqueEdgeSpriteName('swamp', mask, v), makeOpaqueEdgeTile('swamp', mask, v));
+      for (const bank of SHALLOW_BANKS) {
+        add(shallowBankSpriteName(bank, mask, v), makeShallowBankTile(mask, v, bank));
       }
     }
   }

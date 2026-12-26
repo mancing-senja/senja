@@ -32,6 +32,12 @@ Changelog; versi mengikuti `package.json`.
   kalimat warga naik dari sekitar 213 menjadi 413.
 ### Diubah
 
+- **Tepi air ber-mask (#10)** — kolam roh, rawa, teluk, dan sungai tidak lagi
+  digambar sebagai kotak 16px penuh. 47 mask air 8-tetangga (isi-sebagian,
+  sudut bulat, takik diagonal) dipanggang ke atlas bersama bidang darat di
+  baliknya; teluk dan sungai tetap memakai shader air, dinding batu tetap
+  lurus, dan riak/kilau dipotong mengikuti lengkung tepi. Mask dan pilihan
+  bidang darat di-cache per peta. Dicek otomatis lewat `npm run check:water`.
 - **Halaman Benteng Lama (#6)** — kandang kuda, reruntuhan kapel dengan
   jendela mawar bolong, tangga naik ke tembok, sumur, tumpukan kayu bakar,
   dan gerobak rusak; tapak tabrakan dirapikan dan ubin cobble dibuat lebih
@@ -76,9 +82,11 @@ Changelog; versi mengikuti `package.json`.
 ### Catatan rilis
 
 - Semua pemeriksaan dijalankan di lokal: `npm run typecheck`, `npm run build`,
-  `npm run fight`, dan `node scripts/smoke.mjs` (Chromium headless, termasuk
-  asersi baru untuk panduan, milestone, dan pesanan).
-- Belum selesai di rilis ini: autotile tepi air (#10) dan distrik genre kelima
-  (#11). Rencana desain lanjutan untuk pesanan room, Pemulihan Lembah, Malam
-  Lampion, rebalance ekonomi, dan matriks habitat ada di `desain/README.md`
-  (paket desain Gagas, sudah di-merge sebagai peta jalan, belum dirakit).
+  `npm run fight`, `npm run check:water`, dan `npm run smoke` (Chromium
+  headless, termasuk asersi baru untuk panduan, milestone, dan pesanan).
+  `npm run smoke` menerima `SENJA_SMOKE_PORT`/`SENJA_PORT` kalau port default
+  4173/8787 sedang dipakai.
+- Belum selesai di rilis ini: distrik genre kelima (#11). Rencana desain
+  lanjutan untuk pesanan room, Pemulihan Lembah, Malam Lampion, rebalance
+  ekonomi, dan matriks habitat ada di `desain/README.md` (paket desain Gagas,
+  sudah di-merge sebagai peta jalan, belum dirakit).

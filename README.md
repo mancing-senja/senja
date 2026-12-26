@@ -295,7 +295,8 @@ src/
 | `npm run typecheck` | typecheck doang |
 | `npm run serve` | build lalu jalankan server produksi satu proses |
 | `npm run fight` | simulasi headless sistem fight ikan |
-| `node scripts/smoke.mjs` | boot game di headless Chromium, gagal kalau ada error runtime |
+| `npm run check:water` | validasi 47 mask tepi air, 556 sprite, dan cakupan peta tanpa browser |
+| `npm run smoke` | build harus sudah ada; boot game di headless Chromium, gagal kalau ada error runtime. Port bisa diganti lewat `SENJA_SMOKE_PORT` dan `SENJA_PORT` |
 
 ### Verifikasi waktu development
 

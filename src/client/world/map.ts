@@ -12,6 +12,10 @@ import { VARIANTS } from '../art/atlas';
 import { buildSpots, type Spot } from './spots';
 import { districtForTile } from './districts';
 import { LORE } from '../game/lore';
+import {
+  EDGE_E, EDGE_N, EDGE_NE, EDGE_NW, EDGE_S, EDGE_SE, EDGE_SW, EDGE_W,
+  canonicalEdgeMask, type WaterEdgeStyle,
+} from '../art/water-edge';
 
 export const enum Tile {
   Water = 0,
@@ -125,6 +129,191 @@ export function isWater(t: Tile): boolean {
 export function isWalkable(m: WorldMap, tx: number, ty: number): boolean {
   const t = tileAt(m, tx, ty);
   return t !== Tile.Blocked && !isWater(t);
+}
+
+// ------------------------------------------------------ water edge masks
+
+/** Which water style gets partial-fill edge pieces (#10). Deep lake water
+ *  stays with the sky/water shader. Shallow and River share the 'shallow'
+ *  bank style because they share one water body with the lake and docks;
+ *  Swamp and Spirit are opaque pools with their own masks. */
+export function waterEdgeStyle(t: Tile): WaterEdgeStyle | null {
+  switch (t) {
+    case Tile.Shallow:
+    case Tile.River: return 'shallow';
+    case Tile.Swamp: return 'swamp';
+    case Tile.Spirit: return 'spirit';
+    default: return null;
+  }
+}
+
+/** Whether a neighbouring tile continues the same painted water body.
+ *  Shallow also continues into deep lake water, the river mouth and docks:
+ *  cutting a bank under a pier or in front of deeper water would invent
+ *  land where there is none. */
+export function waterEdgeConnected(style: WaterEdgeStyle, t: Tile): boolean {
+  if (style === 'shallow') {
+    return t === Tile.Shallow || t === Tile.Water || t === Tile.River || t === Tile.Dock;
+  }
+  return style === 'swamp' ? t === Tile.Swamp : t === Tile.Spirit;
+}
+
+/** Terrain is immutable once buildMap() returns, so edge masks and underlay
+ *  choices are computed once per tile and reused every frame. The motion
+ *  clip helpers query these hundreds of times per frame; without the cache
+ *  each query would re-read eight neighbours and re-run the canonical mask. */
+const edgeMaskCache = new WeakMap<WorldMap, Map<WaterEdgeStyle, Uint16Array>>();
+const edgeUnderlayCache = new WeakMap<WorldMap, Map<number, EdgeLandNeighbour | null>>();
+
+/** Canonical 8-neighbour mask of tiles that continue the water body: side
+ *  bits always kept, diagonal bits kept only where they round a land corner.
+ *  Layout is shared with art/water-edge. */
+export function waterEdgeMaskAt(
+  m: WorldMap, tx: number, ty: number, style: WaterEdgeStyle,
+): number {
+  if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) {
+    return computeWaterEdgeMaskAt(m, tx, ty, style);
+  }
+  let byStyle = edgeMaskCache.get(m);
+  if (!byStyle) {
+    byStyle = new Map();
+    edgeMaskCache.set(m, byStyle);
+  }
+  let masks = byStyle.get(style);
+  if (!masks) {
+    // mask + 1 so zero can mean "not computed" (255 + 1 still fits Uint16).
+    masks = new Uint16Array(MAP_W * MAP_H);
+    byStyle.set(style, masks);
+  }
+  const i = ty * MAP_W + tx;
+  const hit = masks[i];
+  if (hit !== 0) return hit - 1;
+  const mask = computeWaterEdgeMaskAt(m, tx, ty, style);
+  masks[i] = mask + 1;
+  return mask;
+}
+
+function computeWaterEdgeMaskAt(
+  m: WorldMap, tx: number, ty: number, style: WaterEdgeStyle,
+): number {
+  // Outside the world counts as open water: map-border water tiles must not
+  // carve a fake bank at the edge of the canvas (there is also no land
+  // neighbour there to draw underneath).
+  const on = (dx: number, dy: number): boolean => {
+    const nx = tx + dx;
+    const ny = ty + dy;
+    if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) return true;
+    return waterEdgeConnected(style, tileAt(m, nx, ny));
+  };
+  let bits = 0;
+  if (on(0, -1)) bits |= EDGE_N;
+  if (on(1, -1)) bits |= EDGE_NE;
+  if (on(1, 0)) bits |= EDGE_E;
+  if (on(1, 1)) bits |= EDGE_SE;
+  if (on(0, 1)) bits |= EDGE_S;
+  if (on(-1, 1)) bits |= EDGE_SW;
+  if (on(-1, 0)) bits |= EDGE_W;
+  if (on(-1, -1)) bits |= EDGE_NW;
+  return canonicalEdgeMask(bits);
+}
+
+export interface EdgeLandNeighbour {
+  tile: Tile;
+  tx: number;
+  ty: number;
+  variant: number;
+}
+
+const EDGE_NEIGHBOURS: ReadonlyArray<readonly [number, number, number, number]> = [
+  // dx, dy, mask bit (0 for diagonals), vote weight
+  [0, -1, EDGE_N, 2],
+  [1, 0, EDGE_E, 2],
+  [0, 1, EDGE_S, 2],
+  [-1, 0, EDGE_W, 2],
+  [1, -1, 0, 1],
+  [1, 1, 0, 1],
+  [-1, 1, 0, 1],
+  [-1, -1, 0, 1],
+];
+
+/** Picks the land tile that should sit behind a masked water edge. The
+ *  majority material wins so a bank with two neighbours does not flicker
+ *  between textures; actual world generation gives each water style one
+ *  bank material, and the weighted vote also handles diagonal corners. */
+export function edgeWaterUnderlay(
+  m: WorldMap, tx: number, ty: number, style: WaterEdgeStyle,
+): EdgeLandNeighbour | null {
+  const styleIndex = style === 'shallow' ? 0 : style === 'swamp' ? 1 : 2;
+  const key = (styleIndex * MAP_H + ty) * MAP_W + tx;
+  let cache = edgeUnderlayCache.get(m);
+  if (!cache) {
+    cache = new Map();
+    edgeUnderlayCache.set(m, cache);
+  }
+  if (cache.has(key)) return cache.get(key)!;
+  const chosen = chooseEdgeWaterUnderlay(m, tx, ty, style);
+  cache.set(key, chosen);
+  return chosen;
+}
+
+function chooseEdgeWaterUnderlay(
+  m: WorldMap, tx: number, ty: number, style: WaterEdgeStyle,
+): EdgeLandNeighbour | null {
+  const votes = new Map<string, number>();
+  const sideKinds = new Set<string>();
+
+  for (const [dx, dy, , weight] of EDGE_NEIGHBOURS) {
+    const nx = tx + dx;
+    const ny = ty + dy;
+    if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
+    const t = tileAt(m, nx, ny);
+    if (waterEdgeConnected(style, t)) continue;
+    const kind = underlayKind(t);
+    votes.set(kind, (votes.get(kind) ?? 0) + weight);
+    if (weight === 2) sideKinds.add(kind);
+  }
+
+  let bestKind = '';
+  let bestScore = -1;
+  for (const [kind, total] of votes) {
+    // A side neighbour is visible along the whole bank; diagonal-only vote
+    // is a corner filler. On a tie, the material on the side wins.
+    const score = total + (sideKinds.has(kind) ? 0.5 : 0);
+    if (score > bestScore) {
+      bestScore = score;
+      bestKind = kind;
+    }
+  }
+  if (!bestKind) return null;
+
+  // Prefer a side neighbour of the winning material so the texture lines up
+  // with the bank the player sees most; fall back to the diagonal that
+  // caused a rounded corner.
+  for (const pass of [0, 1]) {
+    for (const [dx, dy, , weight] of EDGE_NEIGHBOURS) {
+      if ((pass === 0) !== (weight === 2)) continue;
+      const nx = tx + dx;
+      const ny = ty + dy;
+      if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
+      const t = tileAt(m, nx, ny);
+      if (waterEdgeConnected(style, t) || underlayKind(t) !== bestKind) continue;
+      return { tile: t, tx: nx, ty: ny, variant: m.variant[ny * MAP_W + nx] };
+    }
+  }
+  return null;
+}
+
+function underlayKind(t: Tile): string {
+  switch (t) {
+    case Tile.Sand: return 'sand';
+    case Tile.Dirt:
+    case Tile.Plot: return 'dirt';
+    case Tile.Grove: return 'grove';
+    case Tile.Cobble: return 'cobble';
+    case Tile.Concrete: return 'concrete';
+    case Tile.Grate: return 'grate';
+    default: return 'grass';
+  }
 }
 
 // --------------------------------------------------------------- layout

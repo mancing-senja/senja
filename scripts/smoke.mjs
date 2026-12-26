@@ -10,32 +10,60 @@
 
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const PORT = 4173;
-const URL = `http://localhost:${PORT}/`;
+// Defaults match CI. Override both on shared dev boxes so a smoke run never
+// kills or queues behind someone else's preview/server on 4173/8787.
+const PORT = Number(process.env.SENJA_SMOKE_PORT ?? 4173);
+const ROOM_PORT = process.env.SENJA_PORT ?? '8787';
+const GAME_URL = `http://localhost:${PORT}/`;
+// Spawn the local Node entry points directly instead of `npx`: the npx
+// wrapper is an extra shell whose child process survived kill() on Linux,
+// leaving orphan preview/server processes holding stdout open. Direct Node
+// children terminate cleanly in both CI and a developer terminal.
+const VITE_BIN = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
+const TSX_BIN = fileURLToPath(new URL('../node_modules/tsx/dist/cli.mjs', import.meta.url));
 
 // The room server has to be up too. Without it the client falls back to
 // solo play, which is correct behaviour but means the smoke test would
 // never touch the proxy — and the proxy is exactly the piece that breaks
 // silently and only shows up when somebody tries to invite a friend.
 const room = spawn(
-  'npx',
-  ['tsx', 'src/server/index.ts'],
+  process.execPath,
+  [TSX_BIN, 'src/server/index.ts'],
   {
     stdio: 'inherit',
-    shell: process.platform === 'win32',
     // Exercise the full room protocol without creating anonymous CI rows in
     // the production Supabase project.
-    env: { ...process.env, SENJA_DISABLE_PERSISTENCE: '1' },
+    env: { ...process.env, SENJA_DISABLE_PERSISTENCE: '1', SENJA_PORT: ROOM_PORT },
   },
 );
 
 const preview = spawn(
-  'npx',
-  ['vite', 'preview', '--port', String(PORT), '--strictPort'],
-  { stdio: 'inherit', shell: process.platform === 'win32' },
+  process.execPath,
+  [VITE_BIN, 'preview', '--port', String(PORT), '--strictPort'],
+  {
+    stdio: 'inherit',
+    env: { ...process.env, SENJA_PORT: ROOM_PORT },
+  },
 );
+
+/** Stops one child and waits for its exit, escalating to SIGKILL after 1.5s. */
+function stop(child) {
+  return new Promise((resolve) => {
+    if (!child || child.exitCode !== null) return resolve();
+    const timer = setTimeout(() => {
+      try { child.kill('SIGKILL'); } catch { /* already gone */ }
+      resolve();
+    }, 1500);
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    try { child.kill('SIGTERM'); } catch { clearTimeout(timer); resolve(); }
+  });
+}
 
 let browser;
 let failed = false;
@@ -45,7 +73,7 @@ try {
   // amount — CI machines vary wildly in how fast that is.
   for (let i = 0; i < 60; i++) {
     try {
-      const res = await fetch(URL);
+      const res = await fetch(GAME_URL);
       if (res.ok) break;
     } catch {
       // not up yet
@@ -77,7 +105,7 @@ try {
   });
   page.on('pageerror', (err) => problems.push(`uncaught: ${err.message}`));
 
-  await page.goto(URL, { waitUntil: 'load' });
+  await page.goto(GAME_URL, { waitUntil: 'load' });
 
   // The boot veil is removed only after the first frame is drawn, which
   // means the atlas built and the shaders compiled.
@@ -250,8 +278,7 @@ try {
   console.error(`\nSmoke test failed: ${err.message}`);
 } finally {
   await browser?.close();
-  preview.kill();
-  room.kill();
+  await Promise.all([stop(preview), stop(room)]);
 }
 
 process.exit(failed ? 1 : 0);
