@@ -3,188 +3,158 @@
 Semua perubahan penting Senja dicatat di sini. Format mengikuti Keep a
 Changelog; versi mengikuti `package.json`.
 
-## [Unreleased] — menuju 1.0
+## [Unreleased] - menuju 1.0
 
 ### Ditambahkan
 
-- **Simpan dunia solo (`senja.world.v1`)** — hari, jam, cuaca, dan petak
-  kebun lokal bertahan setelah reload maupun tab ditutup. Bed yang sudah
-  disiram saat ditinggal boleh menuntaskan satu tahap, lalu mengering seperti
-  aturan server. `npm run check:world` menguji 62 kasus sanitasi dan
-  simpan-muat tanpa browser.
-- **Pemulihan Lembah (`L`)** — progres bersama per room lewat Poin Lembah:
-  sumbangan 100 / 500 / 2.000 koin (konfirmasi dua tekan untuk 500 ke atas) dan
-  hadiah pesanan. Empat tahap: Lapak Ramai (diskon 10% di kios pancing dan
-  papan bibit), Dermaga Terang (ikan 70+ di Dermaga Tua ×1,25), Kebun Berbunga
-  (petak kebun 12 → 16), dan Lembah Pulih (Pesta Raya saat Malam Lampion).
-  Panel menampilkan progres tahap, hadiah berikutnya, dan tiga penyumbang
-  teratas. Online disinkronkan server room selama server hidup; offline
-  tersimpan per room di `localStorage`.
-- **Malam Lampion** — tiap hari ke-7 musim pada pukul 0,66–0,86: Ikan Lentera
-  ×3 di semua perairan, hadiah koin pesanan ×1,5 (dibulatkan ke bawah ke
-  kelipatan 5) dan poin +5, pengumuman feed, serta Pesta Raya (ikan 90+ ×1,5)
-  bila Lembah sudah Pulih.
-- **Ekonomi & habitat v2** — koin awal 90, 5 joran (Serat 700, Danau 2.800,
-  Senja 8.500, Lembah 19.000), harga senar/kail/umpan baru, servis alat
-  maksimal 2.000 koin, 6 tanaman dengan harga dan tempo tumbuh berbeda,
-  bibit darurat 2 Cabai gratis sekali sehari, `biteMul` 7 spot, pengali khas
-  3 distrik + 3 perairan distrik (Parit Benteng Lama, Dermaga Neon, Kolam
-  Rimbun Cahaya), dan temuan 6 barang ×4 lebih sering di air dangkal.
-- **Shell UI & kontrol HP kontekstual** — `Ui` sekarang memegang satu panel
-  aktif pada satu waktu: membuka panel mengunci input dunia dan menarik kail,
-  `Esc` menutup lapisan teratas (detail ikan dulu, lalu jurnal), dan panel
-  lain langsung berganti tanpa menumpuk. Di HP, tombol dunia diganti bar
-  konteks (`SETOR 1/2/3`, panah + `LIHAT`, `KEMBALI`/`TUTUP JURNAL`,
-  `1/2/3/JAWAB` untuk dialog, panah + `ACAK`/`MULAI` untuk pembuat karakter)
-  yang dihitung terhadap tinggi nyata layar. Lembar `MENU` jadi 5 kolom dan
-  tetap bisa ditutup lewat tombol `MENU` sendiri, tap dunia, atau `Esc`.
-- **Panduan UI/UX & cek otomatis** — `docs/UI_UX.md` mencatat peta layar,
-  ukuran HUD/panel, mode shell HP, aturan aksesibilitas, dan langkah integrasi
-  panel baru. `npm run check:ui` menjalankan 69 pemeriksaan Chromium untuk
-  desktop dan beberapa ukuran HP.
-- **Pesanan Warga (`O`)** — tiga permintaan harian per room yang sama untuk
-  semua pemain: satu ikan, satu hasil panen, dan satu permintaan grade atau
-  tempat. Deterministik dari kode room + hari, bisa disetor offline dengan
-  tombol `1`/`2`/`3`, memberi koin, bonus 3/3 (koin + umpan cacing), dan
-  meninggalkan ingatan hadiah di warga pemberi.
-- **Langkah Koleksi** — 23 tonggak sekali-saja untuk 80 ikan asli, mencakup
-  jumlah spesies dan grade terbaik yang pernah didaratkan. Hadiah koin, umpan
-  kilau, dan gelar dari Pemancing Baru sampai Legenda Lembah. Barang temuan
-  dan sampah tidak dihitung sebagai spesies.
-- **Panduan Hari Pertama** — enam langkah HUD tidak memblokir untuk pemain
-  baru (ngobrol, tangkap ikan, jual, beli bibit, tanam dan siram, baca satu
-  catatan). Selesai semuanya memberi 100 koin dan 6 lempar umpan cacing.
-  Profil lama melewati panduan tanpa hadiah mundur.
-- **Simpan lokal kebun** (`senja.farm.v1`) — koin, jumlah tangkapan, jurnal,
-  bibit, hasil panen, dan isi keranjang bertahan saat reload maupun mode solo
-  tanpa server. Profil server tetap digabung di atasnya saat online.
-- **Lembar MENU sentuh** — tombol `MENU` di HP membuka tombol sekali-tap
-  untuk Pesanan, Papan, Umpan, Drag, Rod action, Ukuran kail, Ganti, Perahu,
-  Pemain, Karakter, Suara, Undang, dan zoom. Tombol tetap di layar tidak
-  berubah.
-- **Konten warga dan sejarah** — delapan catatan sejarah baru (dua per
-  wilayah) dan perluasan kolam kalimat di empat register dialog; total
-  kalimat warga naik dari sekitar 213 menjadi 413.
+- **Fishing Gameplay V2 (PR #63)** - fase nibble sebelum strike, hook timing,
+  reel momentum, pump-and-reel, drag (`F`) yang bisa diatur saat fight, rod
+  action (`T`), ukuran kail (`Y`), empat jenis umpan (`R`), toko pancing dengan
+  kategori dan servis, kondisi joran/senar/kail, stamina dan reserve burst ikan,
+  kualitas landing, cuaca dan jalur cast yang memengaruhi gigitan, catatan
+  lapangan, serta migrasi save v1.
+- **Pesanan Warga (`O`)** - tiga permintaan harian per room: satu ikan, satu
+  hasil panen, dan satu permintaan grade atau tempat dari 41 ikan layak dan 10
+  perairan. Saat online klaim lewat server (quote, klaim, baru keranjang
+  dikonsumsi) sehingga tidak bisa disetor dua kali; offline tetap jalan lokal.
+  Tiap setoran memberi koin dan Poin Lembah (20-45), bonus 3/3 memberi +25 poin
+  dan 5 lempar Udang Sungai, dan warga mengingat hadiahnya.
+- **Pemulihan Lembah (`L`)** - progres bersama per room dengan Poin Lembah:
+  sumbangan 100 / 500 / 2.000 koin (konfirmasi dua tekan untuk 500 ke atas),
+  batas 3.000 poin, dan papan tiga penyumbang teratas. Empat tahap: Lapak Ramai
+  (diskon 10% di kios pancing dan papan bibit), Dermaga Terang (ikan 70+ di
+  Dermaga Tua x1,25), Kebun Berbunga (petak kebun 12 menjadi 16), dan Lembah
+  Pulih (Pesta Raya saat Malam Lampion). Online disinkronkan server room selama
+  server hidup; offline tersimpan per room di `localStorage`.
+- **Malam Lampion** - tiap hari ke-7 musim pada pukul 0,66-0,86: Ikan Lentera
+  x3 di semua perairan, hadiah koin pesanan x1,5 (dibulatkan ke bawah ke
+  kelipatan 5) dan poin +5, banner serta pengumuman feed, dan Pesta Raya (ikan
+  bernilai 90+ x1,5) bila Lembah sudah Pulih.
+- **Langkah Koleksi** - 26 tonggak sekali-saja untuk 80 ikan asli, termasuk
+  tangga landing mulus 10/40/80 dan hadiah umpan sesuai tangganya. Barang temuan
+  dan sampah tidak dihitung sebagai spesies. Gelar dari Pemancing Baru sampai
+  Legenda Lembah.
+- **Panduan Hari Pertama** - enam langkah HUD untuk pemain baru (ngobrol,
+  tangkap ikan, jual, beli bibit, tanam dan siram, baca catatan). Selesai
+  semuanya memberi 100 koin dan 6 lempar umpan cacing; profil lama melewatinya
+  tanpa hadiah mundur.
+- **Ekonomi dan habitat v2** - koin awal 90, 5 joran (Bambu, Serat, Danau,
+  Senja, Lembah), harga senar/kail/umpan baru, servis alat maksimal 2.000 koin,
+  6 tanaman dengan harga dan tempo tumbuh sendiri, bibit darurat 2 Cabai gratis
+  sekali sehari, `biteMul` 7 spot, pengali khas 3 distrik dan 3 perairan
+  distrik (Parit Benteng Lama, Dermaga Neon, Kolam Rimbun Cahaya), temuan 6
+  barang lebih sering di air dangkal, serta 16 record petak kebun (12 aktif, 4
+  terkunci sampai Kebun Berbunga).
+- **Simpan dunia solo (`senja.world.v1`)** - hari, jam, cuaca, dan petak kebun
+  lokal bertahan setelah reload maupun tab ditutup. Bed yang sudah disiram saat
+  ditinggal boleh menuntaskan satu tahap, lalu mengering seperti aturan server.
+  Jam warga mengikuti jam dunia, dan `npm run check:world` menguji 62 kasus
+  sanitasi dan simpan-muat tanpa browser.
+- **Simpan lokal kebun (`senja.farm.v1`)** - koin, jumlah tangkapan, jurnal,
+  bibit, hasil panen, dan isi keranjang bertahan saat reload maupun mode solo.
+- **Audio v2** - empat tema distrik adaptif (pastoral, medieval, cyber, fantasy)
+  dengan crossfade saat pindah distrik, aransemen mengikuti jam dan hujan, tiga
+  bus (Musik, Efek, Alam) dengan limiter, ambience berlapis, dan seluruh SFX
+  sintetis. Panel volume (`U` atau tombol `VOLUME` di lembar MENU HP) memuat
+  slider Musik/Efek/Alam, tombol bisukan `M`, dan tersimpan di `senja.audio.v1`.
+  Detail di `docs/AUDIO.md`; `scripts/audio-check.mjs` menjalankan 29 cek audio.
+- **Tepi air ber-mask (#10)** - 47 mask air 8-tetangga (556 sprite) untuk kolam
+  roh, rawa, teluk, dan sungai, dengan bidang darat di baliknya, riak/kilau yang
+  mengikuti lengkung tepi, dan cache per peta. Dicek lewat `npm run check:water`.
+- **Shell UI dan kontrol HP** - satu panel aktif dalam satu waktu, panel
+  mengunci gerak/mancing dan menarik kail, `Esc` menutup lapisan teratas, scrim
+  gelap 97%, toast pindah ke tengah-atas, dan label nama tidak menumpuk. Di HP
+  tombol dunia diganti bar kontekstual (`SETOR 1/2/3`, `SUMBANG 100/500/2.000`,
+  panah + `LIHAT`, `KEMBALI`/`TUTUP JURNAL`, `1/2/3/JAWAB`, panah + `ACAK`/
+  `MULAI`). Lembar MENU 5 kolom memuat Pesanan, Lembah, Papan, Umpan, Drag, Rod,
+  Kail, Ganti, Perahu, Pemain, Karakter, Suara, Volume, Undang, dan zoom. Plus
+  label ARIA, live region `#sr-status`, dan `prefers-reduced-motion`.
+  `npm run check:ui` menjalankan 69 cek Chromium; panduan di `docs/UI_UX.md`.
+- **Konten warga, sejarah, dan AI** - 23 kartu warga dengan suara orang pertama
+  (kalimat pertama, diri, cerita, pesanan, hadiah), perluasan kolam register
+  dialog, 4 benang lore baru (total 28 catatan, 28/28 penanda unik terjangkau),
+  teks pesanan yang muat di panel, memori hadiah yang muncul lagi saat ngobrol,
+  dan `persona` warga dikirim ke `/api/npc-talk` serta `/api/npc-thought`.
+  Detail di `docs/CERITA.md` dan `docs/NPC_AI.md`.
+- **Seni** - halaman Benteng Lama (#6): kandang kuda, kapel runtuh dengan jendela
+  mawar bolong, tangga tembok, sumur, kayu bakar, gerobak rusak; Dermaga Neon
+  (#7): enam profil blok, gang 2-3 tile, papan neon, genangan pantul, siluet
+  menara jauh. Aktor dan potret diperbarui dari lembar referensi pemilik
+  (`docs/ART-REFERENCE.md`).
+- **Dokumen dan alat** - `docs/QA.md` dan `scripts/qa-audit.mjs` (audit QA),
+  paket desain sistem Gagas (`desain/`), paket desain dunia Bumi
+  (`desain-dunia/`), paket manajemen Rani (`manajemen/`), serta riset pasar,
+  kit playtest, dan kit rilis Sari (`docs/riset/`, `docs/playtest/`,
+  `docs/rilis/`).
+
 ### Diubah
 
-- **Tepi air ber-mask (#10)** — kolam roh, rawa, teluk, dan sungai tidak lagi
-  digambar sebagai kotak 16px penuh. 47 mask air 8-tetangga (isi-sebagian,
-  sudut bulat, takik diagonal) dipanggang ke atlas bersama bidang darat di
-  baliknya; teluk dan sungai tetap memakai shader air, dinding batu tetap
-  lurus, dan riak/kilau dipotong mengikuti lengkung tepi. Mask dan pilihan
-  bidang darat di-cache per peta. Dicek otomatis lewat `npm run check:water`.
-- **Pesanan daring & Poin Lembah** — klaim pesanan online melewati server
-  (quote → klaim → konsumsi keranjang) sehingga satu pesanan tidak bisa
-  disetor dua kali; setoran memberi 20–45 poin, bonus 3/3 menjadi +25 poin
-  dan 5 lempar Udang Sungai. Permintaan tempat mencakup 10 perairan; daftar
-  ikan pesanan mengikuti 41 ikan layak dari matriks desain. Hadiah panen
-  mengikuti harga jual baru (1 bila ≥120, selain itu 2).
-- **Langkah Koleksi** — 26 tonggak: tambah tangga landing mulus 10/40/80
-  (300/1.200/3.000 koin) dan samakan hadiah umpan spesies dengan paket desain
-  (Cacing di 5, Serangga di 20, Udang di 35, Kilau di 50 dan 65).
-- **Kebun & alat** — room memegang 16 record petak (12 aktif, 4 terkunci
-  sampai Kebun Berbunga), `findPrompt` menolak petak terkunci, server menolak
-  `plot` pada petak terkunci, dan pertumbuhan server/solo memakai `growMul`
-  per tanaman dari `src/shared/crops.ts`.
-- **Papan komunitas & bantuan** — papan menampilkan ringkasan poin Lembah;
-  panel bantuan memuat `L` dan `1/2/3`; lembar MENU HP mendapat tombol
-  **LEMBAH** dan **SETOR 1/2/3**.
-- **Smoke test** — port bisa diganti lewat `SMOKE_PORT` dan `SENJA_PORT`
-  supaya bisa jalan bersamaan dengan pekerja lain.
-- **Halaman Benteng Lama (#6)** — kandang kuda, reruntuhan kapel dengan
-  jendela mawar bolong, tangga naik ke tembok, sumur, tumpukan kayu bakar,
-  dan gerobak rusak; tapak tabrakan dirapikan dan ubin cobble dibuat lebih
-  tenang.
-- **Dermaga Neon (#7)** — barisan blok dengan enam profil tinggi berbeda,
-  gang selebar 2–3 tile, papan neon di mulut gang, genangan pantul neon,
-  dan siluet menara jauh berkabut yang digambar sebagai lapisan latar.
-  Lingkungan sekitar tetap memakai palet 78 warna yang sama.
-- **Aktor dan potret dari lembar referensi**: siluet rambut lebih tegas
-  (`short` kini benar-benar pendek, `bob`/`tied`/`crop` dibedakan), lengan
-  panjang untuk hoodie/jaket/tunik, rok untuk preset pedagang dan gadis, sol
-  sepatu, serta kilau rambut di aktor. Potret memakai iris tiga tone dengan
-  kilau, kelopak bawah tipis, dan mulut yang terbaca. Lihat
-  [`docs/ART-REFERENCE.md`](docs/ART-REFERENCE.md).
-- **Fishing Gameplay V2 (PR #63)** — fase nibble sebelum strike, hook timing,
-  reel momentum, pump-and-reel, drag (F) yang bisa diatur saat fight, rod
-  action (T), ukuran kail (Y), empat jenis umpan (R), toko pancing dengan
-  kategori dan servis, kondisi joran/senar/kail, stamina dan reserve burst
-  ikan, kualitas landing, cuaca dan jalur cast yang memengaruhi gigitan,
-  catatan lapangan, serta migrasi save v1.
+- **Musik dan suara** tidak lagi generatif per area saja: tema distrik ditulis
+  sebagai data dan dijadwalkan ke `AudioContext`, dengan crossfade dua band dan
+  adaptasi jam/hujan.
+- **Papan komunitas dan bantuan** - papan menampilkan ringkasan poin Lembah;
+  bantuan tetap 15 baris berkelompok dan muat di 320x180 untuk desktop maupun
+  salinan khusus sentuh.
+- **Halaman Benteng Lama dan Dermaga Neon** - tapak tabrakan dirapikan, ubin
+  cobble dibuat lebih tenang, dan lingkungan sekitar tetap memakai palet 78
+  warna.
 
 ### Diperbaiki
 
-- **NPC kembali ngobrol sekali sehari (QA BUG-001)** — sakelar uji percakapan
-  AI yang tertinggal menyala dimatikan. `met`, `lastDay`, dan memori janji
-  atau hadiah dari NPC tersimpan lagi; percakapan kedua di hari yang sama
-  dijawab singkat tanpa memanggil AI.
-- **Save rusak tidak memacetkan boot (QA BUG-002)** — `senja.day`, jam, cuaca,
-  dan petak kebun divalidasi; nilai `abc` atau JSON rusak jatuh ke pagi yang
-  aman. `seasonForDay` juga tahan terhadap `NaN`.
-- **Selisih waktu frame tidak bisa negatif** — stempel `requestAnimationFrame`
-  kadang lebih awal dari `performance.now()` setelah boot lambat; dulu itu
-  memundurkan jam dan hujan serta melompatkan hitung mundur cuaca. `dt` kini
-  dibatasi 0..0,05 detik.
-- **Jam warga ikut jam dunia** — rutinitas NPC membaca jam, hari, dan hujan
-  dari simulasi utama (termasuk jam yang dipulihkan dan lompatan waktu uji);
-  pembuat karakter menjeda jam. Saat online, waktu room tetap menang.
-- **Wajah kustom bertahan** — ganti musim dan sinkron profil tidak lagi
-  mengembalikan pemain ke penampilan preset; `senja.look` rusak juga
-  dinormalkan ke indeks preset yang aman.
-- **Panel dan notifikasi tidak lagi bertabrakan** — notifikasi pindah ke
-  tengah-atas dengan latar sendiri, turun satu baris bila panduan aktif, dan
-  teks panjang turun ke dua baris tanpa menutupi jam atau dompet. Panel punya
-  scrim gelap dan isi 97% supaya teks dunia tidak membayang menembusnya.
-- **Nama di dunia tidak menumpuk** — label pemain lokal tetap di posisinya,
-  label warga/pemain lain digeser satu baris saat berdekatan, sehingga
-  "Mbah Tarno" dan "Tester (kamu)" tidak lagi menyatu.
-- **Lembar MENU HP tidak lagi mengunci diri sendiri** — lembar diletakkan di
-  atas kedua baris tombol, `MENU` tetap terlihat dan berfungsi sebagai tombol
-  tutup; lembar juga menutup saat panel dibuka atau dunia disentuh.
-- **Dialog di HP tidak tertutup tombol** — panel dialog dan potret diangkat di
-  atas bar dialog; kalimat penutup tanpa pilihan bisa ditutup lebih awal
-  dengan `ESC`/`TUTUP`.
-- **Petunjuk keyboard tidak muncul di HP** — strip `wasd jalan · ...`
-  desktop tidak lagi menumpuk di belakang tombol sentuh; bantuan di HP
-  memakai salinan khusus sentuh.
-- **Membuka panel saat mancing menarik kail lebih dulu** dan membekukan input
-  pemain sampai panel ditutup; `H`/`K` tidak lagi membuka panel di belakang
-  layar pembuat karakter.
-- Peti penjualan dan papan bibit kini memakai penanda `role` eksplisit.
-  Sebelumnya pencarian `props.find()` mengambil peti dekoratif dan tiang
-  neon pertama karena daftar prop diurutkan per `y`, sehingga menjual dan
-  membeli bibit tidak selalu berada di tempat yang dimaksud.
-- Panel bantuan (`H`) diringkas menjadi 15 baris berkelompok dan muat di
-  layar 320×180 tanpa baris bawah terpotong.
-- Tiga penanda lore lama yang sebelumnya jatuh di air/tembok dipindahkan; satu
-  penanda baru juga disesuaikan. Ke-24 fragmen sekarang terpasang di tile
-  unik yang bisa dijangkau.
-- `npm run fight` kini memakai RNG berbenih tetap sehingga hasil simulasi
-  sama tiap jalan dan tidak lagi gagal acak di CI.
-- Penanda warna di generator aktor tidak lagi bertabrakan: topi cokelat
-  Petani dan Perantau kembali memakai warna yang dimaksud, dan karakter
-  kustom dengan warna baju yang sama dengan indeks penanda tidak ikut
-  berubah.
-- Workflow sekali-pakai `vercel-bundle.yml` dari branch v2 dihapus; deploy
-  memakai integrasi Git Vercel yang sudah ada.
+- **NPC kembali ngobrol sekali sehari (QA BUG-001)** - sakelar uji percakapan
+  AI yang tertinggal menyala dimatikan; `met`, `lastDay`, dan memori janji atau
+  hadiah tersimpan lagi.
+- **Save rusak tidak memacetkan boot (QA BUG-002)** - `senja.day`, jam, cuaca,
+  dan petak kebun divalidasi; nilai rusak jatuh ke pagi yang aman.
+- **Selisih waktu frame tidak bisa negatif** dan jam warga, cuaca, serta
+  musim mengikuti jam dunia yang dipulihkan.
+- **Wajah kustom bertahan** saat ganti musim dan sinkron profil.
+- **Panel dan notifikasi tidak bertabrakan** - notifikasi pindah ke tengah-atas
+  dengan latar sendiri, teks panjang turun ke dua baris, dialog bisa ditutup
+  lebih awal, dan panel punya scrim gelap.
+- **Lembar MENU HP tidak mengunci diri sendiri** - lembar di atas kedua baris
+  tombol; `MENU` tetap terlihat dan berfungsi sebagai tombol tutup, dan menutup
+  saat panel dibuka atau dunia disentuh.
+- **Panel, dialog, dan jurnal memakai satu shell** - membuka panel saat mancing
+  menarik kail lebih dulu dan membekukan input pemain sampai panel ditutup;
+  `H`/`K` tidak lagi membuka panel di belakang pembuat karakter.
+- **Petunjuk keyboard tidak muncul di HP**, dan tombol sekunder HP punya bar
+  kontekstual sehingga tidak menutupi panel.
+- **Peti penjualan dan papan bibit memakai penanda `role` eksplisit**; sebelumnya
+  pencarian `props.find()` bisa mengambil peti dekoratif atau tiang neon.
+- **Penanda lore** - tiga penanda lama dan satu penanda baru dipindahkan; ke-28
+  fragmen kini terpasang di tile unik yang bisa dijangkau.
+- **`npm run fight`** memakai RNG berbenih tetap sehingga hasil simulasi sama
+  tiap jalan dan tidak gagal acak di CI.
+- **Penanda warna generator aktor** tidak lagi bertabrakan; topi cokelat Petani
+  dan Perantau kembali memakai warna yang dimaksud dan karakter kustom tidak
+  ikut berubah.
+- **Workflow sekali-pakai `vercel-bundle.yml`** dihapus; deploy memakai
+  integrasi Git Vercel yang sudah ada.
 
 ### Catatan rilis
 
-- Semua pemeriksaan dijalankan di lokal: `npm run typecheck`, `npm run build`,
-  `npm run fight`, `npm run check:water`, dan `npm run smoke` (Chromium
-  headless, termasuk asersi baru untuk panduan, milestone, dan pesanan).
-  `npm run smoke` menerima `SENJA_SMOKE_PORT`/`SENJA_PORT` kalau port default
-  4173/8787 sedang dipakai.
-- Belum selesai di rilis ini: distrik genre kelima (#11). Rencana desain
-  lanjutan untuk pesanan room, Pemulihan Lembah, Malam Lampion, rebalance
-  ekonomi, dan matriks habitat ada di `desain/README.md` (paket desain Gagas,
-  sudah di-merge sebagai peta jalan, belum dirakit).
-  `npm run fight`, dan `node scripts/smoke.mjs` (Chromium headless, termasuk
-  asersi baru untuk panduan, milestone, dan pesanan).
-- Belum selesai di rilis ini: autotile tepi air (#10), distrik genre kelima
-  (#11), dan Papan Sorotan Musim (P2). Paket desain v2 untuk rebalance
-  ekonomi, matriks habitat, Pesanan room, Pemulihan Lembah, dan Malam Lampion
-  sudah dirakit di branch `feat/lembah-progresi` dan menunggu review/merge
-  Pixel. Progres Lembah online masih berumur selama server hidup (belum ada
-  penyimpanan room di Supabase); sinkronisasi penuh profil tackle/keranjang
-  lintas perangkat tetap pekerjaan Arka/Dika.
+- Pemeriksaan lokal yang lulus di tree gabungan: `npm run typecheck`,
+  `npm run build`, `npm run fight` (`all good`), `npm run check:water`
+  (47 mask, 556 sprite), `npm run check:world` (62 cek), `npm run check:gameplay`
+  (9 cek), `npm run check:ui` (69 cek), `scripts/audio-check.mjs` (29 cek), dan
+  `npm run smoke` (`Smoke test OK - 1281x720, 12803 props, 7 spots`).
+- Uji browser tambahan di tree gabungan: setor pesanan online sampai
+  `order:accept`, sumbang Lembah (`1` = -100 koin, +10 poin), panel volume `U`
+  dan `Esc`, serta panel Lembah dan volume lewat lembar MENU HP.
+- `npm run qa` (audit Vera untuk baseline `6795e03`) masih memakai asumsi lama
+  (koin awal 60, 12 petak, 14 tombol MENU, urutan bibit, bonus 6 cacing) dan
+  berhenti di alur HP lama: 61 lulus, 13 gagal, 3 peringatan. Skrip perlu
+  diselaraskan ke desain v2 sebelum dijadikan gerbang rilis.
+- Langkah CI untuk `check:water`, `check:world`, `check:gameplay`, dan
+  `check:ui` belum masuk `.github/workflows/ci.yml` karena token push di
+  lingkungan ini tidak punya izin `workflow`; CI saat ini tetap menjalankan
+  typecheck, fight, build, dan smoke.
+- Belum selesai di rilis ini: distrik genre kelima (#11, baru desain dunia dan
+  desain sistem), Papan Sorotan Musim (P2), dan persistensi progres room ke
+  Supabase (progres Lembah dan klaim pesanan online masih di memori server dan
+  mulai dari nol setelah restart). Playtest manusia dan uji perangkat nyata
+  belum dilakukan.
+- Live site `https://senja-zeta.vercel.app` masih menyajikan bundle lama
+  (`index-UX5TD7o4.js`); perlu trigger deploy atau cek integrasi Git Vercel
+  setelah `main` di-push.

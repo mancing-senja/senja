@@ -134,9 +134,11 @@ dulu. Rincian alur dan aturannya ada di [docs/UI_UX.md](docs/UI_UX.md).
   jaringan jalan dan punya warga yang berkegiatan di luar rumah.
 - **Jalan utama dan jalur cabang** nyambungin area-area penting, lengkap sama
   tetenger, pos terbengkalai, dan barisan tiang listrik.
-- **24 catatan sejarah** tersebar di prasasti, terminal, batu bertulis, dan
+- **28 catatan sejarah** tersebar di prasasti, terminal, batu bertulis, dan
   papan. Dibaca pakai `E`; sebagian catatannya sengaja saling bertentangan.
-- **23 warga outdoor** yang jalan, bekerja, ngobrol, dan punya watak masing-masing.
+- **23 warga outdoor** yang jalan, bekerja, ngobrol, dan punya watak
+  masing-masing. Tiap warga punya kartu peran, bio, ikatan, dan kalimat orang
+  pertama sendiri; persona-nya ikut dikirim ke dialog AI.
 - **Papan komunitas** (`B`) — papan peringkat serumah: siapa dapat berapa
   jenis, rekor terbesar siapa, siapa lagi online.
 - **Catatan tangkapan** (`J`) dipaging buat roster 86 entri (80 ikan + 6
@@ -304,8 +306,11 @@ Langit dan air satu shader (`world/skywater.ts`). Airnya mengambil warna
 langit pada koordinat cermin yang bergoyang, jadi matahari terbenam otomatis
 terpantul di danau.
 
-Suara di-sintesis saat jalan pakai WebAudio. Musiknya generatif dan berubah
-mengikuti area; volumenya juga turun sebentar waktu ikan nyantol.
+Suara di-sintesis saat jalan pakai WebAudio. Empat tema distrik adaptif
+(pastoral, medieval, cyber, fantasy) di-crossfade mengikuti area dan berubah
+mengikuti jam serta hujan; tiga bus (Musik, Efek, Alam) lewat limiter dengan
+ambience berlapis. Panel `U` atau tombol `VOLUME` di HP mengatur volume, `M`
+membisukan. Detail di [docs/AUDIO.md](docs/AUDIO.md).
 
 ### Struktur
 
@@ -335,6 +340,8 @@ src/
 | `npm run check:world` | 62 cek simulasi dunia, sanitasi simpanan, dan jam warga tanpa browser |
 | `npm run check:gameplay` | 9 cek deterministik untuk ekonomi, Lembah, Lampion, pesanan, milestone, habitat |
 | `npm run check:ui` | 69 cek alur HUD/panel/kontrol HP di Chromium (butuh `npm run build`) |
+| `node scripts/audio-check.mjs` | 29 cek audio di Chromium; butuh preview di port 4191 (`AUDIO_URL` bisa diganti) |
+| `npm run qa` | audit QA end-to-end desktop/HP/solo/room (butuh `npm run build`; asersi baseline lama, lihat `docs/QA.md`) |
 | `npm run smoke` | build harus sudah ada; boot game di headless Chromium, gagal kalau ada error runtime. Port bisa diganti lewat `SENJA_SMOKE_PORT` (atau `SMOKE_PORT`) dan `SENJA_PORT` |
 
 ### Verifikasi waktu development
@@ -367,6 +374,14 @@ koin.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — cara jalanin, gaya kode, resep nambah ikan/warga/distrik
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — peta kode
 - [docs/UI_UX.md](docs/UI_UX.md) — alur layar, HUD, panel, kontrol HP, aksesibilitas
+- [docs/AUDIO.md](docs/AUDIO.md) — tema musik adaptif, bus audio, ambience, SFX, panel volume
+- [docs/CERITA.md](docs/CERITA.md) — kanon 23 warga, lore, dan kit teks
+- [docs/QA.md](docs/QA.md) — audit QA dan bukti baseline
+- [docs/ART-REFERENCE.md](docs/ART-REFERENCE.md) — pelajaran lembar referensi untuk aktor dan potret
+- [desain/README.md](desain/README.md) — paket desain sistem v2 (peta jalan lanjutan)
+- [desain-dunia/README.md](desain-dunia/README.md) — paket desain dunia dan distrik kelima
+- [manajemen/README.md](manajemen/README.md) — rencana induk, backlog, risiko, log keputusan 1.0
+- [docs/riset/README.md](docs/riset/README.md) — riset pasar, playtest, dan kit rilis
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 Ga bisa ngoding tapi ngerti pixel art? Tetap kepake — buka issue label

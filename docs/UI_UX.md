@@ -28,6 +28,7 @@ stateDiagram-v2
     PembuatKarakter --> Dunia: MULAI / Enter
     Dunia --> Bantuan: H / ?
     Dunia --> Pesanan: O / MENU > PESANAN
+    Dunia --> Lembah: L / MENU > LEMBAH
     Dunia --> Jurnal: J / JURNAL
     Dunia --> Peta: K / PETA
     Dunia --> Papan: B / MENU > PAPAN
@@ -39,6 +40,7 @@ stateDiagram-v2
     Dialog --> Dialog: pilih 1/2/3 atau JAWAB
     Bantuan --> Dunia: Esc / H / TUTUP
     Pesanan --> Dunia: Esc / O / TUTUP
+    Lembah --> Dunia: Esc / L / TUTUP
     Jurnal --> Dunia: Esc / J / TUTUP
     Peta --> Dunia: Esc / K / TUTUP
     Papan --> Dunia: Esc / B / TUTUP
@@ -160,6 +162,7 @@ Mode shell ditentukan `Ui.shellMode` dan dipasang ke `<body>` lewat
 | `creator` | pembuat karakter | disembunyikan | `▲ ▼ ◀ ▶ ACAK MULAI` |
 | `help` | bantuan | disembunyikan | `TUTUP` |
 | `orders` | pesanan warga | disembunyikan | `SETOR 1`, `SETOR 2`, `SETOR 3`, `TUTUP` |
+| `valley` | Pemulihan Lembah | disembunyikan | `SUMBANG 100`, `SUMBANG 500`, `SUMBANG 2.000`, `TUTUP` |
 | `log` | jurnal | disembunyikan | `◀ ▶ ▲ ▼ LIHAT TUTUP` |
 | `inspect` | detail ikan | disembunyikan | `KEMBALI`, `TUTUP JURNAL` |
 | `map` / `board` / `players` / `reading` | panel lain | disembunyikan | `TUTUP` |
@@ -173,9 +176,14 @@ Lembar **MENU**:
   dunia atau menekan `Esc` juga menutup.
 - Saat panel/shell terbuka, lembar ini otomatis ditutup dan tidak bisa dibuka
   sampai kembali ke dunia.
-- 14 tombol saat ini: PESANAN, PAPAN, UMPAN, DRAG, ROD, KAIL, GANTI, PERAHU,
-  PEMAIN, KARAKTER, SUARA, UNDANG, ZOOM -, ZOOM +. Penambahan dari divisi lain
-  (mis. LEMBAH, VOLUME) tetap muat sampai 20 tombol dalam 4 baris.
+- 16 tombol saat ini: PESANAN, LEMBAH, PAPAN, UMPAN, DRAG, ROD, KAIL, GANTI,
+  PERAHU, PEMAIN, KARAKTER, SUARA, VOLUME, UNDANG, ZOOM -, ZOOM +. Lembar muat
+  sampai 20 tombol dalam 4 baris.
+
+Panel volume (`U` atau `VOLUME` di lembar MENU) adalah overlay DOM
+`#audio-panel`, bukan panel shell: tiga slider native (Musik, Efek, Alam),
+tombol bisukan, dan tombol tutup. `Esc`/`U` menutupnya, fokus kembali ke dunia,
+dan `input.capture(true)` menahan gerak/mancing selama panel terbuka.
 
 Aturan ukuran dan posisi:
 
@@ -221,15 +229,17 @@ Batasan yang jujur:
 
 ## Menambah panel baru (panduan integrasi)
 
-Contoh yang paling dekat: panel **Pemulihan Lembah** atau volume suara.
+Contoh yang sudah terpasang: panel **Pemulihan Lembah** (`valley`) dengan
+hook `onDonateValley`; panel volume suara adalah overlay DOM terpisah di
+`game/audio-ui.ts`.
 
 1. **Daftarkan id panel** di `Ui` (`UiPanel`), tambahkan flag `showX`, masukkan
    ke `panelId`, `closeAllPanels`, `setPanelFlag`, dan `togglePanel`.
 2. **Tangani tombolnya di `Ui.onKey`** supaya satu panel tetap satu fokus.
    Jangan menambah handler `showX = !showX` langsung di `main.ts`; panggil
    `ui.togglePanel('x')`. Untuk aksi di dalam panel (mis. setor atau sumbang),
-   kirim lewat `UiHooks` seperti `onSubmitOrder` agar `main.ts` tetap pemilik
-   efek gameplay.
+   kirim lewat `UiHooks` seperti `onSubmitOrder` dan `onDonateValley` agar
+   `main.ts` tetap pemilik efek gameplay.
 3. **Gambar panel** memakai `this.topFor(tinggi)` dan scrim yang sudah ada.
    Jangan menambah backdrop kedua di luar `Ui.draw`.
 4. **Tambahkan tombol bar HP** di `#t-panelbar` dengan
