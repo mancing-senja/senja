@@ -1,0 +1,31 @@
+metrik,nilai,satuan,catatan
+peta_lebar_tile,280,tile,MAP_W di src/shared/constants.ts
+peta_tinggi_tile,150,tile,MAP_H
+ukuran_tile,16,px,TILE
+layar_internal,320x180,px,"20 x 11,25 tile = 6,96 dtk jalan horizontal"
+kecepatan_pemain,46,px/dtk,"2,875 tile/dtk"
+hari_game,1200,dtk,20 menit; 1 jam game = 50 dtk
+petak_kebun,12,petak,12 petak; usulan 16 pada tahap 3
+pintu,28,pintu,"20 Rumah Warga, 1 Pondok, 6 Toko Neon, 1 Aula"
+lore,24,catatan,6 per wilayah; semua terjangkau
+lore_terjangkau,24,catatan,diperiksa dari 8-tetangga tile pijak
+perairan,10,perairan,"7 danau/sungai + 3 distrik (Gagas, 05)"
+warga_outdoor,23,warga,npc.ts villagerDefs
+prop_total,12795,prop,dari buildMap()
+prop_vegetasi_dan_batu,12504,prop,97.7% dari seluruh prop
+prop_bunga_dan_rumput,8375,prop,65.5%
+tile_rumput,30214,tile,71.9% daratan utama
+tile_air_dalam,3663,tile,8.7%
+tile_terblokir,2962,tile,7.1% termasuk bangunan dan tepi hutan
+walkable_komponen_utama,34012,tile,komponen terhubung dari spawn
+pintu_tak_terjangkau,ya,0,hasil cek BFS
+lore_per_wilayah,benteng:6; kolam:6; neon:6; rimbun:6,catatan,"benteng, kolam, neon, rimbun"
+outpost_timur_jalan,66 dtk,dtk,"1,1 mnt dari spawn (BFS 4-arah)"
+outpost_selatan_jalan,68 dtk,dtk,"1,1 mnt dari spawn (BFS 4-arah)"
+sungai_bening_jalan,88 dtk,dtk,"1,5 mnt dari spawn (BFS 4-arah, rute liar)"
+anchor_penanda,98,anchor,"98 anchor: pintu, lore, perairan, prop budaya"
+tile_utama_jauh_10,83.8%,persen,">= 10 tile (3,5 dtk) dari anchor terdekat"
+tile_utama_jauh_30,44.0%,persen,">= 30 tile (10,4 dtk) dari anchor terdekat"
+tile_utama_jauh_50,20.0%,persen,">= 50 tile (17,4 dtk) dari anchor terdekat"
+kuadran_jauh_30,BL 5% TL 31% BD 72% TD 61%,persen,porsi tile utama >= 30 tile dari anchor
+relokasi_lore_lulus,2/2,usulan,"dermaga -> (73,16); rawa-tanda -> (41,59)"

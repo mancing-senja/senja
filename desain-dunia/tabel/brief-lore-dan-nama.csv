@@ -1,0 +1,14 @@
+id,tempat,jenis,ide,pemilik,status
+pos-jaga,"Pos Jaga Terbengkalai (44,41)",lore opsional P1,Siapa yang terakhir menyalakan api di pos yang sudah tidak dipakai?,Tinta,"brief, bukan teks final"
+peta-air-lama,Aula Bawah Benteng / Balai Peta,lore ruang eksplorasi A,Peta parit sebelum air naik; satu ruas yang sekarang hilang.,Tinta,"brief, bukan teks final"
+catatan-garam,Aula Bawah Benteng / Gudang Garam,lore ruang eksplorasi A,Muatan garam yang dicatat dua kali dengan angka berbeda; saling bertentangan dengan gudang-garam.,Tinta,"brief, bukan teks final"
+catatan-pemelihara,Jalur Inspeksi Neon / Muka Air,lore ruang eksplorasi B,Pompa yang berhenti sendiri dan pesan agar tidak diperbaiki; lanjutan log-pompa.,Tinta,"brief, bukan teks final"
+batu-akar,Akar Bawah Rimbun / Kolam Bawah,lore ruang eksplorasi C,Akar yang menahan air di bawah; boleh bertentangan dengan kolam-catatan.,Tinta,"brief, bukan teks final"
+pos-timur,Pos Timur (opsional),lore outpost P1,Catatan pengangkut ikan tentang jam pasang Neon yang bergeser.,Tinta,"brief, bukan teks final"
+kampung-selatan,Kampung Selatan (opsional),lore outpost P1,Catatan penjaga bendungan kecil tentang suara sungai sebelum jembatan.,Tinta,"brief, bukan teks final"
+papan-pos-timur,"Papan Pos Timur (224,53)",papan arah P0,Nama tempat dan arah kembali ke Neon/desa.,Tinta,nama kerja
+papan-kampung-selatan,"Papan Kampung Selatan (154,126)",papan arah P0,Nama tempat dan arah ke jembatan/Rimbun.,Tinta,nama kerja
+papan-tambat,Pelabuhan Kabut / Dermaga Tambat,lore P2,Daftar kapal yang tidak pernah berangkat.,Tinta,brief P2
+lonceng-kabut,Pelabuhan Kabut / Lonceng Kabut,lore P2,Siapa yang menggantung lonceng pertama dan kenapa bunyinya dianggap peringatan.,Tinta,brief P2
+buku-lumbung,Pelabuhan Kabut / Lumbung Kapal,lore P2,Muatan terakhir sebelum mulut teluk tertutup lumpur.,Tinta,brief P2
+suar-terakhir,Pelabuhan Kabut / Mercusuar Suar Senja,lore P2,Catatan penjaga mercusuar yang menolak pindah ke Neon.,Tinta,brief P2
