@@ -131,8 +131,10 @@ export class Farm {
     this.pendingAction = null;
     this.promptMode = 'crop';
 
-    // --- shop counter: the crate outside the cabin
-    const crate = map.props.find((pr) => pr.kind === 'crate');
+    // --- shop counter: the crate outside the cabin. Match the tagged role
+    // rather than the first crate in the y-sorted prop list.
+    const crate = map.props.find((pr) => pr.kind === 'crate' && pr.role === 'sell')
+      ?? map.props.find((pr) => pr.kind === 'crate');
     if (crate && near(p, crate.x, crate.y, 26)) {
       if (this.basketCount > 0) {
         this.prompt = { text: `[E] jual ${this.basketCount} — ${this.basketValue} koin`, x: crate.x, y: crate.y - 20 };
@@ -215,8 +217,10 @@ export class Farm {
       return this.pendingAction;
     }
 
-    // --- seed sign by the plots
-    const sign = map.props.find((pr) => pr.kind === 'sign');
+    // --- seed sign by the plots (tagged so quay mast signs do not win the
+    // lookup just because they sit higher on the map).
+    const sign = map.props.find((pr) => pr.kind === 'sign' && pr.role === 'seed')
+      ?? map.props.find((pr) => pr.kind === 'sign');
     if (sign && near(p, sign.x, sign.y, 24)) {
       const crop = this.selectedCrop;
       const info = CROP_INFO[crop];
