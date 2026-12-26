@@ -16,6 +16,7 @@
     "fight": "tsx tools/fight-check.ts",
     "qa": "node scripts/qa-audit.mjs",
     "check:water": "tsx tools/water-edge-check.ts",
+    "check:world": "tsx tools/world-check.ts",
     "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {

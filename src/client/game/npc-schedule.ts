@@ -1,8 +1,24 @@
 import { DAY_LENGTH_S, DAY_START } from '../../shared/constants';
 import type { PlayerAction } from '../../shared/protocol';
+import { safeDay } from '../world/world-save';
 import { npcWorldSnapshot } from './net';
 
 export type NpcPhase = 'pagi' | 'siang' | 'senja' | 'malam';
+
+export interface NpcWorldClock {
+  day: number;
+  time: number;
+  rain: number;
+}
+
+let soloWorld: NpcWorldClock | null = null;
+
+/** The main simulation owns the solo clock: saved time, midnight rollover,
+ *  debug time jumps and weather all live there. Pushing that clock here keeps
+ *  villager routines on the same minute as the HUD and the fishing bite. */
+export function setLocalNpcWorld(world: NpcWorldClock | null): void {
+  soloWorld = world ? { day: world.day, time: world.time, rain: world.rain } : null;
+}
 
 type TilePoint = [number, number];
 
@@ -31,19 +47,23 @@ export interface NpcScheduleState {
 const PHASES: NpcPhase[] = ['pagi', 'siang', 'senja', 'malam'];
 const BOOT_AT = typeof performance !== 'undefined' ? performance.now() : 0;
 
-/** Shared room time is authoritative when connected. Offline, this mirrors
- * main.ts: both clocks start at DAY_START and advance with DAY_LENGTH_S. */
+/** Shared room time is authoritative when connected. Offline, the clock
+ *  pushed from main.ts is used; the old performance.now() fallback only
+ *  covers module tests that never boot the game loop. */
 export function currentNpcWorld(): { day: number; time: number; rain: number } {
   const shared = npcWorldSnapshot();
+  const day = soloWorld?.day ?? safeDay(
+    typeof localStorage !== 'undefined' ? localStorage.getItem('senja.day') : 0,
+    0,
+  );
+  if (shared.online && shared.time >= 0) {
+    return { day, time: shared.time, rain: shared.rain };
+  }
+  if (soloWorld) return { ...soloWorld };
   const localTime = typeof performance !== 'undefined'
     ? (DAY_START + (performance.now() - BOOT_AT) / 1000 / DAY_LENGTH_S) % 1
     : DAY_START;
-  const day = Math.max(0, Number(localStorage.getItem('senja.day') ?? 0) || 0);
-  return {
-    day,
-    time: shared.online && shared.time >= 0 ? shared.time : localTime,
-    rain: shared.online ? shared.rain : 0,
-  };
+  return { day, time: localTime, rain: 0 };
 }
 
 export function resolveNpcSchedule(

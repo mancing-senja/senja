@@ -7,6 +7,11 @@ Changelog; versi mengikuti `package.json`.
 
 ### Ditambahkan
 
+- **Simpan dunia solo (`senja.world.v1`)** — hari, jam, cuaca, dan petak
+  kebun lokal bertahan setelah reload maupun tab ditutup. Bed yang sudah
+  disiram saat ditinggal boleh menuntaskan satu tahap, lalu mengering seperti
+  aturan server. `npm run check:world` menguji 62 kasus sanitasi dan
+  simpan-muat tanpa browser.
 - **Pesanan Warga (`O`)** — tiga permintaan harian per room yang sama untuk
   semua pemain: satu ikan, satu hasil panen, dan satu permintaan grade atau
   tempat. Deterministik dari kode room + hari, bisa disetor offline dengan
@@ -61,6 +66,23 @@ Changelog; versi mengikuti `package.json`.
 
 ### Diperbaiki
 
+- **NPC kembali ngobrol sekali sehari (QA BUG-001)** — sakelar uji percakapan
+  AI yang tertinggal menyala dimatikan. `met`, `lastDay`, dan memori janji
+  atau hadiah dari NPC tersimpan lagi; percakapan kedua di hari yang sama
+  dijawab singkat tanpa memanggil AI.
+- **Save rusak tidak memacetkan boot (QA BUG-002)** — `senja.day`, jam, cuaca,
+  dan petak kebun divalidasi; nilai `abc` atau JSON rusak jatuh ke pagi yang
+  aman. `seasonForDay` juga tahan terhadap `NaN`.
+- **Selisih waktu frame tidak bisa negatif** — stempel `requestAnimationFrame`
+  kadang lebih awal dari `performance.now()` setelah boot lambat; dulu itu
+  memundurkan jam dan hujan serta melompatkan hitung mundur cuaca. `dt` kini
+  dibatasi 0..0,05 detik.
+- **Jam warga ikut jam dunia** — rutinitas NPC membaca jam, hari, dan hujan
+  dari simulasi utama (termasuk jam yang dipulihkan dan lompatan waktu uji);
+  pembuat karakter menjeda jam. Saat online, waktu room tetap menang.
+- **Wajah kustom bertahan** — ganti musim dan sinkron profil tidak lagi
+  mengembalikan pemain ke penampilan preset; `senja.look` rusak juga
+  dinormalkan ke indeks preset yang aman.
 - Peti penjualan dan papan bibit kini memakai penanda `role` eksplisit.
   Sebelumnya pencarian `props.find()` mengambil peti dekoratif dan tiang
   neon pertama karena daftar prop diurutkan per `y`, sehingga menjual dan

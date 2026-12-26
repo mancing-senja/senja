@@ -146,6 +146,14 @@ export class Npc implements Actor {
     return this.scheduleState.route.length <= 1;
   }
 
+  get phase(): NpcScheduleState['phase'] {
+    return this.scheduleState.phase;
+  }
+
+  get rainAdjusted(): boolean {
+    return this.scheduleState.rainAdjusted;
+  }
+
   get activity(): string {
     return this.isFishingIntent() ? 'memancing' : this.scheduleState.activity;
   }
