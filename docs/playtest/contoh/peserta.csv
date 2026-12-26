@@ -1,0 +1,10 @@
+peserta_id,inisial,gelombang,platform,perangkat,valid,izin_rekam,izin_kutip_publik,catatan
+E01,S-A,eksternal,hp,Android 844x390,ya,ya,ya,data sintetis
+E02,S-B,eksternal,desktop,Laptop i3 8GB,ya,ya,tidak,data sintetis
+E03,S-C,eksternal,hp,Android 667x375,ya,tidak,ya,data sintetis
+E04,S-D,eksternal,desktop,Laptop i5 8GB,ya,ya,ya,data sintetis
+E05,S-E,eksternal,hp,Android 844x390,ya,ya,ya,data sintetis
+E06,S-F,eksternal,hp,Android 667x375,ya,ya,tidak,data sintetis
+I01,S-G,internal,desktop,Laptop kerja,ya,tidak,tidak,data sintetis
+I02,S-H,internal,desktop,Laptop kerja,ya,ya,tidak,data sintetis
+X01,S-X,eksternal,hp,Android,tidak,ya,ya,contoh baris tidak valid untuk uji penyaringan
