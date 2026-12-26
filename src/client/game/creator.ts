@@ -295,6 +295,14 @@ export class Creator {
       ly += 11;
     }
 
+    // The top hint only explains typing; it never told anyone how to leave
+    // this screen. Enter on the name row starts typing, so the confirmation
+    // key has to be named somewhere visible.
+    const startHint = this.typing
+      ? 'enter / esc selesai ngetik'
+      : 'turun ke bawah, lalu enter / spasi buat mulai';
+    d.textCentered(startHint, Math.round(view.w / 2), view.h - 26, C.Lantern, C.InkDeep, 0.95);
+
     const code = `kode ${this.code.toString(36)}`;
     d.text(code, view.w - textWidth(code) - 8, view.h - 12, C.Slate, 0.8);
   }

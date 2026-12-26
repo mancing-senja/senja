@@ -717,7 +717,9 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     ui.talking = (indoors ? peopleIn(indoors) : npcs).some((n) => n.sayT > 0);
 
     if (who && who.sayT <= 0) {
-      farm.prompt = { text: `[E] ngobrol sama ${who.name}`, x: who.x, y: who.y - 30 };
+      // Sit clear above the name tag (which ends at who.y - 25). At -30 the
+      // bubble landed straight on top of both the NPC and player names.
+      farm.prompt = { text: `[E] ngobrol sama ${who.name}`, x: who.x, y: who.y - 46 };
       if (input.pressed('e')) {
         who.faceToward(player.x, player.y);
         who.talk(talkCtx());

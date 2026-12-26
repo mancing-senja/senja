@@ -239,7 +239,11 @@ export class Ui {
     if (this.chatOpen) this.drawChatInput(d);
     if (this.toastT > 0) {
       const a = Math.min(1, this.toastT * 2);
-      d.textCentered(this.toast, view.w / 2, view.h - 46, C.Lantern, C.InkDeep, a);
+      // The reel bar owns the strip from view.h-53 to view.h-18: its fish
+      // style line and rare-fish warning sit above the bar. A toast there
+      // draws straight through both, so while reeling it moves up a row.
+      const ty = this.reeling ? view.h - 68 : view.h - 46;
+      d.textCentered(this.toast, view.w / 2, ty, C.Lantern, C.InkDeep, a);
     }
     // Not while a fish is on. The reel bar sits exactly here, and nobody
     // fighting a Mitos needs telling which key walks.
@@ -583,21 +587,25 @@ export class Ui {
 
   private drawPurse(d: Draw, ctx: HudCtx): void {
     const text = `${ctx.coins}`;
-    const w = Math.max(44, textWidth(text) + 30);
+    const crop = ctx.farm.selectedCrop;
+    const seeds = ctx.farm.seeds[crop] ?? 0;
+    const seedText = `${CROP_INFO[crop].label}: ${seeds}`;
+    // Both rows live inside the panel. The old seed line hung below a 21px
+    // box at x+4 and ran off the right edge on every crop name; sizing the
+    // box to the widest row keeps it on screen without clipping.
+    const w = Math.max(44, textWidth(text) + 30, textWidth(seedText) + 12);
     const x = view.w - w - 4;
     const y = 4;
-    d.panel(x, y, w, 21, 0.9);
-    d.rect(x + 5, y + 6, 5, 5, C.Lantern);
-    d.rect(x + 6, y + 7, 2, 2, C.SunGlow);
-    d.text(text, x + 14, y + 5, C.White);
+    d.panel(x, y, w, 30, 0.9);
+    d.rect(x + 5, y + 5, 5, 5, C.Lantern);
+    d.rect(x + 6, y + 6, 2, 2, C.SunGlow);
+    d.text(text, x + 14, y + 4, C.White);
+    d.text(seedText, x + 5, y + 16, C.GrassLt, 0.8);
 
     const basket = ctx.farm.basketCount;
     if (basket > 0) {
       d.text(`${basket} di keranjang`, x - textWidth(`${basket} di keranjang`) - 6, y + 4, C.Mist, 0.85);
     }
-    const crop = ctx.farm.selectedCrop;
-    const seeds = ctx.farm.seeds[crop] ?? 0;
-    d.text(`${CROP_INFO[crop].label}: ${seeds}`, x + 4, y + 22, C.GrassLt, 0.8);
   }
 
   private drawRoom(d: Draw, ctx: HudCtx): void {
@@ -615,7 +623,11 @@ export class Ui {
 
   private drawFeed(d: Draw): void {
     const x = 4;
-    let y = 30;
+    // The clock panel ends at y=34. Starting the feed at y=30 put the newest
+    // line inside the clock's last row, which is where "BARU GABUNG" kept
+    // colliding with the season label. Start below it, and keep the column
+    // narrow enough to clear the centred place banner.
+    let y = 38;
     for (const l of this.lines) {
       const fade = l.age < FEED_HOLD ? 1 : Math.max(0, 1 - (l.age - FEED_HOLD) / FEED_FADE);
       if (fade <= 0) continue;
@@ -627,7 +639,7 @@ export class Ui {
         : item.tone === 'chat' ? C.White
         : C.Mist;
 
-      const lines = wrapText(item.tone === 'chat' ? `${who}: ${body}` : `${who} ${body}`, 150);
+      const lines = wrapText(item.tone === 'chat' ? `${who}: ${body}` : `${who} ${body}`, 110);
       for (const line of lines) {
         d.textShadow(line, x, y, color, C.InkDeep, fade * 0.95);
         y += LINE_H;
@@ -653,12 +665,6 @@ export class Ui {
   }
 
   private drawHelpPanel(d: Draw): void {
-    const w = 200;
-    const h = 132;
-    const x = Math.round(view.w / 2 - w / 2);
-    const y = Math.round(view.h / 2 - h / 2);
-    d.panel(x, y, w, h, 1, C.Amber);
-    d.text('CARA MAIN', x + 8, y + 7, C.Lantern);
     const rows: Array<[string, string]> = [
       ['wasd / panah', 'jalan'],
       ['spasi', 'lempar kail, tarik, gulung'],
@@ -676,12 +682,28 @@ export class Ui {
       ['m', 'suara on/off'],
       ['h', 'tutup panel ini'],
     ];
-    let ry = y + 20;
+    // Height follows the row count instead of a hard-coded 132px, which was
+    // shorter than the 15 rows it had to hold and pushed the last five keys
+    // through the bottom border. On short windows the rhythm tightens so
+    // the whole card still fits.
+    const compact = view.h < 206;
+    // d.text() has no scale argument: the fifth parameter is alpha. Widths
+    // are therefore the full unscaled textWidth values.
+    const w = 240;
+    const step = compact ? 8 : 10;
+    const titleH = 18;
+    const footerH = 15;
+    const h = titleH + rows.length * step + footerH + 4;
+    const x = Math.round(view.w / 2 - w / 2);
+    const y = Math.max(4, Math.round(view.h / 2 - h / 2));
+    d.panel(x, y, w, h, 1, C.Amber);
+    d.text('CARA MAIN', x + 8, y + 7, C.Lantern);
+    let ry = y + titleH;
     for (const [k, v] of rows) {
-      d.text(k, x + 8, ry, C.Amber, 0.95);
-      d.text(v, x + 68, ry, C.Pale, 0.9);
-      ry += LINE_H + 1;
+      d.text(k, x + 8, ry, C.Amber, compact ? 0.85 : 0.95);
+      d.text(v, x + 72, ry, C.Pale, compact ? 0.85 : 0.95);
+      ry += step;
     }
-    d.text('kirim linknya ke temen — langsung satu room', x + 8, y + h - 11, C.Mist, 0.8);
+    d.text('kirim linknya ke temen, langsung satu room', x + 8, ry + 3, C.Mist, 0.8);
   }
 }
