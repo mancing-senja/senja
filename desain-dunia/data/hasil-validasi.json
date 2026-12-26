@@ -1,0 +1,1059 @@
+{
+  "basis": "mancing-senja/senja@6795e03",
+  "versi": "1.0",
+  "ringkasan": {
+    "poi": 36,
+    "tapak_usulan": 14,
+    "rute": 8,
+    "dekor": 26,
+    "ruang_eksplorasi": 3,
+    "error": 0,
+    "peringatan": 2,
+    "lore_terjangkau": "24/24",
+    "pintu_tak_terjangkau": 0,
+    "relokasi_lore": "2/2",
+    "anchor_penanda": 98
+  },
+  "error": [],
+  "peringatan": [
+    "Tapak jalur-bening: 4 batu/pohon dekor di jalur (non-solid, geser bila perlu): [('rock', (196, 79)), ('rock', (205, 88)), ('rock', (228, 105))]",
+    "Tapak kebun-bunga: ada prop di dekat flower (89,30): [('board', 88, 29)]"
+  ],
+  "poi": [
+    {
+      "id": "dermaga-tua",
+      "tx": 75,
+      "ty": 4,
+      "tapak": "dermaga",
+      "catatan": [],
+      "tile": "#",
+      "dari_spawn_tile": 2,
+      "dari_spawn_dtk": 0.7
+    },
+    {
+      "id": "lubuk-dalam",
+      "tx": 75,
+      "ty": 3,
+      "tapak": "dermaga",
+      "catatan": [],
+      "tile": "#",
+      "dari_spawn_tile": 3,
+      "dari_spawn_dtk": 1.0
+    },
+    {
+      "id": "tanjung-batu",
+      "tx": 52,
+      "ty": 5,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ".",
+      "dari_spawn_tile": 38,
+      "dari_spawn_dtk": 13.2
+    },
+    {
+      "id": "batu-pandang",
+      "tx": 58,
+      "ty": 11,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 26,
+      "dari_spawn_dtk": 9.0
+    },
+    {
+      "id": "teluk-eceng",
+      "tx": 117,
+      "ty": 19,
+      "tapak": "dermaga",
+      "catatan": [],
+      "tile": "#",
+      "dari_spawn_tile": 61,
+      "dari_spawn_dtk": 21.2
+    },
+    {
+      "id": "muara-sungai",
+      "tx": 131,
+      "ty": 13,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ".",
+      "dari_spawn_tile": 125,
+      "dari_spawn_dtk": 43.5
+    },
+    {
+      "id": "rawa-teduh",
+      "tx": 48,
+      "ty": 54,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ":",
+      "dari_spawn_tile": 75,
+      "dari_spawn_dtk": 26.1
+    },
+    {
+      "id": "rimbun-cahaya",
+      "tx": 84,
+      "ty": 87,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": "G",
+      "dari_spawn_tile": 90,
+      "dari_spawn_dtk": 31.3
+    },
+    {
+      "id": "sungai-bening",
+      "tx": 233,
+      "ty": 106,
+      "tapak": "air",
+      "catatan": [],
+      "tile": "=",
+      "tepi_terdekat": [
+        234,
+        105
+      ],
+      "dari_spawn_tile": 258,
+      "dari_spawn_dtk": 89.7
+    },
+    {
+      "id": "jembatan-bening",
+      "tx": 195,
+      "ty": 72,
+      "tapak": "dermaga",
+      "catatan": [],
+      "tile": "#",
+      "dari_spawn_tile": 186,
+      "dari_spawn_dtk": 64.7
+    },
+    {
+      "id": "kampung-danau",
+      "tx": 92,
+      "ty": 22,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 33,
+      "dari_spawn_dtk": 11.5
+    },
+    {
+      "id": "kebun-bareng",
+      "tx": 92,
+      "ty": 43,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ":",
+      "dari_spawn_tile": 54,
+      "dari_spawn_dtk": 18.8
+    },
+    {
+      "id": "benteng-lama",
+      "tx": 18,
+      "ty": 32,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": "c",
+      "dari_spawn_tile": 83,
+      "dari_spawn_dtk": 28.9
+    },
+    {
+      "id": "halaman-kapel",
+      "tx": 28,
+      "ty": 34,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": "c",
+      "dari_spawn_tile": 75,
+      "dari_spawn_dtk": 26.1
+    },
+    {
+      "id": "dermaga-neon",
+      "tx": 158,
+      "ty": 30,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": "C",
+      "dari_spawn_tile": 115,
+      "dari_spawn_dtk": 40.0
+    },
+    {
+      "id": "gang-neon",
+      "tx": 159,
+      "ty": 43,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": "C",
+      "dari_spawn_tile": 121,
+      "dari_spawn_dtk": 42.1
+    },
+    {
+      "id": "pos-timur",
+      "tx": 228,
+      "ty": 44,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 191,
+      "dari_spawn_dtk": 66.4
+    },
+    {
+      "id": "kampung-selatan",
+      "tx": 152,
+      "ty": 124,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ":",
+      "dari_spawn_tile": 195,
+      "dari_spawn_dtk": 67.8
+    },
+    {
+      "id": "pos-jaga",
+      "tx": 44,
+      "ty": 42,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 67,
+      "dari_spawn_dtk": 23.3
+    },
+    {
+      "id": "garis-tiang-mati",
+      "tx": 125,
+      "ty": 37,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 81,
+      "dari_spawn_dtk": 28.2
+    },
+    {
+      "id": "pondok",
+      "tx": 66,
+      "ty": 34,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 37,
+      "dari_spawn_dtk": 12.9
+    },
+    {
+      "id": "gapura-rimbun",
+      "tx": 81,
+      "ty": 69,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 69,
+      "dari_spawn_dtk": 24.0
+    },
+    {
+      "id": "jalur-bening",
+      "tx": 200,
+      "ty": 83,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 202,
+      "dari_spawn_dtk": 70.3
+    },
+    {
+      "id": "titik-sungai",
+      "tx": 231,
+      "ty": 106,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ".",
+      "dari_spawn_tile": 256,
+      "dari_spawn_dtk": 89.0
+    },
+    {
+      "id": "papan-pos-timur",
+      "tx": 224,
+      "ty": 53,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 196,
+      "dari_spawn_dtk": 68.2
+    },
+    {
+      "id": "papan-selatan",
+      "tx": 154,
+      "ty": 126,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ":",
+      "dari_spawn_tile": 199,
+      "dari_spawn_dtk": 69.2
+    },
+    {
+      "id": "patok-muara",
+      "tx": 132,
+      "ty": 14,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ".",
+      "dari_spawn_tile": 123,
+      "dari_spawn_dtk": 42.8
+    },
+    {
+      "id": "petak-baru",
+      "tx": 90,
+      "ty": 44,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ":",
+      "dari_spawn_tile": 53,
+      "dari_spawn_dtk": 18.4
+    },
+    {
+      "id": "titian-rawa",
+      "tx": 50,
+      "ty": 53,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ":",
+      "dari_spawn_tile": 72,
+      "dari_spawn_dtk": 25.0
+    },
+    {
+      "id": "kebun-bunga",
+      "tx": 89,
+      "ty": 30,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ":",
+      "dari_spawn_tile": 38,
+      "dari_spawn_dtk": 13.2
+    },
+    {
+      "id": "lampion-lembah",
+      "tx": 90,
+      "ty": 32,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": ":",
+      "dari_spawn_tile": 41,
+      "dari_spawn_dtk": 14.3
+    },
+    {
+      "id": "lentera-dermaga",
+      "tx": 74,
+      "ty": 8,
+      "tapak": "dermaga",
+      "catatan": [],
+      "tile": "#",
+      "dari_spawn_tile": 3,
+      "dari_spawn_dtk": 1.0
+    },
+    {
+      "id": "aula-bawah",
+      "tx": 20,
+      "ty": 35,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": "c",
+      "dari_spawn_tile": 84,
+      "dari_spawn_dtk": 29.2
+    },
+    {
+      "id": "jalur-inspeksi",
+      "tx": 155,
+      "ty": 44,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": "C",
+      "dari_spawn_tile": 118,
+      "dari_spawn_dtk": 41.0
+    },
+    {
+      "id": "akar-bawah",
+      "tx": 84,
+      "ty": 94,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 97,
+      "dari_spawn_dtk": 33.7
+    },
+    {
+      "id": "pelabuhan-kabut",
+      "tx": 60,
+      "ty": 122,
+      "tapak": "darat",
+      "catatan": [],
+      "tile": " ",
+      "dari_spawn_tile": 131,
+      "dari_spawn_dtk": 45.6
+    }
+  ],
+  "tapak": [
+    {
+      "id": "gapura-rimbun",
+      "poi": "gapura-rimbun",
+      "jenis": "prop",
+      "ok": true,
+      "catatan": [
+        "dekor lama di (79,69) akan tertimpa: ['tallgrass']"
+      ],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "jalur-bening",
+      "poi": "jalur-bening",
+      "jenis": "jalur",
+      "ok": true,
+      "catatan": [
+        "jalur 12 waypoint, 40 tile unik, perkiraan 14 dtk"
+      ],
+      "jumlah_peringatan": 1
+    },
+    {
+      "id": "titik-sungai",
+      "poi": "titik-sungai",
+      "jenis": "ganti_tile",
+      "ok": true,
+      "catatan": [
+        "4 tile diganti; 3 di antaranya air/rawa"
+      ],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "papan-pos-timur",
+      "poi": "papan-pos-timur",
+      "jenis": "prop",
+      "ok": true,
+      "catatan": [],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "papan-selatan",
+      "poi": "papan-selatan",
+      "jenis": "prop",
+      "ok": true,
+      "catatan": [],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "patok-muara",
+      "poi": "patok-muara",
+      "jenis": "prop",
+      "ok": true,
+      "catatan": [],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "petak-baru",
+      "poi": "petak-baru",
+      "jenis": "plot",
+      "ok": true,
+      "catatan": [
+        "indeks petak: 12, 13, 14, 15"
+      ],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "titian-rawa",
+      "poi": "titian-rawa",
+      "jenis": "ganti_tile",
+      "ok": true,
+      "catatan": [
+        "6 tile diganti; 6 di antaranya air/rawa"
+      ],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "kebun-bunga",
+      "poi": "kebun-bunga",
+      "jenis": "prop",
+      "ok": true,
+      "catatan": [
+        "dekor lama di (85,30) akan tertimpa: ['flower']"
+      ],
+      "jumlah_peringatan": 1
+    },
+    {
+      "id": "lampion-lembah",
+      "poi": "lampion-lembah",
+      "jenis": "prop",
+      "ok": true,
+      "catatan": [
+        "dekor lama di (86,31) akan tertimpa: ['flower']",
+        "dekor lama di (98,31) akan tertimpa: ['flower']"
+      ],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "lentera-dermaga",
+      "poi": "lentera-dermaga",
+      "jenis": "mount",
+      "ok": true,
+      "catatan": [
+        "lantern menempel di dockpost tile (73, 3)",
+        "lantern menempel di dockpost tile (77, 3)",
+        "lantern menempel di dockpost tile (74, 8)",
+        "lantern menempel di dockpost tile (76, 8)",
+        "lantern menempel di dockpost tile (74, 12)",
+        "lantern menempel di dockpost tile (76, 12)"
+      ],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "jalur-inspeksi",
+      "poi": "jalur-inspeksi",
+      "jenis": "exit",
+      "ok": true,
+      "catatan": [
+        "exit (155,40) tile 'C'"
+      ],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "aula-bawah",
+      "poi": "aula-bawah",
+      "jenis": "exit",
+      "ok": true,
+      "catatan": [
+        "exit (16,36) tile 'c'"
+      ],
+      "jumlah_peringatan": 0
+    },
+    {
+      "id": "akar-bawah",
+      "poi": "akar-bawah",
+      "jenis": "prop",
+      "ok": true,
+      "catatan": [],
+      "jumlah_peringatan": 0
+    }
+  ],
+  "zona_pelabuhan_kabut": {
+    "id": "kabut",
+    "batas": [
+      24,
+      102,
+      94,
+      142
+    ],
+    "luas_tile": 2911,
+    "anchor": [
+      60,
+      122
+    ],
+    "anchor_tile": " ",
+    "air_yang_ada": 0,
+    "prop_bangunan_di_zona": 0,
+    "jarak_anchor_ke_terdekat_tile": [
+      [
+        28.0,
+        "Rimbun Cahaya"
+      ],
+      [
+        69.6,
+        "Benteng Lama"
+      ],
+      [
+        80.0,
+        "south"
+      ],
+      [
+        102.4,
+        "Dermaga Neon"
+      ]
+    ]
+  },
+  "rute": [
+    {
+      "id": "rute-hari-pertama",
+      "nama": "Rute Hari Pertama",
+      "ok": true,
+      "jalan_dtk": 39.7,
+      "jalan_menit": 0.66,
+      "target_menit": 8,
+      "kaki": [
+        {
+          "dari": "dermaga-tua",
+          "ke": "kampung-danau",
+          "tile": 35,
+          "dtk": 12.2
+        },
+        {
+          "dari": "kampung-danau",
+          "ke": "kebun-bareng",
+          "tile": 23,
+          "dtk": 8.0
+        },
+        {
+          "dari": "kebun-bareng",
+          "ke": "dermaga-tua",
+          "tile": 56,
+          "dtk": 19.5
+        }
+      ]
+    },
+    {
+      "id": "rute-barat",
+      "nama": "Rute Barat: Batu, Rawa, Rimbun",
+      "ok": true,
+      "jalan_dtk": 87.3,
+      "jalan_menit": 1.46,
+      "target_menit": 14,
+      "kaki": [
+        {
+          "dari": "dermaga-tua",
+          "ke": "tanjung-batu",
+          "tile": 40,
+          "dtk": 13.9
+        },
+        {
+          "dari": "tanjung-batu",
+          "ke": "batu-pandang",
+          "tile": 12,
+          "dtk": 4.2
+        },
+        {
+          "dari": "batu-pandang",
+          "ke": "rawa-teduh",
+          "tile": 53,
+          "dtk": 18.4
+        },
+        {
+          "dari": "rawa-teduh",
+          "ke": "rimbun-cahaya",
+          "tile": 71,
+          "dtk": 24.7
+        },
+        {
+          "dari": "rimbun-cahaya",
+          "ke": "kampung-danau",
+          "tile": 75,
+          "dtk": 26.1
+        }
+      ]
+    },
+    {
+      "id": "rute-timur",
+      "nama": "Rute Timur: Teluk, Muara, Neon, Pos Timur",
+      "ok": true,
+      "jalan_dtk": 137.0,
+      "jalan_menit": 2.28,
+      "target_menit": 18,
+      "kaki": [
+        {
+          "dari": "kampung-danau",
+          "ke": "teluk-eceng",
+          "tile": 30,
+          "dtk": 10.4
+        },
+        {
+          "dari": "teluk-eceng",
+          "ke": "muara-sungai",
+          "tile": 70,
+          "dtk": 24.3
+        },
+        {
+          "dari": "muara-sungai",
+          "ke": "dermaga-neon",
+          "tile": 44,
+          "dtk": 15.3
+        },
+        {
+          "dari": "dermaga-neon",
+          "ke": "pos-timur",
+          "tile": 84,
+          "dtk": 29.2
+        },
+        {
+          "dari": "pos-timur",
+          "ke": "dermaga-neon",
+          "tile": 84,
+          "dtk": 29.2
+        },
+        {
+          "dari": "dermaga-neon",
+          "ke": "kampung-danau",
+          "tile": 82,
+          "dtk": 28.5
+        }
+      ]
+    },
+    {
+      "id": "rute-tiga-rasa",
+      "nama": "Rute Tiga Rasa",
+      "ok": true,
+      "jalan_dtk": 145.4,
+      "jalan_menit": 2.42,
+      "target_menit": 20,
+      "kaki": [
+        {
+          "dari": "kampung-danau",
+          "ke": "benteng-lama",
+          "tile": 84,
+          "dtk": 29.2
+        },
+        {
+          "dari": "benteng-lama",
+          "ke": "rimbun-cahaya",
+          "tile": 121,
+          "dtk": 42.1
+        },
+        {
+          "dari": "rimbun-cahaya",
+          "ke": "dermaga-neon",
+          "tile": 131,
+          "dtk": 45.6
+        },
+        {
+          "dari": "dermaga-neon",
+          "ke": "kampung-danau",
+          "tile": 82,
+          "dtk": 28.5
+        }
+      ]
+    },
+    {
+      "id": "rute-sungai-selatan",
+      "nama": "Rute Sungai-Selatan (dengan Jalur Bening)",
+      "ok": true,
+      "jalan_dtk": 167.3,
+      "jalan_menit": 2.79,
+      "target_menit": 18,
+      "kaki": [
+        {
+          "dari": "kebun-bareng",
+          "ke": "jembatan-bening",
+          "tile": 132,
+          "dtk": 45.9
+        },
+        {
+          "dari": "jembatan-bening",
+          "ke": "titik-sungai",
+          "tile": 72,
+          "dtk": 25.0
+        },
+        {
+          "dari": "titik-sungai",
+          "ke": "kampung-selatan",
+          "tile": 97,
+          "dtk": 33.7
+        },
+        {
+          "dari": "kampung-selatan",
+          "ke": "rimbun-cahaya",
+          "tile": 105,
+          "dtk": 36.5
+        },
+        {
+          "dari": "rimbun-cahaya",
+          "ke": "kampung-danau",
+          "tile": 75,
+          "dtk": 26.1
+        }
+      ]
+    },
+    {
+      "id": "rute-malam-lampion",
+      "nama": "Rute Malam Lampion (4 menit senja)",
+      "ok": true,
+      "jalan_dtk": 26.1,
+      "jalan_menit": 0.43,
+      "target_menit": 4,
+      "kaki": [
+        {
+          "dari": "kampung-danau",
+          "ke": "dermaga-tua",
+          "tile": 35,
+          "dtk": 12.2
+        },
+        {
+          "dari": "dermaga-tua",
+          "ke": "tanjung-batu",
+          "tile": 40,
+          "dtk": 13.9
+        }
+      ]
+    },
+    {
+      "id": "rute-pos-timur",
+      "nama": "Rute Pos Timur",
+      "ok": true,
+      "jalan_dtk": 69.9,
+      "jalan_menit": 1.17,
+      "target_menit": 10,
+      "kaki": [
+        {
+          "dari": "dermaga-tua",
+          "ke": "kampung-danau",
+          "tile": 35,
+          "dtk": 12.2
+        },
+        {
+          "dari": "kampung-danau",
+          "ke": "dermaga-neon",
+          "tile": 82,
+          "dtk": 28.5
+        },
+        {
+          "dari": "dermaga-neon",
+          "ke": "pos-timur",
+          "tile": 84,
+          "dtk": 29.2
+        }
+      ]
+    },
+    {
+      "id": "rute-lima-rasa",
+      "nama": "Rute Lima Rasa (P2, opsional)",
+      "ok": true,
+      "jalan_dtk": 90.4,
+      "jalan_menit": 1.51,
+      "target_menit": 20,
+      "kaki": [
+        {
+          "dari": "rimbun-cahaya",
+          "ke": "pelabuhan-kabut",
+          "tile": 59,
+          "dtk": 20.5
+        },
+        {
+          "dari": "pelabuhan-kabut",
+          "ke": "kampung-selatan",
+          "tile": 96,
+          "dtk": 33.4
+        },
+        {
+          "dari": "kampung-selatan",
+          "ke": "rimbun-cahaya",
+          "tile": 105,
+          "dtk": 36.5
+        }
+      ]
+    }
+  ],
+  "dekor": [
+    {
+      "id": "dermaga-lentera-1",
+      "tahap": 2,
+      "tx": 73,
+      "ty": 3,
+      "ok": true
+    },
+    {
+      "id": "dermaga-lentera-2",
+      "tahap": 2,
+      "tx": 77,
+      "ty": 3,
+      "ok": true
+    },
+    {
+      "id": "dermaga-lentera-3",
+      "tahap": 2,
+      "tx": 74,
+      "ty": 8,
+      "ok": true
+    },
+    {
+      "id": "dermaga-lentera-4",
+      "tahap": 2,
+      "tx": 76,
+      "ty": 8,
+      "ok": true
+    },
+    {
+      "id": "dermaga-lentera-5",
+      "tahap": 2,
+      "tx": 74,
+      "ty": 12,
+      "ok": true
+    },
+    {
+      "id": "dermaga-lentera-6",
+      "tahap": 2,
+      "tx": 76,
+      "ty": 12,
+      "ok": true
+    },
+    {
+      "id": "petak-12",
+      "tahap": 3,
+      "tx": 86,
+      "ty": 44,
+      "ok": true
+    },
+    {
+      "id": "petak-13",
+      "tahap": 3,
+      "tx": 88,
+      "ty": 44,
+      "ok": true
+    },
+    {
+      "id": "petak-14",
+      "tahap": 3,
+      "tx": 90,
+      "ty": 44,
+      "ok": true
+    },
+    {
+      "id": "petak-15",
+      "tahap": 3,
+      "tx": 92,
+      "ty": 44,
+      "ok": true
+    },
+    {
+      "id": "petak-papan",
+      "tahap": 3,
+      "tx": 84,
+      "ty": 45,
+      "ok": true
+    },
+    {
+      "id": "petak-lentera",
+      "tahap": 3,
+      "tx": 94,
+      "ty": 45,
+      "ok": true
+    },
+    {
+      "id": "bunga-kebun-1",
+      "tahap": 3,
+      "tx": 84,
+      "ty": 46,
+      "ok": true
+    },
+    {
+      "id": "bunga-kebun-2",
+      "tahap": 3,
+      "tx": 91,
+      "ty": 46,
+      "ok": true
+    },
+    {
+      "id": "bunga-kebun-3",
+      "tahap": 3,
+      "tx": 95,
+      "ty": 46,
+      "ok": true
+    },
+    {
+      "id": "bunga-alun-1",
+      "tahap": 3,
+      "tx": 84,
+      "ty": 28,
+      "ok": true
+    },
+    {
+      "id": "bunga-alun-2",
+      "tahap": 3,
+      "tx": 85,
+      "ty": 30,
+      "ok": true
+    },
+    {
+      "id": "bunga-alun-3",
+      "tahap": 3,
+      "tx": 89,
+      "ty": 30,
+      "ok": true
+    },
+    {
+      "id": "bunga-alun-4",
+      "tahap": 3,
+      "tx": 95,
+      "ty": 30,
+      "ok": true
+    },
+    {
+      "id": "bunga-alun-5",
+      "tahap": 3,
+      "tx": 99,
+      "ty": 30,
+      "ok": true
+    },
+    {
+      "id": "bunga-alun-6",
+      "tahap": 3,
+      "tx": 90,
+      "ty": 33,
+      "ok": true
+    },
+    {
+      "id": "bunga-alun-7",
+      "tahap": 3,
+      "tx": 95,
+      "ty": 33,
+      "ok": true
+    },
+    {
+      "id": "lampion-1",
+      "tahap": 4,
+      "tx": 86,
+      "ty": 31,
+      "ok": true
+    },
+    {
+      "id": "lampion-2",
+      "tahap": 4,
+      "tx": 90,
+      "ty": 32,
+      "ok": true
+    },
+    {
+      "id": "lampion-3",
+      "tahap": 4,
+      "tx": 95,
+      "ty": 32,
+      "ok": true
+    },
+    {
+      "id": "lampion-4",
+      "tahap": 4,
+      "tx": 98,
+      "ty": 31,
+      "ok": true
+    }
+  ],
+  "relokasi_lore": [
+    {
+      "id": "dermaga",
+      "dari": [
+        96,
+        26
+      ],
+      "ke": [
+        73,
+        16
+      ],
+      "ok": true,
+      "dari_spawn_dtk": 4.2,
+      "alasan": "Teks \"Tiang Dermaga\" saat ini berada di desa dekat warung, bukan di dermaga. Pindah ke mulut kiri Dermaga Tua; teks tidak berubah."
+    },
+    {
+      "id": "rawa-tanda",
+      "dari": [
+        98,
+        19
+      ],
+      "ke": [
+        41,
+        59
+      ],
+      "ok": true,
+      "dari_spawn_dtk": 30.3,
+      "alasan": "Teks \"Batu Peringatan Rawa\" saat ini berada di desa, bukan menghadap rawa. Pindah ke tepi barat Rawa Teduh; teks tidak berubah."
+    }
+  ],
+  "ruang_kosong": {
+    "anchor_penanda": 98,
+    "tile_utama": 33940,
+    "persen_jauh_10_tile": 83.8,
+    "persen_jauh_30_tile": 44.0,
+    "persen_jauh_50_tile": 20.0,
+    "jarak_maks_tile": 124,
+    "kuadran_jauh_30_persen": {
+      "barat_laut": 5,
+      "timur_laut": 31,
+      "barat_daya": 72,
+      "timur_daya": 61
+    }
+  }
+}

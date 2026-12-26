@@ -1,0 +1,1743 @@
+{
+  "versi": "1.0",
+  "basis": "mancing-senja/senja@6795e03",
+  "tanggal": "26 Des 2026",
+  "penulis": "Bumi (Desain Dunia & Level, Studio Pixel)",
+  "poi": [
+    {
+      "id": "dermaga-tua",
+      "nama": "Dermaga Tua",
+      "jenis": "perairan",
+      "wilayah": "Danau",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 75,
+      "ty": 4,
+      "tapak": "dermaga",
+      "peran": "Titik spawn, ritual mancing pertama, dan poros utara desa. Dari ujung dermaga, Lubuk Dalam terbaca sebagai lemparan jauh, bukan tempat terpisah.",
+      "aksi": "Pertahankan; jadikan pusat orientasi \"danau di utara\".",
+      "aset": "Dock, dockpost, lantern, papan lorong",
+      "interaksi": "Mancing, jalan, pintu masuk desa",
+      "pemilik": "Rupa, Pixel",
+      "catatan": "Tahap 2 Pemulihan Lembah menambah 6 lentera gantung di tiang yang ada."
+    },
+    {
+      "id": "lubuk-dalam",
+      "nama": "Lubuk Dalam (zona air utara)",
+      "jenis": "perairan",
+      "wilayah": "Danau",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 75,
+      "ty": 3,
+      "tapak": "dermaga",
+      "peran": "Perairan paling dalam; bukan pulau atau jalan baru. Dicapai dengan lemparan jauh ke utara dari ujung Dermaga Tua.",
+      "aksi": "Gambar sebagai ikon air dalam di lepas dermaga, bukan pin darat.",
+      "aset": "Dermaga yang ada",
+      "interaksi": "Mancing",
+      "pemilik": "Rupa",
+      "catatan": "Pusat spot di (75,-2.5); pemain berdiri di dermaga."
+    },
+    {
+      "id": "tanjung-batu",
+      "nama": "Tanjung Batu",
+      "jenis": "perairan",
+      "wilayah": "Danau",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 52,
+      "ty": 5,
+      "tapak": "darat",
+      "peran": "Tanjung berbatu di barat laut; air dalam dekat tepi; pemandangan pertama ke arah barat.",
+      "aksi": "Pertahankan; hubungkan secara visual dengan Batu Pandang.",
+      "aset": "Sand, rock, reed, lantern yang ada",
+      "interaksi": "Mancing",
+      "pemilik": "Rupa",
+      "catatan": "Tidak perlu dermaga."
+    },
+    {
+      "id": "batu-pandang",
+      "nama": "Batu Pandang Tanjung",
+      "jenis": "titik-rehat",
+      "wilayah": "Danau",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 58,
+      "ty": 11,
+      "tapak": "darat",
+      "peran": "Vista batu dan danau di punggung tanjung; pemberi napas sebelum menuju Rawa Teduh.",
+      "aksi": "Cukup jadikan penanda peta; tanpa prop atau prompt baru.",
+      "aset": "Rock dan pebbles yang ada",
+      "interaksi": "Tidak ada (scenic)",
+      "pemilik": "Rupa",
+      "catatan": "Sudah terlihat di dunia; belum punya nama di peta."
+    },
+    {
+      "id": "teluk-eceng",
+      "nama": "Teluk Eceng / Dermaga Kecil",
+      "jenis": "perairan",
+      "wilayah": "Danau",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 117,
+      "ty": 19,
+      "tapak": "dermaga",
+      "peran": "Teluk dangkal penuh eceng; jetty kecil 2x6 tile sudah menjorok ke teluk.",
+      "aksi": "Tandai dermaga kecil di peta; biarkan peran cepat dan temuan tetap dipegang Gagas.",
+      "aset": "Dock, dockpost, reed, lily, lantern",
+      "interaksi": "Mancing",
+      "pemilik": "Rupa",
+      "catatan": "Dermaga di x=116..117, y=17..22."
+    },
+    {
+      "id": "muara-sungai",
+      "nama": "Muara Sungai",
+      "jenis": "perairan",
+      "wilayah": "Danau / Sungai",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 131,
+      "ty": 13,
+      "tapak": "darat",
+      "peran": "Mulut sungai dan gerbang timur laut; arus bertemu danau.",
+      "aksi": "Tambah Patok Muara di (132,14) dan pin peta.",
+      "aset": "Sand, reeds, rock, signpost",
+      "interaksi": "Mancing",
+      "pemilik": "Dika, Palet, Rupa",
+      "catatan": "Pusat spot di air (130,10)."
+    },
+    {
+      "id": "rawa-teduh",
+      "nama": "Rawa Teduh",
+      "jenis": "perairan",
+      "wilayah": "Rawa",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 48,
+      "ty": 54,
+      "tapak": "darat",
+      "peran": "Rawa barat daya; gelap, diam, penuh pohon mati; panggung perahu kecil di tepi utara (P1).",
+      "aksi": "Mark peta \"Rawa Teduh\"; P1 Titian Rawa 3x2 tile.",
+      "aset": "Swamp, deadtree, lantern; P1 Dock",
+      "interaksi": "Mancing",
+      "pemilik": "Rupa, Dika, Palet",
+      "catatan": "Pusat air di (50,58); 6 tile Swamp diganti Dock pada P1."
+    },
+    {
+      "id": "rimbun-cahaya",
+      "nama": "Rimbun Cahaya / Kolam Roh",
+      "jenis": "jangkar",
+      "wilayah": "Rimbun Cahaya",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 84,
+      "ty": 87,
+      "tapak": "darat",
+      "peran": "Kolam roh, grove, tujuh rune, pusat distrik fantasi di selatan.",
+      "aksi": "Mark peta; P0 Gapura Rimbun di utara; P1 Akar Bawah di selatan.",
+      "aset": "Grove, Spirit, spirittree, rune, lore",
+      "interaksi": "Mancing, lore",
+      "pemilik": "Rupa, Dika, Palet",
+      "catatan": "Pusat kolam (84,82); jangan pindahkan rune atau lore yang ada."
+    },
+    {
+      "id": "sungai-bening",
+      "nama": "Sungai Bening",
+      "jenis": "perairan",
+      "wilayah": "Sungai",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 233,
+      "ty": 106,
+      "tapak": "air",
+      "peran": "Sungai jernih di tenggara, perairan paling jauh dari spawn. Butuh jalur yang terbaca, bukan pengali baru.",
+      "aksi": "P0 Jalur Bening + Titian Bening; jangan ubah spot atau multiplier.",
+      "aset": "River, sand, reed, rock; P0 Dock",
+      "interaksi": "Mancing",
+      "pemilik": "Dika, Pixel, Rupa",
+      "catatan": "Titik pijak tetap di tebing barat (231,106); pusat air (233,106)."
+    },
+    {
+      "id": "jembatan-bening",
+      "nama": "Jembatan Bening",
+      "jenis": "titik-rehat",
+      "wilayah": "Sungai",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 195,
+      "ty": 72,
+      "tapak": "dermaga",
+      "peran": "Jembatan kayu 9x2 tile; simpul menuju Sungai Bening, Kampung Selatan, dan jalan timur.",
+      "aksi": "Mark peta; pasang penunjuk arah di mulut Jalur Bening.",
+      "aset": "Dock, lantern di (194,73)",
+      "interaksi": "Jalan, mancing",
+      "pemilik": "Rupa, Dika",
+      "catatan": "Dock tile x=191..199, y=72..73."
+    },
+    {
+      "id": "kampung-danau",
+      "nama": "Kampung Danau (alun-alun)",
+      "jenis": "kampung",
+      "wilayah": "Danau / Desa",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 92,
+      "ty": 22,
+      "tapak": "darat",
+      "peran": "Hub room: papan komunitas, warung, sumur, sembilan rumah warga, dan pondok.",
+      "aksi": "Pertahankan sebagai satu-satunya pusat layanan bersama.",
+      "aset": "House, well, stall, board, lantern, notice",
+      "interaksi": "Papan, warung, warga, pintu",
+      "pemilik": "Pixel, Rupa",
+      "catatan": "Outpost sudah benar tanpa papan/stall duplikat."
+    },
+    {
+      "id": "kebun-bareng",
+      "nama": "Kebun Bareng",
+      "jenis": "jangkar",
+      "wilayah": "Desa",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 92,
+      "ty": 43,
+      "tapak": "darat",
+      "peran": "Dua belas petak milik bersama; tahap 3 Pemulihan Lembah menambah empat petak di baris selatan.",
+      "aksi": "Ikuti dekor-pemulihan-lembah.csv; geser awal Jalur Jembatan ke (95,45).",
+      "aset": "Plot, Dirt, sign, lantern, fence",
+      "interaksi": "Cangkul, tanam, siram, panen",
+      "pemilik": "Bima, Dika, Palet",
+      "catatan": "Tanpa pemindahan titik awal jalur, petak 12..15 menabrak jalur ke jembatan."
+    },
+    {
+      "id": "benteng-lama",
+      "nama": "Benteng Lama / Aula",
+      "jenis": "jangkar",
+      "wilayah": "Benteng Lama",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 18,
+      "ty": 32,
+      "tapak": "darat",
+      "peran": "Kastil barat: aula, gerbang, halaman, kandang kuda, kapel runtuh, tangga tembok, sumur, kayu bakar, gerobak.",
+      "aksi": "Pertahankan; P1 Aula Bawah Benteng masuk lewat pintu Aula.",
+      "aset": "Keephall, wallseg, tower, stable, chapelruin, wallstairs, cart, well, firewood",
+      "interaksi": "Pintu, lore, warga",
+      "pemilik": "Pixel, Dika, Palet",
+      "catatan": "Jangan menaruh dekor solid di garis jalan Gerald dan Bunda Maret."
+    },
+    {
+      "id": "halaman-kapel",
+      "nama": "Halaman Kapel Runtuh",
+      "jenis": "tengaran",
+      "wilayah": "Benteng Lama",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 28,
+      "ty": 34,
+      "tapak": "darat",
+      "peran": "Kapel tanpa atap, jendela mawar bolong, gerobak rusak; ikon barat yang mudah dikenali dari jauh.",
+      "aksi": "Mark peta; jadikan arah \"barat = kapel\".",
+      "aset": "Chapelruin, cart",
+      "interaksi": "Tidak ada (scenic)",
+      "pemilik": "Rupa",
+      "catatan": "Sudah kuat setelah art pass #6; jangan ditumpuk dekor baru."
+    },
+    {
+      "id": "dermaga-neon",
+      "nama": "Dermaga Neon",
+      "jenis": "jangkar",
+      "wilayah": "Dermaga Neon",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 158,
+      "ty": 30,
+      "tapak": "darat",
+      "peran": "Kota pelabuhan cyber: enam blok dekat, lima menara jauh, enam pintu toko, gang 2-3 tile, papan neon, genangan.",
+      "aksi": "Mark peta; P1 Jalur Inspeksi Neon lewat blok-153.",
+      "aset": "Block, farblock, sign, puddle, antenna, pipe, crate, barrel",
+      "interaksi": "Mancing, pintu, terminal lore",
+      "pemilik": "Pixel, Rupa",
+      "catatan": "Jangan menambah blok yang menutup gang atau mulut papan neon."
+    },
+    {
+      "id": "gang-neon",
+      "nama": "Gang Papan Neon",
+      "jenis": "tengaran",
+      "wilayah": "Dermaga Neon",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 159,
+      "ty": 43,
+      "tapak": "darat",
+      "peran": "Lima mulut gang dengan papan neon dan genangan; jalur dari jalan masuk ke promenade.",
+      "aksi": "Mark peta \"Gang Neon\"; pakai sebagai titik orientasi.",
+      "aset": "Sign, puddle, concrete",
+      "interaksi": "Jalan",
+      "pemilik": "Rupa, Palet",
+      "catatan": "Titik foto dan navigasi, bukan POI baru."
+    },
+    {
+      "id": "pos-timur",
+      "nama": "Pos Timur",
+      "jenis": "kampung",
+      "wilayah": "Timur",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 228,
+      "ty": 44,
+      "tapak": "darat",
+      "peran": "Kampung kecil timur: lima rumah, sumur, dua kebun berpagar, lima lentera, Dara dan Pak Darto.",
+      "aksi": "Tambah Papan Pos Timur di (224,53) dan pin peta.",
+      "aset": "House, well, fence, lantern, milestone",
+      "interaksi": "Pintu, warga",
+      "pemilik": "Dika, Tinta, Rupa",
+      "catatan": "Tidak punya papan komunitas atau warung sendiri."
+    },
+    {
+      "id": "kampung-selatan",
+      "nama": "Kampung Selatan",
+      "jenis": "kampung",
+      "wilayah": "Selatan",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 152,
+      "ty": 124,
+      "tapak": "darat",
+      "peran": "Kampung kecil selatan: enam rumah, sumur, dua kebun berpagar, Maya dan Raka; dekat Rimbun dan Sungai Bening.",
+      "aksi": "Tambah papan di (154,126) dan pin peta.",
+      "aset": "House, well, fence, lantern, milestone",
+      "interaksi": "Pintu, warga",
+      "pemilik": "Dika, Tinta, Rupa",
+      "catatan": "Simpul rute selatan; bukan hub kedua."
+    },
+    {
+      "id": "pos-jaga",
+      "nama": "Pos Jaga Terbengkalai",
+      "jenis": "titik-rehat",
+      "wilayah": "Jalur Utara",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 44,
+      "ty": 42,
+      "tapak": "darat",
+      "peran": "Bekas pos di jalan poros: empat dinding runtuh, api unggun dingin, batu; tempat rehat alami antara Benteng dan desa.",
+      "aksi": "Mark peta \"Pos Jaga Terbengkalai\".",
+      "aset": "Ruinwall, campfire, rock",
+      "interaksi": "Tidak ada (scenic)",
+      "pemilik": "Rupa, Tinta",
+      "catatan": "Belum punya catatan; usul tema untuk Tinta, bukan teks final Bumi."
+    },
+    {
+      "id": "garis-tiang-mati",
+      "nama": "Garis Tiang Mati",
+      "jenis": "tengaran",
+      "wilayah": "Jalur Utara",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 125,
+      "ty": 37,
+      "tapak": "darat",
+      "peran": "Tujuh tiang listrik dari timur ke kebun; garis visual yang menyambungkan Neon dengan desa.",
+      "aksi": "Mark peta opsional; sebut lewat legenda atau dialog.",
+      "aset": "Pylon",
+      "interaksi": "Tidak ada (scenic)",
+      "pemilik": "Rupa, Tinta",
+      "catatan": "Pylon ada di y=35..37; jangan menambah solid di tengah jalan."
+    },
+    {
+      "id": "pondok",
+      "nama": "Pondok Nelayan",
+      "jenis": "jangkar",
+      "wilayah": "Desa",
+      "prioritas": "P0",
+      "status": "ada",
+      "tx": 66,
+      "ty": 34,
+      "tapak": "darat",
+      "peran": "Rumah pemain di utara kebun; pintu berlabel \"Pondok\".",
+      "aksi": "P1 jadikan interior jangkar tanpa warga acak.",
+      "aset": "Cabin, crate, barrel, lantern",
+      "interaksi": "Pintu",
+      "pemilik": "Dika, Bima, Rupa",
+      "catatan": "Interior saat ini generatif dan bisa memuat warga acak."
+    },
+    {
+      "id": "gapura-rimbun",
+      "nama": "Ambang Rimbun",
+      "jenis": "tengaran",
+      "wilayah": "Rimbun Cahaya",
+      "prioritas": "P0",
+      "status": "usulan",
+      "tx": 81,
+      "ty": 69,
+      "tapak": "darat",
+      "peran": "Gerbang visual di ujung utara jalur spur, sebelum lumut dan grove mulai. Memberi momen \"sampai\".",
+      "aksi": "Dua rune di (79,69) dan (83,69), satu lentera di (82,68); tanpa mekanik baru.",
+      "aset": "rune x2, lantern",
+      "interaksi": "Tidak ada (scenic)",
+      "pemilik": "Dika, Palet",
+      "catatan": "Jalur spur sudah berakhir di tile (81,68)."
+    },
+    {
+      "id": "jalur-bening",
+      "nama": "Jalur Bening",
+      "jenis": "rute",
+      "wilayah": "Sungai",
+      "prioritas": "P0",
+      "status": "usulan",
+      "tx": 200,
+      "ty": 83,
+      "tapak": "darat",
+      "peran": "Jalan setapak 2 tile dari Jembatan Bening ke Titian Bening. Mengubah perjalanan 88 dtk tanpa arah menjadi rute yang terbaca; bukan jalan pintas waktu.",
+      "aksi": "Carve Dirt di Grass mengikuti 11 waypoint; pasang 2 penunjuk arah; geser 3 batu dekor.",
+      "aset": "Dirt, existing carvePath",
+      "interaksi": "Jalan",
+      "pemilik": "Dika, Pixel",
+      "catatan": "Dihitung: tetap +-1 dtk dari rute liar (88 vs 89 dtk); nilainya adalah keterbacaan."
+    },
+    {
+      "id": "titik-sungai",
+      "nama": "Titian Bening",
+      "jenis": "titik-rehat",
+      "wilayah": "Sungai",
+      "prioritas": "P0",
+      "status": "usulan",
+      "tx": 231,
+      "ty": 106,
+      "tapak": "darat",
+      "peran": "Dek 2x2 tile di tebing barat Sungai Bening, dengan papan dan lentera; titik cast yang aman dan jelas.",
+      "aksi": "Ganti 4 tile (232..233,106..107) jadi Dock; papan di (226,102); lentera di (228,104); 2 dockpost.",
+      "aset": "Tile.Dock, notice, lantern, dockpost",
+      "interaksi": "Mancing, baca papan",
+      "pemilik": "Dika, Palet, Tinta",
+      "catatan": "Tidak mengubah spot, radius, atau multiplier Sungai Bening."
+    },
+    {
+      "id": "papan-pos-timur",
+      "nama": "Papan Pos Timur",
+      "jenis": "penanda",
+      "wilayah": "Timur",
+      "prioritas": "P0",
+      "status": "usulan",
+      "tx": 224,
+      "ty": 53,
+      "tapak": "darat",
+      "peran": "Papan kayu di mulut Pos Timur: nama tempat, arah kembali ke Neon dan desa.",
+      "aksi": "Satu notice/sign non-lore di (224,53).",
+      "aset": "notice atau sign",
+      "interaksi": "Tidak ada (scenic) atau baca 1 baris",
+      "pemilik": "Dika, Tinta",
+      "catatan": "Bukan catatan sejarah ke-25; teks arah saja."
+    },
+    {
+      "id": "papan-selatan",
+      "nama": "Papan Kampung Selatan",
+      "jenis": "penanda",
+      "wilayah": "Selatan",
+      "prioritas": "P0",
+      "status": "usulan",
+      "tx": 154,
+      "ty": 126,
+      "tapak": "darat",
+      "peran": "Papan kayu di mulut Kampung Selatan: nama tempat, arah ke Rimbun dan jembatan.",
+      "aksi": "Satu notice/sign non-lore di (154,126).",
+      "aset": "notice atau sign",
+      "interaksi": "Tidak ada (scenic) atau baca 1 baris",
+      "pemilik": "Dika, Tinta",
+      "catatan": "Sama seperti Pos Timur; bukan lore baru."
+    },
+    {
+      "id": "patok-muara",
+      "nama": "Patok Muara",
+      "jenis": "penanda",
+      "wilayah": "Danau / Sungai",
+      "prioritas": "P0",
+      "status": "usulan",
+      "tx": 132,
+      "ty": 14,
+      "tapak": "darat",
+      "peran": "Patok kayu rendah di tepi muara; mengikat visual titik mancing ke mulut sungai.",
+      "aksi": "Satu signpost kecil di (132,14).",
+      "aset": "sign atau notice",
+      "interaksi": "Tidak ada (scenic)",
+      "pemilik": "Dika, Tinta",
+      "catatan": "Jika anggaran seni ketat, cukup pin peta tanpa prop."
+    },
+    {
+      "id": "petak-baru",
+      "nama": "Empat Petak Baru Pemulihan Lembah",
+      "jenis": "dekor-pemulihan",
+      "wilayah": "Desa",
+      "prioritas": "P1",
+      "status": "usulan",
+      "tx": 90,
+      "ty": 44,
+      "tapak": "darat",
+      "peran": "Petak 12..15 di baris ketiga kebun; muncul saat tahap 3 Kebun Berbunga.",
+      "aksi": "Empat Plot 2 tile di baris y=44, x=86..93; papan (84,45); lentera (94,45); tiga rumpun bunga.",
+      "aset": "Tile.Plot, sign, lantern, flower",
+      "interaksi": "Cangkul, tanam, siram, panen",
+      "pemilik": "Bima, Dika, Palet",
+      "catatan": "Wajib geser awal Jalur Jembatan ke (95,45) saat petak diaktifkan."
+    },
+    {
+      "id": "titian-rawa",
+      "nama": "Titian Rawa",
+      "jenis": "titik-rehat",
+      "wilayah": "Rawa",
+      "prioritas": "P1",
+      "status": "usulan",
+      "tx": 50,
+      "ty": 53,
+      "tapak": "darat",
+      "peran": "Dek 3x2 tile di tepi utara Rawa Teduh; memberi pijakan cast yang menghadap pohon mati dan lentera rawa.",
+      "aksi": "Ganti tile Swamp (49..51,54..55) jadi Dock; dua dockpost.",
+      "aset": "Tile.Dock, dockpost",
+      "interaksi": "Mancing",
+      "pemilik": "Dika, Palet",
+      "catatan": "Tidak mengubah radius 210px atau tabel Rawa Teduh."
+    },
+    {
+      "id": "kebun-bunga",
+      "nama": "Kebun Bunga Desa",
+      "jenis": "dekor-pemulihan",
+      "wilayah": "Desa",
+      "prioritas": "P1",
+      "status": "usulan",
+      "tx": 89,
+      "ty": 30,
+      "tapak": "darat",
+      "peran": "Tujuh rumpun bunga di tepi alun-alun; penanda visual tahap 3 Kebun Berbunga.",
+      "aksi": "Tiga sampai lima prop flower per titik, non-solid.",
+      "aset": "flower",
+      "interaksi": "Tidak ada (scenic)",
+      "pemilik": "Palet, Dika",
+      "catatan": "Jangan menaruh di depan papan, warung, atau sumur."
+    },
+    {
+      "id": "lampion-lembah",
+      "nama": "Lampion Alun-Alun",
+      "jenis": "dekor-pemulihan",
+      "wilayah": "Desa",
+      "prioritas": "P1",
+      "status": "usulan",
+      "tx": 90,
+      "ty": 32,
+      "tapak": "darat",
+      "peran": "Empat tiang lampion permanen di sudut alun-alun saat tahap 4 Lembah Pulih.",
+      "aksi": "Empat prop lampion di (86,31), (90,32), (95,32), (98,31); tinggi di atas kepala, tanpa collision.",
+      "aset": "lampion baru (Palet) + cahaya",
+      "interaksi": "Tidak ada (scenic)",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Cahaya permanen; saat Malam Lampion ditambah partikel."
+    },
+    {
+      "id": "lentera-dermaga",
+      "nama": "Lentera Dermaga Terang",
+      "jenis": "dekor-pemulihan",
+      "wilayah": "Danau",
+      "prioritas": "P1",
+      "status": "usulan",
+      "tx": 74,
+      "ty": 8,
+      "tapak": "dermaga",
+      "peran": "Enam lentera gantung di tiang dermaga lama; hadiah visual tahap 2 Dermaga Terang.",
+      "aksi": "Pasang di enam dockpost: (73,3), (77,3), (74,8), (76,8), (74,12), (76,12); perluas glow.",
+      "aset": "dockpost yang ada + lampion gantung Palet",
+      "interaksi": "Tidak ada (scenic)",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Jangan menaruh prop solid di dek; pasang di tiang."
+    },
+    {
+      "id": "aula-bawah",
+      "nama": "Aula Bawah Benteng",
+      "jenis": "pintu-eksplorasi",
+      "wilayah": "Benteng Lama",
+      "prioritas": "P1",
+      "status": "usulan",
+      "tx": 20,
+      "ty": 35,
+      "tapak": "darat",
+      "peran": "Ruang eksplorasi santai tiga ruang di bawah Aula: balai peta, lorong parit, gudang garam; pintas ke halaman (16,36).",
+      "aksi": "Interior authored lewat pintu aula-benteng; lihat 04-ruang-eksplorasi-dan-interior.md.",
+      "aset": "Interior tiles, chest, barrel, plaque, gate/lever baru",
+      "interaksi": "Jalan, E tuas, baca catatan",
+      "pemilik": "Dika, Bima, Tinta, Palet, Nada",
+      "catatan": "Tanpa combat, tanpa gagal, tanpa koin/ikan baru."
+    },
+    {
+      "id": "jalur-inspeksi",
+      "nama": "Jalur Inspeksi Neon",
+      "jenis": "pintu-eksplorasi",
+      "wilayah": "Dermaga Neon",
+      "prioritas": "P1",
+      "status": "usulan",
+      "tx": 155,
+      "ty": 44,
+      "tapak": "darat",
+      "peran": "Ruang eksplorasi santai tiga ruang di bawah blok-153; pintas ke promenade di (155,40).",
+      "aksi": "Interior authored lewat pintu blok-153; exit khusus (155,40); lihat 04-ruang-eksplorasi-dan-interior.md.",
+      "aset": "Interior tiles, terminal, pipe, valve/shutter baru",
+      "interaksi": "Jalan, E katup, baca catatan",
+      "pemilik": "Dika, Bima, Tinta, Palet, Nada",
+      "catatan": "Pintas hanya menghemat +-2 dtk; hadiah utamanya ruang, cerita, dan variasi rute."
+    },
+    {
+      "id": "akar-bawah",
+      "nama": "Akar Bawah Rimbun",
+      "jenis": "pintu-eksplorasi",
+      "wilayah": "Rimbun Cahaya",
+      "prioritas": "P1",
+      "status": "usulan",
+      "tx": 84,
+      "ty": 94,
+      "tapak": "darat",
+      "peran": "Ruang eksplorasi santai tiga ruang di bawah grove; gerbang akar di tepi selatan, puzzle tiga rune.",
+      "aksi": "Interior authored lewat pintu akar-rimbun; gerbang akar di (84,94); lihat 04-ruang-eksplorasi-dan-interior.md.",
+      "aset": "Interior tiles, rune bercahaya, crystal, mushroom, rootarch baru",
+      "interaksi": "Jalan, E rune, baca catatan",
+      "pemilik": "Dika, Bima, Tinta, Palet, Nada",
+      "catatan": "Tanpa combat, tanpa gagal; keluar kapan saja."
+    },
+    {
+      "id": "pelabuhan-kabut",
+      "nama": "Pelabuhan Kabut (distrik ke-5, opsional)",
+      "jenis": "cadangan",
+      "wilayah": "Barat Daya",
+      "prioritas": "P2",
+      "status": "usulan",
+      "tx": 60,
+      "ty": 122,
+      "tapak": "darat",
+      "peran": "Cadangan distrik genre pelabuhan tua di barat daya; bukan syarat selesai 1.0, disiapkan untuk issue #11.",
+      "aksi": "Lihat 08-distrik-kelima-pelabuhan-kabut.md; butuh putusan Pixel/Gagas sebelum dirakit.",
+      "aset": "Tile yang ada + 5 generator prop baru + 1 register",
+      "interaksi": "Mancing, pintu, lore",
+      "pemilik": "Pixel, Gagas, Palet, Tinta, Dika, Bima",
+      "catatan": "Zona 71x41 tile; 8 tile dari Rimbun, 45 tile dari Kampung Selatan."
+    }
+  ],
+  "usulan_tapak": [
+    {
+      "id": "gapura-rimbun",
+      "poi": "gapura-rimbun",
+      "jenis": "prop",
+      "spec": [
+        {
+          "kind": "rune",
+          "tx": 79,
+          "ty": 69
+        },
+        {
+          "kind": "rune",
+          "tx": 83,
+          "ty": 69
+        },
+        {
+          "kind": "lantern",
+          "tx": 82,
+          "ty": 68
+        }
+      ],
+      "aksi": "Dua rune + satu lentera; tanpa collision tambahan."
+    },
+    {
+      "id": "jalur-bening",
+      "poi": "jalur-bening",
+      "jenis": "jalur",
+      "waypoints": [
+        [
+          193,
+          75
+        ],
+        [
+          196,
+          79
+        ],
+        [
+          200,
+          83
+        ],
+        [
+          204,
+          87
+        ],
+        [
+          208,
+          91
+        ],
+        [
+          212,
+          94
+        ],
+        [
+          216,
+          98
+        ],
+        [
+          220,
+          101
+        ],
+        [
+          224,
+          103
+        ],
+        [
+          227,
+          105
+        ],
+        [
+          229,
+          106
+        ],
+        [
+          231,
+          106
+        ]
+      ],
+      "lebar_tile": 2,
+      "aksi": "Carve Dirt di atas Grass saja, dua tile lebar."
+    },
+    {
+      "id": "titik-sungai",
+      "poi": "titik-sungai",
+      "jenis": "ganti_tile",
+      "tiles": [
+        [
+          232,
+          106,
+          "Dock"
+        ],
+        [
+          233,
+          106,
+          "Dock"
+        ],
+        [
+          232,
+          107,
+          "Dock"
+        ],
+        [
+          233,
+          107,
+          "Dock"
+        ]
+      ],
+      "spec": [
+        {
+          "kind": "notice",
+          "tx": 226,
+          "ty": 102
+        },
+        {
+          "kind": "lantern",
+          "tx": 228,
+          "ty": 104
+        },
+        {
+          "kind": "dockpost",
+          "tx": 233,
+          "ty": 106
+        },
+        {
+          "kind": "dockpost",
+          "tx": 233,
+          "ty": 107
+        }
+      ],
+      "aksi": "Dek 2x2 di tebing barat; ganti 3 tile River + 1 tile Sand dengan Dock."
+    },
+    {
+      "id": "papan-pos-timur",
+      "poi": "papan-pos-timur",
+      "jenis": "prop",
+      "spec": [
+        {
+          "kind": "notice",
+          "tx": 224,
+          "ty": 53
+        }
+      ]
+    },
+    {
+      "id": "papan-selatan",
+      "poi": "papan-selatan",
+      "jenis": "prop",
+      "spec": [
+        {
+          "kind": "notice",
+          "tx": 154,
+          "ty": 126
+        }
+      ]
+    },
+    {
+      "id": "patok-muara",
+      "poi": "patok-muara",
+      "jenis": "prop",
+      "spec": [
+        {
+          "kind": "sign",
+          "tx": 132,
+          "ty": 14
+        }
+      ]
+    },
+    {
+      "id": "petak-baru",
+      "poi": "petak-baru",
+      "jenis": "plot",
+      "plots": [
+        {
+          "i": 12,
+          "tx": 86,
+          "ty": 44
+        },
+        {
+          "i": 13,
+          "tx": 88,
+          "ty": 44
+        },
+        {
+          "i": 14,
+          "tx": 90,
+          "ty": 44
+        },
+        {
+          "i": 15,
+          "tx": 92,
+          "ty": 44
+        }
+      ],
+      "spec": [
+        {
+          "kind": "sign",
+          "tx": 84,
+          "ty": 45
+        },
+        {
+          "kind": "lantern",
+          "tx": 94,
+          "ty": 45
+        },
+        {
+          "kind": "flower",
+          "tx": 84,
+          "ty": 46
+        },
+        {
+          "kind": "flower",
+          "tx": 91,
+          "ty": 46
+        },
+        {
+          "kind": "flower",
+          "tx": 95,
+          "ty": 46
+        }
+      ],
+      "aksi": "Empat plot 2 tile di baris y=44; papan, lentera, tiga rumpun bunga."
+    },
+    {
+      "id": "titian-rawa",
+      "poi": "titian-rawa",
+      "jenis": "ganti_tile",
+      "tiles": [
+        [
+          49,
+          54,
+          "Dock"
+        ],
+        [
+          50,
+          54,
+          "Dock"
+        ],
+        [
+          51,
+          54,
+          "Dock"
+        ],
+        [
+          49,
+          55,
+          "Dock"
+        ],
+        [
+          50,
+          55,
+          "Dock"
+        ],
+        [
+          51,
+          55,
+          "Dock"
+        ]
+      ],
+      "spec": [
+        {
+          "kind": "dockpost",
+          "tx": 49,
+          "ty": 54
+        },
+        {
+          "kind": "dockpost",
+          "tx": 51,
+          "ty": 55
+        }
+      ],
+      "aksi": "Dek 3x2 di tepi utara rawa; ganti 6 tile Swamp dengan Dock."
+    },
+    {
+      "id": "kebun-bunga",
+      "poi": "kebun-bunga",
+      "jenis": "prop",
+      "spec": [
+        {
+          "kind": "flower",
+          "tx": 84,
+          "ty": 28
+        },
+        {
+          "kind": "flower",
+          "tx": 85,
+          "ty": 30
+        },
+        {
+          "kind": "flower",
+          "tx": 89,
+          "ty": 30
+        },
+        {
+          "kind": "flower",
+          "tx": 95,
+          "ty": 30
+        },
+        {
+          "kind": "flower",
+          "tx": 99,
+          "ty": 30
+        },
+        {
+          "kind": "flower",
+          "tx": 90,
+          "ty": 33
+        },
+        {
+          "kind": "flower",
+          "tx": 95,
+          "ty": 33
+        }
+      ],
+      "aksi": "Tiap titik adalah pusat rumpun 3-5 flower; non-solid.",
+      "cluster": 3
+    },
+    {
+      "id": "lampion-lembah",
+      "poi": "lampion-lembah",
+      "jenis": "prop",
+      "spec": [
+        {
+          "kind": "lampion",
+          "tx": 86,
+          "ty": 31
+        },
+        {
+          "kind": "lampion",
+          "tx": 90,
+          "ty": 32
+        },
+        {
+          "kind": "lampion",
+          "tx": 95,
+          "ty": 32
+        },
+        {
+          "kind": "lampion",
+          "tx": 98,
+          "ty": 31
+        }
+      ],
+      "aksi": "Empat tiang lampion; non-solid, tinggi di atas kepala."
+    },
+    {
+      "id": "lentera-dermaga",
+      "poi": "lentera-dermaga",
+      "jenis": "mount",
+      "spec": [
+        {
+          "kind": "lantern",
+          "tx": 73,
+          "ty": 3
+        },
+        {
+          "kind": "lantern",
+          "tx": 77,
+          "ty": 3
+        },
+        {
+          "kind": "lantern",
+          "tx": 74,
+          "ty": 8
+        },
+        {
+          "kind": "lantern",
+          "tx": 76,
+          "ty": 8
+        },
+        {
+          "kind": "lantern",
+          "tx": 74,
+          "ty": 12
+        },
+        {
+          "kind": "lantern",
+          "tx": 76,
+          "ty": 12
+        }
+      ],
+      "aksi": "Lentera digantung di enam dockpost yang sudah ada; tidak ada tile solid baru."
+    },
+    {
+      "id": "jalur-inspeksi",
+      "poi": "jalur-inspeksi",
+      "jenis": "exit",
+      "exit": [
+        155,
+        40
+      ],
+      "aksi": "Pintu keluar interior ke promenade utara blok."
+    },
+    {
+      "id": "aula-bawah",
+      "poi": "aula-bawah",
+      "jenis": "exit",
+      "exit": [
+        16,
+        36
+      ],
+      "aksi": "Pintu keluar interior ke halaman benteng."
+    },
+    {
+      "id": "akar-bawah",
+      "poi": "akar-bawah",
+      "jenis": "prop",
+      "spec": [
+        {
+          "kind": "rootarch",
+          "tx": 84,
+          "ty": 94
+        }
+      ],
+      "aksi": "Gerbang akar di tepi selatan grove; ganti tile grass, bukan jalan."
+    }
+  ],
+  "dekor_pemulihan_lembah": [
+    {
+      "tahap": 2,
+      "id": "dermaga-lentera-1",
+      "elemen": "lentera gantung",
+      "tx": 73,
+      "ty": 3,
+      "aksi": "Pasang di dockpost (73,3); perluas glow",
+      "aset": "dockpost + lentera Palet",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 2 Dermaga Terang"
+    },
+    {
+      "tahap": 2,
+      "id": "dermaga-lentera-2",
+      "elemen": "lentera gantung",
+      "tx": 77,
+      "ty": 3,
+      "aksi": "Pasang di dockpost (77,3); perluas glow",
+      "aset": "dockpost + lentera Palet",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 2 Dermaga Terang"
+    },
+    {
+      "tahap": 2,
+      "id": "dermaga-lentera-3",
+      "elemen": "lentera gantung",
+      "tx": 74,
+      "ty": 8,
+      "aksi": "Pasang di dockpost (74,8); perluas glow",
+      "aset": "dockpost + lentera Palet",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 2 Dermaga Terang"
+    },
+    {
+      "tahap": 2,
+      "id": "dermaga-lentera-4",
+      "elemen": "lentera gantung",
+      "tx": 76,
+      "ty": 8,
+      "aksi": "Pasang di dockpost (76,8); perluas glow",
+      "aset": "dockpost + lentera Palet",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 2 Dermaga Terang"
+    },
+    {
+      "tahap": 2,
+      "id": "dermaga-lentera-5",
+      "elemen": "lentera gantung",
+      "tx": 74,
+      "ty": 12,
+      "aksi": "Pasang di dockpost (74,12); perluas glow",
+      "aset": "dockpost + lentera Palet",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 2 Dermaga Terang"
+    },
+    {
+      "tahap": 2,
+      "id": "dermaga-lentera-6",
+      "elemen": "lentera gantung",
+      "tx": 76,
+      "ty": 12,
+      "aksi": "Pasang di dockpost (76,12); perluas glow",
+      "aset": "dockpost + lentera Palet",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 2 Dermaga Terang"
+    },
+    {
+      "tahap": 3,
+      "id": "petak-12",
+      "elemen": "petak kebun baru",
+      "tx": 86,
+      "ty": 44,
+      "aksi": "Ganti tile (86..87,44) jadi Plot; indeks 12",
+      "aset": "Tile.Plot",
+      "pemilik": "Bima, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga; awal Jalur Jembatan pindah ke (95,45)"
+    },
+    {
+      "tahap": 3,
+      "id": "petak-13",
+      "elemen": "petak kebun baru",
+      "tx": 88,
+      "ty": 44,
+      "aksi": "Ganti tile (88..89,44) jadi Plot; indeks 13",
+      "aset": "Tile.Plot",
+      "pemilik": "Bima, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga; awal Jalur Jembatan pindah ke (95,45)"
+    },
+    {
+      "tahap": 3,
+      "id": "petak-14",
+      "elemen": "petak kebun baru",
+      "tx": 90,
+      "ty": 44,
+      "aksi": "Ganti tile (90..91,44) jadi Plot; indeks 14",
+      "aset": "Tile.Plot",
+      "pemilik": "Bima, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga; awal Jalur Jembatan pindah ke (95,45)"
+    },
+    {
+      "tahap": 3,
+      "id": "petak-15",
+      "elemen": "petak kebun baru",
+      "tx": 92,
+      "ty": 44,
+      "aksi": "Ganti tile (92..93,44) jadi Plot; indeks 15",
+      "aset": "Tile.Plot",
+      "pemilik": "Bima, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga; awal Jalur Jembatan pindah ke (95,45)"
+    },
+    {
+      "tahap": 3,
+      "id": "petak-papan",
+      "elemen": "papan petak baru",
+      "tx": 84,
+      "ty": 45,
+      "aksi": "Sign kecil di sudut barat baris baru",
+      "aset": "sign",
+      "pemilik": "Dika, Palet",
+      "catatan": "Tahap 3"
+    },
+    {
+      "tahap": 3,
+      "id": "petak-lentera",
+      "elemen": "lentera petak baru",
+      "tx": 94,
+      "ty": 45,
+      "aksi": "Lantern di ujung timur baris baru",
+      "aset": "lantern",
+      "pemilik": "Dika, Palet",
+      "catatan": "Tahap 3"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-kebun-1",
+      "elemen": "rumpun bunga kebun",
+      "tx": 84,
+      "ty": 46,
+      "aksi": "3-5 flower non-solid",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-kebun-2",
+      "elemen": "rumpun bunga kebun",
+      "tx": 91,
+      "ty": 46,
+      "aksi": "3-5 flower non-solid",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-kebun-3",
+      "elemen": "rumpun bunga kebun",
+      "tx": 95,
+      "ty": 46,
+      "aksi": "3-5 flower non-solid",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-alun-1",
+      "elemen": "rumpun bunga alun-alun",
+      "tx": 84,
+      "ty": 28,
+      "aksi": "3-5 flower non-solid di tepi alun-alun",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-alun-2",
+      "elemen": "rumpun bunga alun-alun",
+      "tx": 85,
+      "ty": 30,
+      "aksi": "3-5 flower non-solid di tepi alun-alun",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-alun-3",
+      "elemen": "rumpun bunga alun-alun",
+      "tx": 89,
+      "ty": 30,
+      "aksi": "3-5 flower non-solid di tepi alun-alun",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-alun-4",
+      "elemen": "rumpun bunga alun-alun",
+      "tx": 95,
+      "ty": 30,
+      "aksi": "3-5 flower non-solid di tepi alun-alun",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-alun-5",
+      "elemen": "rumpun bunga alun-alun",
+      "tx": 99,
+      "ty": 30,
+      "aksi": "3-5 flower non-solid di tepi alun-alun",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-alun-6",
+      "elemen": "rumpun bunga alun-alun",
+      "tx": 90,
+      "ty": 33,
+      "aksi": "3-5 flower non-solid di tepi alun-alun",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga"
+    },
+    {
+      "tahap": 3,
+      "id": "bunga-alun-7",
+      "elemen": "rumpun bunga alun-alun",
+      "tx": 95,
+      "ty": 33,
+      "aksi": "3-5 flower non-solid di tepi alun-alun",
+      "aset": "flower",
+      "pemilik": "Palet, Dika",
+      "catatan": "Tahap 3 Kebun Berbunga"
+    },
+    {
+      "tahap": 4,
+      "id": "lampion-1",
+      "elemen": "tiang lampion permanen",
+      "tx": 86,
+      "ty": 31,
+      "aksi": "Lampion tinggi, non-solid, cahaya hangat",
+      "aset": "lampion Palet + glow",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 4 Lembah Pulih"
+    },
+    {
+      "tahap": 4,
+      "id": "lampion-2",
+      "elemen": "tiang lampion permanen",
+      "tx": 90,
+      "ty": 32,
+      "aksi": "Lampion tinggi, non-solid, cahaya hangat",
+      "aset": "lampion Palet + glow",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 4 Lembah Pulih"
+    },
+    {
+      "tahap": 4,
+      "id": "lampion-3",
+      "elemen": "tiang lampion permanen",
+      "tx": 95,
+      "ty": 32,
+      "aksi": "Lampion tinggi, non-solid, cahaya hangat",
+      "aset": "lampion Palet + glow",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 4 Lembah Pulih"
+    },
+    {
+      "tahap": 4,
+      "id": "lampion-4",
+      "elemen": "tiang lampion permanen",
+      "tx": 98,
+      "ty": 31,
+      "aksi": "Lampion tinggi, non-solid, cahaya hangat",
+      "aset": "lampion Palet + glow",
+      "pemilik": "Palet, Dika, Nada",
+      "catatan": "Tahap 4 Lembah Pulih"
+    }
+  ],
+  "rute": [
+    {
+      "id": "rute-hari-pertama",
+      "nama": "Rute Hari Pertama",
+      "prioritas": "P0",
+      "status": "aktif",
+      "steps": [
+        "dermaga-tua",
+        "kampung-danau",
+        "kebun-bareng",
+        "dermaga-tua"
+      ],
+      "durasi_menit": 8,
+      "konteks": "Sesi 1, sebelum senja",
+      "perairan": "Dermaga Tua",
+      "ringkasan": "Dari ritual pertama ke papan, kebun, satu catatan, lalu kembali ke dermaga. Panduan 6 langkah Gagas menjadi relnya.",
+      "catatan": "J"
+    },
+    {
+      "id": "rute-barat",
+      "nama": "Rute Barat: Batu, Rawa, Rimbun",
+      "prioritas": "P0",
+      "status": "aktif",
+      "steps": [
+        "dermaga-tua",
+        "tanjung-batu",
+        "batu-pandang",
+        "rawa-teduh",
+        "rimbun-cahaya",
+        "kampung-danau"
+      ],
+      "durasi_menit": 14,
+      "konteks": "Sesi 2-4, pagi sampai sore",
+      "perairan": "Tanjung Batu, Rawa Teduh, Kolam Rimbun Cahaya",
+      "ringkasan": "Lengkungan barat: tanjung berbatu, rawa gelap, kolam bercahaya, lalu pulang lewat desa.",
+      "catatan": "J"
+    },
+    {
+      "id": "rute-timur",
+      "nama": "Rute Timur: Teluk, Muara, Neon, Pos Timur",
+      "prioritas": "P0",
+      "status": "aktif",
+      "steps": [
+        "kampung-danau",
+        "teluk-eceng",
+        "muara-sungai",
+        "dermaga-neon",
+        "pos-timur",
+        "dermaga-neon",
+        "kampung-danau"
+      ],
+      "durasi_menit": 18,
+      "konteks": "Sesi 4-7, siang atau malam",
+      "perairan": "Teluk Eceng, Muara Sungai, Dermaga Neon",
+      "ringkasan": "Dari teluk dangkal ke muara, masuk kota neon, lanjut ke Pos Timur, kembali lewat Neon.",
+      "catatan": "J"
+    },
+    {
+      "id": "rute-tiga-rasa",
+      "nama": "Rute Tiga Rasa",
+      "prioritas": "P0",
+      "status": "aktif",
+      "steps": [
+        "kampung-danau",
+        "benteng-lama",
+        "rimbun-cahaya",
+        "dermaga-neon",
+        "kampung-danau"
+      ],
+      "durasi_menit": 20,
+      "konteks": "Satu hari penuh; sesi 5-7",
+      "perairan": "Parit Benteng Lama, Kolam Rimbun Cahaya, Dermaga Neon",
+      "ringkasan": "Satu hari, tiga distrik genre: baca 1-2 catatan di tiap distrik, cast di tiga perairan distrik, pulang lewat jalan poros.",
+      "catatan": "J"
+    },
+    {
+      "id": "rute-sungai-selatan",
+      "nama": "Rute Sungai-Selatan (dengan Jalur Bening)",
+      "prioritas": "P0",
+      "status": "usulan",
+      "steps": [
+        "kebun-bareng",
+        "jembatan-bening",
+        "titik-sungai",
+        "kampung-selatan",
+        "rimbun-cahaya",
+        "kampung-danau"
+      ],
+      "durasi_menit": 18,
+      "konteks": "Sesi 4-8; butuh Jalur Bening + Titian Bening",
+      "perairan": "Sungai Bening",
+      "ringkasan": "Rute terpanjang: menyusuri Jalur Bening ke Titian Bening, singgah Kampung Selatan, lalu Rimbun dan desa.",
+      "catatan": "J"
+    },
+    {
+      "id": "rute-malam-lampion",
+      "nama": "Rute Malam Lampion (4 menit senja)",
+      "prioritas": "P1",
+      "status": "usulan",
+      "steps": [
+        "kampung-danau",
+        "dermaga-tua",
+        "tanjung-batu"
+      ],
+      "durasi_menit": 4,
+      "konteks": "Hari ke-7 musim, jendela senja 4 menit",
+      "perairan": "Dermaga Tua, Tanjung Batu",
+      "ringkasan": "Mulai di alun-alun yang beratapkan lampion, turun ke dermaga, lalu ke tanjung bila Pesta Raya aktif.",
+      "catatan": "J"
+    },
+    {
+      "id": "rute-pos-timur",
+      "nama": "Rute Pos Timur",
+      "prioritas": "P0",
+      "status": "aktif",
+      "steps": [
+        "dermaga-tua",
+        "kampung-danau",
+        "dermaga-neon",
+        "pos-timur"
+      ],
+      "durasi_menit": 10,
+      "konteks": "Sesi 3-5; sore",
+      "perairan": "Dermaga Tua, Dermaga Neon",
+      "ringkasan": "Perkenalan kampung timur: lewat desa dan Neon, tiba di Pos Timur saat lentera jalan mulai menyala.",
+      "catatan": "J"
+    },
+    {
+      "id": "rute-lima-rasa",
+      "nama": "Rute Lima Rasa (P2, opsional)",
+      "prioritas": "P2",
+      "status": "usulan",
+      "steps": [
+        "rimbun-cahaya",
+        "pelabuhan-kabut",
+        "kampung-selatan",
+        "rimbun-cahaya"
+      ],
+      "durasi_menit": 20,
+      "konteks": "Setelah Pelabuhan Kabut dirakit; sesi panjang",
+      "perairan": "Kolam Rimbun Cahaya, Pelabuhan Kabut",
+      "ringkasan": "Rimbun ke selatan menembus kabut, singgah Pelabuhan Kabut, lalu memutar ke Kampung Selatan dan kembali ke Rimbun.",
+      "catatan": "R"
+    }
+  ],
+  "ruang_eksplorasi": [
+    {
+      "id": "aula-bawah-benteng",
+      "nama": "Aula Bawah Benteng",
+      "distrik": "Benteng Lama",
+      "prioritas": "P1",
+      "status": "usulan",
+      "durasi_menit": 4,
+      "pintu_masuk": "Pintu aula-benteng (20,35) -> Aula authored",
+      "pintu_keluar": "Kembali ke Aula; pintas permanen ke halaman (16,36)",
+      "ruang": "Balai Peta (14x10), Lorong Parit (20x8), Gudang Garam (12x10)",
+      "teka_puzzle": "Dua roda parit di Lorong Parit: kiri ditutup, kanan dibuka, sesuai petunjuk plakat. Salah pasang hanya menutup pintu lagi.",
+      "hadiah": "Dua catatan baru (peta air lama, catatan gudang garam) + pintas ke halaman + suara lonceng lembut",
+      "gagal": "Tidak ada. Salah tuas direset otomatis; bisa keluar kapan saja.",
+      "dependensi": "Dika (interior authored + portal), Bima (tuas), Tinta (2 teks), Palet (roda parit), Nada (SFX)",
+      "catatan": "Tema: \"air yang diam dibayar dengan garam\". Pintas hanya +-1 dtk lebih cepat; hadiahnya ruang dan cerita."
+    },
+    {
+      "id": "jalur-inspeksi-neon",
+      "nama": "Jalur Inspeksi Neon",
+      "distrik": "Dermaga Neon",
+      "prioritas": "P1",
+      "status": "usulan",
+      "durasi_menit": 3,
+      "pintu_masuk": "Pintu blok-153 (155,44) -> Pasar Bawah Neon authored",
+      "pintu_keluar": "Pintas permanen ke promenade (155,40)",
+      "ruang": "Loket Pemeliharaan (12x8), Pipa Bawah (20x7), Muka Air (10x8)",
+      "teka_puzzle": "Tiga katup warna harus dibuka berurutan Mint, Amber, Magenta sesuai diagram di Loket. Salah urutan mereset katup tanpa hukuman.",
+      "hadiah": "Satu catatan pemelihara + pintas ke promenade + vista genangan neon",
+      "gagal": "Tidak ada. Tidak ada listrik yang menyakiti; katup hanya mereset.",
+      "dependensi": "Dika (interior + pintu keluar khusus), Bima (urutan katup), Tinta (1 teks), Palet (katup/shutter), Nada (hum)",
+      "catatan": "Tema: \"pompa yang berhenti sendiri\". Pintas menghemat +-2 dtk dibanding memutar lewat gang; fokusnya tempo dan tempat."
+    },
+    {
+      "id": "akar-bawah-rimbun",
+      "nama": "Akar Bawah Rimbun",
+      "distrik": "Rimbun Cahaya",
+      "prioritas": "P1",
+      "status": "usulan",
+      "durasi_menit": 4,
+      "pintu_masuk": "Gerbang akar (84,94) di tepi selatan grove",
+      "pintu_keluar": "Kembali ke gerbang akar; tanpa pintas tambahan",
+      "ruang": "Akar Depan (10x8), Jantung Embun (15x11), Kolam Bawah (12x9)",
+      "teka_puzzle": "Tiga rune diputar (E) sampai garis cahayanya menghadap kolam tengah, sesuai relief di lantai. Salah arah hanya memutar rune.",
+      "hadiah": "Satu catatan akar + vista kolam pantul + kunang-kunang grove sedikit lebih ramai (opsional)",
+      "gagal": "Tidak ada. Tidak ada timer atau tekanan.",
+      "dependensi": "Dika (interior + gerbang akar), Bima (rotasi rune), Tinta (1 teks), Palet (rootarch + rune berarah), Nada (pad gua)",
+      "catatan": "Tema: \"air yang masuk tidak keluar\". Letakkan gerbang di grass (84,94), bukan di jalur atau lore."
+    }
+  ],
+  "pelabuhan_kabut": {
+    "id": "kabut",
+    "nama": "Pelabuhan Kabut",
+    "genre": "maritime",
+    "register": "harbor",
+    "prioritas": "P2",
+    "status": "usulan",
+    "tx0": 24,
+    "ty0": 102,
+    "tx1": 94,
+    "ty1": 142,
+    "anchor": [
+      60,
+      122
+    ],
+    "feather": 7,
+    "tint": [
+      0.86,
+      0.9,
+      0.96
+    ],
+    "fog": [
+      0.42,
+      0.48,
+      0.52
+    ],
+    "strength": 0.6,
+    "nightFloor": 0.22,
+    "premis": "Pelabuhan tua di teluk selatan yang mulut teluknya sudah tertutup lumpur; pernah ramai sebelum Dermaga Neon, kini hidup pelan di kabut. Mercusuar Suar Senja tetap menyala tiap senja.",
+    "batas": "x=24..94, y=102..142 (71x41 tile); 8 tile selatan Rimbun, 46 tile barat Kampung Selatan. Tidak menabrak distrik, jalan, outpost, atau lore yang ada.",
+    "air": "Basin air di sekitar (60,111), rx 14, ry 4, memakai Tile.Water dan Tile.Shallow yang ada; dek/papan memakai Tile.Dock; tidak ada Tile enum baru.",
+    "jalan_masuk": [
+      {
+        "dari": "Rimbun selatan (84,95)",
+        "ke": "Gerbang Kabut (60,103)",
+        "via": [
+          [
+            84,
+            95
+          ],
+          [
+            84,
+            98
+          ],
+          [
+            76,
+            101
+          ],
+          [
+            68,
+            102
+          ],
+          [
+            60,
+            103
+          ]
+        ]
+      },
+      {
+        "dari": "Kampung Selatan barat (140,126)",
+        "ke": "Gapura timur Pelabuhan (86,122)",
+        "via": [
+          [
+            140,
+            126
+          ],
+          [
+            128,
+            126
+          ],
+          [
+            116,
+            124
+          ],
+          [
+            102,
+            124
+          ],
+          [
+            94,
+            123
+          ],
+          [
+            86,
+            122
+          ]
+        ]
+      }
+    ],
+    "poi": [
+      {
+        "id": "gerbang-kabut",
+        "nama": "Gerbang Kabut",
+        "tx": 60,
+        "ty": 103,
+        "peran": "Ambang utara; dua tiang kayu dan kabut tipis yang menebal saat masuk."
+      },
+      {
+        "id": "suar-senja",
+        "nama": "Mercusuar Suar Senja",
+        "tx": 33,
+        "ty": 112,
+        "peran": "Menara mercusuar di tanjung barat; sinar hangat berputar saat senja, terlihat dari Rimbun selatan."
+      },
+      {
+        "id": "dermaga-tambat",
+        "nama": "Dermaga Tambat",
+        "tx": 60,
+        "ty": 110,
+        "peran": "Dermaga utama dan perairan distrik; dek utara x=52..68,y=105..106 dan pier x=58..61,y=107..111."
+      },
+      {
+        "id": "lumbung-kapal",
+        "nama": "Lumbung Kapal",
+        "tx": 38,
+        "ty": 127,
+        "peran": "Gudang panjang di barat; bekas upah pelaut, papan nama kayu, potensi ruang eksplorasi P2."
+      },
+      {
+        "id": "kedai-kabut",
+        "nama": "Kedai Kabut",
+        "tx": 64,
+        "ty": 124,
+        "peran": "Kedai di sisi jalan utama selatan; tempat warga pelabuhan berkumpul, bukan warung layanan room."
+      },
+      {
+        "id": "lonceng-kabut",
+        "nama": "Lonceng Kabut",
+        "tx": 82,
+        "ty": 111,
+        "peran": "Pelampung lonceng di mulut timur basin; berbunyi pelan saat hujan atau kabut tebal."
+      },
+      {
+        "id": "batu-karam",
+        "nama": "Batu Karam",
+        "tx": 50,
+        "ty": 136,
+        "peran": "Tumpukan batu vonis di ujung selatan; vista ke mercusuar dan kabut, tanpa mekanik."
+      }
+    ],
+    "ikan_kerja": [
+      {
+        "nama": "Teri Kabut",
+        "peran": "dangkal, umum"
+      },
+      {
+        "nama": "Sepat Layar",
+        "peran": "dangkal, siang"
+      },
+      {
+        "nama": "Bandeng Kabut",
+        "peran": "dangkal, senja"
+      },
+      {
+        "nama": "Udang Suar",
+        "peran": "dangkal, malam"
+      },
+      {
+        "nama": "Belut Jangkar",
+        "peran": "sedang, dasar"
+      },
+      {
+        "nama": "Kerapu Karam",
+        "peran": "sedang, dekat batu"
+      },
+      {
+        "nama": "Kakap Tambat",
+        "peran": "dalam, pagi/senja"
+      },
+      {
+        "nama": "Ikan Suar",
+        "peran": "dalam, langka, senja/malam"
+      }
+    ],
+    "aturan_koleksi": "Delapan ikan Pelabuhan Kabut adalah koleksi bonus \"Catatan Pelabuhan\", tidak dihitung ke 80 ikan inti atau gelar Legenda Lembah. Perlu putusan Gagas/Pixel; jika ditolak, distrik memakai 8 ikan lama tanpa menambah koleksi.",
+    "register_brief": "Kalimat pendek, berat, banyak jeda dan istilah laut yang sederhana; percaya ombak, tidak percaya jadwal. Tinta yang menulis suara final.",
+    "palet_brief": "Hanya 78 warna yang ada: Wood/WoodDk, Stone/StoneLt, WaterDp/Water/WaterSh, Mist/Pale, Lantern/Amber. Kabut memakai Mist transparan; neon tidak dipakai.",
+    "prop_baru": [
+      "lighthouse (menara + sinar berputar)",
+      "harborhouse (rumah panggung kayu)",
+      "warehouse (lumbung panjang)",
+      "fogbuoy (pelampung lonceng)",
+      "dory (perahu kecil di dek)"
+    ],
+    "integrasi": [
+      "Tambah 1 entri DISTRICTS: id kabut, genre maritime, register harbor, bounds, tint, fog, fish multiplier untuk 8 id baru (angka Gagas).",
+      "Tambah 1 pool register harbor di registers.ts (Tinta).",
+      "Tambah generator art harbor.ts dan 5 prop baru; daftarkan di atlas/VARIANTS tanpa mengubah renderer.",
+      "Tambah buildHarbor() di map.ts + carve basin/pier/path; deploy hanya setelah P0/P1 lulus.",
+      "Uji kontrak issue #11: renderer, roll ikan, dan dialog tidak berubah. Jika terpaksa berubah, catat kebocoran abstraksi di issue #11."
+    ],
+    "risiko": [
+      "Menambah 8 ikan mengubah hitungan 80; karena itu koleksi bonus dipisah dari 80 ikan inti dan gelar Legenda Lembah.",
+      "Kabut dan cahaya mercusuar bisa menutupi label/prompt; batas kepadatan kabut 0,35 dan hanya di luar jalan.",
+      "Anchor Pelabuhan 20,5 dtk jalan kaki dari Rimbun dan 33,4 dtk dari Kampung Selatan dalam garis lurus; wajib Jalur Selatan dan papan arah sebelum dibuka.",
+      "Jangan mulai sebelum P0/P1 lulus dan Pixel/Gagas menyetujui."
+    ]
+  },
+  "relokasi_lore": [
+    {
+      "id": "dermaga",
+      "dari": [
+        96,
+        26
+      ],
+      "ke": [
+        73,
+        16
+      ],
+      "alasan": "Teks \"Tiang Dermaga\" saat ini berada di desa dekat warung, bukan di dermaga. Pindah ke mulut kiri Dermaga Tua; teks tidak berubah."
+    },
+    {
+      "id": "rawa-tanda",
+      "dari": [
+        98,
+        19
+      ],
+      "ke": [
+        41,
+        59
+      ],
+      "alasan": "Teks \"Batu Peringatan Rawa\" saat ini berada di desa, bukan menghadap rawa. Pindah ke tepi barat Rawa Teduh; teks tidak berubah."
+    }
+  ]
+}
