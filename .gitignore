@@ -11,3 +11,6 @@ dist/
 # and catch logs — never the repo's business, and it appeared here the first
 # time the server was started without SENJA_DATA pointing elsewhere.
 data/
+
+# QA evidence written by `npm run qa`
+qa-out/
