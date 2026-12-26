@@ -83,6 +83,9 @@ Secara default server memakai port 8787. Bisa diubah lewat `PORT` atau
 | `Enter` | chat sama pemain lain |
 | `J` | catatan tangkapan |
 | `B` | papan komunitas |
+| `O` | pesanan warga harian (tekan `1`/`2`/`3` buat setor) |
+| `K` | peta dunia |
+| `V` | naik / turun perahu |
 | `-` / `=` | zoom keluar / masuk |
 | `H` | bantuan |
 | `M` | suara on/off |
@@ -95,7 +98,10 @@ layar yang pakai display scaling.
 Di HP, buka dalam mode **landscape**. Kontrol sentuh muncul otomatis: D-pad
 kiri-bawah buat jalan, tombol **AKSI** (cangkul, tanam, ngobrol) dan
 **LEMPAR** (lempar kail, tarik, gulung), plus **PETA**, **JURNAL**, dan **?**
-buat bantuan. Kalau dibuka portrait, game bakal minta diputar dulu.
+buat bantuan. Tombol **MENU** membuka lembar tombol lain: **PESANAN**,
+**PAPAN**, **UMPAN**, **DRAG**, **ROD**, **KAIL**, **GANTI**, **PERAHU**,
+**PEMAIN**, **KARAKTER**, **SUARA**, **UNDANG**, dan zoom. Kalau dibuka portrait,
+game bakal minta diputar dulu.
 
 ## Isinya
 
@@ -119,6 +125,22 @@ buat bantuan. Kalau dibuka portrait, game bakal minta diputar dulu.
   jenis, rekor terbesar siapa, siapa lagi online.
 - **Catatan tangkapan** (`J`) dipaging buat roster 86 spesies dan menyimpan
   hasil tangkapan yang sudah ditemukan.
+- **Pesanan warga** (`O`) — tiga permintaan baru tiap hari per room: satu ikan,
+  satu hasil panen, dan satu permintaan grade atau tempat. Daftarnya sama untuk
+  semua orang di room yang sama, bisa disetor offline, dan warga yang menerima
+  ingat hadiahnya. Selesai 3/3 dapat bonus koin dan umpan.
+- **Panduan hari pertama** — pemain baru dapat enam langkah kecil di layar
+  (ngobrol, tangkap ikan, jual, beli bibit, tanam dan siram, baca catatan).
+  Selesai semuanya dapat 100 koin dan 6 lempar umpan cacing. Pemain lama tidak
+  melihatnya dan tidak dapat hadiah mundur.
+- **Langkah koleksi** — 23 tonggak sekali-saja buat 80 ikan asli: jumlah
+  spesies dan grade terbaik yang pernah didapat. Hadiahnya koin, umpan, dan
+  gelar seperti Pemancing Baru sampai Legenda Lembah. Barang temuan dan sampah
+  tetap tercatat di jurnal tapi tidak dihitung sebagai spesies.
+- **Simpan lokal.** Koin, jumlah tangkapan, jurnal, bibit, hasil panen, dan isi
+  keranjang disimpan di browser, jadi reload atau main sendirian tanpa server
+  tidak menghapus progres. Kalau server room tersambung, profil server tetap
+  digabung di atasnya.
 - **Tackle realistis tapi tetap santai.** Joran, senar, dan kail punya rating
   kekuatan serta kondisi. Overload yang dibiarkan bisa bikin joran patah,
   senar putus, atau kail melurus; satu koreksi salah cuma memunculkan warning.

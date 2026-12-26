@@ -83,6 +83,35 @@ terhadap akor yang lagi jalan, perkusi sikat. Empat mood ikut distrik.
 Dijadwalin ke `AudioContext.currentTime`, bukan ke frame — timing dari
 `requestAnimationFrame` kedengeran tersendat.
 
+### Tujuan harian & progresi (`orders.ts`, `milestones.ts`, `guide.ts`)
+
+Tiga modul kecil memberi arah tanpa mengunci pemain:
+
+- `orders.ts` — tiga Pesanan Warga per room per hari, dihitung deterministik
+  dari kode room + nomor hari. Keranjang dan hasil panen dicek lokal; setor
+  lewat panel `O` (tombol 1..3). Hadiah koin, bonus 3/3, dan memori `gift`
+  untuk warga pemberi. Karena deterministik, teman satu room melihat daftar
+  yang sama tanpa server mengirim state tambahan.
+- `milestones.ts` — 23 ambang sekali-saja di 80 ikan asli (spesies dan grade
+  terbaik). Barang temuan/sampah (`value < 7`) tidak dihitung. Klaim tersimpan
+  di localStorage `senja.milestones`; koin dan umpan langsung masuk.
+- `guide.ts` — Panduan Hari Pertama enam langkah untuk profil baru. Event dari
+  `main.ts` (ngobrol, tangkap, jual, beli bibit, siram, baca lore) dicatat di
+  `senja.guide`; hadiah sekali saat langkah terakhir selesai. Profil yang sudah
+  punya tangkapan melewatinya.
+
+`farm.ts` menyimpan cermin lokal (`senja.farm.v1`) berisi koin, jumlah
+tangkapan, jurnal, bibit, hasil panen, dan isi keranjang. Server tetap sumber
+utama saat online; cermin lokal menjaga sesi solo dan reload tetap utuh.
+
+### Kontrol sentuh (`engine/touch.ts`, `index.html`)
+
+Tombol sentuh tidak punya jalur input kedua: tiap tombol mengirim
+`KeyboardEvent` yang sama dengan keyboard fisik. Tombol tetap di layar cuma
+D-pad, AKSI, LEMPAR, PETA, JURNAL, ?, dan MENU. MENU membuka lembar tombol
+sekali-tap untuk kunci yang ditambah setelah v2 (pesanan, umpan, drag, rod
+action, ukuran kail, perahu, dan lain-lain), lalu menutup sendiri.
+
 ## Alat bantu dev
 
 Di console browser, saat dev:
