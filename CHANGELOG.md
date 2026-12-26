@@ -30,6 +30,16 @@ Changelog; versi mengikuti `package.json`.
 - **Konten warga dan sejarah** — delapan catatan sejarah baru (dua per
   wilayah) dan perluasan kolam kalimat di empat register dialog; total
   kalimat warga naik dari sekitar 213 menjadi 413.
+### Diubah
+
+- **Halaman Benteng Lama (#6)** — kandang kuda, reruntuhan kapel dengan
+  jendela mawar bolong, tangga naik ke tembok, sumur, tumpukan kayu bakar,
+  dan gerobak rusak; tapak tabrakan dirapikan dan ubin cobble dibuat lebih
+  tenang.
+- **Dermaga Neon (#7)** — barisan blok dengan enam profil tinggi berbeda,
+  gang selebar 2–3 tile, papan neon di mulut gang, genangan pantul neon,
+  dan siluet menara jauh berkabut yang digambar sebagai lapisan latar.
+  Lingkungan sekitar tetap memakai palet 78 warna yang sama.
 - **Fishing Gameplay V2 (PR #63)** — fase nibble sebelum strike, hook timing,
   reel momentum, pump-and-reel, drag (F) yang bisa diatur saat fight, rod
   action (T), ukuran kail (Y), empat jenis umpan (R), toko pancing dengan
