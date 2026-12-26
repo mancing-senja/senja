@@ -72,24 +72,13 @@ export function drawGround(
           d.sprite(`grove${v % VARIANTS.grove}`, x, y);
           break;
         case Tile.Spirit: {
-          // A still pool that lights itself. Painted opaque rather than as
-          // a wash: the lake shader underneath is a *lake*, and letting it
-          // show through turns the pool back into ordinary blue water.
-          d.rect(x, y, TILE, TILE, C.Ink, 1);
-          d.rect(x, y, TILE, TILE, C.Arcane, 0.5);
-          // Slow, wide bands rather than chop — this water is meant to look
-          // like it is thinking.
-          const glow = 0.5 + 0.5 * Math.sin(time * 0.5 + ty * 0.55);
-          d.rect(x, y + 4, TILE, 2, C.ArcaneLt, 0.10 + glow * 0.18);
-          d.rect(x, y + 11, TILE, 1, C.NeonMint, 0.06 + glow * 0.12);
-          if (valueNoise(tx * 0.7, ty * 0.7 + time * 0.08, 41) > 0.78) {
-            d.rect(x + ((tx * 5) % 12), y + ((ty * 7) % 12), 2, 1, C.NeonMint, 0.6);
-          }
-          // A lit rim where the pool meets the bank.
-          if (!isWater(tileAt(map, tx, ty - 1))) d.rect(x, y, TILE, 1, C.NeonMint, 0.4);
-          if (!isWater(tileAt(map, tx, ty + 1))) d.rect(x, y + TILE - 1, TILE, 1, C.Arcane, 0.5);
-          if (!isWater(tileAt(map, tx - 1, ty))) d.rect(x, y, 1, TILE, C.Arcane, 0.45);
-          if (!isWater(tileAt(map, tx + 1, ty))) d.rect(x + TILE - 1, y, 1, TILE, C.Arcane, 0.45);
+          // The pool is painted opaque so the lake shader does not turn it
+          // back into ordinary blue water. The old per-tile bands made a
+          // flat striped slab; the depth glow, drifting ripples and sparkles
+          // are now painted in world space after the tile loop (see
+          // drawSpiritPool), so nothing lines up with the 16px grid.
+          d.rect(x, y, TILE, TILE, C.CyberVoid, 1);
+          d.rect(x, y, TILE, TILE, C.Arcane, 0.46);
           break;
         }
         case Tile.Shallow: {
@@ -127,6 +116,14 @@ export function drawGround(
     }
   }
 
+  // Pool surface and shoreline lips, both in world space so the eye never
+  // catches a tile seam. Drawn before the ragged fringe pass, which then
+  // finishes the banks and dirt patches on top.
+  if (tx1 > 60 && tx0 < 112 && ty1 > 66 && ty0 < 99) {
+    drawSpiritPool(d, map, tx0, tx1, ty0, ty1, time);
+  }
+  drawShoreLips(d, map, tx0, tx1, ty0, ty1);
+
   // The spirit pool's bank. Its outline is an ellipse quantised to tiles,
   // which shows as a staircase unless something breaks the edge up. The
   // grass fringes already have the right raggedness, so they get reused as
@@ -137,7 +134,7 @@ export function drawGround(
       const v = map.variant[ty * MAP_W + tx] % VARIANTS.fringe;
       const x = tx * TILE;
       const y = ty * TILE;
-      const opts = { flat: true, tint: [0.30, 0.16, 0.52] as [number, number, number], alpha: 0.85 };
+      const opts = { flat: true, tint: [0.37, 0.21, 0.64] as [number, number, number], alpha: 0.85 };
       if (tileAt(map, tx, ty - 1) === Tile.Spirit) d.sprite(`fringe0_${v}`, x, y, opts);
       if (tileAt(map, tx + 1, ty) === Tile.Spirit) d.sprite(`fringe1_${(v + 1) % VARIANTS.fringe}`, x, y, opts);
       if (tileAt(map, tx, ty + 1) === Tile.Spirit) d.sprite(`fringe2_${(v + 2) % VARIANTS.fringe}`, x, y, opts);
@@ -203,6 +200,183 @@ export function drawGround(
   }
 
   void L;
+}
+
+/** Still, luminous water for the grove pool. Everything here is placed in
+ *  world pixels, not per tile: one soft additive depth glow, a handful of
+ *  drifting glints inside each water tile, expanding elliptical ripples and
+ *  slow-twinkling pinpricks of light. */
+function drawSpiritPool(
+  d: Draw, map: WorldMap, tx0: number, tx1: number, ty0: number, ty1: number, time: number,
+): void {
+  const gx = map.landmarks.groveX;
+  const gy = map.landmarks.groveY;
+  const pcx = gx * TILE + 8;
+  const pcy = gy * TILE + 8;
+  const rx = 9.5 * TILE;
+  const ry = 5.5 * TILE;
+
+  // Soft depth: three low-alpha elliptical bands painted in world space so
+  // the centre reads brighter than the rim without 16px tile steps. (A
+  // stretched glow sprite was tried first and its 4x4 dither became a
+  // checkerboard at this size.)
+  const breathe = 0.92 + 0.08 * Math.sin(time * 0.6);
+  for (const [k, col, a] of [
+    [0.92, C.Arcane, 0.16],
+    [0.66, C.Arcane, 0.18],
+    [0.42, C.ArcaneLt, 0.10],
+  ] as Array<[number, number, number]>) {
+    const steps = 36;
+    for (let i = 0; i < steps; i++) {
+      const ang = (i / steps) * Math.PI * 2;
+      const px = pcx + Math.cos(ang) * rx * k;
+      const py = pcy + Math.sin(ang) * ry * k;
+      if (tileAt(map, Math.floor(px / TILE), Math.floor(py / TILE)) !== Tile.Spirit) continue;
+      d.rect(Math.round(px), Math.round(py), 2, 2, col, a * breathe);
+    }
+  }
+
+  // Glints and little wavelets, confined to the water tiles so the bank
+  // stays crisp.
+  for (let ty = Math.max(ty0, gy - 7); ty <= Math.min(ty1 - 1, gy + 7); ty++) {
+    for (let tx = Math.max(tx0, gx - 12); tx <= Math.min(tx1 - 1, gx + 12); tx++) {
+      if (tileAt(map, tx, ty) !== Tile.Spirit) continue;
+      const x = tx * TILE;
+      const y = ty * TILE;
+      const h = (Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 0;
+      // Two short drifting dashes per tile, different phases and speeds.
+      for (let k = 0; k < 2; k++) {
+        const hh = (h + k * 7919) >>> 0;
+        const dashW = 3 + (hh % 3);
+        const drift = (time * (2.2 + k * 0.7) + (hh % 29)) % (TILE + dashW);
+        const dx = Math.round(-dashW + drift + Math.sin(time * 0.7 + hh) * 1.5);
+        const dy = 2 + ((hh >>> 5) % 12);
+        const x0 = Math.max(1, dx);
+        const x1 = Math.min(15, dx + dashW);
+        if (x1 - x0 >= 2) {
+          const a = 0.16 + 0.12 * (0.5 + 0.5 * Math.sin(time * 0.9 + hh));
+          d.rect(x + x0, y + dy, x1 - x0, 1, k === 0 ? C.ArcaneLt : C.NeonMint, a);
+        }
+      }
+      // One slow twinkle per tile at a deterministic spot.
+      const sx = 2 + ((h >>> 9) % 12);
+      const sy = 2 + ((h >>> 15) % 12);
+      const tw = 0.5 + 0.5 * Math.sin(time * (0.6 + ((h >>> 4) % 5) * 0.12) + (h % 17));
+      if (tw > 0.72) {
+        d.rect(x + sx, y + sy, 1, 1, tw > 0.9 ? C.Pale : C.NeonMint, 0.35 + (tw - 0.72) * 2.2);
+      }
+    }
+  }
+
+  // Three expanding rings, like slow dropped pebbles, clipped to the pool.
+  for (let ring = 0; ring < 3; ring++) {
+    const phase = ((time * 0.05 + ring / 3) % 1 + 1) % 1;
+    const scale = 0.16 + phase * 0.82;
+    const alpha = (1 - phase) * 0.42;
+    if (alpha < 0.04) continue;
+    const steps = 48;
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const wob = Math.sin(a * 3 + time * 0.5 + ring) * 2.5;
+      const px = pcx + Math.cos(a) * (rx * scale + wob);
+      const py = pcy + Math.sin(a) * (ry * scale + wob * 0.5);
+      if (tileAt(map, Math.floor(px / TILE), Math.floor(py / TILE)) !== Tile.Spirit) continue;
+      d.rect(Math.round(px), Math.round(py), i % 3 === 0 ? 2 : 1, 1,
+        ring === 1 ? C.NeonMint : C.ArcaneLt, alpha);
+    }
+  }
+
+  // Fireflies / stars hovering over the surface.
+  for (let i = 0; i < 22; i++) {
+    const hx = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    const hy = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+    const u = hx - Math.floor(hx);
+    const v = hy - Math.floor(hy);
+    const a = u * Math.PI * 2;
+    const rr = Math.sqrt(v) * 0.82;
+    const px = Math.round(pcx + Math.cos(a) * rx * rr);
+    const py = Math.round(pcy + Math.sin(a) * ry * rr);
+    const tw = 0.5 + 0.5 * Math.sin(time * (0.7 + (i % 4) * 0.17) + i * 1.9);
+    if (tw < 0.35) continue;
+    const lit = tw > 0.8;
+    const col = i % 3 === 0 ? C.Pale : i % 3 === 1 ? C.NeonMint : C.ArcaneLt;
+    d.rect(px, py, 1, 1, col, 0.2 + tw * 0.55);
+    if (lit) {
+      d.rect(px - 1, py, 1, 1, col, 0.22);
+      d.rect(px + 1, py, 1, 1, col, 0.22);
+      d.rect(px, py - 1, 1, 1, col, 0.22);
+      d.rect(px, py + 1, 1, 1, col, 0.22);
+    }
+  }
+
+  // A breathing lit rim where the pool meets the grove bank.
+  const pulse = 0.5 + 0.5 * Math.sin(time * 0.8);
+  for (let ty = Math.max(ty0, gy - 7); ty <= Math.min(ty1 - 1, gy + 7); ty++) {
+    for (let tx = Math.max(tx0, gx - 12); tx <= Math.min(tx1 - 1, gx + 12); tx++) {
+      if (tileAt(map, tx, ty) !== Tile.Spirit) continue;
+      const x = tx * TILE;
+      const y = ty * TILE;
+      if (tileAt(map, tx, ty - 1) !== Tile.Spirit) {
+        d.rect(x, y, TILE, 1, C.ArcaneLt, 0.35 + pulse * 0.25);
+        d.rect(x, y + 1, TILE, 1, C.NeonMint, 0.10 + pulse * 0.14);
+      }
+      if (tileAt(map, tx, ty + 1) !== Tile.Spirit) d.rect(x, y + TILE - 1, TILE, 1, C.Arcane, 0.65);
+      if (tileAt(map, tx - 1, ty) !== Tile.Spirit) {
+        d.rect(x, y, 1, TILE, C.ArcaneLt, 0.40 + pulse * 0.18);
+        d.rect(x + 1, y, 1, TILE, C.NeonMint, 0.08 + pulse * 0.10);
+      }
+      if (tileAt(map, tx + 1, ty) !== Tile.Spirit) d.rect(x + TILE - 1, y, 1, TILE, C.Arcane, 0.65);
+    }
+  }
+}
+
+/** Ragged land lip wherever a walkable tile meets the lake, river or swamp.
+ *  The map itself stays a tile grid (collision has to), but the painted
+ *  shoreline no longer steps in clean 16px blocks: each bank tile overlaps
+ *  the water with a wavy, material-coloured edge plus a broken foam line. */
+function drawShoreLips(
+  d: Draw, map: WorldMap, tx0: number, tx1: number, ty0: number, ty1: number,
+): void {
+  for (let ty = ty0; ty < ty1; ty++) {
+    for (let tx = tx0; tx < tx1; tx++) {
+      const i = ty * MAP_W + tx;
+      const t = map.tiles[i] as Tile;
+      const mat = shoreMaterial(t);
+      if (!mat) continue;
+      const v = (map.variant[i] + tx + ty) % VARIANTS.shore;
+      const x = tx * TILE;
+      const y = ty * TILE;
+      if (isLakeWater(tileAt(map, tx, ty - 1))) d.sprite(`shore_${mat}_0_${v}`, x, y - 4);
+      if (isLakeWater(tileAt(map, tx + 1, ty))) d.sprite(`shore_${mat}_1_${(v + 1) % VARIANTS.shore}`, x + 10, y);
+      if (isLakeWater(tileAt(map, tx, ty + 1))) d.sprite(`shore_${mat}_2_${(v + 2) % VARIANTS.shore}`, x, y + 10);
+      if (isLakeWater(tileAt(map, tx - 1, ty))) d.sprite(`shore_${mat}_3_${(v + 3) % VARIANTS.shore}`, x - 4, y);
+    }
+  }
+}
+
+function shoreMaterial(t: Tile): 'earth' | 'grass' | 'stone' | 'concrete' | 'grove' | null {
+  switch (t) {
+    case Tile.Sand:
+    case Tile.Dirt:
+    case Tile.Plot:
+      return 'earth';
+    case Tile.Grass:
+    case Tile.Blocked:
+      return 'grass';
+    case Tile.Cobble:
+      return 'stone';
+    case Tile.Concrete:
+      return 'concrete';
+    case Tile.Grove:
+      return 'grove';
+    default:
+      return null;
+  }
+}
+
+function isLakeWater(t: Tile): boolean {
+  return t === Tile.Water || t === Tile.Shallow || t === Tile.River
+    || t === Tile.Swamp || t === Tile.Spirit;
 }
 
 function grassy(map: WorldMap, tx: number, ty: number): boolean {
@@ -434,9 +608,9 @@ export function drawNeonWash(d: Draw, map: WorldMap, camX: number, camY: number,
       // a reflection on water rather than as a painted stripe.
       // Falls off fast. A long even column reads as a laser beam; a short
       // one that dies within a few tiles reads as light on wet ground.
-      const fade = Math.pow(1 - k / 4, 1.8) * 0.20 * flicker;
+      const fade = Math.pow(1 - k / 4, 1.5) * 0.26 * flicker;
       const wob = Math.sin(time * 1.4 + k * 0.8 + p.x * 0.05) * (k * 0.5);
-      const w = 5 + k * 3;
+      const w = 6 + k * 4;
       d.rectRGB(p.x - w / 2 + wob, ty * TILE, w, TILE, hue[0], hue[1], hue[2], fade);
     }
   }
@@ -536,6 +710,22 @@ function scaleCol(c: [number, number, number], k: number): [number, number, numb
 
 export function drawLampLight(d: Draw, map: WorldMap, time: number, L: Lighting): void {
   const strength = L.night;
+
+  // The grove pool is a light source of its own: a wide violet halo over
+  // the bank and a tighter mint core so the surrounding loam and trees pick
+  // up the colour instead of leaving the pool as an isolated purple decal.
+  const poolX = map.landmarks.groveX * TILE + 8;
+  const poolY = map.landmarks.groveY * TILE + 8;
+  const flick = 0.88 + 0.12 * Math.sin(time * 0.7);
+  d.sprite('glow64', poolX - 150, poolY - 96, {
+    dw: 300, dh: 192, tint: [0.50, 0.28, 1.0], alpha: 0.13 * flick,
+    blend: Blend.Add, flat: true,
+  });
+  d.sprite('glow64', poolX - 70, poolY - 44, {
+    dw: 140, dh: 88, tint: [0.25, 0.9, 0.75], alpha: 0.06 * flick,
+    blend: Blend.Add, flat: true,
+  });
+
   for (const p of map.props) {
     const flicker = 0.88 + 0.12 * Math.sin(time * 3.1 + p.x * 0.4) * Math.sin(time * 1.7 + p.y * 0.2);
     let size = 32;

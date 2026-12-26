@@ -36,7 +36,7 @@ import {
 import { DEFAULT_SPOT, spotAt } from './world/spots';
 import { districtAt } from './world/districts';
 import {
-  LocalPlayer, drawActor, drawActorReflection, drawFishingLine, poseOf, canStand,
+  LocalPlayer, beginActorLabels, drawActor, drawActorLabels, drawActorReflection, drawFishingLine, poseOf, canStand,
 } from './game/player';
 import { Fishing, phaseLabel, speciesById } from './game/fishing';
 import { Farm } from './game/farm';
@@ -918,6 +918,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       // The room is lit by its own lamps, so the clock barely reaches it.
       draw.ambient = indoorAmbient(L.night);
       draw.begin(cx, cy);
+      beginActorLabels();
       drawRoom(draw, indoors, clock);
 
       const items: Renderable[] = furnitureRenderables(draw, indoors);
@@ -931,6 +932,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       });
       items.sort((a, b) => a.y - b.y);
       for (const it of items) it.draw();
+      drawActorLabels(draw);
 
       drawRoomLight(draw, indoors, clock);
       drawRoomVignette(draw, indoors, cx, cy);
@@ -949,6 +951,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       draw.setSun(L, LIGHT_AMOUNT);
       draw.setLamps(collectLamps(map, cx, cy, L.night));
       draw.begin(cx, cy);
+      beginActorLabels();
 
       drawGround(draw, map, cx, cy, clock, L);
       drawReflections(draw, map, cx, cy, clock);
@@ -997,6 +1000,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
 
       items.sort((a, b) => a.y - b.y);
       for (const it of items) it.draw();
+      drawActorLabels(draw);
 
       fishing.drawWorld(draw, clock);
       drawLampLight(draw, map, clock, L);

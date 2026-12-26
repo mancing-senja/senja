@@ -209,14 +209,16 @@ export class Ui {
     const a = Math.min(1, Math.min((4.2 - t) * 3, t * 1.4));
     if (a <= 0) return;
     const y = 40;
+    const lines = this.placeSub ? wrapText(this.placeSub, 190) : [];
+    const w = Math.max(textWidth(this.place), 40, ...lines.map((l) => textWidth(l)));
+    // Busy cobble and dark neon signs swallowed the bare shadowed text. A
+    // translucent plate keeps the region card readable in every district.
+    d.rect(Math.round(view.w / 2 - w / 2 - 8), y - 5, w + 16, 14 + lines.length * LINE_H + 2,
+      C.InkDeep, a * 0.62);
     d.textCentered(this.place, view.w / 2, y, C.Lantern, C.InkDeep, a);
-    const w = Math.max(textWidth(this.place), 40);
-    d.rect(view.w / 2 - w / 2 - 6, y + 9, w + 12, 1, C.Amber, a * 0.6);
-    if (this.placeSub) {
-      const lines = wrapText(this.placeSub, 190);
-      for (let i = 0; i < lines.length; i++) {
-        d.textCentered(lines[i], view.w / 2, y + 14 + i * LINE_H, C.Pale, C.InkDeep, a * 0.85);
-      }
+    d.rect(view.w / 2 - (w + 16) / 2, y + 9, w + 16, 1, C.Amber, a * 0.6);
+    for (let i = 0; i < lines.length; i++) {
+      d.textCentered(lines[i], view.w / 2, y + 14 + i * LINE_H, C.Pale, C.InkDeep, a * 0.95);
     }
   }
 

@@ -50,10 +50,10 @@ export const DISTRICTS: District[] = [
     tx0: 2, ty0: 8, tx1: 38, ty1: 56,
     feather: 7,
     // Cool and slightly desaturated: stone country, not a different planet.
-    tint: [0.82, 0.84, 0.96],
+    tint: [0.93, 0.92, 1.02],
     fog: [0.52, 0.53, 0.62],
-    strength: 0.55,
-    nightFloor: 0.06,
+    strength: 0.46,
+    nightFloor: 0.10,
     fish: {
       belida: 2.4, gabus: 2.0, patin: 1.8, duskeel: 1.6,
       lelemail: 3.2, koibenteng: 3.0, ikanpanji: 2.6,
@@ -70,10 +70,10 @@ export const DISTRICTS: District[] = [
     feather: 7,
     // Very cool and dark. The colour in this district comes from the signs,
     // not from the ambient — that is the whole point of neon.
-    tint: [0.62, 0.72, 0.98],
+    tint: [0.80, 0.86, 1.0],
     fog: [0.10, 0.20, 0.34],
-    strength: 0.78,
-    nightFloor: 0.30,
+    strength: 0.68,
+    nightFloor: 0.34,
     fish: {
       kromsirip: 3.4, ikanstatik: 3.0, nikelmas: 2.6,
       glassfin: 2.0, bawal: 1.6, kaleng: 2.2,
