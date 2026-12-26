@@ -1,9 +1,15 @@
 /** Boot and main loop. */
 
 import {
-  CROP_STAGES, DAY_LENGTH_S, DAY_START, FARM_PLOT_COUNT, HORIZON_Y,
+  CROP_STAGES, DAY_LENGTH_S, DAY_START, FARM_TOTAL_PLOT_COUNT, HORIZON_Y,
   SKY_H, WORLD_H, WORLD_W,
 } from '../shared/constants';
+import { cropStageMs } from '../shared/crops';
+import {
+  VALLEY_TIERS, acceptedDonation, addValleyPoints, donateToValley, emptyValleyView,
+  hasDermagaTerang, hasLapakRamai, hasLembahPulih, isLampionWindow,
+  sanitizeValleyView, unlockedPlotCount, valleyTier, type ValleyView,
+} from '../shared/progression';
 import type { PlotState } from '../shared/protocol';
 
 import { RenderTarget, createContext } from './engine/gl';
@@ -15,7 +21,7 @@ import {
   SEASON_DAYS, dayOfSeason, seasonForDay, type Season,
 } from './world/season';
 import {
-  STAGE_MS, advancePlotsWhileAway, loadWorld, safeDay, saveWorld,
+  advancePlotsWhileAway, loadWorld, safeDay, saveWorld,
 } from './world/world-save';
 import { loadHandDrawn } from './art/handdrawn';
 import type { PixelCanvas } from './art/canvas';
@@ -56,8 +62,11 @@ import {
   baitCount, cycleBait, cycleDrag, cycleHookSize, cycleRodAction,
   dragStats, gearCondition, grantBaitCasts, hookSizeStats, rodActionStats, selectedBait,
 } from './game/shop';
-import { ordersFor, submitOrder, type OrderView } from './game/orders';
-import { collectMilestones, currentTitle, loadMilestones } from './game/milestones';
+import {
+  ordersFor, quoteOrder, recordOrderClaim, settleOrder,
+  syncOrderClaims, type OrderQuote, type OrderView,
+} from './game/orders';
+import { caughtFishSpecies, collectMilestones, currentTitle, loadMilestones } from './game/milestones';
 import {
   GUIDE_STEPS, guideEvent, guideIndex, guideStep, loadGuide, looksLikeVeteran,
   saveGuide, skipGuideForVeteran, type GuideState,
@@ -183,6 +192,20 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   let dailyOrders: OrderView[] = [];
   let ordersKey = '';
 
+  /** Pemulihan Lembah. Online the room server is authoritative; offline a
+   *  per-room mirror in localStorage keeps solo progress between visits. */
+  const valleyKey = `senja.valley.${(net.room || 'solo').trim().toLowerCase() || 'solo'}`;
+  let offlineValley: ValleyView = loadOfflineValley();
+  let knownValleyTier = 0;
+  let valleySynced = false;
+  /** Quote waiting for the server's order:accept. Basket is not touched yet. */
+  let pendingOrder: { day: number; slot: number; quote: OrderQuote; at: number } | null = null;
+  /** Second press confirmation for 500/2000 coin donations. */
+  let pendingDonation: { amount: number; until: number } | null = null;
+  let donationInFlight = false;
+  let donationFlightAt = 0;
+  let lampionActive = false;
+
   /** The room the player is standing in, or null when outdoors. Interiors
    *  are built on first entry and cached, so a house you have been in keeps
    *  its layout for the session. */
@@ -234,6 +257,80 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     () => !ui.chatOpen && !ui.showMap && !ui.showPlayers && !creator.open,
   );
 
+  function loadOfflineValley(): ValleyView {
+    try {
+      return sanitizeValleyView(JSON.parse(localStorage.getItem(valleyKey) ?? 'null'));
+    } catch {
+      return emptyValleyView();
+    }
+  }
+
+  function saveOfflineValley(view: ValleyView): void {
+    try { localStorage.setItem(valleyKey, JSON.stringify(view)); } catch { /* solo keeps working in memory */ }
+  }
+
+  function currentValley(): ValleyView {
+    return net.status === 'online' ? net.valley : offlineValley;
+  }
+
+  function announceValleyUnlock(def: { label: string; blurb: string }): void {
+    ui.say(`Lembah naik tahap: ${def.label}! ${def.blurb}`);
+    ui.push({
+      id: Date.now(), tone: 'farm', who: 'Lembah',
+      text: `Tahap baru: ${def.label} - ${def.blurb}`, t: Date.now(),
+    });
+    audio.catchJingle(true);
+  }
+
+  net.onValley = (view) => {
+    const tier = valleyTier(view.points);
+    if (valleySynced && tier > knownValleyTier) {
+      const def = VALLEY_TIERS.find((d) => d.tier === tier);
+      if (def) announceValleyUnlock(def);
+    }
+    valleySynced = true;
+    knownValleyTier = tier;
+    refreshOrders();
+  };
+
+  net.onOrderSnapshot = (claims) => {
+    syncOrderClaims(net.room || 'solo', dayCount, claims);
+    refreshOrders();
+  };
+
+  net.onOrderClaimed = (claim) => {
+    if (claim.day !== dayCount) return;
+    recordOrderClaim(net.room || 'solo', claim.day, claim.slot, claim.who);
+    refreshOrders();
+  };
+
+  net.onOrderAccept = (msg) => {
+    if (!pendingOrder || pendingOrder.day !== msg.day || pendingOrder.slot !== msg.slot) return;
+    const pending = pendingOrder;
+    pendingOrder = null;
+    if (!msg.ok) {
+      ui.say(msg.reason || 'pesanan sudah disetor');
+      audio.blip(220, 0.07, 0.1);
+      refreshOrders();
+      return;
+    }
+    finishOrder(pending.quote, pending.slot, true);
+  };
+
+  net.onValleyAccepted = (msg) => {
+    donationInFlight = false;
+    if (msg.accepted <= 0) {
+      ui.say(msg.reason || 'sumbangan tidak tersedia');
+      audio.blip(200, 0.07, 0.1);
+      return;
+    }
+    farm.coins = Math.max(0, farm.coins - msg.accepted);
+    ui.say(`sumbang ${msg.accepted} koin - +${msg.pointsAdded} poin Lembah`);
+    audio.blip(660, 0.08, 0.12);
+    farm.saveLocal(player.caught);
+    pushProfile();
+  };
+
   /** The server's copy of this player wins on connect.
    *
    *  localStorage is per-browser: clear the site data and a month of
@@ -255,6 +352,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     farm.coins = Math.max(farm.coins, p.coins ?? 0);
     player.caught = Math.max(player.caught, p.caught ?? 0);
     dayCount = Math.max(dayCount, safeDay(p.day, 0));
+    farm.setDay(dayCount);
     localStorage.setItem('senja.day', String(dayCount));
 
     // Journals merge rather than replace: a catch landed offline a minute
@@ -313,11 +411,11 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   // moment a timer is guaranteed to miss.
   window.addEventListener('pagehide', pushProfile);
 
-  /** Rebuilds today's order cards from the room code, day and basket. Cheap
-   *  enough to call after every catch, sale, harvest and hand-in. */
+  /** Rebuilds today's order cards from the room code, day, Lampion state and
+   *  basket. Cheap enough to call after every catch, sale, harvest and hand-in. */
   function refreshOrders(): void {
-    ordersKey = `${net.room || 'solo'}:${dayCount}`;
-    dailyOrders = ordersFor(net.room || 'solo', dayCount, farm);
+    ordersKey = `${net.room || 'solo'}:${dayCount}:${lampionActive ? 1 : 0}`;
+    dailyOrders = ordersFor(net.room || 'solo', dayCount, farm, { lampion: lampionActive });
   }
   refreshOrders();
 
@@ -356,7 +454,8 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       saveMinds(allMinds());
       net.send({
         t: 'catch', species: c.species.label, size: c.cm,
-        speciesCount: Object.keys(farm.log).length,
+        // Only the 80 real fish count; the six treasures stay separate.
+        speciesCount: caughtFishSpecies(farm.log),
       });
       net.send({ t: 'reel' });
     }
@@ -374,17 +473,18 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     farm.saveLocal(player.caught);
   }
 
-  /** Hands in one daily order (keys 1..3 while the orders panel is open). */
-  function submitDailyOrder(slot: number): void {
-    const res = submitOrder(net.room || 'solo', dayCount, farm, slot, player.name);
+  /** Settles an already-quoted order: consumes the fish/harvest, pays coins,
+   *  records the NPC gift memory, and (solo) credits Poin Lembah. Online the
+   *  room server has already credited the points, so we do not add them here. */
+  function finishOrder(quote: OrderQuote, slot: number, online: boolean): void {
+    const room = net.room || 'solo';
+    const res = settleOrder(room, quote.day, farm, slot, player.name, quote);
     if (!res.ok) {
       ui.say(res.message);
       audio.error();
       refreshOrders();
       return;
     }
-    ui.say(res.message);
-    audio.fanfare('order');
     if (res.gift) {
       const npc = npcs.find((n) => n.mind.id === res.gift!.npcId);
       if (npc) {
@@ -394,6 +494,87 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         saveMinds(allMinds());
       }
     }
+    if (!online) {
+      const added = addValleyPoints(offlineValley, res.points);
+      offlineValley = added.view;
+      saveOfflineValley(offlineValley);
+      if (added.unlocked) announceValleyUnlock(added.unlocked);
+    }
+    ui.say(res.message);
+    audio.fanfare('order');
+    refreshOrders();
+    farm.saveLocal(player.caught);
+    pushProfile();
+  }
+
+  /** Hands in one daily order (keys 1..3 while the orders panel is open).
+   *  Online, the basket is only consumed after the room accepts the claim. */
+  function submitDailyOrder(slot: number): void {
+    if (pendingOrder) {
+      ui.say('pesanan lagi diproses...');
+      return;
+    }
+    const quote = quoteOrder(net.room || 'solo', dayCount, farm, slot, { lampion: lampionActive });
+    if (!quote.ok) {
+      ui.say(quote.message);
+      audio.blip(220, 0.07, 0.1);
+      refreshOrders();
+      return;
+    }
+    if (net.status === 'online') {
+      pendingOrder = { day: quote.day, slot, quote, at: clock };
+      net.send({ t: 'order:claim', day: quote.day, slot, points: quote.points });
+      return;
+    }
+    recordOrderClaim(net.room || 'solo', quote.day, slot, player.name);
+    finishOrder(quote, slot, false);
+  }
+
+  /** Donates to Pemulihan Lembah. 500 and 2000 require a second press within
+   *  four seconds; 100 goes straight through. */
+  function requestDonation(amount: number): void {
+    const view = currentValley();
+    const accepted = acceptedDonation(view.points, amount);
+    if (accepted <= 0) {
+      ui.say('Lembah sudah pulih');
+      audio.blip(480, 0.06, 0.1);
+      return;
+    }
+    if (farm.coins < accepted) {
+      ui.say('koin kurang');
+      audio.blip(200, 0.07, 0.1);
+      return;
+    }
+    if (amount >= 500) {
+      const confirmed = pendingDonation
+        && pendingDonation.amount === amount && clock <= pendingDonation.until;
+      if (!confirmed) {
+        pendingDonation = { amount, until: clock + 4 };
+        const key = amount === 500 ? '2' : '3';
+        ui.say(`tekan [${key}] lagi buat sumbang ${accepted} koin`);
+        return;
+      }
+    }
+    pendingDonation = null;
+
+    if (net.status === 'online') {
+      if (donationInFlight) return;
+      donationInFlight = true;
+      donationFlightAt = clock;
+      net.send({ t: 'valley:donate', amount });
+      return;
+    }
+    const out = donateToValley(offlineValley, player.name, amount);
+    if (out.accepted <= 0) {
+      ui.say('sumbangan tidak tersedia');
+      return;
+    }
+    farm.coins -= out.accepted;
+    offlineValley = out.view;
+    saveOfflineValley(offlineValley);
+    ui.say(`sumbang ${out.accepted} koin - +${out.pointsAdded} poin Lembah`);
+    if (out.unlocked) announceValleyUnlock(out.unlocked);
+    else audio.blip(660, 0.08, 0.12);
     refreshOrders();
     farm.saveLocal(player.caught);
     pushProfile();
@@ -406,10 +587,10 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
    *  survives a reload. A bed left watered may finish its current stage while
    *  the tab is closed; it does not grow a second stage without new water. */
   const localPlots: PlotState[] = [];
-  for (let i = 0; i < FARM_PLOT_COUNT; i++) {
+  for (let i = 0; i < FARM_TOTAL_PLOT_COUNT; i++) {
     const saved = savedWorld?.plots[i];
     localPlots.push(saved
-      ? { ...saved }
+      ? { ...saved, i }
       : { i, crop: null, stage: -1, watered: false, t: Date.now(), by: '' });
   }
   if (savedWorld) {
@@ -537,6 +718,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         ui.showHelp = false;
         ui.showLog = false;
         ui.showBoard = false;
+        ui.showValley = false;
         ui.showMap = false;
         ui.reading = null;
         audio.uiOpen();
@@ -547,9 +729,34 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     if (ui.showOrders && (e.key === '1' || e.key === '2' || e.key === '3')) {
       submitDailyOrder(Number(e.key) - 1);
     }
+    if (e.key === 'l' || e.key === 'L') {
+      ui.showValley = !ui.showValley;
+      pendingDonation = null;
+      if (ui.showValley) {
+        ui.showHelp = false;
+        ui.showLog = false;
+        ui.showBoard = false;
+        ui.showOrders = false;
+        ui.showMap = false;
+        ui.reading = null;
+        audio.uiOpen();
+      } else {
+        audio.uiClose();
+      }
+    }
+    if (ui.showValley && (e.key === '1' || e.key === '2' || e.key === '3')) {
+      const amounts = [100, 500, 2000];
+      requestDonation(amounts[Number(e.key) - 1] ?? 100);
+    }
     if (e.key === 'b' || e.key === 'B') {
       ui.showBoard = !ui.showBoard;
-      if (ui.showBoard) audio.uiOpen(); else audio.uiClose();
+      if (ui.showBoard) {
+        ui.showValley = false;
+        ui.showOrders = false;
+        audio.uiOpen();
+      } else {
+        audio.uiClose();
+      }
     }
     if (e.key === 'm' || e.key === 'M') {
       const muted = audio.toggleMute();
@@ -679,13 +886,19 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     journal: farm.log,
     orders: dailyOrders.map((o) => ({
       slot: o.slot, kind: o.kind, npc: o.npcName, request: o.request,
-      coins: o.coins, ready: o.ready, done: o.done, status: o.status,
-      speciesId: o.speciesId, cropId: o.cropId, count: o.count,
+      coins: o.coins, points: o.points, ready: o.ready, done: o.done, doneBy: o.doneBy,
+      status: o.status, speciesId: o.speciesId, cropId: o.cropId, count: o.count,
       minGrade: o.minGrade, spotId: o.spotId,
     })),
     guide: { ...guide, step: guideStep(guide)?.id ?? null },
     milestones: loadMilestones(),
     title: currentTitle(farm.log),
+    valley: currentValley(),
+    valleyTier: valleyTier(currentValley().points),
+    unlockedPlots: unlockedPlotCount(currentValley().points),
+    discountActive: farm.discountActive,
+    lampion: lampionActive,
+    dayOfSeason: dayOfSeason(dayCount),
     net: net.status,
     peers: net.players.size,
     room: net.room,
@@ -693,6 +906,16 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     py: Math.round(player.y),
     time: Number(time.toFixed(3)),
   });
+  /** Dev/QA seam: grant Poin Lembah to the offline mirror so progression can
+   *  be inspected without donating 3,000 coins through the panel. */
+  (window as unknown as Record<string, unknown>).__valleyGrant = (points: number) => {
+    if (net.status === 'online') return currentValley();
+    const added = addValleyPoints(offlineValley, points);
+    offlineValley = added.view;
+    saveOfflineValley(offlineValley);
+    refreshOrders();
+    return offlineValley;
+  };
   (window as unknown as Record<string, unknown>).__tp = (tx: number, ty: number): void => {
     player.x = tx * 16;
     player.y = ty * 16;
@@ -766,11 +989,11 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       rain += (rainTarget - rain) * dt * 0.25;
       if (rain < 0.005) rain = 0;
 
-      // Solo growth, mirroring the server's rule.
+      // Solo growth, mirroring the server's rule and each crop's growMul.
       for (const p of localPlots) {
         if (!p.crop || p.stage < 1 || p.stage >= CROP_STAGES) continue;
         if (!(p.watered || rain > 0.25)) continue;
-        if (Date.now() - p.t >= STAGE_MS) {
+        if (Date.now() - p.t >= cropStageMs(p.crop)) {
           p.stage++;
           p.t = Date.now();
           p.watered = false;
@@ -787,6 +1010,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     if (time < prevTime - 0.5) {
       dayCount++;
       localStorage.setItem('senja.day', String(dayCount));
+      farm.setDay(dayCount);
       refreshOrders();
       const next = seasonForDay(dayCount);
       if (next.id !== season.id) {
@@ -807,15 +1031,42 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       persistWorld();
     }
     prevTime = time;
+    farm.setDay(dayCount);
 
     // Keep the solo record fresh without writing localStorage every frame.
     // Wall clock, not simulation dt: a slow or throttled tab still saves on
     // schedule instead of waiting for eighty rendered frames.
     if (Date.now() - lastWorldSaveAt >= 4000) persistWorld();
 
-    // A room change (reconnect, shared invite) swaps the order list. The
-    // key check is two string joins, so doing it every frame is free.
-    const keyNow = `${net.room || 'solo'}:${dayCount}`;
+    // Malam Lampion: dusk on day 7 of every season. The window check is pure
+    // arithmetic, so reloads and reconnects land on the same moment.
+    const lampionNow = isLampionWindow(dayCount, time);
+    if (lampionNow !== lampionActive) {
+      lampionActive = lampionNow;
+      if (lampionActive) {
+        ui.say('Malam Lampion dimulai! Ikan Lentera naik ke permukaan sampai senja usai.');
+        ui.push({
+          id: Date.now(), tone: 'farm', who: 'Lembah',
+          text: 'Malam Lampion dimulai! Ikan Lentera x3 sampai senja usai.', t: Date.now(),
+        });
+        audio.catchJingle(true);
+      } else {
+        ui.say('Lampion padam. Sampai musim depan.');
+      }
+      refreshOrders();
+    }
+
+    if (pendingDonation && clock > pendingDonation.until) pendingDonation = null;
+    if (donationInFlight && clock - donationFlightAt > 10) donationInFlight = false;
+    if (pendingOrder && (clock - pendingOrder.at > 15 || net.status !== 'online')) {
+      pendingOrder = null;
+      ui.say('pesanan belum terkonfirmasi');
+      refreshOrders();
+    }
+
+    // A room change (reconnect, shared invite), day rollover or Lampion edge
+    // swaps the order list. The key check is a few string joins per frame.
+    const keyNow = `${net.room || 'solo'}:${dayCount}:${lampionActive ? 1 : 0}`;
     if (keyNow !== ordersKey) refreshOrders();
 
     const L = lightingAt(time, rain);
@@ -847,6 +1098,15 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     const posY = player.y;
     if (indoors) player.updateIndoors(dt, input, indoors);
     else player.update(dt, input, map);
+
+    const valleyNow = currentValley();
+    const unlockedPlotsNow = unlockedPlotCount(valleyNow.points);
+    farm.discountActive = hasLapakRamai(valleyNow.points);
+    fishing.rollBonus = {
+      dermagaTerang: hasDermagaTerang(valleyNow.points),
+      lampion: lampionActive,
+      pestaRaya: lampionActive && hasLembahPulih(valleyNow.points),
+    };
 
     fishing.season = season;
     const prevFishing = fishing.state;
@@ -959,13 +1219,21 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     // somebody mid-conversation claims it without setting anything, so the
     // prompt has to be cleared here or last frame's caption stays up.
     farm.prompt = null;
-    const action = who || atBoard || marker ? null : farm.findPrompt(player, map, plots());
+    const action = who || atBoard || marker
+      ? null
+      : farm.findPrompt(player, map, plots(), unlockedPlotsNow);
 
     if (atBoard && !marker) {
       farm.prompt = { text: '[E] papan komunitas', x: boardProp!.x, y: boardProp!.y - 34 };
       if (input.pressed('e')) {
         ui.showBoard = !ui.showBoard;
-        if (ui.showBoard) audio.uiOpen(); else audio.uiClose();
+        if (ui.showBoard) {
+          ui.showValley = false;
+          ui.showOrders = false;
+          audio.uiOpen();
+        } else {
+          audio.uiClose();
+        }
       }
     }
     // A conversation is running if anybody nearby still has a line up.
@@ -1406,6 +1674,8 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
         ? { index: guideIndex(guide), total: GUIDE_STEPS.length, text: gStep.label }
         : undefined,
       title: currentTitle(farm.log),
+      valley: currentValley(),
+      lampion: lampionActive,
     });
 
     // Last, so it covers the HUD. Drawn before it, the clock and the coin

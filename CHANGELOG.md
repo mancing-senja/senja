@@ -12,6 +12,24 @@ Changelog; versi mengikuti `package.json`.
   disiram saat ditinggal boleh menuntaskan satu tahap, lalu mengering seperti
   aturan server. `npm run check:world` menguji 62 kasus sanitasi dan
   simpan-muat tanpa browser.
+- **Pemulihan Lembah (`L`)** — progres bersama per room lewat Poin Lembah:
+  sumbangan 100 / 500 / 2.000 koin (konfirmasi dua tekan untuk 500 ke atas) dan
+  hadiah pesanan. Empat tahap: Lapak Ramai (diskon 10% di kios pancing dan
+  papan bibit), Dermaga Terang (ikan 70+ di Dermaga Tua ×1,25), Kebun Berbunga
+  (petak kebun 12 → 16), dan Lembah Pulih (Pesta Raya saat Malam Lampion).
+  Panel menampilkan progres tahap, hadiah berikutnya, dan tiga penyumbang
+  teratas. Online disinkronkan server room selama server hidup; offline
+  tersimpan per room di `localStorage`.
+- **Malam Lampion** — tiap hari ke-7 musim pada pukul 0,66–0,86: Ikan Lentera
+  ×3 di semua perairan, hadiah koin pesanan ×1,5 (dibulatkan ke bawah ke
+  kelipatan 5) dan poin +5, pengumuman feed, serta Pesta Raya (ikan 90+ ×1,5)
+  bila Lembah sudah Pulih.
+- **Ekonomi & habitat v2** — koin awal 90, 5 joran (Serat 700, Danau 2.800,
+  Senja 8.500, Lembah 19.000), harga senar/kail/umpan baru, servis alat
+  maksimal 2.000 koin, 6 tanaman dengan harga dan tempo tumbuh berbeda,
+  bibit darurat 2 Cabai gratis sekali sehari, `biteMul` 7 spot, pengali khas
+  3 distrik + 3 perairan distrik (Parit Benteng Lama, Dermaga Neon, Kolam
+  Rimbun Cahaya), dan temuan 6 barang ×4 lebih sering di air dangkal.
 - **Pesanan Warga (`O`)** — tiga permintaan harian per room yang sama untuk
   semua pemain: satu ikan, satu hasil panen, dan satu permintaan grade atau
   tempat. Deterministik dari kode room + hari, bisa disetor offline dengan
@@ -43,6 +61,24 @@ Changelog; versi mengikuti `package.json`.
   baliknya; teluk dan sungai tetap memakai shader air, dinding batu tetap
   lurus, dan riak/kilau dipotong mengikuti lengkung tepi. Mask dan pilihan
   bidang darat di-cache per peta. Dicek otomatis lewat `npm run check:water`.
+- **Pesanan daring & Poin Lembah** — klaim pesanan online melewati server
+  (quote → klaim → konsumsi keranjang) sehingga satu pesanan tidak bisa
+  disetor dua kali; setoran memberi 20–45 poin, bonus 3/3 menjadi +25 poin
+  dan 5 lempar Udang Sungai. Permintaan tempat mencakup 10 perairan; daftar
+  ikan pesanan mengikuti 41 ikan layak dari matriks desain. Hadiah panen
+  mengikuti harga jual baru (1 bila ≥120, selain itu 2).
+- **Langkah Koleksi** — 26 tonggak: tambah tangga landing mulus 10/40/80
+  (300/1.200/3.000 koin) dan samakan hadiah umpan spesies dengan paket desain
+  (Cacing di 5, Serangga di 20, Udang di 35, Kilau di 50 dan 65).
+- **Kebun & alat** — room memegang 16 record petak (12 aktif, 4 terkunci
+  sampai Kebun Berbunga), `findPrompt` menolak petak terkunci, server menolak
+  `plot` pada petak terkunci, dan pertumbuhan server/solo memakai `growMul`
+  per tanaman dari `src/shared/crops.ts`.
+- **Papan komunitas & bantuan** — papan menampilkan ringkasan poin Lembah;
+  panel bantuan memuat `L` dan `1/2/3`; lembar MENU HP mendapat tombol
+  **LEMBAH** dan **SETOR 1/2/3**.
+- **Smoke test** — port bisa diganti lewat `SMOKE_PORT` dan `SENJA_PORT`
+  supaya bisa jalan bersamaan dengan pekerja lain.
 - **Halaman Benteng Lama (#6)** — kandang kuda, reruntuhan kapel dengan
   jendela mawar bolong, tangga naik ke tembok, sumur, tumpukan kayu bakar,
   dan gerobak rusak; tapak tabrakan dirapikan dan ubin cobble dibuat lebih
@@ -112,3 +148,12 @@ Changelog; versi mengikuti `package.json`.
   lanjutan untuk pesanan room, Pemulihan Lembah, Malam Lampion, rebalance
   ekonomi, dan matriks habitat ada di `desain/README.md` (paket desain Gagas,
   sudah di-merge sebagai peta jalan, belum dirakit).
+  `npm run fight`, dan `node scripts/smoke.mjs` (Chromium headless, termasuk
+  asersi baru untuk panduan, milestone, dan pesanan).
+- Belum selesai di rilis ini: autotile tepi air (#10), distrik genre kelima
+  (#11), dan Papan Sorotan Musim (P2). Paket desain v2 untuk rebalance
+  ekonomi, matriks habitat, Pesanan room, Pemulihan Lembah, dan Malam Lampion
+  sudah dirakit di branch `feat/lembah-progresi` dan menunggu review/merge
+  Pixel. Progres Lembah online masih berumur selama server hidup (belum ada
+  penyimpanan room di Supabase); sinkronisasi penuh profil tackle/keranjang
+  lintas perangkat tetap pekerjaan Arka/Dika.

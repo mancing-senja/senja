@@ -2,6 +2,7 @@
  *  (8 players, 15 Hz) so binary packing would be premature. */
 
 import type { NpcMindState } from './npc-ai';
+import type { ValleyView } from './progression';
 
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
@@ -76,6 +77,13 @@ export interface FeedItem {
   t: number;
 }
 
+/** One accepted villager order in the room, kept for the current server run. */
+export interface OrderClaimData {
+  day: number;
+  slot: number;
+  who: string;
+}
+
 // ---------------------------------------------------------------- client → server
 
 /** What a player carries between sessions. Small on purpose: the world
@@ -111,6 +119,12 @@ export type ClientMsg =
   | { t: 'plot'; i: number; op: 'till' | 'plant' | 'water' | 'harvest'; crop?: string }
   | { t: 'chat'; text: string }
   | { t: 'boat'; active: boolean }
+  /** Ask the room to reserve a villager order. Points are validated and
+   *  clamped server-side; the requester consumes basket only after accept. */
+  | { t: 'order:claim'; day: number; slot: number; points: number }
+  /** Donate to Pemulihan Lembah. The server accepts only 100/500/2000 and
+   *  clamps the final gift to the remaining points. */
+  | { t: 'valley:donate'; amount: number }
   | { t: 'pong' };
 
 // ---------------------------------------------------------------- server → client
@@ -127,6 +141,16 @@ export type ServerMsg
   | { t: 'full' }
   /** Sent once after joining, when the server recognises the token. */
   | { t: 'profile'; profile: ProfileData }
+  /** Pemulihan Lembah state for the current room. */
+  | { t: 'valley'; valley: ValleyView }
+  /** Answer to a donation request, addressed to the donor only. */
+  | { t: 'valley:accepted'; accepted: number; pointsAdded: number; unlocked: string | null; reason?: string }
+  /** Full list of villager orders already handed in during this server run. */
+  | { t: 'order:snapshot'; claims: OrderClaimData[] }
+  /** Broadcast when any player reserves an order. */
+  | { t: 'order:claimed'; day: number; slot: number; who: string }
+  /** Answer to a claim request, addressed to the requester only. */
+  | { t: 'order:accept'; day: number; slot: number; ok: boolean; reason?: string }
   | { t: 'ping' };
 
 export function safeParse<T>(raw: string): T | null {

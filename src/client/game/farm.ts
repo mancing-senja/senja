@@ -5,8 +5,10 @@
  *  somebody else planted, and finding your tomatoes grown while you were
  *  away, is most of the reason to be in a room together at all. */
 
-import { CROP_STAGES, TILE } from '../../shared/constants';
+import { CROP_STAGES, FARM_PLOT_COUNT, TILE } from '../../shared/constants';
+import { CROP_DATA } from '../../shared/crops';
 import type { PlotState } from '../../shared/protocol';
+import { discountedPrice } from '../../shared/progression';
 import { C } from '../art/palette';
 import '../art/crops-extra';
 import { CROP_LOOKS } from '../art/props';
@@ -26,14 +28,12 @@ import {
 
 export const CROPS = Object.keys(CROP_LOOKS);
 
-export const CROP_INFO: Record<string, { label: string; seed: number; sell: number }> = {
-  tomat: { label: 'Tomat', seed: 10, sell: 26 },
-  labu: { label: 'Labu', seed: 16, sell: 44 },
-  terong: { label: 'Terong', seed: 13, sell: 34 },
-  jagung: { label: 'Jagung', seed: 8, sell: 22 },
-  cabai: { label: 'Cabai', seed: 7, sell: 19 },
-  kacangpanjang: { label: 'Kacang Panjang', seed: 12, sell: 32 },
-};
+/** Seed and sell prices come from the shared crop table so orders, the farm
+ *  and the design sheet always quote the same numbers. */
+export const CROP_INFO: Record<string, { label: string; seed: number; sell: number }> =
+  Object.fromEntries(
+    Object.entries(CROP_DATA).map(([id, d]) => [id, { label: d.label, seed: d.seed, sell: d.sell }]),
+  );
 
 export interface Prompt {
   text: string;
@@ -44,7 +44,13 @@ export interface Prompt {
 export type FarmAction =
   | { kind: 'plot'; i: number; op: 'till' | 'plant' | 'water' | 'harvest'; crop?: string }
   | { kind: 'sell' }
-  | { kind: 'buy'; crop?: string; shop?: 'rod' | 'line' | 'hook' | 'bait' | 'service' };
+  | {
+    kind: 'buy';
+    crop?: string;
+    shop?: 'rod' | 'line' | 'hook' | 'bait' | 'service';
+    /** Free starter seeds when every seed is gone and the purse is nearly empty. */
+    emergency?: boolean;
+  };
 
 const REACH = 22;
 
@@ -76,13 +82,19 @@ interface SavedCatch {
 }
 
 export class Farm {
-  coins = 30;
+  coins = 90;
   seeds: Record<string, number> = {
     tomat: 3, labu: 0, terong: 0, jagung: 2, cabai: 0, kacangpanjang: 0,
   };
   basket: Catch[] = [];
   harvested: Record<string, number> = {};
   selected = 0;
+  /** Lapak Ramai discount, refreshed by main from the room's Lembah tier. */
+  discountActive = false;
+  /** Current in-game day, set by main so the emergency seed gift resets daily. */
+  day = 0;
+  /** Day on which the free two-Cabai gift was already claimed, or -1. */
+  emergencyDay = -1;
   /** Highest catch count already written to local storage; main.ts keeps
    *  player.caught in step with it so veteran detection and offline stats
    *  survive a reload. */
@@ -92,6 +104,24 @@ export class Farm {
 
   constructor() {
     this.loadLocal();
+  }
+
+  /** The price this farm actually pays today. Discounts are applied at the
+   *  till, once, and never baked into the shared gear tables. */
+  price(base: number): number {
+    return discountedPrice(base, this.discountActive);
+  }
+
+  setDay(day: number): void {
+    if (Number.isFinite(day)) this.day = Math.max(0, Math.floor(day));
+  }
+
+  private allSeedsEmpty(): boolean {
+    return CROPS.every((crop) => (this.seeds[crop] ?? 0) <= 0);
+  }
+
+  private emergencyReady(): boolean {
+    return this.emergencyDay !== this.day && this.coins < 28 && this.allSeedsEmpty();
   }
 
   /** Set each frame by `findPrompt`. */
@@ -150,6 +180,7 @@ export class Farm {
       localStorage.setItem(LOCAL_KEY, JSON.stringify({
         coins: this.coins, caught: this.savedCaught, seeds: this.seeds,
         harvested: this.harvested, basket, log: this.log,
+        day: this.day, emergencyDay: this.emergencyDay,
       }));
     } catch { /* private mode or full storage: game continues in memory */ }
   }
@@ -164,6 +195,11 @@ export class Farm {
       };
       if (Number.isFinite(Number(raw.coins))) this.coins = Math.max(0, Math.floor(Number(raw.coins)));
       this.savedCaught = Math.max(0, Math.floor(num(raw.caught, 0, 1e7, 0)));
+      this.day = Math.floor(num(raw.day, 0, 1e7, this.day));
+      const emergency = Number(raw.emergencyDay);
+      this.emergencyDay = raw.emergencyDay !== undefined && Number.isFinite(emergency)
+        ? Math.max(-1, Math.min(1e7, Math.floor(emergency)))
+        : -1;
 
       if (raw.seeds && typeof raw.seeds === 'object') {
         for (const crop of CROPS) {
@@ -233,7 +269,9 @@ export class Farm {
 
   /** Works out what the player is standing next to and what pressing E
    *  would do there. Returns the action without performing it. */
-  findPrompt(p: LocalPlayer, map: WorldMap, plots: PlotState[]): FarmAction | null {
+  findPrompt(
+    p: LocalPlayer, map: WorldMap, plots: PlotState[], unlockedPlots = FARM_PLOT_COUNT,
+  ): FarmAction | null {
     this.prompt = null;
     this.pendingAction = null;
     this.promptMode = 'crop';
@@ -260,7 +298,7 @@ export class Farm {
         const next = nextRod();
         if (next) {
           this.prompt = {
-            text: `[E] ${next.label} ${next.cost} koin  [Q] berikut`,
+            text: `[E] ${next.label} ${this.price(next.cost)} koin  [Q] berikut`,
             x: stall.x, y: stall.y - 30,
           };
           this.pendingAction = { kind: 'buy', shop: 'rod' };
@@ -271,7 +309,7 @@ export class Farm {
         const next = nextLine();
         if (next) {
           this.prompt = {
-            text: `[E] ${next.label} ${next.cost} koin  [Q] berikut`,
+            text: `[E] ${next.label} ${this.price(next.cost)} koin  [Q] berikut`,
             x: stall.x, y: stall.y - 30,
           };
           this.pendingAction = { kind: 'buy', shop: 'line' };
@@ -282,7 +320,7 @@ export class Farm {
         const next = nextHook();
         if (next) {
           this.prompt = {
-            text: `[E] ${next.label} ${next.cost} koin  [Q] berikut`,
+            text: `[E] ${next.label} ${this.price(next.cost)} koin  [Q] berikut`,
             x: stall.x, y: stall.y - 30,
           };
           this.pendingAction = { kind: 'buy', shop: 'hook' };
@@ -299,7 +337,7 @@ export class Farm {
           };
         } else {
           this.prompt = {
-            text: `[E] ${bait.label} ${bait.casts}x ${bait.cost} · sisa ${have}  [R] jenis [Q] berikut`,
+            text: `[E] ${bait.label} ${bait.casts}x ${this.price(bait.cost)} · sisa ${have}  [R] jenis [Q] berikut`,
             x: stall.x, y: stall.y - 30,
           };
           this.pendingAction = { kind: 'buy', shop: 'bait' };
@@ -329,10 +367,18 @@ export class Farm {
     const sign = map.props.find((pr) => pr.kind === 'sign' && pr.role === 'seed')
       ?? map.props.find((pr) => pr.kind === 'sign');
     if (sign && near(p, sign.x, sign.y, 24)) {
+      if (this.emergencyReady()) {
+        this.prompt = {
+          text: '[E] bibit darurat gratis: 2 Cabai (sekali sehari)',
+          x: sign.x, y: sign.y - 22,
+        };
+        this.pendingAction = { kind: 'buy', crop: 'cabai', emergency: true };
+        return this.pendingAction;
+      }
       const crop = this.selectedCrop;
       const info = CROP_INFO[crop];
       this.prompt = {
-        text: `[E] beli bibit ${info.label} ${info.seed}  [Q] ganti`,
+        text: `[E] beli bibit ${info.label} ${this.price(info.seed)}  [Q] ganti`,
         x: sign.x, y: sign.y - 22,
       };
       this.pendingAction = { kind: 'buy', crop };
@@ -348,6 +394,15 @@ export class Farm {
       if (d < REACH && (!best || d < best.d)) best = { i: plot.i, d, tx: plot.tx, ty: plot.ty };
     }
     if (!best) return null;
+
+    // Beds 12–15 open with Kebun Berbunga. They exist in the room state from
+    // the start, so checking the index here keeps every caller consistent.
+    if (best.i >= unlockedPlots) {
+      const px = best.tx * TILE + TILE;
+      const py = best.ty * TILE;
+      this.prompt = { text: 'petak terkunci · capai tahap Kebun Berbunga', x: px, y: py };
+      return null;
+    }
 
     const st = plots[best.i];
     const px = best.tx * TILE + TILE;
@@ -393,26 +448,30 @@ export class Farm {
       case 'buy': {
         if (a.shop === 'rod') {
           const next = nextRod();
-          if (!next || this.coins < next.cost) return false;
-          this.coins -= next.cost;
+          const cost = next ? this.price(next.cost) : 0;
+          if (!next || this.coins < cost) return false;
+          this.coins -= cost;
           upgradeRod();
           ok = true;
         } else if (a.shop === 'line') {
           const next = nextLine();
-          if (!next || this.coins < next.cost) return false;
-          this.coins -= next.cost;
+          const cost = next ? this.price(next.cost) : 0;
+          if (!next || this.coins < cost) return false;
+          this.coins -= cost;
           upgradeLine();
           ok = true;
         } else if (a.shop === 'hook') {
           const next = nextHook();
-          if (!next || this.coins < next.cost) return false;
-          this.coins -= next.cost;
+          const cost = next ? this.price(next.cost) : 0;
+          if (!next || this.coins < cost) return false;
+          this.coins -= cost;
           upgradeHook();
           ok = true;
         } else if (a.shop === 'bait') {
           const bait = selectedBait();
-          if (baitCount(bait.id) >= 60 || this.coins < bait.cost) return false;
-          this.coins -= bait.cost;
+          const cost = this.price(bait.cost);
+          if (baitCount(bait.id) >= 60 || this.coins < cost) return false;
+          this.coins -= cost;
           addBait();
           ok = true;
         } else if (a.shop === 'service') {
@@ -421,10 +480,19 @@ export class Farm {
           this.coins -= cost;
           repairAll();
           ok = true;
+        } else if (a.emergency) {
+          // A dead-end starter gets two Cabai seeds once per in-game day.
+          // This is a gift, not a loan: no coins change hands and the old
+          // seed stock stays empty until the player plants them.
+          if (!this.emergencyReady()) return false;
+          this.emergencyDay = this.day;
+          this.seeds.cabai = (this.seeds.cabai ?? 0) + 2;
+          ok = true;
         } else {
           const info = a.crop ? CROP_INFO[a.crop] : undefined;
-          if (!info || !a.crop || this.coins < info.seed) return false;
-          this.coins -= info.seed;
+          const cost = info ? this.price(info.seed) : 0;
+          if (!info || !a.crop || this.coins < cost) return false;
+          this.coins -= cost;
           this.seeds[a.crop] = (this.seeds[a.crop] ?? 0) + 1;
           ok = true;
         }

@@ -12,12 +12,17 @@ import { extname, join, resolve } from 'node:path';
 import { WebSocketServer, WebSocket } from 'ws';
 import { Store, validToken } from './store.js';
 import {
-  DAY_LENGTH_S, DAY_START, FARM_PLOT_COUNT, MAX_CHAT_LEN, MAX_NAME_LEN,
+  DAY_LENGTH_S, DAY_START, FARM_PLOT_COUNT, FARM_TOTAL_PLOT_COUNT, MAX_CHAT_LEN, MAX_NAME_LEN,
   MAX_PLAYERS_PER_ROOM, TICK_MS, WORLD_H, WORLD_W, CROP_STAGES,
 } from '../shared/constants.js';
+import { cropStageMs } from '../shared/crops.js';
 import {
-  safeParse, type BoardEntry, type ClientMsg, type FeedItem, type PlayerState,
-  type PlotState, type ServerMsg,
+  addValleyPoints, donateToValley, emptyValleyView, valleyTier,
+  type ValleyView,
+} from '../shared/progression.js';
+import {
+  safeParse, type BoardEntry, type ClientMsg, type FeedItem, type OrderClaimData,
+  type PlayerState, type PlotState, type ServerMsg,
 } from '../shared/protocol.js';
 
 /** Deliberately not `PORT`: the dev runner sets that for the Vite client,
@@ -62,6 +67,11 @@ interface Room {
    *  display name. Two friends can both be named Dimas without sharing a row. */
   board: Map<string, BoardEntry>;
   boardDirty: boolean;
+  /** Pemulihan Lembah progress for this room. Kept in memory for this server
+   *  run; solo and offline play keep the same shape in localStorage. */
+  valley: ValleyView;
+  /** Villager orders already reserved, keyed by `${day}:${slot}`. */
+  orderClaims: Map<string, OrderClaimData>;
 }
 
 const store = new Store();
@@ -71,7 +81,7 @@ let shuttingDown = false;
 
 function makeRoom(code: string): Room {
   const plots: PlotState[] = [];
-  for (let i = 0; i < FARM_PLOT_COUNT; i++) {
+  for (let i = 0; i < FARM_TOTAL_PLOT_COUNT; i++) {
     plots.push({ i, crop: null, stage: -1, watered: false, t: Date.now(), by: '' });
   }
   return {
@@ -86,6 +96,8 @@ function makeRoom(code: string): Room {
     plotsDirty: false,
     board: new Map(),
     boardDirty: false,
+    valley: emptyValleyView(),
+    orderClaims: new Map(),
   };
 }
 
@@ -305,6 +317,8 @@ async function handle(c: Client, msg: ClientMsg): Promise<void> {
     broadcast(r, { t: 'joined', player: c.state }, c);
     feed(r, 'join', c.state.name, 'gabung');
     send(c, { t: 'board', entries: boardEntries(r) });
+    send(c, { t: 'valley', valley: r.valley });
+    send(c, { t: 'order:snapshot', claims: [...r.orderClaims.values()] });
     r.boardDirty = true;
     return;
   }
@@ -327,6 +341,78 @@ async function handle(c: Client, msg: ClientMsg): Promise<void> {
   if (!r) return;
 
   switch (msg.t) {
+    case 'order:claim': {
+      const dayRaw = Number(msg.day);
+      const slotRaw = Number(msg.slot);
+      if (!Number.isInteger(dayRaw) || dayRaw < 0 || dayRaw > 1_000_000
+        || !Number.isInteger(slotRaw) || slotRaw < 0 || slotRaw > 2) {
+        send(c, {
+          t: 'order:accept',
+          day: Number.isInteger(dayRaw) ? dayRaw : 0,
+          slot: Number.isInteger(slotRaw) ? slotRaw : 0,
+          ok: false,
+          reason: 'pesanan tidak sah',
+        });
+        return;
+      }
+      const day = dayRaw;
+      const slot = slotRaw;
+      const key = `${day}:${slot}`;
+      const existing = r.orderClaims.get(key);
+      if (existing) {
+        send(c, {
+          t: 'order:accept', day, slot, ok: false,
+          reason: `sudah disetor ${existing.who}`,
+        });
+        return;
+      }
+      const claim: OrderClaimData = { day, slot, who: c.state.name };
+      r.orderClaims.set(key, claim);
+      // Bounded history: old days are never handed in again.
+      while (r.orderClaims.size > 240) {
+        const oldest = r.orderClaims.keys().next().value;
+        if (oldest === undefined) break;
+        r.orderClaims.delete(oldest);
+      }
+      broadcast(r, { t: 'order:claimed', day, slot, who: claim.who });
+      send(c, { t: 'order:accept', day, slot, ok: true });
+
+      // The client quotes the reward (including Lampion and 3/3 bonus); the
+      // server only clamps it to a sane range and applies the points.
+      const requested = clampInt(msg.points, 0, 80);
+      const added = addValleyPoints(r.valley, requested);
+      r.valley = added.view;
+      broadcast(r, { t: 'valley', valley: r.valley });
+      if (added.unlocked) {
+        feed(r, 'farm', c.state.name, `Lembah naik tahap: ${added.unlocked.label}!`);
+      }
+      return;
+    }
+
+    case 'valley:donate': {
+      const amount = clampInt(msg.amount, 0, 1_000_000);
+      const result = donateToValley(r.valley, c.state.name, amount);
+      if (result.accepted <= 0) {
+        send(c, {
+          t: 'valley:accepted', accepted: 0, pointsAdded: 0, unlocked: null,
+          reason: result.tierAfter >= 4 ? 'Lembah sudah pulih' : 'sumbangan tidak tersedia',
+        });
+        return;
+      }
+      r.valley = result.view;
+      send(c, {
+        t: 'valley:accepted',
+        accepted: result.accepted,
+        pointsAdded: result.pointsAdded,
+        unlocked: result.unlocked?.label ?? null,
+      });
+      broadcast(r, { t: 'valley', valley: r.valley });
+      if (result.unlocked) {
+        feed(r, 'farm', c.state.name, `Lembah naik tahap: ${result.unlocked.label}!`);
+      }
+      return;
+    }
+
     case 'move': {
       // Clamp rather than reject — a shove back into bounds is invisible,
       // a rejected update is a stutter.
@@ -387,6 +473,8 @@ async function handle(c: Client, msg: ClientMsg): Promise<void> {
     case 'plot': {
       const i = Math.floor(msg.i);
       if (!Number.isFinite(i) || i < 0 || i >= r.plots.length) return;
+      // Beds 12–15 stay locked until Kebun Berbunga (tier 3) is reached.
+      if (i >= FARM_PLOT_COUNT && valleyTier(r.valley.points) < 3) return;
       const plot = r.plots[i];
       const now = Date.now();
       const actorMark = (msg as ClientMsg & { actor?: unknown }).actor;
@@ -456,11 +544,12 @@ function clampNum(v: unknown, lo: number, hi: number): number {
   return n < lo ? lo : n > hi ? hi : n;
 }
 
-/** One in-game day is DAY_LENGTH_S long, and a crop takes about a third of
- *  it to go from seedling to harvest — long enough to be worth coming back
- *  to, short enough to finish in one sitting after work. */
-const STAGE_MS = (DAY_LENGTH_S * 1000) / 12;
+function clampInt(v: unknown, lo: number, hi: number): number {
+  return Math.floor(clampNum(v, lo, hi));
+}
 
+/** One in-game day is DAY_LENGTH_S long. The base stage time per crop lives
+ *  in shared/crops.ts; each crop multiplies it by its own growMul. */
 setInterval(() => {
   const now = Date.now();
   for (const r of rooms.values()) {
@@ -479,7 +568,7 @@ setInterval(() => {
       if (!p.crop || p.stage < 1 || p.stage >= CROP_STAGES) continue;
       const watered = p.watered || r.rain > 0.25;
       if (!watered) continue;
-      if (now - p.t >= STAGE_MS) {
+      if (now - p.t >= cropStageMs(p.crop)) {
         p.stage++;
         p.t = now;
         p.watered = false;

@@ -7,6 +7,11 @@
  *  bobber landed — not on reflexes. */
 
 import { TILE } from '../../shared/constants';
+import {
+  DERMAGA_TERANG_MIN_VALUE, DERMAGA_TERANG_MUL, districtFisheryId,
+  LAMPION_FISH_ID, LAMPION_FISH_MUL, PESTA_RAYA_MIN_VALUE, PESTA_RAYA_MUL,
+  type FisheryId,
+} from '../../shared/progression';
 import { view } from '../engine/view';
 import { C, col01 } from '../art/palette';
 import { textWidth } from '../art/font';
@@ -475,36 +480,39 @@ export const SPECIES: Species[] = [
   },
 
   // --- More of what the lake gives back.
+  // Treasures are four times more common than before so a shallow afternoon
+  // can actually complete the six-item collection. They still count as
+  // "temuan", never as one of the eighty fish in the journal.
   {
     id: 'jaringsobek', label: 'Jaring Sobek', value: 3, minCm: 20, maxCm: 40,
-    weight: [1, 1, 1, 1], fight: 0.4,
+    weight: [4, 4, 4, 4], fight: 0.4,
     blurb: 'Punya siapa ini, tidak ada yang mengaku.',
   },
   {
     id: 'botolkaca', label: 'Botol Kaca', value: 4, minCm: 12, maxCm: 20,
-    weight: [1, 1, 1, 1], fight: 0.3,
+    weight: [4, 4, 4, 4], fight: 0.3,
     blurb: 'Ada kertas di dalamnya. Sudah hancur.',
   },
   {
     id: 'rantaikarat', label: 'Rantai Karat', value: 6, minCm: 15, maxCm: 30,
-    weight: [0.8, 0.8, 1, 1], fight: 0.6,
+    weight: [3.2, 3.2, 4, 4], fight: 0.6,
     blurb: 'Ujung satunya masih di dasar.',
   },
   {
     id: 'papandermaga', label: 'Papan Dermaga', value: 5, minCm: 25, maxCm: 45,
-    weight: [1, 1, 1, 1], fight: 0.5,
+    weight: [4, 4, 4, 4], fight: 0.5,
     blurb: 'Dari dermaga yang mana, tidak jelas.',
   },
 
   // --- junk
   {
     id: 'oldboot', label: 'Sepatu Butut', value: 2, minCm: 25, maxCm: 30,
-    weight: [1, 1, 1, 1], fight: 0.3,
+    weight: [4, 4, 4, 4], fight: 0.3,
     blurb: 'Seseorang kehilangan ini. Lama sekali lalu.',
   },
   {
     id: 'kaleng', label: 'Kaleng Kosong', value: 1, minCm: 10, maxCm: 14,
-    weight: [1, 1, 0.8, 0.8], fight: 0.2,
+    weight: [4, 4, 3.2, 3.2], fight: 0.2,
     blurb: 'Setidaknya danaunya jadi lebih bersih.',
   },
 ];
@@ -585,13 +593,26 @@ export function weatherWeightForSpecies(fish: Species, spot: Spot, rain: number)
   return weatherResponse(fish, spot, rain).mul;
 }
 
-function rollSpecies(
+/** Extra multipliers supplied by the valley progression. All default off, so
+ *  a brand-new room rolls exactly the V2 pool. */
+export interface RollBonus {
+  /** Dermaga Terang: base value >= 70 at Dermaga Tua gets x1.25. */
+  dermagaTerang?: boolean;
+  /** Malam Lampion: Ikan Lentera gets x3 in every fishery. */
+  lampion?: boolean;
+  /** Lembah Pulih during Lampion: base value >= 90 gets x1.5 everywhere. */
+  pestaRaya?: boolean;
+}
+
+/** The complete, pure weight table behind a bite. Exported so the journal and
+ *  the gameplay checks use the same formula as the real roll. */
+export function speciesWeights(
   time: number, depth01: number, spot: Spot, district: District | null,
   season: Season, baited: BaitId | null, rain: number,
-  feeding: FeedingCondition,
-): Species {
+  feeding: FeedingCondition, bonus: RollBonus = {},
+): number[] {
   const p = phaseIndex(time);
-  const weights = SPECIES.map((s) => {
+  return SPECIES.map((s) => {
     let w = s.weight[p];
     // Rare fish (high value) get their weight scaled up in deep water.
     const rarity = Math.min(1, s.value / 120);
@@ -636,10 +657,28 @@ function rollSpecies(
     // Hook size is a preference, not a gate. A huge hook at Teluk Eceng
     // makes tiny fish less eager; a small hook is less attractive to monsters.
     w *= hookSizeWeight(s.maxCm);
+
+    // Valley bonuses never bypass habitat tables: they tilt whatever pool is
+    // already valid here, exactly like bait and feeding windows.
+    if (bonus.lampion && s.id === LAMPION_FISH_ID) w *= LAMPION_FISH_MUL;
+    if (bonus.pestaRaya && s.value >= PESTA_RAYA_MIN_VALUE) w *= PESTA_RAYA_MUL;
+    if (bonus.dermagaTerang && spot.id === 'dermaga' && s.value >= DERMAGA_TERANG_MIN_VALUE) {
+      w *= DERMAGA_TERANG_MUL;
+    }
     return w;
   });
+}
+
+function rollSpecies(
+  time: number, depth01: number, spot: Spot, district: District | null,
+  season: Season, baited: BaitId | null, rain: number,
+  feeding: FeedingCondition, bonus: RollBonus = {}, rng: () => number = Math.random,
+): Species {
+  const weights = speciesWeights(
+    time, depth01, spot, district, season, baited, rain, feeding, bonus,
+  );
   const total = weights.reduce((a, b) => a + b, 0);
-  let r = Math.random() * total;
+  let r = rng() * total;
   for (let i = 0; i < SPECIES.length; i++) {
     r -= weights[i];
     if (r <= 0) return SPECIES[i];
@@ -661,8 +700,9 @@ export interface Catch {
   quality: CatchQualityId;
   qualityScore: number;
   grade: Grade;
-  /** Spot id the fish came from (e.g. "dermaga"). Optional because older
-   *  debug/persisted catches may not carry it; used by villager orders. */
+  /** Fishery id the fish came from (e.g. "dermaga", "neon", "parit").
+   *  Optional because older debug/persisted catches may not carry it; used
+   *  by villager place orders. */
   where?: string;
 }
 
@@ -826,6 +866,8 @@ function rollCatchSize(fish: Species, grade: Grade): number {
 
 export class Fishing {
   state: FishState = 'idle';
+  /** Valley bonuses for the next bite, refreshed by main each frame. */
+  rollBonus: RollBonus = {};
   private t = 0;
   private power = 0;
   private powerDir = 1;
@@ -1116,11 +1158,13 @@ export class Fishing {
             time, this.rain, this.spot, this.castLane, this.depth01,
           );
           const rainActivity = 1 - this.rain * 0.16;
+          const biteMul = this.spot.biteMul ?? 1;
           this.biteAt = (2.4 + Math.random() * 7.5)
             * rodStats().waitMul
             * rainActivity
             * this.castLane.waitMul
-            * this.feeding.waitMul;
+            * this.feeding.waitMul
+            * biteMul;
         }
         break;
       }
@@ -1135,7 +1179,7 @@ export class Fishing {
         if (this.t >= this.biteAt) {
           this.pending = rollSpecies(
             time, this.depth01, this.spot, this.district, this.season,
-            this.baitedCast, this.rain, this.feeding,
+            this.baitedCast, this.rain, this.feeding, this.rollBonus,
           );
           // Deep water, a good spot and the small hours all improve the
           // odds, so chasing a rare fish means going somewhere for it
@@ -2223,9 +2267,12 @@ export class Fishing {
       fish.value * (0.6 + sizeK * 0.9) * qualityMul * grade.valueMul,
     ));
 
+    // District water counts as its own fishery for place orders: Parit
+    // Benteng Lama, Dermaga Neon, or Kolam Rimbun Cahaya.
+    const where: FisheryId = districtFisheryId(this.district?.id) ?? (this.spot.id as FisheryId);
     this.lastCatch = {
       species: fish, cm, coins, perfect, quality, qualityScore, grade,
-      where: this.spot.id,
+      where,
     };
     this.state = 'card';
     this.cardT = 0;

@@ -84,6 +84,7 @@ Secara default server memakai port 8787. Bisa diubah lewat `PORT` atau
 | `J` | catatan tangkapan |
 | `B` | papan komunitas |
 | `O` | pesanan warga harian (tekan `1`/`2`/`3` buat setor) |
+| `L` | Pemulihan Lembah (tekan `1`/`2`/`3` buat sumbang 100 / 500 / 2.000 koin) |
 | `K` | peta dunia |
 | `V` | naik / turun perahu |
 | `-` / `=` | zoom keluar / masuk |
@@ -99,18 +100,22 @@ Di HP, buka dalam mode **landscape**. Kontrol sentuh muncul otomatis: D-pad
 kiri-bawah buat jalan, tombol **AKSI** (cangkul, tanam, ngobrol) dan
 **LEMPAR** (lempar kail, tarik, gulung), plus **PETA**, **JURNAL**, dan **?**
 buat bantuan. Tombol **MENU** membuka lembar tombol lain: **PESANAN**,
-**PAPAN**, **UMPAN**, **DRAG**, **ROD**, **KAIL**, **GANTI**, **PERAHU**,
-**PEMAIN**, **KARAKTER**, **SUARA**, **UNDANG**, dan zoom. Kalau dibuka portrait,
-game bakal minta diputar dulu.
+**LEMBAH**, **SETOR 1/2/3**, **PAPAN**, **UMPAN**, **DRAG**, **ROD**, **KAIL**,
+**GANTI**, **PERAHU**, **PEMAIN**, **KARAKTER**, **SUARA**, **UNDANG**, dan
+zoom. Kalau dibuka portrait, game bakal minta diputar dulu.
 
 ## Isinya
 
-- **86 jenis ikan × 6 grade = 516 kombinasi tangkapan.** Grade-nya Biasa,
-  Bagus, Langka, Epik, Legendaris, dan Mitos. Jenis dan peluangnya dipengaruhi
-  jam, kedalaman, spot, distrik, dan musim.
-- **7 spot mancing** dengan isi beda-beda: Dermaga Tua, Teluk Eceng
-  (dangkal, ikan kecil rame), Tanjung Batu (langsung dalam, ikan besar),
-  Muara Sungai, Sungai Bening, Rawa Teduh, dan Lubuk Dalam.
+- **80 ikan asli + 6 barang temuan × 6 grade = 516 kombinasi tangkapan.**
+  Grade-nya Biasa, Bagus, Langka, Epik, Legendaris, dan Mitos. Jenis dan
+  peluangnya dipengaruhi jam, kedalaman, spot, distrik, dan musim. Koleksi,
+  milestone, dan papan menghitung 80 ikan; enam temuan tercatat terpisah.
+- **7 spot mancing + 3 perairan distrik** dengan isi beda-beda: Dermaga Tua,
+  Teluk Eceng (dangkal, ikan kecil rame), Tanjung Batu (langsung dalam, ikan
+  besar), Muara Sungai, Sungai Bening, Rawa Teduh, Lubuk Dalam, plus Parit
+  Benteng Lama, Dermaga Neon, dan Kolam Rimbun Cahaya. Tiap perairan punya
+  pengali ikan khas dan tempo tunggu (`biteMul`) sendiri; barang temuan kini
+  lebih sering muncul di air dangkal dan tidak dihitung sebagai ikan koleksi.
 - **4 area utama** dalam satu peta: desa pastoral sebagai hub, Benteng Lama
   (abad pertengahan), Dermaga Neon (cyberpunk), dan Rimbun Cahaya (fantasi).
   Tiap distrik genre punya warna, kabut, ikan, musik, dan gaya bicara sendiri.
@@ -123,20 +128,39 @@ game bakal minta diputar dulu.
 - **23 warga outdoor** yang jalan, bekerja, ngobrol, dan punya watak masing-masing.
 - **Papan komunitas** (`B`) — papan peringkat serumah: siapa dapat berapa
   jenis, rekor terbesar siapa, siapa lagi online.
-- **Catatan tangkapan** (`J`) dipaging buat roster 86 spesies dan menyimpan
-  hasil tangkapan yang sudah ditemukan.
+- **Catatan tangkapan** (`J`) dipaging buat roster 86 entri (80 ikan + 6
+  temuan) dan menyimpan hasil tangkapan yang sudah ditemukan; header jurnal
+  menampilkan hitungan ikan dan temuan secara terpisah.
 - **Pesanan warga** (`O`) — tiga permintaan baru tiap hari per room: satu ikan,
-  satu hasil panen, dan satu permintaan grade atau tempat. Daftarnya sama untuk
-  semua orang di room yang sama, bisa disetor offline, dan warga yang menerima
-  ingat hadiahnya. Selesai 3/3 dapat bonus koin dan umpan.
+  satu hasil panen, dan satu permintaan grade atau salah satu dari 10 perairan.
+  Daftarnya deterministik untuk semua orang di room yang sama. Saat online,
+  klaim pesanan dijaga server supaya tidak bisa disetor dua kali; saat offline
+  klaim disimpan lokal. Tiap setoran memberi koin dan Poin Lembah, warga
+  mengingat hadiahnya, dan bonus 3/3 memberi +25 poin plus 5 lempar Udang Sungai.
+- **Pemulihan Lembah** (`L`) — poin bersama per room dari pesanan dan sumbangan
+  koin (100 / 500 / 2.000, konfirmasi untuk 500 ke atas). Empat tahap: Lapak
+  Ramai (diskon 10% di kios pancing dan papan bibit), Dermaga Terang (ikan
+  bernilai 70+ lebih sering menggigit di Dermaga Tua), Kebun Berbunga (12 → 16
+  petak, empat petak baru benar-benar bisa dicangkul), dan Lembah Pulih (Pesta
+  Raya saat Malam Lampion). Papan penyumbang mencatat nama dan total koin.
+- **Malam Lampion** — tiap hari ke-7 musim pada fase senja: Ikan Lentera naik
+  tiga kali lipat di semua perairan, pesanan membayar koin ×1,5 (dibulatkan ke
+  bawah ke kelipatan 5) dan +5 poin. Bila Lembah sudah Pulih, semua ikan
+  bernilai 90+ ikut naik ×1,5 selama senja.
 - **Panduan hari pertama** — pemain baru dapat enam langkah kecil di layar
   (ngobrol, tangkap ikan, jual, beli bibit, tanam dan siram, baca catatan).
   Selesai semuanya dapat 100 koin dan 6 lempar umpan cacing. Pemain lama tidak
   melihatnya dan tidak dapat hadiah mundur.
-- **Langkah koleksi** — 23 tonggak sekali-saja buat 80 ikan asli: jumlah
-  spesies dan grade terbaik yang pernah didapat. Hadiahnya koin, umpan, dan
-  gelar seperti Pemancing Baru sampai Legenda Lembah. Barang temuan dan sampah
-  tetap tercatat di jurnal tapi tidak dihitung sebagai spesies.
+- **Langkah koleksi** — 26 tonggak sekali-saja buat 80 ikan asli: jumlah
+  spesies, grade terbaik, dan landing mulus (10/40/80 ikan). Hadiahnya koin,
+  umpan (cacing, serangga, udang, atau kilau sesuai tangganya), dan gelar
+  seperti Pemancing Baru sampai Legenda Lembah. Barang temuan dan sampah tetap
+  tercatat di jurnal tapi tidak dihitung sebagai spesies.
+- **Ekonomi v2** — mulai dengan 90 koin; 5 tingkat joran (Bambu, Serat, Danau,
+  Senja, Lembah), harga senar/kail/umpan naik, servis alat dibatasi maksimal
+  2.000 koin per kunjungan, harga bibit/hasil panen naik dengan waktu tumbuh
+  berbeda per tanaman, dan papan bibit memberi 2 bibit Cabai gratis sekali
+  sehari bila semua bibit habis dan koin di bawah 28.
 - **Simpan lokal.** Koin, jumlah tangkapan, jurnal, bibit, hasil panen, dan isi
   keranjang disimpan di browser, jadi reload atau main sendirian tanpa server
   tidak menghapus progres. Kalau server room tersambung, profil server tetap
@@ -230,8 +254,9 @@ game bakal minta diputar dulu.
 - **Drag bisa disetel saat fight.** Tombol F tetap tombol drag yang sama, tetapi
   sekarang bisa dipakai saat reel untuk longgar/seimbang/kencang mengikuti run,
   reserve burst, atau fase ikan yang sudah tired.
-- **Kebun bareng.** Petak-petaknya milik room, bukan milik orang. Tanaman
-  temen bisa kamu siram, dan tumbuh terus walau kamu lagi ga main.
+- **Kebun bareng.** Dua belas petak awal milik room (bertambah jadi 16 setelah
+  tahap Kebun Berbunga), bukan milik orang. Tanaman temen bisa kamu siram, dan
+  tumbuh terus walau kamu lagi ga main. Tiap tanaman punya tempo tumbuh sendiri.
 - **Siklus hari 20 menit.** Server yang pegang jamnya, jadi semua orang di
   room lihat senja yang sama persis.
 - **Cuaca.** Hujan datang sendiri, nyiram semua tanaman gratis, dan bikin
@@ -296,14 +321,34 @@ src/
 | `npm run serve` | build lalu jalankan server produksi satu proses |
 | `npm run fight` | simulasi headless sistem fight ikan |
 | `npm run check:water` | validasi 47 mask tepi air, 556 sprite, dan cakupan peta tanpa browser |
-| `npm run smoke` | build harus sudah ada; boot game di headless Chromium, gagal kalau ada error runtime. Port bisa diganti lewat `SENJA_SMOKE_PORT` dan `SENJA_PORT` |
+| `npm run check:world` | 62 cek simulasi dunia, sanitasi simpanan, dan jam warga tanpa browser |
+| `npm run check:gameplay` | 9 cek deterministik untuk ekonomi, Lembah, Lampion, pesanan, milestone, habitat |
+| `npm run smoke` | build harus sudah ada; boot game di headless Chromium, gagal kalau ada error runtime. Port bisa diganti lewat `SENJA_SMOKE_PORT` (atau `SMOKE_PORT`) dan `SENJA_PORT` |
 
 ### Verifikasi waktu development
 
 Halaman menyediakan beberapa hook di `window` buat ngetes game dari console:
 `__step(n)` maju simulasi, `__snap(waktu, langkah)` menghasilkan satu frame,
-`__dbg()` membaca state, `__tp(tx, ty)` teleport pemain, dan `__catch(...)`
-bisa dipakai untuk memaksa tangkapan saat menguji grade/journal.
+`__dbg()` membaca state (termasuk `valley`, `valleyTier`, `unlockedPlots`,
+`lampion`), `__tp(tx, ty)` teleport pemain, `__catch(...)` bisa dipakai untuk
+memaksa tangkapan saat menguji grade/journal, dan `__valleyGrant(points)`
+menambah Poin Lembah di mode offline untuk menguji tahap tanpa menyumbang ribuan
+koin.
+
+### Progresi room (v2)
+
+- **Pemulihan Lembah** disinkronkan lewat server room selama server hidup;
+  semua klien di room menerima poin, papan penyumbang, dan pembukaan petak yang
+  sama. Room yang dibuat ulang setelah server restart mulai dari nol. Mode solo
+  dan offline menyimpan bentuk data yang sama di `localStorage` per kode room.
+- **Pesanan online** memakai alur quote → klaim server → konsumsi keranjang,
+  jadi kalau dua pemain menekan tombol setor bersamaan hanya satu yang
+  dibayar. Mode offline langsung menyelesaikan pesanan dan mencatat klaim lokal.
+- **Diskon Lapak Ramai** dihitung di kasir (`Farm.price`) dan tidak mengubah
+  tabel harga dasar, sehingga tampilan prompt, pembayaran, dan hadiah pesanan
+  tetap konsisten.
+- **Empat petak tambahan** ada di baris ketiga kebun dan dikunci server sampai
+  room mencapai 1.200 poin. Semua state kebun room tetap memakai 16 indeks.
 
 ## Ikut bangun
 

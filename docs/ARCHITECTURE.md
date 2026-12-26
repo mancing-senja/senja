@@ -128,26 +128,42 @@ arus, hujan, dedaunan, gema ruangan, drone distrik), dan seluruh SFX sintetis.
 Volume per bus lewat panel `U` dan tersimpan di `senja.audio.v1`. Detail ada
 di `docs/AUDIO.md`.
 
-### Tujuan harian & progresi (`orders.ts`, `milestones.ts`, `guide.ts`)
+### Tujuan harian & progresi (`orders.ts`, `milestones.ts`, `guide.ts`, `progression.ts`)
 
-Tiga modul kecil memberi arah tanpa mengunci pemain:
+Modul-modul kecil ini memberi arah tanpa mengunci pemain:
 
-- `orders.ts` — tiga Pesanan Warga per room per hari, dihitung deterministik
-  dari kode room + nomor hari. Keranjang dan hasil panen dicek lokal; setor
-  lewat panel `O` (tombol 1..3). Hadiah koin, bonus 3/3, dan memori `gift`
-  untuk warga pemberi. Karena deterministik, teman satu room melihat daftar
-  yang sama tanpa server mengirim state tambahan.
-- `milestones.ts` — 23 ambang sekali-saja di 80 ikan asli (spesies dan grade
-  terbaik). Barang temuan/sampah (`value < 7`) tidak dihitung. Klaim tersimpan
-  di localStorage `senja.milestones`; koin dan umpan langsung masuk.
+- `shared/progression.ts` — sumber tunggal untuk ambang Pemulihan Lembah,
+  diskon Lapak Ramai, batas petak Kebun Berbunga, jendela Malam Lampion,
+  pembulatan hadiah Lampion, dan daftar 10 perairan. Client dan server
+  mengimpor file bebas-dependensi yang sama.
+- `orders.ts` — tiga Pesanan Warga per room per hari, deterministik dari kode
+  room + nomor hari. Panel `O` (tombol 1..3) menampilkan koin dan Poin Lembah.
+  Offline, `submitOrder` langsung menyelesaikan pesanan dan mencatat klaim di
+  `senja.orders`. Online, `main.ts` memakai alur `quoteOrder` → kirim
+  `order:claim` → tunggu `order:accept` → `settleOrder`, jadi keranjang baru
+  dikonsumsi setelah room server menerima klaim. Server menyiarkan klaim ke
+  semua klien (`order:claimed`) dan menyimpan snapshot untuk pemain yang baru
+  masuk. Hadiah 3/3: +25 poin dan 5 lempar Udang Sungai.
+- `valley` di server — `Room.valley` menyimpan `{points, contributors[]}` untuk
+  pemain di room itu selama server hidup. Pesan `valley:donate` memvalidasi
+  nominal 100/500/2000 dan memotong hadiah terakhir di batas 3.000 poin. Tidak
+  ada tabel Supabase baru; client offline memakai `senja.valley.<room>`.
+- `milestones.ts` — 26 ambang sekali-saja di 80 ikan asli: spesies, grade
+  terbaik, dan landing mulus. Barang temuan/sampah (`value < 7`) tidak
+  dihitung. Klaim tersimpan di localStorage `senja.milestones`; koin dan umpan
+  langsung masuk.
 - `guide.ts` — Panduan Hari Pertama enam langkah untuk profil baru. Event dari
   `main.ts` (ngobrol, tangkap, jual, beli bibit, siram, baca lore) dicatat di
   `senja.guide`; hadiah sekali saat langkah terakhir selesai. Profil yang sudah
   punya tangkapan melewatinya.
 
 `farm.ts` menyimpan cermin lokal (`senja.farm.v1`) berisi koin, jumlah
-tangkapan, jurnal, bibit, hasil panen, dan isi keranjang. Server tetap sumber
-utama saat online; cermin lokal menjaga sesi solo dan reload tetap utuh.
+tangkapan, jurnal, bibit, hasil panen, isi keranjang, dan hari untuk bibit
+darurat. Server tetap sumber utama saat online; cermin lokal menjaga sesi solo
+dan reload tetap utuh. Harga bibit/panen dan `growMul` berasal dari
+`shared/crops.ts`; `Farm.price()` menerapkan diskon Lapak Ramai satu kali di
+kasir. `world/map.ts` membuat 16 petak (12 lama + 4 di baris ketiga) dan
+`Farm.findPrompt` menerima jumlah petak yang terbuka dari Poin Lembah.
 
 ### Simpan-muat dunia solo (`world/world-save.ts`)
 
@@ -178,8 +194,9 @@ offline, saat tab disembunyikan, dan saat `pagehide`.
 Tombol sentuh tidak punya jalur input kedua: tiap tombol mengirim
 `KeyboardEvent` yang sama dengan keyboard fisik. Tombol tetap di layar cuma
 D-pad, AKSI, LEMPAR, PETA, JURNAL, ?, dan MENU. MENU membuka lembar tombol
-sekali-tap untuk kunci yang ditambah setelah v2 (pesanan, umpan, drag, rod
-action, ukuran kail, perahu, dan lain-lain), lalu menutup sendiri.
+sekali-tap untuk kunci yang ditambah setelah v2 (pesanan, Lembah, setor
+1/2/3, umpan, drag, rod action, ukuran kail, perahu, dan lain-lain), lalu
+menutup sendiri.
 
 ## Alat bantu dev
 
@@ -195,6 +212,7 @@ Di console browser, saat dev:
 | `__npcs()` | Warga: aksi, fase jadwal, tujuan, aktivitas, goal |
 | `__map()` | Objek peta lengkap |
 | `__plots()` | Petak kebun sekarang |
+| `__valleyGrant(points)` | Tambah Poin Lembah di mode offline buat ngetes tahap |
 
 `POST /__shot` (cuma saat dev) nyimpen data URL ke `.shots/` — buat lihat
 hasil render tanpa perlu screenshot manual.

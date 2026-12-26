@@ -15,7 +15,7 @@ import { chromium } from 'playwright';
 
 // Defaults match CI. Override both on shared dev boxes so a smoke run never
 // kills or queues behind someone else's preview/server on 4173/8787.
-const PORT = Number(process.env.SENJA_SMOKE_PORT ?? 4173);
+const PORT = Number(process.env.SENJA_SMOKE_PORT ?? process.env.SMOKE_PORT ?? 4173);
 const ROOM_PORT = process.env.SENJA_PORT ?? '8787';
 const GAME_URL = `http://localhost:${PORT}/`;
 // Spawn the local Node entry points directly instead of `npx`: the npx
@@ -45,6 +45,7 @@ const preview = spawn(
   [VITE_BIN, 'preview', '--port', String(PORT), '--strictPort'],
   {
     stdio: 'inherit',
+    // Vite reads SENJA_PORT when it builds the /room proxy config.
     env: { ...process.env, SENJA_PORT: ROOM_PORT },
   },
 );
