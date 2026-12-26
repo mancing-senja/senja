@@ -40,6 +40,12 @@ Changelog; versi mengikuti `package.json`.
   gang selebar 2–3 tile, papan neon di mulut gang, genangan pantul neon,
   dan siluet menara jauh berkabut yang digambar sebagai lapisan latar.
   Lingkungan sekitar tetap memakai palet 78 warna yang sama.
+- **Aktor dan potret dari lembar referensi**: siluet rambut lebih tegas
+  (`short` kini benar-benar pendek, `bob`/`tied`/`crop` dibedakan), lengan
+  panjang untuk hoodie/jaket/tunik, rok untuk preset pedagang dan gadis, sol
+  sepatu, serta kilau rambut di aktor. Potret memakai iris tiga tone dengan
+  kilau, kelopak bawah tipis, dan mulut yang terbaca. Lihat
+  [`docs/ART-REFERENCE.md`](docs/ART-REFERENCE.md).
 - **Fishing Gameplay V2 (PR #63)** — fase nibble sebelum strike, hook timing,
   reel momentum, pump-and-reel, drag (F) yang bisa diatur saat fight, rod
   action (T), ukuran kail (Y), empat jenis umpan (R), toko pancing dengan
@@ -60,6 +66,10 @@ Changelog; versi mengikuti `package.json`.
   unik yang bisa dijangkau.
 - `npm run fight` kini memakai RNG berbenih tetap sehingga hasil simulasi
   sama tiap jalan dan tidak lagi gagal acak di CI.
+- Penanda warna di generator aktor tidak lagi bertabrakan: topi cokelat
+  Petani dan Perantau kembali memakai warna yang dimaksud, dan karakter
+  kustom dengan warna baju yang sama dengan indeks penanda tidak ikut
+  berubah.
 - Workflow sekali-pakai `vercel-bundle.yml` dari branch v2 dihapus; deploy
   memakai integrasi Git Vercel yang sudah ada.
 

@@ -147,27 +147,25 @@ const FACE: readonly string[] = [
   // flatten every expression back to neutral.
   '...........................', // 15  brow
   '...........................', // 16  brow
-  // Two solid rows of upper lid. The references all have this — a heavy
-  // lid over a big iris is what makes an anime eye look lidded and alive
-  // rather than like a bead glued to a face.
-  //
-  // The far eye is six wide against the near eye's eight. That difference
-  // is the three-quarter turn as far as the face is concerned: drawing
-  // both eyes the same size on a turned head is what makes a portrait
-  // read as facing two directions at once.
-  '...hhhhhhhh.......hhhhhh...', // 17
-  '...hhhhhhhh.......hhhhhh...', // 18
-  '...jineekij.......jineej...', // 19  catchlight, then shadowed iris
-  '...jkkllkkj.......jkllkj...', // 20  pupil
-  '...jjKKKKjj.......jKKKKj...', // 21  iris floor, lit
-  '....jjjjjj.........jjjj....', // 22  lower lid
-  '...........................', // 23
+  // One solid row of upper lash, then a five-pixel-wide iris under it.
+  // The references show a bigger, brighter iris than the earlier three-row
+  // one: a dark top horn, a white catchlight inside the iris, a two-pixel
+  // pupil and a lit lower crescent. The far eye is four wide against the
+  // near eye's five — that difference is the three-quarter turn as far as
+  // the face is concerned.
+  '...hhhhhhhh.......hhhhhh...', // 17  lash line
+  '...henkkejj.......henkej...', // 18  glint, shadowed top of iris
+  '...jekllkij.......jeklkj...', // 19  pupil
+  '...jekllkjj.......jeklkj...', // 20  pupil
+  '...jkKKKkjj.......jkKKkj...', // 21  lit iris floor
+  '.....cccc...........cc.....', // 22  lower lid shadow, not a white ring
   // Blush sits low and outboard on a full cheek — the references put it
   // out near the jaw, not up against the eye.
-  '....ppp..............ppp...', // 24
-  '....ppp......d.......ppp...', // 25  and the nose: one pixel
-  '...........................', // 26
-  '...........................', // 27  mouth is stamped per mood
+  '....ppp..............ppp...', // 23
+  '....ppp......d.......ppp...', // 24  and the nose: one pixel
+  '...........................', // 25
+  '...........................', // 26  mouth is stamped per mood
+  '...........................', // 27
   '...........................', // 28
   '...........................', // 29
 ];
@@ -201,26 +199,35 @@ const BROWS: Record<Mood, readonly string[]> = {
 const MOUTHS: Record<Mood, readonly string[]> = {
   neutral: [
     '...........................',
-    '.............mm............',
+    '.............mmm...........',
     '...........................',
   ],
   warm: [
     '............m..m...........',
     '.............mm............',
-    '............aaaa...........',
+    '.............aa............',
   ],
   cold: [
     '...........................',
-    '............mmmm...........',
-    '...........c....c..........',
+    '.............mmm...........',
+    '...........c.....c.........',
   ],
 };
 
 /** Eye colour is its own thing.
  *
  *  Deriving the iris from the hair gave the red-haired villagers red eyes,
- *  which is the sort of detail that stops reading as a person. */
-const EYE_COLOURS: readonly C[] = [C.WoodDk, C.WaterSh, C.Forest, C.Wood, C.Slate];
+ *  which is the sort of detail that stops reading as a person. Each entry is
+ *  an authored [shadow, iris, lit] trio: stepping a single index through a
+ *  generic ramp lit brown eyes with skin tone and broke the far eye against
+ *  the near one. */
+const EYE_RAMPS: ReadonlyArray<readonly [C, C, C]> = [
+  [C.WoodDp, C.Wood, C.Gold],        // amber
+  [C.WaterDp, C.WaterSh, C.Foam],    // teal
+  [C.ForestDp, C.Forest, C.Grass],   // green
+  [C.Ink, C.Slate, C.Mist],          // slate
+  [C.Dusk, C.Purple, C.Rose],        // violet
+];
 
 /** Per-character proportions. Deliberately tiny: the head gets wider or
  *  narrower and the jaw longer or shorter, and that is all. Moving the
@@ -252,7 +259,7 @@ export function makePortrait(
   const c = new PixelCanvas(PORTRAIT_W, PORTRAIT_H);
   const g = geomFor(rng);
 
-  const eye = EYE_COLOURS[rng.int(0, EYE_COLOURS.length - 1)];
+  const eye = EYE_RAMPS[rng.int(0, EYE_RAMPS.length - 1)];
 
   drawBust(c, lk, g, season);
   drawNeck(c, lk, g);
@@ -402,7 +409,8 @@ function drawHead(c: PixelCanvas, lk: Look, g: Geom): void {
 }
 
 function stampFace(
-  c: PixelCanvas, lk: Look, mood: Mood, g: Geom, eye: number,
+  c: PixelCanvas, lk: Look, mood: Mood, g: Geom,
+  eye: readonly [number, number, number],
 ): void {
   const [deep, sh, base, hi] = skinRamp(lk);
   const dark = darkHair(lk);
@@ -430,22 +438,19 @@ function stampFace(
       // The iris runs dark under the lid and light along its floor. That
       // vertical gradient inside a big iris is the second anime tell after
       // the size of the eye itself.
-      case 'k': return eye;
-      // The top of the iris, in shadow under the lid. The references run a
-      // three-step gradient down a big iris — dark, mid, lit — and with
-      // only mid and lit the eye reads as a flat disc with a bright strip
-      // under it.
-      case 'e': return shift(eye, -1);
-      case 'K': return shift(eye, 2);
+      case 'e': return eye[0];
+      case 'k': return eye[1];
+      case 'K': return eye[2];
       case 'l': return C.InkDeep;
       // Blush. Anime wears it high on the cheekbone and openly — it is a
       // feature, not the faint flush a realistic portrait would use.
       case 'p': return C.Rose;
-      // The lip line needs to survive being drawn on shaded skin. At one
-      // step under the shade it matched the shadow it sat in and the mouth
-      // vanished; at two it is a line rather than the near-black bar the
-      // first version used, which read as a scream.
-      case 'm': return shift(lk.skinSh, -2);
+      // The lip line has to be authored from the skin's deep tone. The old
+      // `shift(lk.skinSh, -2)` ran skin colours through a base-palette ramp
+      // that does not contain them, returned them unchanged, and made every
+      // mouth the same colour as the shaded cheek — which is why the
+      // portraits in the sheet had no visible mouths at all.
+      case 'm': return lk.skinDp;
       default: return -1;
     }
   };
@@ -824,15 +829,20 @@ function drawHair(c: PixelCanvas, lk: Look, g: Geom, rng: Rng): void {
       }
       break;
     default:
-      // Long, past the shoulders and widening as it falls.
-      for (let y = FACE_Y - 4; y <= PORTRAIT_H - 1; y++) {
-        const t = Math.max(0, (y - (FACE_Y - 4)) / 40);
-        const out = 11.5 + t * 6;
-        const thick = 3 + Math.round(t * 3);
-        for (let k = 0; k < thick; k++) {
-          c.set(Math.round(SX - out + k), y, k === 0 ? dark : k < 2 ? lk.hair : lk.hairSh);
-          c.set(Math.round(SX + out - k), y, k === 0 ? dark : lk.hairSh);
-        }
+      // Short: the hair hugs the temple and ends at the ear. This branch
+      // used to draw long locks all the way to the bottom of the canvas,
+      // which meant `short` rendered identically to a long hairstyle and
+      // every short-haired villager wore the same curtain as the bob.
+      for (let y = FACE_Y - 4; y <= FACE_Y + 4; y++) {
+        const half = halfAt(y, g);
+        const xl = Math.round(SX - half);
+        const xr = Math.round(SX + half);
+        // Near temple: one loose lock in front of the ear.
+        c.set(xl - 1, y, y >= FACE_Y + 2 ? dark : lk.hair);
+        // Far side: the back of the head, fuller and in shadow, tapering
+        // out above the jaw.
+        c.set(xr + 1, y, dark);
+        if (y <= FACE_Y + 2) c.set(xr + 2, y, y <= FACE_Y ? lk.hair : dark);
       }
       break;
   }
