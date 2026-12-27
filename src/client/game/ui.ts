@@ -75,7 +75,7 @@ type UiPanel = 'help' | 'log' | 'orders' | 'board' | 'valley' | 'map' | 'players
 
 const HELP_ROWS: ReadonlyArray<readonly [string, string]> = [
   ['wasd / panah', 'jalan'],
-  ['spasi', 'lempar kail, tarik, gulung'],
+  ['spasi', 'lempar, goda, tarik, gulung'],
   ['e', 'cangkul, tanam, siram, jual, ngobrol'],
   ['q', 'ganti bibit / menu kios'],
   ['r / t / y', 'umpan / rod action / kail'],
@@ -97,7 +97,7 @@ const TOUCH_HELP_ROWS: ReadonlyArray<readonly [string, string]> = [
   ['D-PAD', 'jalan ke 8 arah'],
   ['AKSI', 'ngobrol, tanam, siram, jual'],
   ['LEMPAR', 'tahan lalu lepas buat lempar'],
-  ['', 'tarik saat ikan gigit'],
+  ['', 'turun: tekan · TARIK: tahan'],
   ['MENU', 'pesanan, lembah, papan, umpan'],
   ['', 'drag, rod, kail, perahu, pemain'],
   ['', 'karakter, suara, undang, zoom'],
@@ -148,6 +148,10 @@ export class Ui {
   /** Set by the frame while the reel bar is up, so the help row gets out of
    *  the way of it. */
   reeling = false;
+  /** Set by the frame whenever any fishing state owns the bottom strip
+   *  (aim, wait, nibble, bite, reel, card). The tutorial key row and the
+   *  phone room pill step aside so prompts and the golden band stay legible. */
+  fishingBusy = false;
 
   /** True while the character creator owns the keyboard (set by the frame).
    *  Ui still listens to window keydown, so without this H or K would open a
@@ -604,7 +608,8 @@ export class Ui {
 
     // The keyboard strip is desktop-only and never competes with a panel,
     // a fight, or a conversation.
-    if (this.helpT > 0 && !touch && !this.chatOpen && !this.talking && !this.reeling && !this.modalOpen) {
+    if (this.helpT > 0 && !touch && !this.chatOpen && !this.talking && !this.reeling
+      && !this.fishingBusy && !this.modalOpen) {
       this.drawHelpHint(d);
     }
     if (this.chatOpen) this.drawChatInput(d);
@@ -1203,12 +1208,15 @@ export class Ui {
   }
 
   private drawRoom(d: Draw, ctx: HudCtx): void {
+    // Fishing owns the bottom strip for its prompt, golden band and hearts;
+    // the room status is secondary there and returns as soon as the reel ends.
+    if (this.fishingBusy) return;
     const dot = ctx.status === 'online' ? C.Grass : ctx.status === 'connecting' ? C.Amber : C.Slate;
     if (isTouch()) {
       // The thumb clusters own the bottom corners on a phone. A compact room
       // pill in the clear centre-bottom strip keeps the room code readable
       // without stacking a second full-width row behind AKSI/LEMPAR.
-      if (this.talking || this.reeling) return;
+      if (this.talking || this.reeling || this.fishingBusy) return;
       const label = ctx.status === 'online'
         ? `${ctx.room} · ${ctx.playerCount}`
         : ctx.status === 'connecting' ? 'nyambung...' : 'solo';

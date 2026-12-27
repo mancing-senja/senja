@@ -79,6 +79,8 @@ interface SavedCatch {
   qualityScore: number;
   grade: string;
   where?: string;
+  /** Earned catch-card nickname; optional for saves written before it existed. */
+  epithet?: string;
 }
 
 export class Farm {
@@ -176,6 +178,7 @@ export class Farm {
         s: c.species.id, cm: c.cm, coins: c.coins, perfect: c.perfect,
         quality: c.quality, qualityScore: c.qualityScore, grade: c.grade.id,
         ...(c.where ? { where: c.where } : {}),
+        ...(c.epithet ? { epithet: c.epithet } : {}),
       }));
       localStorage.setItem(LOCAL_KEY, JSON.stringify({
         coins: this.coins, caught: this.savedCaught, seeds: this.seeds,
@@ -246,6 +249,8 @@ export class Farm {
             qualityScore: num(c.qualityScore, 0, 1, quality === 'mulus' ? 0.9 : quality === 'rapi' ? 0.65 : 0.3),
             grade: gradeById(typeof c.grade === 'string' ? (c.grade as Parameters<typeof gradeById>[0]) : 'biasa'),
             ...(typeof c.where === 'string' ? { where: c.where.slice(0, 24) } : {}),
+            ...(typeof c.epithet === 'string' && c.epithet.trim()
+              ? { epithet: c.epithet.trim().slice(0, 24) } : {}),
           });
         }
       }

@@ -27,6 +27,42 @@ const BUTTONS: Array<[id: string, key: string]> = [
   ['t-help', 'h'],
 ];
 
+const CAST_LABELS: Record<string, string> = {
+  idle: 'LEMPAR',
+  aim: 'LEPAS',
+  cast: 'LEPAS',
+  wait: 'TUNGGU',
+  nibble: 'GODA',
+  omen: 'TUNGGU',
+  bite: 'TARIK!',
+  reel: 'TAHAN',
+  card: 'LANJUT',
+  miss: 'TUNGGU',
+};
+
+/** Keeps the big phone button honest about what a tap does right now. The id,
+ *  size, and Space key are unchanged; only the caption follows the fishing
+ *  state so a player never has to guess why the button says LEMPAR mid-bite. */
+export function syncCastButton(state: string, ready = false): void {
+  if (typeof document === 'undefined') return;
+  const el = document.getElementById('t-cast');
+  if (!el) return;
+  const label = CAST_LABELS[state] ?? 'LEMPAR';
+  const glow = ready && (state === 'nibble' || state === 'bite');
+  if (el.classList.contains('ready') !== glow) el.classList.toggle('ready', glow);
+  if (el.textContent !== label) el.textContent = label;
+  if (el.dataset.action !== state) {
+    el.dataset.action = state;
+    el.setAttribute('aria-label', state === 'bite' ? 'tarik sekarang!'
+      : state === 'nibble' ? 'goda pelan saat pelampung turun'
+        : state === 'reel' ? 'tahan untuk tarik, lepas untuk kendurkan'
+          : state === 'aim' ? 'lepas untuk melempar'
+            : state === 'card' ? 'lanjut'
+              : state === 'wait' || state === 'omen' || state === 'miss' ? 'tunggu'
+                : 'lempar kail');
+  }
+}
+
 export type TouchPanelMode =
   | ''
   | 'creator'

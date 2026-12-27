@@ -84,7 +84,7 @@ lihat `engine/view.ts`).
 | Banner daerah | tengah-atas `y=40` | nama daerah + deskripsi | Tampil saat masuk area, tidak digambar di belakang panel |
 | Feed | kiri `x=4`, mulai `y=38` atau di bawah banner daerah | aktivitas room, panen, tangkapan | Maksimum 12 baris, memudar setelah 11 detik |
 | Kode room | kiri-bawah (desktop) / pil tengah-bawah (HP) | status koneksi, kode room, jumlah pemain | Di HP menjadi pil ringkas `room · n`; disembunyikan saat dialog atau reel |
-| Petunjuk kontrol | tengah-bawah (desktop) | `wasd jalan · spasi mancing · ...` | Tidak pernah digambar di HP atau saat panel/dialog/reel |
+| Petunjuk kontrol | tengah-bawah (desktop) | `wasd jalan · spasi mancing · ...` | Tidak pernah digambar di HP atau saat panel, dialog, atau aktivitas mancing (aim sampai kartu) |
 
 Nama pemain dan warga adalah label dunia. Bila dua aktor berdiri berdekatan,
 label pemain lokal tetap di barisnya dan label lain digeser ke atas atau bawah
@@ -158,7 +158,7 @@ Mode shell ditentukan `Ui.shellMode` dan dipasang ke `<body>` lewat
 
 | `data-panel` | Kapan | Tombol dunia | Bar bawah `#t-panelbar` |
 | --- | --- | --- | --- |
-| kosong | dunia bebas | D-pad, MENU/PETA/JURNAL/?, AKSI, LEMPAR | tidak ada |
+| kosong | dunia bebas | D-pad, MENU/PETA/JURNAL/?, AKSI, tombol besar `#t-cast` (LEMPAR, lalu LEPAS/TUNGGU/GODA/TARIK!/TAHAN/LANJUT saat mancing) | tidak ada |
 | `creator` | pembuat karakter | disembunyikan | `▲ ▼ ◀ ▶ ACAK MULAI` |
 | `help` | bantuan | disembunyikan | `TUTUP` |
 | `orders` | pesanan warga | disembunyikan | `SETOR 1`, `SETOR 2`, `SETOR 3`, `TUTUP` |
@@ -187,9 +187,11 @@ dan `input.capture(true)` menahan gerak/mancing selama panel terbuka.
 
 Aturan ukuran dan posisi:
 
-- D-pad 3x2 sel 46px; AKSI 64px; LEMPAR 72px; tombol menu 30px; tombol bar
+- D-pad 3x2 sel 46px; AKSI 64px; tombol besar `#t-cast` 72px (label mengikuti keadaan mancing, tetap `Spasi` di keyboard); tombol menu 30px; tombol bar
   panel 32px tinggi, minimal 38px lebar. Semua di atas batas minimum 24px
-  WCAG 2.2 untuk target sentuh.
+  WCAG 2.2 untuk target sentuh. Saat ada aktivitas mancing, baris bantuan
+  desktop dan pil room di bawah ikut disembunyikan supaya pita emas, teks
+  goda, dan hati tidak bertabrakan.
 - Bar panel dipakai sebagai sumber tinggi nyata (`getBoundingClientRect`) lalu
   dikonversi ke koordinat game oleh `touchPanelBarGamePx`. Panel dan dialog
   dihitung ulang terhadap tinggi itu, jadi tidak ada teks yang tertutup meski

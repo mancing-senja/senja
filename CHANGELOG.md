@@ -7,6 +7,17 @@ Changelog; versi mengikuti `package.json`.
 
 ### Ditambahkan
 
+- **Mancing Hidup (Tepat Riak, Goda Ikan, Kartu Hidup)** - tiga momen kecil
+  opsional di alur mancing yang memakai tombol yang sama: pita emas 32% dan
+  riak bercahaya buat lemparan pas (bonus tunggu x0,82, luck +0,04, hook dan
+  progress awal sedikit lebih baik), balasan pelan saat pelampung turun dengan
+  jendela 0,85 detik dan hati penasaran tanpa hukuman, serta julukan lucu di
+  kartu tangkapan (kartu 152x74, julukan ikut tersimpan di keranjang). Pemain
+  baru dapat riak di tengah pita dan tunggu gigitan pertama maksimal 4,5 detik.
+  Tombol besar HP ikut berganti label (`LEMPAR`, `LEPAS`, `GODA`, `TARIK!`,
+  `TAHAN`, `LANJUT`), baris bantuan diperbarui, dan pil room menyingkir saat
+  mancing. Tidak ada tombol, mata uang, atau perubahan ekonomi. Detail di
+  `docs/MANCING-HIDUP.md`; paket desain di `desain/mancing-hidup/`.
 - **Fishing Gameplay V2 (PR #63)** - fase nibble sebelum strike, hook timing,
   reel momentum, pump-and-reel, drag (`F`) yang bisa diatur saat fight, rod
   action (`T`), ukuran kail (`Y`), empat jenis umpan (`R`), toko pancing dengan
