@@ -90,6 +90,11 @@ Nama pemain dan warga adalah label dunia. Bila dua aktor berdiri berdekatan,
 label pemain lokal tetap di barisnya dan label lain digeser ke atas atau bawah
 sampai tidak tumpang tindih (`player.ts: drawActorLabels`).
 
+Saat mancing (Tepat Riak sampai kartu tangkapan), HUD kanvas memakai satu
+**dock kaca** di bawah-tengah yang muat di celah jempol HP: lihat
+[docs/MANCING-UI.md](MANCING-UI.md) untuk ukuran per keadaan, aturan warna,
+`prefers-reduced-motion`, dan usulan Mode Santai.
+
 ## Panel dan spesifikasi
 
 Semua panel memakai `topFor(tinggi)` supaya berada di tengah ruang yang

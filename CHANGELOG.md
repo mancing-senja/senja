@@ -111,6 +111,21 @@ Changelog; versi mengikuti `package.json`.
   petunjuk. Menyiapkan 4 rasa riak P1 (Kecil/Tenang/Besar/Kilau) dan heart pip
   separuh di atlas. Tidak ada perubahan aturan, angka, input, teks, audio,
   server, atau dependency. Detail di `docs/FISHING-ART.md`.
+- **Dock HUD mancing (UI/UX)** - seluruh momen mancing (Tepat Riak, menunggu,
+  Goda Ikan, `TARIK!`, reel, meleset, dan kartu tangkapan) kini memakai satu
+  kartu kaca indigo bergaya Afterglow di bawah-tengah dengan sudut potong,
+  bingkai aksen, dan garis atas cyan-ungu-pink (`src/client/game/fishing-hud.ts`).
+  Prompt dan hati penasaran tidak lagi bertumpuk di atas dermaga; baris info
+  saat menunggu menjadi kartu catatan berdot; bar reel melebar dari 96 ke 154
+  px, mendapat ribbon grade di bibir kartu, gauge rod berwarna mint saat
+  "napas" pemulihan, tick progres, dan satu area status yang membungkus
+  peringatan panjang jadi dua baris alih-alih saling menimpa atau terpotong.
+  Bar bidik Tepat Riak, sprite hati, dan ornamen kartu memakai aset "Air yang
+  Hidup" (Palet); pass ini membungkus kartu dengan bingkai kaca dock dan pil
+  petunjuk `spasi` / `ketuk LANJUT`. Pulsa dan sparkle dimatikan saat
+  `prefers-reduced-motion`. Tidak ada perubahan aturan, angka, teks, input,
+  atau audio mancing. Rincian dan usulan Napas Ikan/Mode Santai di
+  `docs/MANCING-UI.md`.
 - **Visual overhaul Neo-Cozy Afterglow** - palet diperluas ke 112 warna (78
   inti di-retune + 34 aksen Afterglow), aktor dunia baru 24x32 dengan rambut
   berlapis, mata ekspresif, streetwear, backpack, headphone, dan hood
