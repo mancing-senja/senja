@@ -1,7 +1,7 @@
 # 07. Buku Besar Klaim dan Daftar Cek Publikasi
 
 **Tujuan:** memastikan setiap angka, fitur, dan janji di copy toko, press kit, FAQ, dan media sosial punya bukti dan status yang jelas.
-**Basis:** `main@6795e03` per 26 Desember 2026 dan branch tim yang tercatat di worktree `senja-kerja`.
+**Basis:** `main@6795e03` dan `main@cb8b71e` per 27 Desember 2026, branch tim yang tercatat di worktree `senja-kerja`, serta brief visual `docs/riset/tren-visual-pixel-2026-12.md`.
 **Aturan:** klaim berstatus `branches` atau `belum diuji` tidak boleh ditulis sebagai fakta rilis sampai terverifikasi di `main` hasil integrasi atau oleh pengujian.
 
 ---
@@ -37,7 +37,7 @@
 | 25 | 4 tema musik adaptif dan panel volume | Ya di branch | `branch` | `feat/audio-v2` (Nada), `docs/AUDIO.md` | Pakai setelah merge; uji dengar manusia |
 | 26 | Autotile tepi air | 47 mask, 556 sprite | `branch` | `feat/shore-autotile` (Arka) | Pakai setelah merge |
 | 27 | Komunikasi warga kaya | 23 warga, 299 kalimat orang pertama di cast | `branch` | `content/cerita-1.0` (Tinta), `docs/CERITA.md` | Pakai setelah merge |
-| 28 | Aset orisinal | Sprite runtime dihasilkan dari kode dengan palet 78 warna; musik dan SFX disintesis WebAudio; tanpa CDN | `main` | README, `docs/ARCHITECTURE.md` | Audit akhir Palet/Pixel untuk PNG potret dan aset `public/` |
+| 28 | Aset orisinal | Sprite runtime dihasilkan dari kode dengan palet terkurasi (112 warna = 78 inti + 34 Afterglow di `main@cb8b71e`; angka final menunggu keputusan visual 1.0); musik dan SFX disintesis WebAudio; tanpa CDN | `main` | `docs/VISUAL-OVERHAUL.md`, README, `docs/ARCHITECTURE.md` | Audit akhir Palet/Pixel untuk PNG potret dan aset `public/`; jangan menulis angka palet lama atau baru di copy sebelum visual 1.0 dikunci |
 | 29 | Lisensi kode | MIT | `main` | `LICENSE` | - |
 | 30 | Tidak ada iklan atau pembelian di dalam game | Build saat ini tidak punya iklan atau pembayaran | `main` (perilaku build) | audit kode singkat; keputusan bisnis pemilik | Jangan tulis "gratis selamanya"; harga menunggu pemilik |
 | 31 | Harga gratis di browser | Rekomendasi Sari; belum diputuskan | `belum diputuskan` | KEP-S-011/012, log keputusan | Isi setelah keputusan pemilik |
@@ -52,6 +52,8 @@
 | 40 | BUG-003 alat cepat patah | Masalah keputusan desain di `main` | `terbuka` | QA Vera, `desain/04` | Putuskan dan perbaiki sebelum rilis; jangan klaim "ramah pemain baru" sebelum tertutup |
 | 41 | Rating konten 13+ | Usulan; belum diaudit | `belum diputuskan` | - | Audit konten singkat sebelum isi |
 | 42 | Bahasa Inggris tersedia | Belum ada di build | `belum` | UI seluruhnya Indonesia | Jangan tampilkan "English" sampai terjemahan ada |
+| 43 | Klaim visual "lebih modern", "lebih bagus", atau "hype" | Belum boleh diklaim. Arah usulan: cozy-anime pixel, hangat sehari-hari, neon saat malam | `belum diuji` | `docs/riset/tren-visual-pixel-2026-12.md`, `docs/playtest/08-uji-persepsi-visual.md` | Jalankan uji persepsi internal lalu eksternal setelah izin; pakai screenshot build final; jangan pakai karakter atau nama dari lembar referensi |
+| 44 | Palet dan ukuran aktor final | Belum diputuskan. `main@cb8b71e`: palet 112 warna, aktor 24x32. Branch dan usulan lain memakai angka berbeda | `belum diputuskan` | `docs/VISUAL-OVERHAUL.md`; branch `art/visual-overhaul`; brief visual | Kunci setelah keputusan visual 1.0; jangan menulis angka palet atau ukuran aktor di copy publik sebelum itu |
 
 ---
 
@@ -71,6 +73,8 @@
 | Tahap Pemulihan Lembah | 4 | 0 | Branch Bima |
 | Hari per musim | 7 | 7 | - |
 | Durasi satu hari | 20 menit | 20 menit | - |
+| Palet warna | 112 di `main@cb8b71e` (78 inti + 34 Afterglow) | 78 | Angka final menunggu keputusan visual 1.0 |
+| Ukuran aktor dunia | 24x32 di `main@cb8b71e`; usulan 32x48 belum menjadi keputusan final | 16x24 | Jangan ditulis di copy publik sebelum visual 1.0 dikunci |
 
 ---
 
@@ -84,11 +88,13 @@
 | Tautan kanal laporan bug | Pixel atau pemilik | FAQ, template | Belum |
 | Kontak pers | Pemilik | Press kit, pitch | Belum |
 | Nama kredit publik | Pemilik | Press kit, kredit | Belum |
-| Logo dan wordmark | Palet atau Pixel | Press kit, halaman rilis | Belum ada di paket ini |
-| Gambar kunci 1280x720 | Palet | Press kit, halaman rilis | Belum |
-| 6 sampai 10 tangkapan layar final | Vera atau Pixel | Halaman rilis, press kit | Kandidat ada, belum final |
+| Logo dan wordmark | Palet atau Pixel | Press kit, halaman rilis | Belum ada di paket ini; buat setelah arah visual final dikunci |
+| Gambar kunci 1280x720 | Palet | Press kit, halaman rilis | Belum; usulan: satu karakter chibi pemancing dan danau saat senja, diuji pada 120x45 |
+| Lembar karakter publik | Palet dibantu Sari | Press kit, media sosial | Belum; ikuti gaya lembar referensi tanpa menyalin karakter |
+| 6 sampai 10 tangkapan layar final | Vera atau Pixel | Halaman rilis, press kit | Kandidat ada, belum final; wajib ambil ulang dari build dengan visual 1.0 |
 | Trailer 30 sampai 60 detik | Pixel dan Vera | Halaman rilis, media sosial | Belum |
 | Klip vertikal 15 detik | Pixel | Media sosial | Belum |
+| Hasil uji persepsi visual | Sari | Keputusan klaim visual | Belum dijalankan; internal 3 sampai 5 orang lalu eksternal 6 sampai 8 setelah izin pemilik |
 | Audit rating konten | Pixel atau Tinta | Halaman rilis, FAQ | Belum |
 | Izin playtest eksternal | Pemilik | Playtest, klaim lulus | Belum |
 
@@ -103,6 +109,7 @@
 - [ ] Angka di copy cocok dengan baris 10 sampai 27 dan tabel bagian 2.
 - [ ] README dan CHANGELOG sudah sinkron (80 ikan + 6 temuan, 28 catatan, 10 perairan, 6 tanaman, 5 joran).
 - [ ] Bug Blocker dan Kritis tertutup; BUG-003 diputuskan dan diperbaiki; BUG-005 ditinjau.
+- [ ] Visual 1.0 dikunci dan lolos uji persepsi; angka palet, ukuran aktor, dan daftar aset final tercatat.
 - [ ] Uji HP nyata, laptop low-end, Firefox, Safari, audio, room lintas jaringan, dan 8 pemain tercatat.
 - [ ] Playtest eksternal minimal 6 peserta selesai; laporan dan status ambang jujur.
 - [ ] URL publik menampilkan bundle build terbaru, bukan `index-UX5TD7o4.js`.
@@ -120,7 +127,7 @@
 - [ ] Copy toko tidak memiliki tanda `[...]` atau klaim berstatus branch.
 - [ ] FAQ sudah menjawab batas simpan room dan perangkat yang didukung dengan jujur.
 - [ ] Press kit berisi factsheet lengkap, logo, tangkapan layar final, trailer, dan biodata.
-- [ ] Tangkapan layar final bebas bug, data pribadi, dan teks terpotong.
+- [ ] Tangkapan layar final memakai build dengan visual 1.0, bebas bug, data pribadi, dan teks terpotong.
 - [ ] Semua tautan diuji dan bisa dibuka tanpa login.
 - [ ] Semua draf disetujui Pixel dan pemilik sebelum diunggah.
 

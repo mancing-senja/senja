@@ -2,7 +2,7 @@
 
 **Pemilik:** Sari (Riset & Komunitas) · **Pelaksana lapangan:** Sari, dibantu Vera untuk pengecekan build dan bug
 **Status:** **Instrumen siap. Belum dijalankan.** Tidak ada peserta manusia yang direkrut atau dihubungi.
-**Basis:** `main@6795e03`, `desain/04-balancing-dan-tabel-angka.md` bagian 11, `manajemen/rencana-induk-1.0.md` (BL-030, BL-031), `manajemen/log-keputusan.md` (KEP-S-011)
+**Basis:** `main@6795e03` untuk kit utama, `main@cb8b71e` untuk tambahan uji persepsi visual, `desain/04-balancing-dan-tabel-angka.md` bagian 11, `manajemen/rencana-induk-1.0.md` (BL-030, BL-031), `manajemen/log-keputusan.md` (KEP-S-011)
 
 ## Prasyarat sebelum sesi pertama
 
@@ -18,6 +18,10 @@
 | **Kering internal** | 3 sampai 5 anggota tim yang bukan penulis kode terkait (misal dari seni, suara, cerita, produksi) | Menemukan bug alur, istilah membingungkan, dan hambatan 5 menit pertama | Semua peserta bisa memancing, menyetor pesanan, berkebun, dan simpan-muat mandiri; tidak ada bug penghalang | Belum dijalankan |
 | **Eksternal** | 6 sampai 8 pemain kasual 13+, di luar tim, setelah izin pemilik | Mengukur ambang desain dan menguji hipotesis riset | ≥80% menyelesaikan minimal 2 dari 3 pesanan Hari 1; ≥80% menilai "ingin lanjut main" ≥4/5; 0 kehilangan data saat muat ulang; median waktu nyata per tangkapan dicatat | Belum dijalankan dan belum diizinkan |
 
+## Tambahan: uji persepsi visual (20 menit)
+
+Untuk rombak visual dan karakter, ada protokol terpisah `08-uji-persepsi-visual.md`. Uji ini membandingkan enam pasang screenshot lama dan baru, menilai kesan modern, pixel, cozy, dan ingin main, lalu mengukur keterbacaan layar serta daya tarik pembuat karakter. Bisa dijalankan setelah build kandidat visual lolos build dan `check:ui`, tanpa menunggu sesi gameplay lengkap. Putaran internal 3 sampai 5 anggota non-seniman lebih dulu; putaran eksternal 6 sampai 8 pemain tetap butuh izin pemilik (KEP-S-011). Hasilnya hanya untuk klaim visual dan **tidak menggantikan** playtest gameplay 30 menit di atas.
+
 ## Isi paket
 
 | Berkas | Untuk siapa | Isi |
@@ -30,8 +34,12 @@
 | `05-skoring-dan-kriteria-lulus.md` | Sari dan Pixel | Rumus, ambang lulus, aturan keputusan |
 | `06-template-laporan.md` | Sari | Kerangka laporan hasil |
 | `07-consent-dan-privasi.md` | Moderator dan peserta | Naskah izin, batas usia, anonimisasi, penyimpanan data |
+| `08-uji-persepsi-visual.md` | Moderator, Sari, Pixel | Protokol 20 menit untuk menguji rombak visual dan karakter |
 | `alat/hitung-skor.mjs` | Sari | Penghitung otomatis dari CSV ke ringkasan Markdown |
-| `contoh/` | Sari | Data sintetis untuk menguji alat, bukan hasil nyata |
+| `alat/hitung-persepsi-visual.mjs` | Sari | Penghitung ringkasan uji persepsi visual dan ambang V1 sampai V6 |
+| `alat/template-persepsi-visual/` | Sari | Empat template CSV untuk uji persepsi visual |
+| `contoh/` | Sari | Data sintetis untuk menguji `hitung-skor.mjs`, bukan hasil nyata |
+| `contoh-visual/` | Sari | Data sintetis untuk menguji `hitung-persepsi-visual.mjs`, bukan hasil nyata |
 
 ## Alur singkat satu sesi (30 menit)
 
