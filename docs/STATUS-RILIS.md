@@ -1,0 +1,44 @@
+# Status Rilis dan Penyimpanan
+
+Catatan ini menyimpan status operasional Senja di GitHub, supaya tidak perlu
+menumpuk data kerja di memori OpenBot atau berkas lokal.
+
+## Aturan penyimpanan
+
+- GitHub `mancing-senja/senja` adalah database utama dan tempat penyimpanan
+  utama untuk keputusan, dokumen, kode, status rilis, dan bukti ringkas.
+- Setiap pekerjaan yang selesai langsung di-commit dan di-push ke GitHub.
+  Setelah itu, hapus memori OpenBot dan berkas sementara yang sudah tidak
+  diperlukan. Jangan menyimpan arsip kerja panjang di memori.
+- Data besar seperti tangkapan layar, log mentah, atau berkas sementara boleh
+  tetap di folder bukti lokal, tetapi ringkasan dan rujukannya ada di repo.
+- Rahasia (token, kunci API, kredensial) tidak boleh masuk repo, chat, atau
+  tabel bersama.
+
+## Status per 27 Desember 2026
+
+- **Main:** `0de6c58` (setelah PR #67 desain, #68 Mancing Hidup, #69 suara
+  Lagu Danau, dan #70 visual Air yang Hidup di-merge).
+- **Build:** `assets/index-CFiACC2P.js` (588.744 byte).
+- **Online solo/offline (hosting statis OpenBot, 16 berkas, aktif sampai
+  26 Januari 2027):**
+  https://senja-kolam-sore-game-mancing-santai-di-kampung-ey7r2pkar4.openbot.site
+- **Online lengkap dengan room WebSocket (Cloudflare Quick Tunnel, aktif saat
+  dicatat):**
+  https://fixtures-prototype-copying-arrange.trycloudflare.com
+  Quick Tunnel bergantung pada proses server dan `cloudflared` di mesin
+  OpenBot. Kalau proses restart, URL dapat berganti; perbarui bagian ini.
+- **Vercel:** tidak dipakai karena token tersimpan ditolak. Situs lama
+  `senja-zeta.vercel.app` masih memakai bundle lama.
+- **Cek:** CI `main` sukses setelah merge #70; cek murni `fight`,
+  `check:gameplay` (9), `check:mancing` (6), `check:mancing-audio` (11) lolos.
+  Uji browser fitur dan WebSocket dua pemain lolos di kedua tautan online.
+- **Batasan:** `check:ui` penuh dan `audio-check` browser belum dijalankan
+  ulang di `main` gabungan ini; belum ada playtest manusia; room online
+  memakai penyimpanan memori server tanpa Supabase.
+
+## Rujukan
+
+- [README.md](../README.md)
+- [docs/MANCING-HIDUP.md](MANCING-HIDUP.md)
+- [docs/QA.md](QA.md)
