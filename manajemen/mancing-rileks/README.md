@@ -1,7 +1,7 @@
 # Mancing Rileks: Paket Produk "Fun tapi Rileks"
 
 **Pemilik dokumen:** Rani (Produser, Studio Pixel) · **Status:** Draf kerja untuk Pixel dan pemilik
-**Basis:** `main@0de6c58` · **Snapshot:** 27 Desember 2026, 18.42 WIB
+**Basis:** kode `main@0de6c58` (`origin/main` `aeb4612`, tambahan dokumen) · **Snapshot:** 27 Desember 2026, 20.35 WIB
 **Branch:** `docs/rencana-mancing-rileks` (worktree `senja-kerja/wt-rani`) · **Sifat:** dokumen saja, tanpa perubahan kode atau aset
 
 Paket ini menjawab arahan pemilik 27 Desember 2026: **cari cara membuat gameplay mancing terasa fun tapi rileks, dan semua divisi ikut bekerja sesuai jobdesk.** Ini addendum dari [paket manajemen 1.0](../README.md), dengan fokus tunggal pada rasa saat memancing.
@@ -10,9 +10,10 @@ Paket ini menjawab arahan pemilik 27 Desember 2026: **cari cara membuat gameplay
 
 - **P0 "Mancing Hidup" sudah ada di `main@0de6c58`:** Tepat Riak, Goda Ikan, Kartu Hidup (PR #68), paket desainnya (PR #67), suara Lagu Danau (PR #69), dan visual Air yang Hidup (PR #70). Tiga lapis ini opsional, memakai tombol yang sudah ada, dan tidak menambah hukuman.
 - **Belum ada satu pun playtest manusia.** Klaim "lebih hidup" dan "lebih santai" masih hipotesis desain dan hasil cek teknis.
-- **Pekerjaan yang menunggu di depan pintu merge:** dock HUD tenang Rupa (`feat/mancing-ux-rupa` @ `8c5ceee`) dan paket desain Ruang Mancing Bumi (`design/mancing-dunia` @ `3f02dcf`, dokumen).
-- **Sedang dikerjakan di working tree (belum commit):** teks mancing Tinta, instrumen playtest Sari, suite QA mancing Vera. Arka dan Gagas belum melapor hasil untuk gelombang ini.
-- **Rekomendasi Rani:** jangan menumpuk fitur P1 sebelum P0 diukur. Selesaikan alat ukur dan bukti, bekukan build, uji internal 3 sampai 5 orang lalu eksternal 6 sampai 8 orang dengan izin pemilik. Setelah itu pilih paling banyak dua fitur P1 berdasarkan sinyal data.
+- **Tiga PR terbuka, belum di-merge:** #73 dock HUD tenang Rupa (`4b48496`, sudah rebase ke `aeb4612`), #71 teks Tinta (Kabar Air, obrolan mancing 23 warga, 86 blurb jurnal; `7d8aaef`), dan #72 Napas Ikan karya Bima (`55d9424`, kandidat P1 yang sudah siap diuji). Paket desain Ruang Mancing Bumi (`design/mancing-dunia` @ `3f02dcf`, dokumen) juga siap di-merge.
+- **Sudah di-commit, belum di-push:** suite QA Mancing Hidup Vera (`qa/mancing-hidup` @ `b218cac`, termasuk pembaruan `qa-audit` dan `scripts/qa-mancing-hidup.mjs`) dan simulasi teknis Arka (`feat/mancing-teknis` @ `47adc53`, `tools/mancing-sim.ts`, CI).
+- **Masih di working tree:** instrumen playtest Sari (6 berkas) dan draf Buku Kartu Dika (`feat/buku-kartu`, 9 berkas, kandidat P1). Gagas belum melapor verifikasi konstanta P0.
+- **Rekomendasi Rani:** jadikan baseline P0 = `main` + PR #71 + PR #73 (teks dan UI, tanpa efek mekanik). Tahan PR #72 (Napas Ikan) sampai uji manusia P0 selesai, atau uji sebagai arm ketiga (lama vs P0 vs P0+Napas Ikan) bila Pixel memutuskan mempercepat. Jangan menumpuk P1 tanpa pembanding: selesaikan alat ukur, bekukan build, uji internal 3 sampai 5 orang lalu eksternal 6 sampai 8 orang dengan izin pemilik, baru pilih P1 berdasarkan sinyal.
 
 ## Isi paket
 
@@ -40,4 +41,4 @@ Paket ini menjawab arahan pemilik 27 Desember 2026: **cari cara membuat gameplay
 
 - Angka ambang rasa adalah **hipotesis** dari paket Gagas dan draf instrumen Sari, bukan hasil pemain.
 - Rani tidak menulis kode atau aset, tidak memutuskan merge, push, deploy, izin playtest, atau rilis.
-- Semua angka dan status berlaku untuk snapshot 27 Desember 2026, 18.42 WIB.
+- Semua angka dan status berlaku untuk snapshot 27 Desember 2026, 20.35 WIB.

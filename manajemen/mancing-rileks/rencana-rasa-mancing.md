@@ -1,7 +1,7 @@
 # Rencana Rasa Mancing: Fun tapi Rileks
 
 **Versi:** 1.0-usulan · **Pemilik:** Rani · **Status:** Draf kerja, menunggu pengesahan Pixel
-**Basis:** `main@0de6c58` · **Snapshot:** 27 Desember 2026, 18.42 WIB
+**Basis:** kode `main@0de6c58` (`origin/main` `aeb4612`, tambahan dokumen) · **Snapshot:** 27 Desember 2026, 20.35 WIB
 **Acuan:** `desain/mancing-hidup/README.md`, `docs/MANCING-HIDUP.md`, `docs/AUDIO-MANCING.md`, `docs/FISHING-ART.md`, `desain-dunia/ruang-mancing/README.md` (branch Bumi), `docs/MANCING-UI.md` (branch Rupa), draf instrumen Sari
 
 ## 1. Tujuan dan pertanyaan produk
@@ -75,10 +75,10 @@ Karena arahan pemilik menyebut game ini untuk melepas penat kerja, uji rasa haru
 | Nibble menghukum | Goda tidak pernah menggagalkan; tap di luar jendela hanya isyarat sabar | Ada di `main`; QA lama masih mengharapkan hukuman dan perlu diperbarui |
 | Kartu seragam | Kartu Hidup: 57 julukan unik dari cara menangkap, tersimpan di keranjang | Ada di `main`; variasi setelah puluhan tangkapan belum diukur |
 | Suara dan visual belum mendukung | Lagu Danau (fokus, napas, coda julukan) dan Air yang Hidup (riak, hati, kartu, ambient) | Ada di `main`; telinga manusia dan speaker HP belum diuji |
-| Teks dan HUD masih padat | Dock HUD tenang Rupa dan teks warga Tinta | Branch Rupa siap merge; teks Tinta masih WIP |
-| Grade atas bisa tegang 12 sampai 19 detik | Belum dijawab P0 | Kandidat P1: Napas Ikan, Mode Santai |
-| Perairan terasa datar setelah lama | Belum dijawab P0 | Kandidat P1: Ruang Mancing, tiga rasa riak, suara per air |
-| Julukan bisa berulang | Belum dijawab P0 | Kandidat P1: Kartu Terbaik, Buku Kartu, seed perairan |
+| Teks dan HUD masih padat | Dock HUD tenang Rupa (PR #73) dan teks Tinta: Kabar Air 110 kalimat, obrolan mancing 23 warga, 86 blurb jurnal (PR #71) | Dua PR terbuka, belum merge; belum diuji manusia |
+| Grade atas bisa tegang 12 sampai 19 detik | PR #72 Napas Ikan sudah disiapkan Bima: lantai zona 0,13, napas +15% selama 0,7 dtk, kilau dibatasi 0,55 dtk, isyarat 0,55 dtk | PR terbuka, ditahan untuk keputusan; kandidat P1 utama |
+| Perairan terasa datar setelah lama | Paket desain Ruang Mancing Bumi siap (10 kartu air, 31 pijakan, 10 ruang tunggu, 29 decal); Kabar Air Tinta ada di PR #71 | Desain siap merge; belum dirakit; kandidat P1 setelah G2 |
+| Julukan bisa berulang | Draf Buku Kartu Dika mulai dikerjakan (`feat/buku-kartu`) | 9 berkas WIP, belum commit; sebaiknya menunggu G2 |
 
 ## 5. Peta jalan dan gerbang
 
@@ -106,19 +106,21 @@ flowchart TD
 - PR #67 paket desain Gagas (`2515609`), PR #68 Mancing Hidup (`fc787ce`), PR #69 Lagu Danau (`c829c5f`), PR #70 Air yang Hidup (`0de6c58`).
 - Dokumen: `desain/mancing-hidup/`, `docs/MANCING-HIDUP.md`, `docs/AUDIO-MANCING.md`, `docs/FISHING-ART.md`.
 - Bukti teknis di laporan tim: `check:mancing` 6 cek, `check:mancing-audio` 11/11, `audio-mancing-check` 21/21, regresi `audio-check` 31/31, smoke dan CI `main` sukses setelah merge.
-- **Belum:** bukti manusia, dock Rupa, teks Tinta, suite QA mancing Vera, verifikasi Arka, dan validasi ulang konstanta oleh Gagas.
+- **Belum:** bukti manusia; merge dock Rupa (PR #73) dan teks Tinta (PR #71); masuknya QA Vera dan simulasi Arka ke `main`; validasi ulang konstanta oleh Gagas; keputusan atas PR #72.
 
 ### G1: Rapikan, beku, siapkan alat ukur (sedang berjalan)
 
 Kriteria lulus:
 
-- [ ] Dock Rupa (`feat/mancing-ux-rupa` @ `8c5ceee`) di-merge setelah cek ulang dan uji HP 640x360 serta 568x320.
-- [ ] Teks Tinta (celetuk warga, nama kartu, panduan singkat) di-commit, direview, dan masuk.
-- [ ] Instrumen Sari (`docs/playtest/09-uji-mancing-rileks.md`, alat hitung, template) di-commit; contoh data terhitung benar.
-- [ ] Suite QA Vera (`scripts/qa-mancing-hidup.mjs`) di-commit; ekspektasi lama "tekan terlalu cepat = miss" diperbarui; `check:ui` bersih.
-- [ ] Verifikasi Arka: determinisme bonus, keselamatan save, performa, tidak ada regresi.
-- [ ] Gagas mencocokkan konstanta P0 di kode `main` dengan `desain/mancing-hidup/tabel/parameter-mancing-hidup.json`, dan menutup temuan prototipe.
-- [ ] Pixel membekukan satu commit kandidat dan menyiapkan pembanding `cb8b71e` (sebelum Mancing Hidup) untuk uji rasa.
+- [ ] PR #73 dock HUD Rupa (`feat/mancing-ux-rupa` @ `4b48496`, sudah rebase ke `aeb4612`) di-merge setelah review dan `check:ui` bersih; uji 568x320, 640x360, 844x390.
+- [ ] PR #71 teks Tinta (`content/mancing-hidup-teks` @ `7d8aaef`: Kabar Air, obrolan 23 warga, 86 blurb jurnal) di-merge; selesaikan konflik HUD tunggu dengan dock Rupa; cek teks lolos.
+- [ ] Instrumen Sari (6 berkas di working tree) di-commit dan di-push; contoh data terhitung benar.
+- [ ] QA Vera (`qa/mancing-hidup` @ `b218cac`, sudah commit lokal) di-push, di-merge, dan `check:ui` bersih.
+- [ ] Simulasi teknis Arka (`feat/mancing-teknis` @ `47adc53`, sudah commit lokal) di-push, di-merge, dan dijalankan di build beku.
+- [ ] Gagas mencocokkan konstanta P0 di kode `main` dengan `parameter-mancing-hidup.json`, menutup temuan prototipe.
+- [ ] Keputusan atas PR #72 Napas Ikan (`feat/napas-ikan` @ `55d9424`): tahan sampai G2, atau jadikan arm ketiga. Jangan di-merge sebelum baseline P0 diukur.
+- [ ] Draf Buku Kartu Dika (`feat/buku-kartu`, 9 berkas WIP) ditahan di belakang G2; boleh lanjut sebagai persiapan, belum di-merge.
+- [ ] Pixel membekukan satu commit kandidat P0 dan menyiapkan pembanding `cb8b71e` (sebelum Mancing Hidup) untuk uji rasa.
 - [ ] Bukti G1: hash build, daftar perintah cek yang lolos, kit uji siap.
 
 ### G2: Bukti manusia dan pilihan P1
@@ -130,6 +132,8 @@ Kriteria lulus:
 - [ ] Hasil dihitung dengan alat Sari dan dilaporkan Sari; Rani menambahkan ringkasan uji pemain lelah dan kurva bosan.
 - [ ] Pixel dan Gagas memutuskan: tanpa P1, atau paling banyak dua item P1 dengan alasan dari sinyal.
 - [ ] Bukti G2: laporan uji, `results` CSV anonim, catatan keputusan.
+
+**Bila Pixel memutuskan PR #72 Napas Ikan diuji sekarang:** pakai tiga arm: `cb8b71e` (lama), P0 (`main` + PR #71 + PR #73), dan P0 + Napas Ikan (PR #72). Bandingkan P0 dengan P0 + Napas Ikan untuk melihat efek Napas Ikan; jangan mencampur #72 ke build P0 tanpa pembanding.
 
 ### G3: P1 terbukti dan dikonsolidasikan
 
@@ -170,18 +174,18 @@ Gunakan tabel ini setelah data G2 ada. Jangan memilih P1 hanya karena fitur itu 
 
 | Divisi | Gelombang G1 sekarang | Setelah data G2 |
 |---|---|---|
-| Pixel | Merge dock Rupa, beku build uji, pastikan cek dan CI hijau, jaga build online tetap baru | Rakit P1 terpilih, jaga guardrail, perbarui rilis |
-| Gagas | Cocokkan konstanta P0 dengan model, tutup temuan, siapkan spesifikasi P1 yang siap dirakit | Baca data bersama Sari, usulkan P1 atau stop, tetap pemilik angka |
-| Palet | Jaga visual Air yang Hidup; siapkan aset P1 (riak, pose kartu) hanya setelah dipilih | Rakit visual P1 terpilih dan uji screenshot |
-| Nada | Uji dengar manusia untuk Lagu Danau; pastikan audio tidak menutupi cue penting | Suara per air, riak lingkungan, napas ikan bila dipilih |
-| Bumi | Commit dan merge dokumen Ruang Mancing; jaga P0-R1/R2 siap dirakit | Pijakan, ruang tunggu, decal bila disetujui |
-| Rupa | Commit dan merge dock HUD; uji 568x320, 640x360, 844x390; catat batas aksesibilitas | Mode Santai, pembaca layar, polish dock |
-| Tinta | Selesaikan dan commit celetuk warga, nama kartu, panduan singkat; cek panjang teks | Teks P1 yang dipilih, tanpa lore baru kecuali diminta |
-| Arka | Verifikasi determinisme, save, performa, dan alat simulasi | Dukungan teknis P1, simpan Buku Kartu bila dipilih |
-| Bima | Tinjau aturan `fishing.ts` pasca-merge, pastikan tidak ada regresi dari perubahan lain | Implementasi Napas Ikan di `fight.ts` bila dipilih |
-| Dika | Cek keselamatan save epithet dan kompatibilitas data lama | Simpan Buku Kartu, integrasi render Ruang Mancing |
-| Vera | Commit suite QA mancing, selaraskan `qa-audit` lama, selesaikan `check:ui`, uji regresi | QA P1 terpilih dan uji perangkat |
-| Sari | Commit instrumen 09 dan dokumen riset; jalankan uji internal; minta izin eksternal | Uji eksternal, laporan, wawancara |
+| Pixel | Merge PR #71 dan #73 (selesaikan konflik HUD tunggu), dorong QA Vera dan simulasi Arka masuk, putuskan PR #72, beku build uji, jaga build online baru | Rakit P1 terpilih, jaga guardrail, perbarui rilis |
+| Gagas | Cocokkan konstanta P0 dengan model, tutup temuan prototipe, validasi angka Napas Ikan (PR #72) | Baca data bersama Sari, rekomendasikan P1 atau stop, tetap pemilik angka |
+| Palet | Jaga visual Air yang Hidup; cek kompatibilitas PR #70 dengan dock Rupa; siapkan aset P1 hanya setelah dipilih | Rakit visual P1 terpilih dan uji screenshot |
+| Nada | Uji dengar manusia untuk Lagu Danau; pastikan audio tidak menutupi cue penting dan tidak tumpang tindih dengan Kabar Air | Suara per air, riak lingkungan, audio Napas Ikan bila dipilih |
+| Bumi | Merge dokumen Ruang Mancing; jaga P0-R1/R2 siap dirakit; jangan rakit sebelum keputusan | Pijakan, ruang tunggu, decal bila disetujui |
+| Rupa | PR #73 sudah terbuka dan rebase ke `aeb4612`; bantu tuntaskan `check:ui`; uji 568x320, 640x360, 844x390; catat batas aksesibilitas | Mode Santai, pembaca layar, polish dock |
+| Tinta | PR #71 sudah terbuka; jaga Kabar Air muat di dock Rupa dan selesaikan konflik HUD tunggu saat merge | Teks P1 yang dipilih, tanpa lore baru kecuali diminta |
+| Arka | Commit lokal `47adc53` siap di-push dan dibuka PR; verifikasi determinisme, save, performa lewat simulasi | Dukungan teknis P1 dan uji beban |
+| Bima | PR #72 Napas Ikan sudah disiapkan; tinjau aturan `fishing.ts` pasca-merge, pastikan tidak ada regresi; tunggu keputusan sebelum merge | Implementasi atau penyesuaian Napas Ikan bila dipilih |
+| Dika | Draf Buku Kartu (9 berkas WIP) ditahan di belakang G2; cek keselamatan save epithet dan kompatibilitas data lama | Simpan Buku Kartu, integrasi render Ruang Mancing |
+| Vera | Commit lokal `b218cac` siap di-push dan dibuka PR; jalankan suite di build beku, tuntaskan `check:ui`, uji regresi | QA P1 terpilih dan uji perangkat |
+| Sari | Commit dan push instrumen 09 dan riset (6 berkas WIP); jalankan uji internal; minta izin eksternal | Uji eksternal, laporan, wawancara |
 | Rani | Bekukan backlog, catat keputusan, siapkan lembar laporan, jaga agar P1 tidak menyalip bukti | Rangkum sinyal, fasilitasi keputusan, perbarui rencana |
 
 ## 9. Batas dan asumsi

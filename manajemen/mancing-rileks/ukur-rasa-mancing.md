@@ -1,6 +1,6 @@
 # Ukur Rasa Mancing: Cara Membuktikan "Lebih Hidup Tanpa Kurang Santai"
 
-**Pemilik:** Rani · **Pelaksana instrumen:** Sari (riset), Vera (QA) · **Basis:** `main@0de6c58` · **Snapshot:** 27 Desember 2026, 18.42 WIB
+**Pemilik:** Rani · **Pelaksana instrumen:** Sari (riset), Vera (QA) · **Basis:** kode `main@0de6c58` (`origin/main` `aeb4612`, tambahan dokumen) · **Snapshot:** 27 Desember 2026, 20.35 WIB
 
 Dokumen ini merangkum cara membuktikan arah Mancing Hidup. Instrumen aslinya milik Sari di `docs/playtest/09-uji-mancing-rileks.md` (masih working tree per snapshot) dan kriteria teknis milik Gagas di `desain/mancing-hidup/03-balancing-ritme-dan-kriteria.md`. Rani menambahkan lapisan produk: uji lima menit pertama, uji pemain lelah, kurva bosan, dan aturan klaim.
 
@@ -17,8 +17,11 @@ Dokumen ini merangkum cara membuktikan arah Mancing Hidup. Instrumen aslinya mil
 |---|---|---|
 | Cek helper P0 (`check:mancing`) | Dilaporkan lolos 6 cek di `main@0de6c58` | `docs/MANCING-HIDUP.md`; `tools/mancing-check.ts` |
 | Cek suara mancing | Dilaporkan lolos `check:mancing-audio` 11/11, `audio-mancing-check` 21/21, regresi `audio-check` 31/31 | `docs/AUDIO-MANCING.md`, `bukti/nada/mancing/` |
-| Cek visual dan HUD | Lolos di branch masing-masing; `check:ui` (69 cek) belum selesai di mesin padat | `docs/FISHING-ART.md`, `bukti/palet/mancing/`, `docs/MANCING-UI.md`, `bukti/rupa/mancing/` |
-| Suite QA mancing independen | Belum di-commit; `qa-audit` lama masih mengharapkan hukuman "terlalu cepat" | Working tree Vera `scripts/qa-mancing-hidup.mjs`; perlu diselaraskan (MR-11) |
+| Cek visual dan HUD | PR #73 dock Rupa lolos `typecheck`, `build` (79 modul), `check:mancing`, `fight`, `check:gameplay`, Playwright desktop dan 2 ukuran HP; `check:ui` (69 cek) belum selesai di mesin padat | PR #73, `docs/MANCING-UI.md`, `bukti/rupa/mancing/` |
+| Teks mancing | PR #71 Tinta lolos `typecheck`, `build`, `check:mancing`, `tools/mancing-text-check.ts`, Playwright dialog dan HUD; belum smoke penuh, `check:ui`, atau playtest | PR #71, `docs/MANCING-HIDUP-TEKS.md`, `bukti/tinta-mancing/` |
+| Simulasi teknis | Commit lokal Arka `47adc53` (`tools/mancing-sim.ts` 923 baris, `docs/MANCING-SIM.md`, langkah CI); belum di-push atau dijalankan di build beku | MR-12 |
+| Suite QA mancing independen | Sudah commit lokal di `qa/mancing-hidup` @ `b218cac`: `scripts/qa-mancing-hidup.mjs` 1.453 baris, `qa-audit` lama sudah diperbarui, `docs/QA.md`; belum di-push | MR-11; jalankan di build beku setelah merge |
+| Kandidat P1 Napas Ikan | PR #72 @ `55d9424` lolos `fight` dan Playwright HP/desktop menurut laporan PR; belum di-merge dan belum diuji manusia | Bukan bagian baseline P0; tahan atau uji sebagai arm ketiga |
 | Uji perangkat fisik, speaker HP, Safari/Firefox | Belum | Semua uji masih headless Chromium atau emulasi |
 | Uji internal 3 sampai 5 penguji | Belum ada peserta | Instrumen Sari belum di-commit (MR-10) |
 | Uji eksternal 6 sampai 8 pemain | Belum ada peserta; butuh izin pemilik | KEP-S-011 belum dijawab |
@@ -114,6 +117,7 @@ Pakai `window.__fish()` dan pengamatan moderator. Angka target dari Gagas bagian
 ## 7. Protokol pelaksanaan
 
 1. **Build:** build lama `cb8b71e` (sebelum Mancing Hidup), build baru hash beku dari Pixel (MR-14). Satu gelombang uji memakai satu build baru yang sama.
+   - Baseline P0 yang disarankan: `main` + PR #71 (teks) + PR #73 (dock HUD), tanpa perubahan mekanik. PR #72 (Napas Ikan) bukan bagian baseline P0. Bila Pixel memutuskan mengujinya sekarang, pakai arm ketiga P0 + PR #72 dan bandingkan dengan P0.
 2. **Peserta internal:** 3 sampai 5 anggota Studio Pixel non-penulis kode, desain, atau UI mancing; usia 13+; tanpa bocoran mekanik sebelum sesi.
 3. **Peserta eksternal:** 6 sampai 8 pemain kasual 13+ di luar tim; **hanya setelah izin pemilik**; consent dan privasi mengikuti `docs/playtest/07-consent-dan-privasi.md`; di bawah 18 tahun butuh izin orang tua atau wali.
 4. **Urutan seimbang:** separuh `lama_baru`, separuh `baru_lama`, agar efek urutan tidak menipu. Mode satu build hanya untuk indikasi awal.

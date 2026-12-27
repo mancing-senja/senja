@@ -54,4 +54,4 @@ Arahan pemilik 27 Desember 2026 meminta cara membuat gameplay mancing terasa fun
 - Cara mengukur rasa dengan M1 sampai M13 dan uji tambahan: `mancing-rileks/ukur-rasa-mancing.md`
 - 14 risiko dan 11 keputusan (1 ditetapkan, 10 menunggu): `mancing-rileks/risiko-dan-keputusan.md`
 
-Snapshot addendum ini memakai `main@0de6c58`, saat Mancing Hidup P0 (Tepat Riak, Goda Ikan, Kartu Hidup), Lagu Danau, dan Air yang Hidup sudah di `main`. Paket 1.0 di atas tetap berlaku untuk lingkup rilis; addendum ini hanya memperdalam rasa mancing.
+Snapshot addendum ini memakai `main@0de6c58` per 27 Desember 2026, 20.35 WIB, saat Mancing Hidup P0 (Tepat Riak, Goda Ikan, Kartu Hidup), Lagu Danau, dan Air yang Hidup sudah di `main`; PR #71 (teks), #72 (Napas Ikan), dan #73 (dock HUD) masih terbuka. Paket 1.0 di atas tetap berlaku untuk lingkup rilis; addendum ini hanya memperdalam rasa mancing.
