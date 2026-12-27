@@ -398,10 +398,23 @@ function opaqueWaterFill(style: OpaqueWaterStyle, variant: number): Uint8Array {
     // Smooth Dusk base with sparse ripple strokes. The violet lift happens
     // at draw time (SPIRIT_WATER_TINT), so the baked pixels stay clean
     // palette colours and the pool can still respond to day/night ambient.
+    // A violet pool with tileable wave bands: dark troughs and lit crests
+    // give the surface movement even before the world-space glints land.
+    // Previously the fill was a single flat Dusk, which made the lake read
+    // as a lavender slab next to the textured shore.
     fill.fill(C.Dusk);
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        const wave = Math.sin((y / SIZE) * Math.PI * 2 + Math.sin((x / SIZE) * Math.PI * 2 + v * 1.7) * 1.25);
+        const i = y * SIZE + x;
+        if (wave > 0.80) fill[i] = ((x + y) % 5 === 0) ? C.ArcaneLt : C.Arcane;
+        else if (wave < -0.82) fill[i] = C.CyberVoid;
+        else if (wave > 0.45) fill[i] = hash2(x, y, v) % 6 === 0 ? C.Purple : C.Dusk;
+      }
+    }
     const strokes = SPIRIT_STROKES[v];
     for (const [x, y, len] of strokes.dark) paintStroke(fill, x, y, len, C.CyberVoid);
-    for (const [x, y, len] of strokes.light) paintStroke(fill, x, y, len, C.Arcane);
+    for (const [x, y, len] of strokes.light) paintStroke(fill, x, y, len, C.ArcaneLt);
   } else {
     fill.fill(C.WaterDp);
     const strokes = SWAMP_STROKES[v];

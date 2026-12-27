@@ -350,9 +350,12 @@ export function makeCyberBlock(spec: BlockSpec, seed: number): PixelCanvas {
         c.rect(wx + 1, wy + 4, 4, 2, C.Orange);
         if (rng.chance(0.35)) c.rect(wx + 1, wy + 2, 2, 4, C.WoodDp); // someone at the glass
       } else if (roll < 0.9) {
-        // Screen light: cold, and one shade brighter at the top.
-        c.rect(wx, wy, 6, 8, spec.accent === C.NeonMagenta ? C.Rose : C.WaterBr);
-        c.rect(wx, wy, 6, 3, C.Foam);
+        // Screen light in the building's own neon accent, white-hot at the
+        // top so the bloom pass picks it up as a lit window rather than a
+        // painted blue rectangle.
+        c.rect(wx, wy, 6, 8, spec.accent);
+        c.rect(wx, wy, 6, 3, C.White);
+        c.rect(wx + 1, wy + 4, 4, 2, rng.chance(0.5) ? C.Foam : C.Rose);
       } else {
         // Broken or boarded.
         c.rect(wx, wy, 6, 8, C.InkDeep);
@@ -515,6 +518,31 @@ export function makeCyberBlock(spec: BlockSpec, seed: number): PixelCanvas {
       if (valueNoise(x * 0.5, y * 0.12, seed * 7) > 0.82) {
         const v = c.get(x, y);
         if (v === spec.mid || v === spec.base) c.set(x, y, C.InkDeep);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- neon trim
+  // A rooftop accent rail and one or two slim vertical blade signs. These
+  // are the emissive notes the bloom pass and the district lights read; the
+  // wall itself stays dark concrete and metal so the neon remains an accent.
+  if (spec.h > 60) {
+    for (let x = 2; x < w - 2; x += 2) c.set(x, bodyTop - 4, spec.accent);
+    const signs = rng.int(1, 2);
+    for (let i = 0; i < signs; i++) {
+      const sw = 5;
+      const sh = rng.int(14, Math.min(26, Math.max(15, Math.floor((h - shopH - bodyTop) * 0.45))));
+      const sx = i === 0 ? rng.int(3, Math.max(4, Math.floor(w * 0.3))) : rng.int(Math.floor(w * 0.62), Math.max(Math.floor(w * 0.62) + 1, w - sw - 3));
+      const sy = bodyTop + rng.int(9, 18);
+      if (sy + sh >= h - shopH - 4) continue;
+      c.rect(sx, sy, sw, sh, C.CyberVoid);
+      c.frame(sx, sy, sw, sh, C.CyberSlate);
+      // Three tiny stacked glyph blocks of accent tube.
+      for (let gy = sy + 3; gy < sy + sh - 3; gy += 4) {
+        const len = rng.int(2, 3);
+        c.hline(sx + 1, gy, len, spec.accent);
+        c.set(sx + 3, gy + 1, spec.accent);
+        if (rng.chance(0.4)) c.set(sx + 1, gy + 2, C.White);
       }
     }
   }

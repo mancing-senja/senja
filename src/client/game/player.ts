@@ -340,8 +340,10 @@ export function drawActor(
   // contact patch is what stops the character floating; the cast shadow is
   // what ties them to the time of day.
   const shadowA = (0.26 + (1 - L.night) * 0.22) * alpha;
-  d.castShadow(a.x, a.y - 1, 11, 6, L.sunX, L.sunY, shadowA * 0.75);
-  d.sprite('shadow', a.x - 8, a.y - 5, { tint: [0, 0, 0], flat: true, alpha: shadowA });
+  d.castShadow(a.x, a.y - 1, 14, 7, L.sunX, L.sunY, shadowA * 0.75);
+  d.sprite('shadow', a.x - 11, a.y - 5, {
+    tint: [0, 0, 0], flat: true, alpha: shadowA, dw: 22, dh: 7,
+  });
 
   if (a.boat) {
     const by = a.y - 1 + Math.sin(clock * 2 + a.x) * 1;
@@ -351,7 +353,7 @@ export function drawActor(
     // Draw the new pixel-art rowboat sprite
     // The sprite is 32x24. To center it on the player's feet (x, a.y), 
     // we offset by -16 for x and -12 for y.
-    d.sprite('rowboat', x - 16, by - 12, { alpha });
+    d.sprite('rowboat', a.x - 16, by - 12, { alpha });
   }
 
   d.sprite(key, x, y + (a.boat ? -3 + Math.sin(clock * 2 + a.x) * 1 : 0), { flipX: flip, alpha });
@@ -419,14 +421,17 @@ export function drawActorLabels(d: Draw): void {
     const nx = Math.round(l.x - w / 2);
     let ny = l.y;
     for (const off of [0, -9, 9, -18, 18, -27, 27]) {
-      if (!collides(nx - 2, l.y + off - 1, w + 4, 9)) {
+      if (!collides(nx - 3, l.y + off - 2, w + 6, 11)) {
         ny = l.y + off;
         break;
       }
     }
-    const box = { x: nx - 2, y: ny - 1, w: w + 4, h: 9 };
+    const box = { x: nx - 3, y: ny - 2, w: w + 6, h: 11 };
     placed.push(box);
-    d.rect(box.x, box.y, box.w, box.h, C.InkDeep, 0.48 * l.alpha);
+    d.rect(box.x, box.y, box.w, box.h, C.InkDeep, 0.66 * l.alpha);
+    d.rect(box.x + 1, box.y, box.w - 2, 1, l.mine ? C.Amber : C.Slate, 0.55 * l.alpha);
+    d.rect(box.x, box.y + 1, 1, box.h - 2, C.Slate, 0.35 * l.alpha);
+    d.rect(box.x + box.w - 1, box.y + 1, 1, box.h - 2, C.Slate, 0.35 * l.alpha);
     d.text(l.text, nx, ny, l.mine ? C.Lantern : C.White, l.alpha);
   }
   pendingLabels = [];

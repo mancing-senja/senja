@@ -378,6 +378,7 @@ koin.
 - [docs/CERITA.md](docs/CERITA.md) — kanon 23 warga, lore, dan kit teks
 - [docs/QA.md](docs/QA.md) — audit QA dan bukti baseline
 - [docs/ART-REFERENCE.md](docs/ART-REFERENCE.md) — pelajaran lembar referensi untuk aktor dan potret
+- [docs/VISUAL-OVERHAUL.md](docs/VISUAL-OVERHAUL.md) — rombak visual total: palet, aktor 32×48, potret, langit, kuay, rimbun
 - [desain/README.md](desain/README.md) — paket desain sistem v2 (peta jalan lanjutan)
 - [desain-dunia/README.md](desain-dunia/README.md) — paket desain dunia dan distrik kelima
 - [manajemen/README.md](manajemen/README.md) — rencana induk, backlog, risiko, log keputusan 1.0

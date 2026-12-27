@@ -33,10 +33,16 @@ const LEAF_RAMPS: Ramp[] = [
 
 const AUTUMN_RAMP: Ramp = { dark: C.WoodDk, mid: C.Wood, lit: C.Amber, hi: C.SunGlow };
 
+/** Cherry blossom: a coral-pink crown that reads as sakura even from across
+ *  the valley, with pale petal-white highlights. Outline shifts to plum so
+ *  the canopy does not sit inside a green ring. */
+const SAKURA_RAMP: Ramp = { dark: C.Banner, mid: C.Rose, lit: C.HairDyedHi, hi: C.FairLt };
+
 export interface TreeOpts {
   w?: number;
   h?: number;
   autumn?: boolean;
+  blossom?: boolean;
   /** 0 = sapling, 1 = full canopy. */
   scale?: number;
 }
@@ -47,7 +53,7 @@ export function makeTree(seed: number, opts: TreeOpts = {}): PixelCanvas {
   const w = opts.w ?? Math.round(38 * scale);
   const h = opts.h ?? Math.round(52 * scale);
   const c = new PixelCanvas(w, h);
-  const ramp = opts.autumn ? AUTUMN_RAMP : rng.pick(LEAF_RAMPS);
+  const ramp = opts.blossom ? SAKURA_RAMP : opts.autumn ? AUTUMN_RAMP : rng.pick(LEAF_RAMPS);
 
   const cx = w / 2;
   // The crown starts low and overlaps the trunk. A tall bare trunk with a
@@ -181,7 +187,7 @@ export function makeTree(seed: number, opts: TreeOpts = {}): PixelCanvas {
 
   // Foliage is outlined in the darkest green rather than near-black: a hard
   // black keyline round every tree makes a whole wood look like stickers.
-  c.outline(C.ForestDp, false);
+  c.outline(opts.blossom ? C.Dusk : C.ForestDp, false);
   outlineTrunk(c, trunkTop);
   rimLight(c, ramp.hi, trunkTop);
   return c;
@@ -428,46 +434,41 @@ export function makeGrassTile(seed: number, tone: 0 | 1 | 2): PixelCanvas {
   const rng = new Rng(seed * 5381 + 17 + tone * 977);
   const c = new PixelCanvas(16, 16);
 
-  // Every tone shares the same two base colours. Only the amount of light
-  // caught by the blades changes. Changing the base colour per tone gives
-  // you visible rectangular blocks wherever the patches meet — the tile
-  // grid shows straight through.
+  // A soft two-tone lawn with large, low-frequency patches. The previous
+  // version ran noise at twice this frequency and speckled the whole field
+  // with single dark pixels, which read as television static under the
+  // brighter palette. Low frequency plus an ordered dither keeps the
+  // transition painterly and tileable.
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      // Tileable, so the texture continues into the next tile instead of
-      // restarting at its edge. Plain tile-local noise put a visible seam
-      // on every boundary and the whole field read as a grid.
-      const n = tileNoise(x, y, 16, 0.19, 7 + seed * 131);
-      c.set(x, y, n > 0.54 ? C.GrassDk : C.Forest);
+      const n = tileNoise(x, y, 16, 0.105, 7 + seed * 131) + (tone - 1) * 0.04;
+      const dither = BAYER4[(y & 3) * 4 + (x & 3)] / 16 - 0.5;
+      c.set(x, y, n + dither * 0.18 > 0.50 ? C.GrassDk : C.Forest);
     }
   }
 
-  // Shaded patches get a dithered wash of the darker green; sunlit patches
-  // get more lit blades. A 4x4 dither boundary reads as a soft edge where a
-  // colour boundary reads as a seam.
-  if (tone === 0) {
-    for (let y = 0; y < 16; y++) {
-      for (let x = 0; x < 16; x++) {
-        if (BAYER4[(y & 3) * 4 + (x & 3)] < 7) c.set(x, y, C.Forest);
-      }
-    }
-  }
-
-  // Blades wrap around the tile edge rather than keeping clear of it.
-  // Insetting them left a blade-free lane down every seam, and a field of
-  // that is a lattice of empty lines — the single loudest source of the
-  // grid, louder than the noise seam was.
+  // Tiny grass tufts folded into the carpet: one shadow root, one mid
+  // blade and a lit tip. Kept to 0-2 per tile and close to the base values,
+  // so the lawn reads as soft texture instead of scattered black specks.
   const wrap = (px: number, py: number, col: number): void => {
     c.set(((px % 16) + 16) % 16, ((py % 16) + 16) % 16, col);
   };
-  const blades = tone === 0 ? rng.int(1, 2) : tone === 1 ? rng.int(3, 4) : rng.int(5, 7);
-  for (let i = 0; i < blades; i++) {
-    const x = rng.int(0, 15);
-    const y = rng.int(0, 15);
-    wrap(x, y, C.GrassDk);
-    wrap(x, y - 1, tone === 2 ? C.Grass : C.GrassDk);
-    if (tone === 2 && rng.chance(0.6)) wrap(x + 1, y - 2, C.GrassLt);
-    else if (rng.chance(0.4)) wrap(x + 1, y - 2, C.Grass);
+  for (let i = 0; i < tone; i++) {
+    const x = rng.int(1, 14);
+    const y = rng.int(4, 15);
+    wrap(x, y, C.Forest);
+    wrap(x, y - 1, C.GrassDk);
+    if (rng.chance(0.6)) wrap(x + 1, y - 1, C.Grass);
+    if (tone === 2 && rng.chance(0.4)) wrap(x, y - 2, C.GrassLt);
+    wrap(x - 1, y, C.ForestDp);
+  }
+  // A rare little flower speck on the sunniest tiles.
+  if (tone === 2 && seed % 4 === 0) {
+    const fx = rng.int(3, 12);
+    const fy = rng.int(3, 12);
+    wrap(fx, fy, C.GrassLt);
+    wrap(fx, fy - 1, C.White);
+    wrap(fx - 1, fy, C.LeafLt);
   }
   return c;
 }
@@ -553,20 +554,38 @@ export function makeFringe(seed: number, dir: 0 | 1 | 2 | 3): PixelCanvas {
 export function makeDirtTile(seed: number, tilled: boolean): PixelCanvas {
   const rng = new Rng(seed * 2654435761 + 41);
   const c = new PixelCanvas(16, 16);
+  // Warm packed earth: WoodDk base with soft Wood patches and only a few
+  // WoodDp creases. The old version alternated all three tones per pixel,
+  // which read as bright orange static once the palette got more saturated.
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      const n = valueNoise((x + seed * 16) * 0.35, (y + seed * 16) * 0.35, 19);
-      c.set(x, y, n > 0.6 ? C.Wood : n > 0.32 ? C.WoodDk : C.WoodDp);
+      const n = tileNoise(x, y, 16, 0.115, 19 + seed * 67);
+      const dither = BAYER4[(y & 3) * 4 + (x & 3)] / 16 - 0.5;
+      c.set(x, y, n + dither * 0.16 > 0.5 ? C.Wood : C.WoodDk);
     }
+  }
+  // Pebbles and damp creases, clustered rather than scattered.
+  for (let i = 0; i < 2; i++) {
+    const x = rng.int(2, 12);
+    const y = rng.int(2, 12);
+    c.set(x, y, C.WoodDp);
+    if (rng.chance(0.4)) { c.set(x + 1, y, C.WoodDp); c.set(x, y + 1, C.StoneDk); }
+    if (rng.chance(0.3)) c.set(x + 2, y + 1, C.Stone);
+  }
+  for (let i = 0; i < 2; i++) {
+    const x = rng.int(1, 12);
+    const y = rng.int(2, 14);
+    const len = rng.int(2, 4);
+    for (let k = 0; k < len; k++) c.set(x + k, y + (k % 2 === 0 ? 0 : 1), C.WoodDk);
   }
   if (tilled) {
     // Furrows, with a lit crest and a shaded trough.
     for (let y = 1; y < 16; y += 4) {
-      c.hline(0, y, 16, C.Wood);
+      c.hline(0, y, 16, C.WoodDk);
       c.hline(0, y + 1, 16, C.WoodDp);
+      c.hline(0, y + 2, 16, C.Wood);
     }
   }
-  for (let i = 0; i < rng.int(1, 4); i++) c.set(rng.int(0, 15), rng.int(0, 15), C.Slate);
   return c;
 }
 

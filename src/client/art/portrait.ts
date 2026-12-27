@@ -1,31 +1,14 @@
-/** Character portraits.
+/** Conversation portraits, redrawn as anime-style 64x64 busts.
  *
- *  The world sprite is sixteen pixels wide. At that size a face is two dots
- *  and a suggestion, which is fine for someone walking across a field and
- *  useless for someone talking to you. So conversation gets a portrait.
- *
- *  **Features are authored, not computed.** Three earlier versions drew the
- *  eyes, nose and mouth from arithmetic — offsets, curves, ellipse normals —
- *  and every one of them came out subtly wrong in a way that is obvious on
- *  a face and nowhere else. A mouth one pixel too wide is a sneer. An iris
- *  half a pixel off centre is a squint. Faces have no tolerance, and code
- *  that positions features by formula has nothing but tolerance.
- *
- *  So the face is a stamp: a 23x17 grid of marker characters, drawn by hand,
- *  identical for every character. This is exactly what `character.ts`
- *  already does for the world sprite, and it is why the world sprites look
- *  right while the generated portraits did not.
- *
- *  What stays procedural is what arithmetic is actually good at: the skull
- *  silhouette (from an authored profile table), the shading ramp, hair, and
- *  clothing. Per-character variety comes from swapping colours and from a
- *  few pixels of skull width — never from moving the features around, which
- *  is what made twelve villagers look like twelve different mistakes.
- *
- *  Built from the same `Look` record as the world sprite, so a villager's
- *  portrait always matches the figure standing in front of you. */
+ *  The old generator built a head from a profile table and stamped a small
+ *  face on it. It was clean, but it read as a mannequin: a helmet of hair, a
+ *  flat mask and shoulders like a trapezoid. These portraits use a larger
+ *  head, big glossy eyes with a three-tone iris and catchlights, layered
+ *  locks of hair drawn as tapered curves, and a garment pass shared with the
+ *  world art. Still 64x64, still fully generated from `Look` records, and
+ *  still three expressions per villager. */
 
-import { PixelCanvas, Rng, TRANSPARENT } from './canvas';
+import { PixelCanvas, TRANSPARENT } from './canvas';
 import { C, RGB_PALETTE } from './palette';
 import { LOOKS, LOOK_COUNT, type Look } from './character';
 import { GARMENTS, clothFrom, drawGarment } from './garment';
@@ -34,20 +17,110 @@ import { wearFor, type Season } from '../world/season';
 export const PORTRAIT_W = 64;
 export const PORTRAIT_H = 64;
 
-/** Expressions. Only three, but that is enough to make a conversation feel
- *  like it has a temperature. */
 export type Mood = 'neutral' | 'warm' | 'cold';
 
-// --- palette plumbing -------------------------------------------------
+// ---------------------------------------------------------------- helpers
 
-const RAMPS: readonly (readonly C[])[] = [
+function hline(c: PixelCanvas, x0: number, x1: number, y: number, col: number): void {
+  for (let x = x0; x <= x1; x++) c.set(x, y, col);
+}
+
+function vline(c: PixelCanvas, x: number, y0: number, y1: number, col: number): void {
+  for (let y = y0; y <= y1; y++) c.set(x, y, col);
+}
+
+function rect(c: PixelCanvas, x: number, y: number, w: number, h: number, col: number): void {
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) c.set(x + i, y + j, col);
+}
+
+function ellipse(c: PixelCanvas, cx: number, cy: number, rx: number, ry: number, col: number): void {
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+    for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      if (dx * dx + dy * dy <= 1) c.set(x, y, col);
+    }
+  }
+}
+
+function disc(c: PixelCanvas, cx: number, cy: number, r: number, col: number): void {
+  const r2 = r * r;
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+    for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+      const dx = x - cx;
+      const dy = y - cy;
+      if (dx * dx + dy * dy <= r2) c.set(x, y, col);
+    }
+  }
+}
+
+/** A tapered lock of hair: a quadratic curve filled with a chain of discs,
+ *  then shaded along its lower-right edge. This is what gives the hair
+ *  direction and pointed tips instead of a round helmet. */
+function lock(
+  c: PixelCanvas,
+  x0: number, y0: number, cx: number, cy: number, x1: number, y1: number,
+  w0: number, w1: number, base: number, shade: number,
+): void {
+  const steps = 26;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const u = 1 - t;
+    const x = u * u * x0 + 2 * u * t * cx + t * t * x1;
+    const y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+    const r = w0 + (w1 - w0) * t;
+    disc(c, x, y, r, base);
+  }
+  // Shade the lower-right flank only where this lock actually laid hair.
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const u = 1 - t;
+    const x = u * u * x0 + 2 * u * t * cx + t * t * x1;
+    const y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+    const r = (w0 + (w1 - w0) * t) * 0.72;
+    for (let py = Math.floor(y - r); py <= Math.ceil(y + r); py++) {
+      for (let px = Math.floor(x - r); px <= Math.ceil(x + r); px++) {
+        const dx = px - (x + r * 0.42);
+        const dy = py - (y + r * 0.28);
+        if (dx * dx + dy * dy > r * r) continue;
+        if (c.get(px, py) === base) c.set(px, py, shade);
+      }
+    }
+  }
+}
+
+function outline(c: PixelCanvas): void {
+  const src = c.px.slice();
+  const w = c.w;
+  const h = c.h;
+  const at = (x: number, y: number): number =>
+    x < 0 || y < 0 || x >= w || y >= h ? TRANSPARENT : src[y * w + x];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (at(x, y) !== TRANSPARENT) continue;
+      if (at(x - 1, y) !== TRANSPARENT || at(x + 1, y) !== TRANSPARENT
+        || at(x, y - 1) !== TRANSPARENT || at(x, y + 1) !== TRANSPARENT) {
+        c.set(x, y, C.InkDeep);
+      }
+    }
+  }
+}
+
+function luma(col: number): number {
+  const p = RGB_PALETTE[col];
+  return p.r * 0.299 + p.g * 0.587 + p.b * 0.114;
+}
+
+/** Garment ramps for `clothFrom`. Kept local so cloth shading never steps
+ *  into neon by accident (CyberSteel stops at itself). */
+const RAMPS: ReadonlyArray<readonly number[]> = [
   [C.InkDeep, C.Ink, C.Slate, C.SlateLt, C.Mist, C.Pale, C.White],
-  [C.WoodDp, C.WoodDk, C.Wood, C.SkinSh, C.Skin, C.SunGlow],
+  [C.WoodDp, C.WoodDk, C.Wood, C.Amber, C.SunGlow, C.Lantern],
   [C.ForestDp, C.Forest, C.GrassDk, C.Grass, C.GrassLt, C.LeafLt],
   [C.WaterDp, C.Water, C.WaterSh, C.WaterBr, C.Foam],
-  [C.Dusk, C.Purple, C.Rose, C.Red, C.Orange, C.Amber, C.SunGlow],
+  [C.Dusk, C.Purple, C.Rose, C.Red, C.Banner],
   [C.StoneShadow, C.StoneDk, C.Stone, C.StoneLt, C.StonePale],
-  [C.CyberVoid, C.CyberSlate, C.CyberSteel, C.NeonCyan],
+  [C.CyberVoid, C.CyberSlate, C.CyberSteel],
   [C.Arcane, C.ArcaneLt],
 ];
 
@@ -60,919 +133,24 @@ function shift(col: number, n: number): number {
   return col;
 }
 
-function luma(col: number): number {
-  const p = RGB_PALETTE[col];
-  return p.r * 0.299 + p.g * 0.587 + p.b * 0.114;
-}
-
-/** The darker of a Look's two hair tones.
- *
- *  `hairSh` is not reliably the darker one — black hair is stored as
- *  [InkDeep, Ink], where the "shade" is the lighter of the pair. Brows and
- *  lashes drawn from `hairSh` came out pink on the red-haired characters,
- *  which is a memorable way to learn that a field name is not a guarantee. */
-function darkHair(lk: Look): number {
-  return luma(lk.hair) <= luma(lk.hairSh) ? lk.hair : lk.hairSh;
-}
-
-// --- layout -----------------------------------------------------------
-
-/** Centre column. The canvas is 64 wide rather than 48 because at 48 the
- *  shoulders reached the frame and long hair was cut off square against it —
- *  a straight vertical edge down the side of a person, which reads as damage
- *  rather than as a crop. Everything here is positioned relative to SX, so
- *  widening the canvas moved nothing. */
-const SX = 32;
-const HEAD_TOP = 5;
-/** Half-width of the head, row by row from HEAD_TOP. Authored: a circular
- *  cranium, a straight run through the temples, then eight rows of jaw
- *  taper to a rounded chin. Computing this from a curve is what produced a
- *  slab with a square jaw. */
-const PROFILE = [
-  // A round head. Nearly as wide as it is tall.
-  //
-  // The version before this tapered continuously from the cheekbone down
-  // to a two-pixel chin, and the result did not read as a person — a face
-  // that narrows the whole way is a wedge, and a wedge is a mask. Look at
-  // any of the references: the width holds near its maximum for most of
-  // the head, the cheek stays full, and the jaw only turns in over the
-  // last few rows, to a chin that is *blunt*.
-  //
-  // Full cheeks are what make a face read as healthy and human. A pointed
-  // one reads as a doll however good the eyes on it are.
-  5, 8, 10, 11, 12, 12,
-  // Cheeks. Thirteen rows at full width — this long run is the whole fix.
-  13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13,
-  // Jaw: in fast, and stopping blunt rather than at a point.
-  12, 12, 11, 10, 8, 6,
-];
-const CHIN = HEAD_TOP + PROFILE.length - 1;
-const NECK_TOP = CHIN + 1;
-/** The round head is six rows shorter than the pointed one it replaced, so
- *  the shoulders come up to meet it. Left where it was, the neck ran a
- *  dozen rows and read as a post with a head balanced on top. */
-const SHOULDER_Y = 37;
-
-/** Where the authored face stamp lands. 27 columns, x11 to x37.
- *
- *  Shifted two pixels off the skull's centre. That offset *is* the
- *  three-quarter turn: every reference sheet has the head angled rather
- *  than square to the viewer, and a face dead-centre on its skull is the
- *  most immediate tell that a portrait was assembled rather than drawn. */
-const TURN = 2;
-const FACE_X = SX - 13 - TURN;
-const FACE_Y = 15;
-/** Top row of the eyes — the heavy upper lid, not the aperture. Sits just
- *  below the head's vertical middle, which is where anime puts them. */
-const EYE_Y = 17;
-
-/** The face.
- *
- *  '.' leaves the skin underneath alone. Every other character is a marker
- *  swapped for one of this character's colours at stamp time.
- *
- *    a lit skin   b skin   c shaded skin   d deep skin
- *    h lash and brow        i eye white    j eye corner
- *    k iris       l pupil   m lip
- *
- *  Read it as a picture. The eyes are five wide with a three-row aperture,
- *  the irises sit one pixel inboard so both eyes look at the reader, and
- *  the nose is a two-row bridge shadow with a lit tip — never an outline,
- *  which at this size is a beak. */
-const FACE: readonly string[] = [
-  //  0    5    10   15   20   25
-  //  |    |    |    |    |    |
-  // Rows 15-16 are left empty: the brows are stamped separately per mood,
-  // and a brow drawn here as well would survive under the mood's blanks and
-  // flatten every expression back to neutral.
-  '...........................', // 15  brow
-  '...........................', // 16  brow
-  // One solid row of upper lash, then a five-pixel-wide iris under it.
-  // The references show a bigger, brighter iris than the earlier three-row
-  // one: a dark top horn, a white catchlight inside the iris, a two-pixel
-  // pupil and a lit lower crescent. The far eye is four wide against the
-  // near eye's five — that difference is the three-quarter turn as far as
-  // the face is concerned.
-  '...hhhhhhhh.......hhhhhh...', // 17  lash line
-  '...henkkejj.......henkej...', // 18  glint, shadowed top of iris
-  '...jekllkij.......jeklkj...', // 19  pupil
-  '...jekllkjj.......jeklkj...', // 20  pupil
-  '...jkKKKkjj.......jkKKkj...', // 21  lit iris floor
-  '.....cccc...........cc.....', // 22  lower lid shadow, not a white ring
-  // Blush sits low and outboard on a full cheek — the references put it
-  // out near the jaw, not up against the eye.
-  '....ppp..............ppp...', // 23
-  '....ppp......d.......ppp...', // 24  and the nose: one pixel
-  '...........................', // 25
-  '...........................', // 26  mouth is stamped per mood
-  '...........................', // 27
-  '...........................', // 28
-  '...........................', // 29
+const IRIS: ReadonlyArray<readonly [C, C, C]> = [
+  [C.WoodDp, C.Amber, C.Gold],
+  [C.WaterDp, C.WaterSh, C.Foam],
+  [C.ForestDp, C.GrassDk, C.GrassLt],
+  [C.Dusk, C.Purple, C.ArcaneLt],
+  [C.Banner, C.Red, C.Rose],
 ];
 
-/** Mood is three rows of brow and three of mouth. Nothing else moves —
- *  changing the eyes as well made the same person read as two people. */
-const BROWS: Record<Mood, readonly string[]> = {
-  neutral: [
-    '...hhhhhhhh.......hhhhhh...',
-    '...........................',
-  ],
-  // Inner ends up: sympathy, interest, pleasure. The inner half rides the
-  // upper row, the outer half the lower one.
-  warm: [
-    '.......hhhh.......hhhh.....',
-    '...hhhh................hh..',
-  ],
-  // Inner ends down: impatience, suspicion.
-  cold: [
-    '...hhhh................hh..',
-    '.......hhhh.......hhhh.....',
-  ],
-};
-
-/** A mouth at this size is one dark row and one lit row. The first version
- *  used a near-black five-wide bar with a bright band under it, and every
- *  villager looked like they were screaming. */
-/** Two pixels, sometimes three. Every reference has a mouth this small —
- *  at this scale anything wider stops being a mouth and becomes an
- *  expression you did not ask for. */
-const MOUTHS: Record<Mood, readonly string[]> = {
-  neutral: [
-    '...........................',
-    '.............mmm...........',
-    '...........................',
-  ],
-  warm: [
-    '............m..m...........',
-    '.............mm............',
-    '.............aa............',
-  ],
-  cold: [
-    '...........................',
-    '.............mmm...........',
-    '...........c.....c.........',
-  ],
-};
-
-/** Eye colour is its own thing.
- *
- *  Deriving the iris from the hair gave the red-haired villagers red eyes,
- *  which is the sort of detail that stops reading as a person. Each entry is
- *  an authored [shadow, iris, lit] trio: stepping a single index through a
- *  generic ramp lit brown eyes with skin tone and broke the far eye against
- *  the near one. */
-const EYE_RAMPS: ReadonlyArray<readonly [C, C, C]> = [
-  [C.WoodDp, C.Wood, C.Gold],        // amber
-  [C.WaterDp, C.WaterSh, C.Foam],    // teal
-  [C.ForestDp, C.Forest, C.Grass],   // green
-  [C.Ink, C.Slate, C.Mist],          // slate
-  [C.Dusk, C.Purple, C.Rose],        // violet
-];
-
-/** Per-character proportions. Deliberately tiny: the head gets wider or
- *  narrower and the jaw longer or shorter, and that is all. Moving the
- *  features is what broke the earlier versions. */
-interface Geom {
-  wide: number;
-  longJaw: number;
+function hashLook(lk: Look): number {
+  let h = 2166136261;
+  const s = `${lk.id}:${lk.hair}:${lk.shirt}:${lk.skin}:${lk.skinLt}`;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
 }
 
-function geomFor(rng: Rng): Geom {
-  return { wide: rng.range(0.94, 1.06), longJaw: rng.int(0, 2) };
-}
-
-function halfAt(row: number, g: Geom): number {
-  const i = row - HEAD_TOP;
-  if (i < 0) return 0;
-  // The jaw stretch inserts rows just above the chin rather than scaling
-  // the whole head, so a long face stays a face.
-  const jawStart = PROFILE.length - 8;
-  const j = i < jawStart ? i : Math.max(jawStart, i - g.longJaw);
-  if (j >= PROFILE.length) return 0;
-  return PROFILE[j] * g.wide;
-}
-
-export function makePortrait(
-  lk: Look, mood: Mood, seed: number, season?: Season,
-): PixelCanvas {
-  const rng = new Rng(seed * 7451 + 19);
-  const c = new PixelCanvas(PORTRAIT_W, PORTRAIT_H);
-  const g = geomFor(rng);
-
-  const eye = EYE_RAMPS[rng.int(0, EYE_RAMPS.length - 1)];
-
-  drawBust(c, lk, g, season);
-  drawNeck(c, lk, g);
-  drawHead(c, lk, g);
-  stampFace(c, lk, mood, g, eye);
-  drawHair(c, lk, g, rng);
-  drawHeadwear(c, lk, g);
-
-  despeckle(c);
-  outlineSoft(c);
-  return c;
-}
-
-/** Isolated pixels, removed.
- *
- *  A single pixel that shares no colour with any neighbour is noise, and
- *  noise at this size reads as damage — the strand and sheen passes leave a
- *  scatter of them across the hair. Pixel art wants clusters: if a lone
- *  pixel's neighbours agree with each other, it joins them. */
-function despeckle(c: PixelCanvas): void {
-  const src = c.px.slice();
-  const at = (x: number, y: number): number =>
-    x < 0 || y < 0 || x >= c.w || y >= c.h ? TRANSPARENT : src[y * c.w + x];
-  for (let y = 0; y < c.h; y++) {
-    for (let x = 0; x < c.w; x++) {
-      const v = at(x, y);
-      if (v === TRANSPARENT) continue;
-      const n = [at(x, y - 1), at(x - 1, y), at(x + 1, y), at(x, y + 1)];
-      if (n.some((k) => k === v)) continue;
-      // Nothing agrees with it. Take the majority of the neighbours, and
-      // only when there actually is one.
-      for (const k of n) {
-        if (k === TRANSPARENT) continue;
-        if (n.filter((m) => m === k).length >= 3) {
-          c.set(x, y, k);
-          break;
-        }
-      }
-    }
-  }
-}
-
-/** Selective outlining.
- *
- *  A pure black ring around everything is the loudest amateur tell in pixel
- *  art: it flattens the silhouette and it makes skin, cloth and hair all
- *  read as the same material. An outline is a shadow, so it takes its
- *  colour from what it borders — a dark warm brown against skin, a dark
- *  version of the shirt against cloth — and it lightens where the key light
- *  hits, along the top and the left. */
-function outlineSoft(c: PixelCanvas): void {
-  const src = c.px.slice();
-  const at = (x: number, y: number): number =>
-    x < 0 || y < 0 || x >= c.w || y >= c.h ? TRANSPARENT : src[y * c.w + x];
-  for (let y = 0; y < c.h; y++) {
-    for (let x = 0; x < c.w; x++) {
-      if (at(x, y) !== TRANSPARENT) continue;
-      const below = at(x, y + 1);
-      const right = at(x + 1, y);
-      const above = at(x, y - 1);
-      const left = at(x - 1, y);
-      const fill = [above, left, right, below].find((v) => v !== TRANSPARENT);
-      if (fill === undefined) continue;
-      // This outline pixel sits on the lit side when the shape it borders
-      // is below it or to its right.
-      const lit = below !== TRANSPARENT || right !== TRANSPARENT;
-      c.set(x, y, shift(fill, lit ? -2 : -3));
-    }
-  }
-}
-
-/** Four skin values: deep, shade, base, lit.
- *
- *  All four are now authored in the palette rather than reached by stepping
- *  an index. The old version stepped the *wood* ramp, so the deepest tone on
- *  a face was plank brown and every shadow ran toward mud. Skin in shadow
- *  goes red, not brown, and no amount of index arithmetic over a furniture
- *  ramp will produce that. */
-function skinRamp(lk: Look): [number, number, number, number] {
-  return [lk.skinDp, lk.skinSh, lk.skin, lk.skinLt];
-}
-
-function chinRow(g: Geom): number {
-  return CHIN + g.longJaw;
-}
-
-function drawHead(c: PixelCanvas, lk: Look, g: Geom): void {
-  const [deep, sh, base, hi] = skinRamp(lk);
-  const chin = chinRow(g);
-
-  for (let y = HEAD_TOP; y <= chin; y++) {
-    const half = halfAt(y, g);
-    if (half < 0.5) continue;
-    const l = Math.round(SX - half);
-    const r = Math.round(SX + half);
-    // Cel shading. Anime does not run a gradient across a cheek: it uses
-    // flat colour and one hard-edged shadow *shape*, and reading that
-    // shape as a shape is the entire effect. Soft form shading — even
-    // correct form shading — reads as a different genre.
-    //
-    // The boundary is a straight vertical line at a fixed x, not a
-    // fraction of the row's half-width. Following the silhouette would be
-    // pillow shading, and it would also make the shadow a constant-width
-    // band, which is banding. Because the head narrows toward the chin, a
-    // fixed line tapers the shadow by itself.
-    for (let x = l; x <= r; x++) {
-      c.set(x, y, x > SX + 5 ? sh : base);
-    }
-  }
-
-  // The fringe's shadow across the forehead. In anime this is the largest
-  // and most recognisable shadow on a face — it is what seats hair *on* a
-  // head rather than beside it. Hard edge, no falloff.
-  for (let y = HEAD_TOP; y < EYE_Y - 1; y++) {
-    const half = halfAt(y, g);
-    for (let x = Math.round(SX - half); x <= Math.round(SX + half); x++) {
-      if (c.get(x, y) === TRANSPARENT) continue;
-      c.set(x, y, x > SX + 5 ? deep : sh);
-    }
-  }
-
-  // Under the chin, and the jaw's own shadow. Two rows, hard edged.
-  for (let y = chin - 1; y <= chin; y++) {
-    const half = halfAt(y, g);
-    for (let x = Math.round(SX - half); x <= Math.round(SX + half); x++) {
-      if (c.get(x, y) === TRANSPARENT) continue;
-      c.set(x, y, deep);
-    }
-  }
-
-  // One placed highlight on the lit cheek. Anime puts a single small
-  // light shape on a face, never a band down the edge.
-  for (let k = 0; k < 3; k++) {
-    for (let x = SX - 10 + k; x <= SX - 6 + k; x++) {
-      if (c.get(x, EYE_Y + 5 + k) === base) c.set(x, EYE_Y + 5 + k, hi);
-    }
-  }
-
-  // One ear, on the far side of the turn — the near one is hidden by the
-  // angle of the head. Drawing both is what makes a turned portrait look
-  // like it is facing two directions at once.
-  const ex = Math.round(SX + halfAt(EYE_Y + 2, g));
-  for (let y = EYE_Y + 1; y <= EYE_Y + 5; y++) {
-    c.set(ex, y, sh);
-    c.set(ex + 1, y, deep);
-  }
-}
-
-function stampFace(
-  c: PixelCanvas, lk: Look, mood: Mood, g: Geom,
-  eye: readonly [number, number, number],
-): void {
-  const [deep, sh, base, hi] = skinRamp(lk);
-  const dark = darkHair(lk);
-  // Lashes are hair seen against skin — always the darkest note on a face,
-  // never the hair's own colour.
-  const lash = luma(dark) > 90 ? shift(dark, -2) : dark;
-
-  const colFor = (ch: string): number => {
-    switch (ch) {
-      case 'a': return hi;
-      case 'b': return base;
-      case 'c': return sh;
-      case 'd': return deep;
-      case 'h': return lash;
-      case 'i': return C.White;
-      // The catchlight. One pixel of pure white high in the iris, on the
-      // side the light comes from. It is the smallest mark on the face and
-      // the one that decides whether the eye is wet or painted on — every
-      // anime reference has it and this file did not, which is most of why
-      // the eyes read as flat discs.
-      case 'n': return C.White;
-      // Sclera. Drawn in Pale it read as grey and the eye looked dirty;
-      // white sclera against a big saturated iris is the anime contrast.
-      case 'j': return C.White;
-      // The iris runs dark under the lid and light along its floor. That
-      // vertical gradient inside a big iris is the second anime tell after
-      // the size of the eye itself.
-      case 'e': return eye[0];
-      case 'k': return eye[1];
-      case 'K': return eye[2];
-      case 'l': return C.InkDeep;
-      // Blush. Anime wears it high on the cheekbone and openly — it is a
-      // feature, not the faint flush a realistic portrait would use.
-      case 'p': return C.Rose;
-      // The lip line has to be authored from the skin's deep tone. The old
-      // `shift(lk.skinSh, -2)` ran skin colours through a base-palette ramp
-      // that does not contain them, returned them unchanged, and made every
-      // mouth the same colour as the shaded cheek — which is why the
-      // portraits in the sheet had no visible mouths at all.
-      case 'm': return lk.skinDp;
-      default: return -1;
-    }
-  };
-
-  const stamp = (rows: readonly string[], y0: number): void => {
-    for (let r = 0; r < rows.length; r++) {
-      const row = rows[r];
-      for (let i = 0; i < row.length; i++) {
-        const col = colFor(row[i]);
-        if (col < 0) continue;
-        const x = FACE_X + i;
-        const y = y0 + r;
-        // Never paint outside the head: a wide mouth on a narrow face would
-        // otherwise hang off the jaw.
-        if (Math.abs(x - SX) > halfAt(y, g)) continue;
-        c.set(x, y, col);
-      }
-    }
-  };
-
-  stamp(FACE, FACE_Y);
-  // One row higher than the face stamp, so there are two clear rows of
-  // forehead between the brow and the lash.
-  stamp(BROWS[mood], FACE_Y - 1);
-  // The mouth drops with a long jaw so it stays low on the face rather
-  // than riding up into the middle of it.
-  stamp(MOUTHS[mood], FACE_Y + 11 + g.longJaw);
-
-  // A warm mood gets a second row of blush, so the same face reads as
-  // pleased rather than merely present.
-  if (mood !== 'warm') return;
-  for (const side of [-1, 1] as const) {
-    for (let dx = 0; dx < 5; dx += 2) {
-      const x = SX + side * 4 + (side < 0 ? -dx : dx);
-      const v = c.get(x, FACE_Y + 12);
-      if (v !== base && v !== hi && v !== sh) continue;
-      c.set(x, FACE_Y + 12, C.Rose);
-    }
-  }
-  void deep;
-}
-
-function drawNeck(c: PixelCanvas, lk: Look, g: Geom): void {
-  const [deep, sh, base] = skinRamp(lk);
-  const top = NECK_TOP + g.longJaw;
-  for (let y = top; y <= SHOULDER_Y + 1; y++) {
-    // A trapezoid, not a post: the neck widens into the shoulders.
-    const half = Math.round((4 + (y - top) * 0.4) * g.wide);
-    for (let x = SX - half; x <= SX + half; x++) {
-      // The jaw's shadow lands on the top row and nowhere else. The skin
-      // ramp steps hard, so anything more than that turns the neck into a
-      // dark column — which on the muted outfits read as a collar, or a
-      // beard, on every character at once.
-      const fall = y - top;
-      c.set(x, y, fall === 0 ? deep : x > SX + half - 2 ? sh : base);
-    }
-  }
-}
-
-/** Half-width of the torso at a row. Shared with the garment pass, which
- *  needs the same silhouette so nothing gets painted into thin air. */
-/** Half-width of the torso, row by row from SHOULDER_Y. Authored, for the
- *  same reason the skull is: the previous version widened by a square root
- *  all the way to the bottom of the frame, so every bust was a cone that got
- *  wider until it ran out of canvas. A shoulder slopes down and out from the
- *  neck for a few rows and then the arm hangs — it does not keep spreading. */
-const BUST: readonly number[] = [
-  // The slope off the neck.
-  10, 13, 15, 17, 18, 19, 20, 20,
-  // Shoulder point, and then the arms drop.
-  21, 21, 21, 21, 21, 21,
-  21, 21, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22,
-];
-
-function bustHalf(y: number, g: Geom): number {
-  if (y < SHOULDER_Y) return 0;
-  const i = Math.min(BUST.length - 1, y - SHOULDER_Y);
-  return Math.round(BUST[i] * g.wide);
-}
-
-function drawBust(
-  c: PixelCanvas, lk: Look, g: Geom, season?: Season,
-): void {
-  const dim = lk.shirtDim;
-  const lit = shift(lk.shirt, 1);
-  for (let y = SHOULDER_Y; y < PORTRAIT_H; y++) {
-    const t = (y - SHOULDER_Y) / (PORTRAIT_H - SHOULDER_Y);
-    const half = bustHalf(y, g);
-    if (half <= 0) continue;
-    for (let x = SX - half; x <= SX + half; x++) {
-      const nx = (x - SX) / half;
-      // The boundary leans, following the slope of the shoulder. A vertical
-      // seam down the middle of a chest is banding: the eye reads it as a
-      // stripe painted on the shirt rather than as the body turning away.
-      c.set(x, y, nx < -0.5 + t * 0.2 ? lit : nx > 0.5 - t * 0.25 ? dim : lk.shirt);
-    }
-  }
-  // The head casts onto the chest. Without it the bust reads as a backdrop
-  // the head happens to be standing in front of.
-  for (let y = SHOULDER_Y; y < SHOULDER_Y + 4; y++) {
-    const w = 8 - (y - SHOULDER_Y);
-    for (let x = SX - w; x <= SX + w; x++) c.set(x, y, shift(dim, -1));
-  }
-
-  // Then the garment itself: neckline, collar band, opening, seam, weave and
-  // the rim of light down the lit edge. This used to be a two-pixel V and a
-  // switch with four cases, and every villager was wearing the same shirt in
-  // a different dye.
-  const [skinDp, skinSh] = skinRamp(lk);
-  // The season dresses them; the character only decides the colours. This is
-  // the most human of the four things a season changes — a valley where the
-  // light shifts but everyone wears the same coat all year is a valley where
-  // nothing really happened.
-  //
-  // Keyed off the character, not rolled, so a villager keeps the same coat
-  // all season instead of changing it every time you say hello.
-  const wearing = season
-    ? wearFor(season, hashId(lk.id))
-    : lk.garment;
-  drawGarment(
-    c, GARMENTS[wearing],
-    clothFrom(lk.shirt, dim, lk.trim, innerFor(lk), skinSh, skinDp, shift),
-    SX, SHOULDER_Y, PORTRAIT_H,
-    (y) => bustHalf(y, g),
-  );
-}
-
-/** What shows through an open jacket.
- *
- *  A light inner layer against a dark outer one, or the reverse — the point
- *  is contrast, because an opening filled with a near-identical tone is
- *  invisible and the garment loses the thing that identifies it. */
-function innerFor(lk: Look): number {
-  // A step apart, not the opposite end of the scale. Reaching straight for
-  // white against every dark jacket put a near-white wedge down the middle
-  // of the chest, which outshouted the face directly above it.
-  return luma(lk.shirt) < 110 ? C.Mist : C.Slate;
-}
-
-/** Where the hairline falls at a column: lower over the middle of the brow,
- *  lifting at the temples. */
-/** The bottom row of the fringe, one entry per column from x-12 to x+12.
- *
- *  Four wedges, each rising to a point. This is the single most important
- *  piece of data in the file after the face: a fringe drawn as a smooth
- *  curve is a helmet, and no amount of strand texture on top will rescue
- *  it. The points reach row 19, which is the lash line, so a few pixels of
- *  hair fall in front of the eyes — which is where anime puts them. */
-const BANG_HEM: readonly number[] = [
-  // The tips stop at row 15, two clear rows above the lid at 17. Letting
-  // them touch merged the fringe and the lash into one dark mass across
-  // the face — worst on the dark-haired characters, where the whole band
-  // read as a bar rather than as hair above eyes.
-  10, 12, 14, 15, 13,
-  10, 12, 14, 15, 13,
-  10, 12, 14, 15, 14,
-  10, 12, 14, 15, 13,
-  10, 12, 14, 15, 13, 11, 9,
-];
-
-/** The outer silhouette of the hair mass, half-width per row from
- *  `HEAD_TOP - 4`.
- *
- *  Authored, like the fringe, and for the same reason. Deriving it from the
- *  skull plus a constant padding gives hair the exact shape of the head,
- *  which is a swimming cap. Real hair sits high off the crown, flares wider
- *  than the skull at the temples, and pushes out into tufts — and that
- *  outline is most of what identifies a character at a glance.
- *
- *  Rows above HEAD_TOP are the hair's own dome. Without them the cap
- *  clamped to the skull's top half-width for every row above it and came
- *  out as a flat-topped block: a box sitting on the head. */
-const HAIR_SPAN: readonly number[] = [
-  // The hair's own crown, above the skull. These are the widths a circle
-  // of radius 17 actually has, because a dome that widens too slowly at
-  // the top comes out flat, and a flat-topped mass reads as a helmet
-  // however good the fringe under it is.
-  7, 10, 12, 13,
-  14, 15, 16, 17, 17, 18,
-  // Temples, and this is where the volume lives.
-  //
-  // Four pixels of clearance over the skull was not enough: the mass still
-  // hugged the head and read as paint on it. In the references the hair is
-  // plainly a *bigger object* than the skull inside it — it bulges widest
-  // just above the ear and only then falls away. Seven or eight pixels of
-  // clearance, bulging rather than running parallel, is what turns a cap
-  // into hair.
-  19, 20, 21, 21, 21, 20,
-  // Falling past the eyes, still wide.
-  19, 18, 17, 15,
-];
-
-/** How much the hair mass is pressed down by whatever is on top of it.
- *
- *  A hat does not grow to fit the hair — it flattens it. Widening every cap
- *  to clear the new volume instead turned half the cast into sun hats, which
- *  is the wrong end of the problem: the hair under a cap is squashed, and
- *  only what escapes below the band keeps its full width. */
-const COVERED_SQUASH = 0.72;
-
-function hairSpanAt(y: number, g: Geom, squash = 1): number {
-  const i = y - (HEAD_TOP - 4);
-  if (i < 0) return 0;
-  if (i >= HAIR_SPAN.length) return HAIR_SPAN[HAIR_SPAN.length - 1] * g.wide * squash;
-  return HAIR_SPAN[i] * g.wide * squash;
-}
-
-function hemAt(x: number): number {
-  const i = x - (SX - 13);
-  if (i < 0 || i >= BANG_HEM.length) return HEAD_TOP + 6;
-  return BANG_HEM[i];
-}
-
-function drawHair(c: PixelCanvas, lk: Look, g: Geom, rng: Rng): void {
-  // Named, not deduced. Hair used to carry two tones with no guarantee which
-  // was darker, so this had to compare luma and pick — and the highlight was
-  // then reached by stepping an index, which on the near-black hair landed on
-  // the tone the cap was already drawn in and vanished. Three authored tones
-  // per range ends both problems.
-  const dark = lk.hairSh;
-  const light = lk.hair;
-  const hi = lk.hairHi;
-  const covered = lk.head === 'hat' || lk.head === 'hood';
-  const [, sh] = skinRamp(lk);
-
-  if (lk.head !== 'hood') {
-    // Anime hair is not a cap with texture drawn on it — it is a set of
-    // clumps, each a wedge with a point at the bottom. Random strands over
-    // a flat cap is what the last three versions did, and it reads as
-    // corduroy no matter how the strands are jittered, because the
-    // silhouette underneath never changes.
-    //
-    // So the fringe hem is authored, one entry per column, as four wedges.
-    // The hem is the shape; everything else is colour on top of it.
-    const squash = lk.head === 'bare' ? 1 : COVERED_SQUASH;
-    for (let y = HEAD_TOP - 4; y <= FACE_Y + 6; y++) {
-      const half = hairSpanAt(y, g, squash);
-      for (let x = Math.round(SX - half); x <= Math.round(SX + half); x++) {
-        if (y > hemAt(x)) continue;
-        c.set(x, y, light);
-      }
-    }
-
-    // A tuft pass lived here and had to go: symmetrical wedges pushing out
-    // at the temples read as cat ears, not as hair. The flare is in
-    // HAIR_SPAN instead, where it is part of the silhouette rather than
-    // stuck onto it.
-
-    // Lock edges, drawn as swept diagonals rather than vertical lines.
-    //
-    // This is the whole difference between hair and a comb. The previous
-    // version ran a straight dark column down each clump's leading side,
-    // and across the brow the result was a picket fence — a row of upright
-    // bars standing on a forehead. Hair does not hang in bars. It leaves a
-    // parting and sweeps outward, so a lock's edge is a curve that starts
-    // near the part and accelerates away from it.
-    const part = SX - 4;
-    for (let k = 0; k < BANG_HEM.length; k++) {
-      const xTip = SX - 13 + k;
-      const yTip = BANG_HEM[k];
-      if (yTip <= BANG_HEM[Math.max(0, k - 1)]) continue;
-      const xRoot = xTip + (xTip < part ? 4 : -4);
-      const yRoot = HEAD_TOP + 1;
-      const steps = Math.max(1, yTip - yRoot);
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        // Squared, so the stroke leaves the parting slowly and swings out
-        // hard near the tip — which is how a lock actually falls.
-        const x = Math.round(xRoot + (xTip - xRoot) * t * t);
-        const y = yRoot + i;
-        if (c.get(x, y) === light) c.set(x, y, dark);
-      }
-    }
-
-    // The parting. Off centre, because a centre part on every character in
-    // the cast reads as a uniform.
-    for (let y = HEAD_TOP - 2; y < HEAD_TOP + 5; y++) {
-      const x = part + Math.round((y - HEAD_TOP) * 0.3);
-      if (c.get(x, y) === light) c.set(x, y, dark);
-    }
-
-    // The tip of each wedge, darkened, so the point reads as a point.
-    for (let k = 1; k < BANG_HEM.length - 1; k++) {
-      const x = SX - 13 + k;
-      if (BANG_HEM[k] <= BANG_HEM[k - 1] || BANG_HEM[k] < BANG_HEM[k + 1]) continue;
-      c.set(x, BANG_HEM[k], dark);
-      // No highlight above the tip. Lightening every tip put a row of short
-      // dashes across the brow — the picket fence coming back in a paler
-      // form. The dark point is enough to read as a point.
-    }
-
-    // The shine, as a broken arc following the skull.
-    //
-    // Broken, and that matters. A continuous band came out as a solid strip
-    // of rectangles straight across the crown and read as a headband rather
-    // than as light on hair. Every reference splits the highlight into
-    // segments of unequal length with gaps between them, sitting where the
-    // skull turns toward the light rather than at its top.
-    //
-    // Not under a hat. The crown is what carries a highlight, and with a hat
-    // over it the segments landed down in the fringe instead and read as
-    // scratches across the forehead.
-    const shineY = HEAD_TOP + 2;
-    const SEGMENTS: ReadonlyArray<readonly [number, number]> = covered
-      ? []
-      // Two long runs and one short, rather than three even ones. Even
-      // spacing is a dashed line, and a dashed line reads as debris.
-      : [[-11, -5], [-3, 2], [5, 7]];
-    for (let si = 0; si < SEGMENTS.length; si++) {
-      const [a, b] = SEGMENTS[si];
-      for (let x = SX + a; x <= SX + b; x++) {
-        const nx = (x - SX + 3) / 11;
-        // A gentle arc. At four the curve stepped a row every couple of
-        // pixels and broke each segment into a staircase of loose blocks,
-        // which reads as debris on the hair rather than as light along it.
-        const y = shineY + Math.round(nx * nx * 2);
-        if (c.get(x, y) !== light && c.get(x, y) !== dark) continue;
-        c.set(x, y, hi);
-        // Two rows thick only on the segment facing the light, so the band
-        // has weight where the skull is broadest and thins as it turns.
-        if (si === 0 && c.get(x, y + 1) === light) c.set(x, y + 1, hi);
-      }
-    }
-
-    // The shadow the fringe throws on the forehead. This is what seats
-    // hair *on* a head instead of beside it.
-    for (let k = 0; k < BANG_HEM.length; k++) {
-      const x = SX - 13 + k;
-      const y = BANG_HEM[k] + 1;
-      if (Math.abs(x - SX) > halfAt(y, g)) continue;
-      if (c.get(x, y) !== TRANSPARENT) c.set(x, y, sh);
-    }
-    void rng;
-  }
-
-  if (covered) return;
-
-  switch (lk.hairStyle) {
-    case 'bob':
-      // Chin length, curling in under the jaw.
-      for (let y = FACE_Y - 4; y <= chinRow(g) - 1; y++) {
-        const t = (y - (FACE_Y - 4)) / (chinRow(g) - 1 - (FACE_Y - 4));
-        const out = 11.5 + Math.sin(t * 2.4) * 2 - t * t * 4;
-        for (let k = 0; k < 3; k++) {
-          c.set(Math.round(SX - out + k), y, k === 0 ? dark : lk.hair);
-          c.set(Math.round(SX + out - k), y, k === 0 ? dark : lk.hairSh);
-        }
-      }
-      break;
-    case 'tied': {
-      for (let y = FACE_Y - 2; y <= PORTRAIT_H - 2; y++) {
-        const sway = Math.sin((y - FACE_Y) * 0.15) * 3;
-        const x0 = Math.round(SX + 10 + sway);
-        for (let k = 0; k < 4; k++) {
-          c.set(x0 + k, y, k === 0 ? dark : k < 2 ? lk.hair : lk.hairSh);
-        }
-      }
-      // The tie, painted only over hair. As a plain rect it landed on the
-      // cheek of anyone with a narrow skull and read as a wound.
-      for (let y = FACE_Y - 3; y < FACE_Y + 1; y++) {
-        for (let x = SX + 8; x < SX + 13; x++) {
-          const v = c.get(x, y);
-          if (v !== lk.hair && v !== lk.hairSh && v !== dark && v !== hi) continue;
-          c.set(x, y, y === FACE_Y - 3 ? C.Rose : C.Red);
-        }
-      }
-      for (let y = FACE_Y - 2; y <= FACE_Y + 4; y++) c.set(SX - 11, y, lk.hair);
-      break;
-    }
-    case 'crop':
-      for (let y = FACE_Y - 4; y <= FACE_Y + 5; y++) {
-        for (const side of [-1, 1] as const) {
-          const x = Math.round(SX + side * (halfAt(y, g) + 1));
-          c.set(x, y, side < 0 ? lk.hair : lk.hairSh);
-        }
-      }
-      break;
-    default:
-      // Short: the hair hugs the temple and ends at the ear. This branch
-      // used to draw long locks all the way to the bottom of the canvas,
-      // which meant `short` rendered identically to a long hairstyle and
-      // every short-haired villager wore the same curtain as the bob.
-      for (let y = FACE_Y - 4; y <= FACE_Y + 4; y++) {
-        const half = halfAt(y, g);
-        const xl = Math.round(SX - half);
-        const xr = Math.round(SX + half);
-        // Near temple: one loose lock in front of the ear.
-        c.set(xl - 1, y, y >= FACE_Y + 2 ? dark : lk.hair);
-        // Far side: the back of the head, fuller and in shadow, tapering
-        // out above the jaw.
-        c.set(xr + 1, y, dark);
-        if (y <= FACE_Y + 2) c.set(xr + 2, y, y <= FACE_Y ? lk.hair : dark);
-      }
-      break;
-  }
-}
-
-function drawHeadwear(c: PixelCanvas, lk: Look, g: Geom): void {
-  if (lk.head === 'bare') return;
-  const [, sh, base] = skinRamp(lk);
-
-  if (lk.head === 'hat') {
-    // The crown has to *overlap* the skull. A crown that stops above the
-    // head leaves the brim reading as a stick balanced on top.
-    const brimY = HEAD_TOP + 2;
-    for (let y = HEAD_TOP - 7; y <= brimY; y++) {
-      const t = (y - (HEAD_TOP - 7)) / (brimY - (HEAD_TOP - 7));
-      const half = Math.round((6 + Math.pow(t, 0.7) * 6) * g.wide);
-      for (let x = SX - half; x <= SX + half; x++) {
-        c.set(x, y, (x - SX) / half < -0.25 ? lk.headCol : lk.headSh);
-      }
-    }
-    // Brim, seen slightly from below, so it dips at the sides.
-    const brimHalf = 18;
-    for (let x = SX - brimHalf; x <= SX + brimHalf; x++) {
-      const nx = (x - SX) / brimHalf;
-      const y = brimY + Math.round(nx * nx * 3);
-      c.set(x, y, lk.headCol);
-      c.set(x, y + 1, lk.headSh);
-      c.set(x, y + 2, shift(lk.headSh, -1));
-    }
-    for (let x = SX - 10; x <= SX + 10; x++) c.set(x, brimY - 1, C.WoodDp);
-    // The brim's shadow. Darken by one ramp step, whatever is under it —
-    // swapping hair for `hairSh` turned the entire fringe black on the
-    // characters whose "shade" tone is the darker of their pair.
-    for (let x = SX - 12; x <= SX + 12; x++) {
-      for (let y = brimY + 3; y <= FACE_Y; y++) {
-        const v = c.get(x, y);
-        if (v === TRANSPARENT) continue;
-        c.set(x, y, v === base ? sh : shift(v, -1));
-      }
-    }
-    return;
-  }
-
-  if (lk.head === 'cap') {
-    const peakY = HEAD_TOP + 4;
-    for (let y = HEAD_TOP - 5; y <= peakY; y++) {
-      const t = (y - (HEAD_TOP - 5)) / (peakY - (HEAD_TOP - 5));
-      const half = Math.round((7 + Math.pow(t, 0.6) * 5) * g.wide);
-      for (let x = SX - half; x <= SX + half; x++) {
-        c.set(x, y, (x - SX) / half < -0.3 ? lk.headCol : lk.headSh);
-      }
-    }
-    for (let y = HEAD_TOP - 5; y <= peakY - 2; y++) c.set(SX - 2, y, shift(lk.headSh, -1));
-    for (let x = SX - 15; x <= SX + 5; x++) {
-      const nx = (x - SX) / 15;
-      const y = peakY + 1 + Math.round(nx * nx * 2);
-      c.set(x, y, lk.headSh);
-      c.set(x, y + 1, C.InkDeep);
-    }
-    for (let x = SX - 12; x <= SX + 4; x++) {
-      for (let y = peakY + 3; y <= peakY + 4; y++) {
-        if (c.get(x, y) === base) c.set(x, y, sh);
-      }
-    }
-    return;
-  }
-
-  // Hood: cloth draped over a sphere. An oval opening with a rolled lip,
-  // not a trapezoid with a rectangular hole — that read as a cardboard mask.
-  // Centred on the head, not on the face stamp. The round head is shorter
-  // and wider than the pointed one, and the opening has to follow it or
-  // the hood crops the chin off.
-  const faceCY = Math.round((HEAD_TOP + CHIN) / 2) + 1;
-  const inOpening = (x: number, y: number, grow = 0): boolean => {
-    const ox = (x - SX) / (14 + grow);
-    const oy = (y - faceCY) / (15 + grow);
-    return ox * ox + oy * oy < 1;
-  };
-
-  for (let y = HEAD_TOP - 8; y <= SHOULDER_Y + 5; y++) {
-    const t = (y - (HEAD_TOP - 8)) / (SHOULDER_Y + 5 - (HEAD_TOP - 8));
-    const crown = t < 0.3
-      ? 16 * Math.sqrt(Math.max(0, 1 - Math.pow((0.3 - t) / 0.34, 2)))
-      : 16;
-    const half = Math.round((crown + Math.max(0, t - 0.3) * 13) * g.wide);
-    for (let x = SX - half; x <= SX + half; x++) {
-      if (inOpening(x, y) && y < chinRow(g) + 2) continue;
-      const nx = (x - SX) / Math.max(1, half);
-      c.set(x, y, nx < -0.3 ? lk.headCol : nx > 0.5 ? shift(lk.headSh, -1) : lk.headSh);
-    }
-  }
-  for (let y = HEAD_TOP - 8; y <= chinRow(g) + 2; y++) {
-    for (let x = SX - 18; x <= SX + 18; x++) {
-      if (inOpening(x, y) || !inOpening(x, y, 2)) continue;
-      c.set(x, y, x < SX ? shift(lk.headCol, 1) : lk.headCol);
-    }
-  }
-  for (let k = -2; k <= 2; k++) {
-    const fx = SX + k * 6;
-    for (let y = HEAD_TOP - 7; y <= SHOULDER_Y + 5; y++) {
-      if (inOpening(fx, y, 3)) continue;
-      const v = c.get(fx, y);
-      if (v === lk.headSh || v === lk.headCol) c.set(fx, y, shift(lk.headSh, -1));
-    }
-  }
-  // Hair at the hairline inside the opening, then one value of shade over
-  // the brow. Crushing this to black turned the face into a cut-out
-  // floating in a hole.
-  for (let x = SX - 10; x <= SX + 10; x++) {
-    const bottom = Math.round(hemAt(x));
-    for (let y = HEAD_TOP - 6; y <= bottom; y++) {
-      if (!inOpening(x, y) || c.get(x, y) === TRANSPARENT) continue;
-      c.set(x, y, (x - SX) / 10 < -0.2 ? lk.hair : lk.hairSh);
-    }
-  }
-  for (let x = SX - 12; x <= SX + 12; x++) {
-    for (let y = HEAD_TOP; y <= FACE_Y + 1; y++) {
-      if (c.get(x, y) === base) c.set(x, y, sh);
-    }
-  }
-}
-
-export interface PortraitFrame {
-  look: number;
-  mood: Mood;
-  canvas: PixelCanvas;
-}
-
-/** A small stable hash of the character id, so the same person draws the
- *  same garment from a season's list on every machine. */
 function hashId(id: string): number {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) {
@@ -980,6 +158,506 @@ function hashId(id: string): number {
     h = Math.imul(h, 16777619);
   }
   return h >>> 0;
+}
+
+// ---------------------------------------------------------------- face
+
+/** Skin silhouette [y, x0, x1] of the head. Round cheeks and a small blunt
+ *  chin — the anime-chibi shape, not a square mask. */
+const FACE: ReadonlyArray<readonly [number, number, number]> = [
+  [10, 26, 38], [11, 23, 41], [12, 21, 43], [13, 20, 44], [14, 19, 45],
+  [15, 19, 45], [16, 18, 46], [17, 18, 46], [18, 17, 46], [19, 17, 46],
+  [20, 17, 46], [21, 17, 46], [22, 17, 46], [23, 17, 46], [24, 17, 46],
+  [25, 17, 46], [26, 17, 46], [27, 17, 46], [28, 17, 46], [29, 17, 46],
+  [30, 17, 46], [31, 17, 46], [32, 17, 46], [33, 18, 45], [34, 18, 45],
+  [35, 19, 44], [36, 20, 43], [37, 22, 42], [38, 23, 41], [39, 25, 39],
+  [40, 27, 38], [41, 29, 36],
+];
+
+function drawHead(c: PixelCanvas, lk: Look): void {
+  const base = lk.skin;
+  const lit = lk.skinLt;
+  const sh = lk.skinSh;
+  const dp = lk.skinDp;
+
+  // Ears peeking beyond the hair line.
+  rect(c, 15, 25, 3, 7, base);
+  c.set(15, 27, sh); c.set(15, 29, sh); c.set(16, 30, dp);
+  rect(c, 46, 24, 3, 7, sh);
+  c.set(47, 26, dp); c.set(48, 27, sh);
+
+  for (const [y, x0, x1] of FACE) {
+    for (let x = x0; x <= x1; x++) {
+      let col = base;
+      // Cel shade down the far cheek.
+      if (x >= 42 + Math.max(0, 30 - y) * 0.12) col = sh;
+      if (y >= 37) col = sh;
+      if (y >= 35 && x >= 34) col = dp;
+      c.set(x, y, col);
+    }
+  }
+  // Under the fringe: the forehead lives in hair shadow.
+  for (const [y, x0, x1] of FACE) {
+    if (y < 19 || y > 22) continue;
+    for (let x = x0; x <= x1; x++) {
+      if (c.get(x, y) === base) c.set(x, y, y <= 20 ? sh : base);
+    }
+  }
+  // Jaw/chin shadow and a soft lit patch on the near cheek.
+  hline(c, 26, 38, 40, sh);
+  hline(c, 28, 36, 41, dp);
+  rect(c, 21, 25, 3, 4, lit);
+  c.set(21, 29, lit); c.set(22, 29, lit);
+  c.set(23, 20, lit); c.set(24, 20, lit);
+  // Blush: two soft pixels on each cheek, placed low and outboard.
+  for (const bx of [20, 21, 22, 41, 42]) {
+    if (c.get(bx, 32) === base || c.get(bx, 32) === sh) c.set(bx, 32, C.Rose);
+  }
+  c.set(21, 33, C.Rose);
+  c.set(42, 33, C.Rose);
+
+  // Nose: a two-pixel bracket shadow, never an outline.
+  c.set(31, 32, sh);
+  c.set(31, 33, sh);
+  c.set(32, 33, dp);
+  c.set(30, 31, lit);
+}
+
+/** 9x8 eye (near) and 8x8 (far). Keys: E lash, W sclera, e/I/L iris
+ *  shadow/base/lit, P pupil, n catchlight, s lower lid shadow. */
+const EYE_NEAR: readonly string[] = [
+  '.EEEEEEE.',
+  'EEEEEEEEE',
+  'EWenIIeWW',
+  'EWInIIIWW',
+  'EWIIPPIWW',
+  'EWIIPPIWW',
+  '.WILLLIW.',
+  '..sssss..',
+];
+const EYE_FAR: readonly string[] = [
+  '.EEEEEE.',
+  'EEEEEEEE',
+  'EWenIIeW',
+  'EWInIIIW',
+  'EWIPPIIW',
+  'EWIPPIIW',
+  '.WILLIW.',
+  '..ssss..',
+];
+
+function drawEyes(c: PixelCanvas, lk: Look, mood: Mood, iris: readonly [C, C, C]): void {
+  const lash = shift(lk.hairSh, -1) === lk.hairSh ? lk.hairSh : shift(lk.hairSh, -1);
+  const map: Record<string, number> = {
+    E: lash === lk.hairSh ? C.InkDeep : lash,
+    W: C.White,
+    e: iris[0],
+    I: iris[1],
+    L: iris[2],
+    P: C.InkDeep,
+    n: C.White,
+    s: lk.skinSh,
+  };
+  const stamp = (rows: readonly string[], ox: number, oy: number): void => {
+    for (let r = 0; r < rows.length; r++) {
+      for (let i = 0; i < rows[r].length; i++) {
+        const col = map[rows[r][i]];
+        if (col === undefined) continue;
+        c.set(ox + i, oy + r, col);
+      }
+    }
+  };
+  stamp(EYE_NEAR, 20, 22);
+  stamp(EYE_FAR, 36, 22);
+
+  // Brows: thin, high, shaped by the mood.
+  const brow = C.InkDeep;
+  if (mood === 'neutral') {
+    hline(c, 21, 27, 18, brow);
+    c.set(20, 19, brow);
+    hline(c, 37, 43, 18, brow);
+    c.set(43, 19, brow);
+  } else if (mood === 'warm') {
+    hline(c, 21, 26, 18, brow);
+    c.set(20, 19, brow);
+    c.set(27, 17, brow);
+    c.set(37, 17, brow);
+    hline(c, 38, 42, 18, brow);
+    c.set(43, 19, brow);
+  } else {
+    hline(c, 20, 26, 18, brow);
+    c.set(27, 19, brow);
+    c.set(37, 19, brow);
+    hline(c, 38, 43, 18, brow);
+  }
+
+  // A tiny dusting of shadow under each eye keeps the lower lid from
+  // melting into the cheek on pale skin.
+  c.set(24, 30, lk.skinSh);
+  c.set(39, 30, lk.skinSh);
+
+  // Mouth.
+  const lip = lk.skinDp;
+  if (mood === 'neutral') {
+    hline(c, 29, 32, 36, lip);
+    c.set(30, 37, lk.skinSh);
+  } else if (mood === 'warm') {
+    c.set(28, 35, lip);
+    c.set(33, 35, lip);
+    hline(c, 29, 32, 36, lip);
+    c.set(30, 36, C.Rose);
+    c.set(31, 36, C.Rose);
+    hline(c, 30, 31, 37, C.Rose);
+    c.set(29, 37, lip);
+    c.set(32, 37, lip);
+    // Extra blush.
+    c.set(19, 32, C.Rose);
+    c.set(43, 32, C.Rose);
+  } else {
+    hline(c, 29, 32, 36, lip);
+    c.set(28, 37, lip);
+    c.set(33, 37, lip);
+    c.set(30, 37, lk.skinSh);
+    c.set(31, 37, lk.skinSh);
+  }
+}
+
+// ---------------------------------------------------------------- hair
+
+function hairShine(c: PixelCanvas, lk: Look): void {
+  const hi = lk.hairHi;
+  const hair = lk.hair;
+  const sh = lk.hairSh;
+  const put = (x: number, y: number): void => {
+    const v = c.get(x, y);
+    if (v === hair || v === sh) c.set(x, y, hi);
+  };
+  // Three broken arcs following the crown.
+  for (const [x0, x1] of [[16, 22], [25, 30], [32, 38], [41, 47]] as Array<[number, number]>) {
+    for (let x = x0; x <= x1; x++) {
+      const t = (x - 32) / 25;
+      const y = Math.round(21 - 18.5 * Math.sqrt(Math.max(0, 1 - t * t)) + 2);
+      put(x, y);
+      if (x >= x0 + 1 && x <= x1 - 2) put(x, y + 1);
+    }
+  }
+  // A little glint on the outer locks.
+  put(14, 22); put(15, 21);
+}
+
+function drawBackHair(c: PixelCanvas, lk: Look): void {
+  const hair = lk.hair;
+  const sh = lk.hairSh;
+  const style = lk.hairStyle;
+
+  // A common rounded mass behind the head.
+  const rx = style === 'bob' ? 21 : style === 'crop' ? 17 : 19;
+  const ry = style === 'crop' ? 15 : 18;
+  ellipse(c, 32, style === 'crop' ? 18 : 21, rx, ry, hair);
+
+  if (style === 'short') {
+    lock(c, 20, 14, 10, 15, 6, 24, 4, 1, hair, sh);
+    lock(c, 44, 14, 54, 15, 58, 23, 4, 1, hair, sh);
+    lock(c, 26, 9, 22, 5, 18, 3, 3.5, 1, hair, sh);
+    lock(c, 32, 8, 34, 2, 38, 0, 3.5, 1, hair, sh);
+    lock(c, 39, 9, 45, 5, 48, 4, 3.5, 1, hair, sh);
+    lock(c, 18, 18, 14, 24, 14, 31, 3, 1, hair, sh);
+    lock(c, 46, 18, 50, 24, 50, 31, 3, 1, hair, sh);
+  } else if (style === 'bob') {
+    lock(c, 17, 14, 7, 24, 8, 36, 6, 3, hair, sh);
+    lock(c, 48, 14, 58, 24, 56, 38, 6, 3, hair, sh);
+    lock(c, 9, 33, 6, 42, 13, 47, 4, 1.5, hair, sh);
+    lock(c, 56, 35, 58, 43, 51, 48, 4, 1.5, hair, sh);
+    // Crown volume tufts.
+    lock(c, 22, 12, 15, 10, 10, 14, 4, 1.5, hair, sh);
+    lock(c, 42, 12, 49, 10, 54, 14, 4, 1.5, hair, sh);
+  } else if (style === 'tied') {
+    // Long ponytail sweeping out to the right and down over the shoulder.
+    lock(c, 46, 12, 60, 14, 57, 28, 5, 3, hair, sh);
+    lock(c, 47, 13, 62, 25, 56, 43, 5.5, 3, hair, sh);
+    lock(c, 48, 15, 58, 34, 50, 53, 5, 2.5, hair, sh);
+    lock(c, 49, 17, 54, 32, 54, 47, 3.7, 2, hair, sh);
+    lock(c, 18, 15, 11, 22, 11, 31, 3.5, 1.2, hair, sh);
+    // Ahoge.
+    lock(c, 31, 7, 34, 0, 39, 2, 2, 0.8, hair, sh);
+    // Ribbon where the tail gathers.
+    rect(c, 45, 11, 5, 3, C.Red);
+    c.set(46, 11, C.Rose); c.set(47, 11, C.Rose);
+    c.set(44, 10, C.Banner); c.set(50, 10, C.Banner);
+  } else {
+    // Crop: close-trimmed with a few nape tufts.
+    lock(c, 18, 20, 15, 24, 16, 29, 2.6, 1, hair, sh);
+    lock(c, 46, 20, 49, 24, 48, 29, 2.6, 1, hair, sh);
+  }
+
+  // Shade the right half of the mass behind the face.
+  for (let y = 0; y < 42; y++) {
+    for (let x = 33; x < 64; x++) {
+      if (c.get(x, y) === hair && x > 41 + Math.max(0, 22 - y) * 0.35) c.set(x, y, sh);
+    }
+  }
+}
+
+function drawFrontHair(c: PixelCanvas, lk: Look): void {
+  const hair = lk.hair;
+  const sh = lk.hairSh;
+  const style = lk.hairStyle;
+
+  if (style === 'short') {
+    lock(c, 25, 8, 19, 11, 14, 18, 4.5, 1.2, hair, sh);
+    lock(c, 27, 7, 22, 12, 19, 21, 4.5, 1.2, hair, sh);
+    lock(c, 30, 7, 27, 13, 25, 21, 4.2, 1, hair, sh);
+    lock(c, 34, 7, 34, 12, 33, 20, 3.6, 1, hair, sh);
+    lock(c, 37, 7, 40, 12, 41, 21, 4.2, 1, hair, sh);
+    lock(c, 41, 8, 46, 12, 48, 20, 4.2, 1.2, hair, sh);
+    lock(c, 20, 10, 14, 16, 11, 24, 3.5, 1, hair, sh);
+    lock(c, 44, 10, 50, 16, 53, 24, 3.5, 1, hair, sh);
+    lock(c, 31, 6, 32, 12, 32, 22, 2.6, 0.7, hair, sh);
+  } else if (style === 'bob') {
+    lock(c, 25, 7, 20, 12, 16, 20, 4.5, 1.4, hair, sh);
+    lock(c, 28, 7, 24, 13, 21, 21, 4.2, 1.2, hair, sh);
+    lock(c, 31, 7, 29, 12, 28, 19, 3.8, 1.2, hair, sh);
+    lock(c, 34, 7, 36, 12, 37, 21, 4.0, 1.2, hair, sh);
+    lock(c, 38, 7, 42, 12, 44, 20, 4.2, 1.2, hair, sh);
+    lock(c, 42, 8, 48, 13, 51, 21, 4.2, 1.2, hair, sh);
+    // Face-framing curtains in front of the shoulders.
+    lock(c, 19, 12, 12, 24, 12, 42, 4.5, 2.2, hair, sh);
+    lock(c, 46, 12, 52, 24, 52, 42, 4.5, 2.2, hair, sh);
+    lock(c, 12, 41, 13, 47, 18, 48, 3, 1, hair, sh);
+    lock(c, 52, 41, 51, 47, 46, 48, 3, 1, hair, sh);
+    lock(c, 31, 7, 32, 13, 32, 23, 2.8, 0.8, hair, sh);
+  } else if (style === 'tied') {
+    lock(c, 24, 8, 18, 12, 14, 20, 4.5, 1.2, hair, sh);
+    lock(c, 27, 7, 22, 13, 18, 22, 4.2, 1.2, hair, sh);
+    lock(c, 30, 7, 28, 13, 24, 21, 3.8, 1.1, hair, sh);
+    lock(c, 34, 7, 36, 13, 38, 21, 3.8, 1.1, hair, sh);
+    lock(c, 38, 7, 43, 12, 46, 21, 4, 1.2, hair, sh);
+    lock(c, 41, 8, 47, 13, 50, 22, 4, 1.2, hair, sh);
+    lock(c, 18, 13, 13, 24, 13, 36, 3.8, 1.5, hair, sh);
+    lock(c, 46, 13, 51, 24, 51, 36, 3.8, 1.5, hair, sh);
+    // A long lock slipping forward over the right shoulder.
+    lock(c, 47, 15, 55, 26, 52, 40, 3.5, 1.4, hair, sh);
+    lock(c, 31, 6, 32, 12, 32, 22, 2.6, 0.7, hair, sh);
+  } else {
+    lock(c, 24, 8, 20, 11, 18, 18, 4, 1, hair, sh);
+    lock(c, 28, 8, 25, 12, 23, 19, 3.8, 1, hair, sh);
+    lock(c, 32, 8, 31, 12, 30, 18, 3.4, 0.9, hair, sh);
+    lock(c, 36, 8, 39, 12, 40, 19, 3.6, 1, hair, sh);
+    lock(c, 40, 8, 45, 11, 47, 18, 3.6, 1, hair, sh);
+    lock(c, 19, 14, 17, 20, 17, 26, 2.6, 0.9, hair, sh);
+    lock(c, 46, 14, 48, 20, 48, 26, 2.6, 0.9, hair, sh);
+  }
+
+  // Shade the inner edge of the fringe against the forehead.
+  for (let x = 13; x <= 51; x++) {
+    for (let y = 18; y <= 22; y++) {
+      if (c.get(x, y) === hair && c.get(x, y + 1) !== TRANSPARENT && y >= 20) {
+        const below = c.get(x, y + 2);
+        if (below !== hair && below !== sh) c.set(x, y, sh);
+      }
+    }
+  }
+
+  hairShine(c, lk);
+
+  // A small gold clip for the longer styles, always on the lit side.
+  if (lk.hairStyle === 'bob' || lk.hairStyle === 'tied') {
+    const cx = 47;
+    const cy = 23;
+    c.set(cx, cy, C.Gold);
+    c.set(cx + 1, cy, C.SunGlow);
+    c.set(cx - 1, cy, C.SunGlow);
+    c.set(cx, cy - 1, C.SunGlow);
+    c.set(cx, cy + 1, C.Gold);
+  }
+}
+
+// ---------------------------------------------------------------- headgear
+
+function drawHeadgear(c: PixelCanvas, lk: Look): void {
+  if (lk.head === 'bare') return;
+  const col = lk.headCol;
+  const sh = lk.headSh;
+  const hi = shift(col, 1);
+
+  if (lk.head === 'cap') {
+    // Rounded crown with stitched panels.
+    const half = [10, 14, 17, 19, 20, 21, 21, 21, 21, 20, 19, 17, 14, 11];
+    for (let i = 0; i < half.length; i++) {
+      const y = 3 + i;
+      const hw = half[i];
+      for (let x = 32 - hw; x <= 32 + hw; x++) {
+        let cc = col;
+        if (x > 37) cc = sh;
+        if (x < 20) cc = hi;
+        c.set(x, y, cc);
+      }
+    }
+    // Panel seams and button.
+    vline(c, 32, 3, 16, sh);
+    vline(c, 25, 5, 15, sh);
+    vline(c, 39, 5, 15, sh);
+    rect(c, 31, 2, 3, 2, col);
+    c.set(31, 2, hi);
+    // Curved peak sweeping forward-left.
+    for (let x = 8; x <= 42; x++) {
+      const nx = (x - 25) / 17;
+      const y = Math.round(16 + Math.abs(nx) * 2.2);
+      c.set(x, y, col);
+      c.set(x, y + 1, sh);
+      if (x < 26) c.set(x, y - 1, hi);
+    }
+    hline(c, 12, 37, 19, shift(sh, -1));
+    return;
+  }
+
+  if (lk.head === 'hat') {
+    // Wide sun hat: tall crown, ribbon, sweeping brim.
+    const half = [8, 11, 13, 14, 14, 14, 14, 13, 12];
+    for (let i = 0; i < half.length; i++) {
+      const y = 1 + i;
+      const hw = half[i];
+      for (let x = 32 - hw; x <= 32 + hw; x++) {
+        let cc = col;
+        if (x > 38) cc = sh;
+        if (x < 24) cc = hi;
+        c.set(x, y, cc);
+      }
+    }
+    // Ribbon band.
+    hline(c, 19, 45, 12, C.Red);
+    hline(c, 19, 45, 13, C.Banner);
+    hline(c, 19, 45, 14, C.Red);
+    // Brim.
+    for (let x = 3; x <= 60; x++) {
+      const nx = (x - 32) / 29;
+      const y = Math.round(15 + nx * nx * 4);
+      c.set(x, y, nx < -0.15 ? hi : col);
+      c.set(x, y + 1, col);
+      c.set(x, y + 2, sh);
+      if (nx > 0.2) c.set(x, y + 3, shift(sh, -1));
+    }
+    // A blossom pinned to the ribbon.
+    rect(c, 46, 11, 2, 2, C.White);
+    c.set(47, 11, C.Gold);
+    c.set(45, 12, C.Rose);
+    c.set(48, 13, C.LeafLt);
+    return;
+  }
+
+  // Hood: a plush shell around a round face opening, folds and drawstrings.
+  const ocx = 31;
+  const ocy = 28;
+  const orx = 20;
+  const ory = 21;
+  const inside = (x: number, y: number, grow = 0): boolean => {
+    const dx = (x - ocx) / (orx + grow);
+    const dy = (y - ocy) / (ory + grow);
+    return dx * dx + dy * dy <= 1;
+  };
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 64; x++) {
+      const dx = (x - 32) / 27;
+      const dy = (y - 24) / 25;
+      const r = dx * dx + dy * dy;
+      const onDrape = y >= 43 && Math.abs(x - 32) <= Math.min(31, 18 + (y - 43));
+      if (r > 1 && !onDrape) continue;
+      if (inside(x, y)) continue; // face and bangs show through
+      let cc = col;
+      if (inside(x, y, 2)) {
+        cc = dx + (y - 28) / 40 < -0.25 ? C.White : shift(sh, -1);
+      } else if (dx > 0.35) cc = sh;
+      else if (dx < -0.45) cc = hi;
+      c.set(x, y, cc);
+    }
+  }
+  // Fold marks + drawstrings below the chin.
+  for (const [x, y] of [[10, 40], [11, 42], [52, 41], [51, 43], [14, 50], [49, 52]] as Array<[number, number]>) {
+    if (c.get(x, y) === col || c.get(x, y) === sh) c.set(x, y, shift(sh, -1));
+  }
+  // Drawstrings: white cords with little tipped ends.
+  vline(c, 27, 51, 58, C.White);
+  vline(c, 37, 51, 58, C.White);
+  c.set(27, 59, C.Mist);
+  c.set(37, 59, C.Mist);
+  hline(c, 26, 38, 50, shift(sh, -1));
+  // Little knot at the throat.
+  rect(c, 31, 54, 2, 2, C.White);
+  c.set(32, 55, C.Mist);
+}
+
+// ---------------------------------------------------------------- bust
+
+const BUST_HALF: readonly number[] = [
+  11, 15, 18, 21, 23, 25, 26, 27, 28, 28, 29, 29, 29, 30, 30, 30, 30, 30, 30, 30,
+];
+
+function drawNeckAndBust(c: PixelCanvas, lk: Look, season?: Season): void {
+  const [skinSh, skinDp] = [lk.skinSh, lk.skinDp];
+  // Neck column.
+  rect(c, 27, 40, 11, 9, lk.skin);
+  vline(c, 37, 41, 49, skinSh);
+  hline(c, 27, 37, 41, skinSh);
+  hline(c, 28, 36, 42, skinSh);
+  hline(c, 29, 35, 43, skinDp);
+  c.set(30, 40, skinSh);
+
+  // Base torso shading, then the shared garment painter.
+  const base = lk.shirt;
+  const dim = lk.shirtDim;
+  const top = 45;
+  for (let y = top; y < PORTRAIT_H; y++) {
+    const half = BUST_HALF[Math.min(BUST_HALF.length - 1, y - top)];
+    const t = (y - top) / (PORTRAIT_H - top);
+    for (let x = 32 - half; x <= 32 + half; x++) {
+      const nx = (x - 32) / half;
+      let cc = base;
+      if (nx < -0.5 + t * 0.15) cc = shift(base, 1);
+      else if (nx > 0.35 - t * 0.1) cc = dim;
+      c.set(x, y, cc);
+    }
+  }
+  // Cast shadow from the head onto the chest.
+  for (let y = top; y < top + 5; y++) {
+    const half = BUST_HALF[y - top];
+    for (let x = 32 - Math.round(half * 0.55); x <= 32 + Math.round(half * 0.4); x++) {
+      const v = c.get(x, y);
+      if (v === base) c.set(x, y, dim);
+      else if (v === dim) c.set(x, y, shift(dim, -1));
+    }
+  }
+  const wearing = season ? wearFor(season, hashId(lk.id)) : lk.garment;
+  const inner = luma(lk.shirt) < 110 ? C.Mist : C.Slate;
+  const cloth = clothFrom(lk.shirt, lk.shirtDim, lk.trim, inner, lk.skinSh, lk.skinDp, shift);
+  drawGarment(c, GARMENTS[wearing], cloth, 32, top, PORTRAIT_H, (y) => {
+    if (y < top) return 0;
+    return BUST_HALF[Math.min(BUST_HALF.length - 1, y - top)];
+  });
+}
+
+// ---------------------------------------------------------------- assembly
+
+export function makePortrait(
+  lk: Look, mood: Mood, seed: number, season?: Season,
+): PixelCanvas {
+  const c = new PixelCanvas(PORTRAIT_W, PORTRAIT_H);
+  const iris = IRIS[hashLook(lk) % IRIS.length];
+  void seed;
+
+  drawBackHair(c, lk);
+  drawNeckAndBust(c, lk, season);
+  drawHead(c, lk);
+  drawEyes(c, lk, mood, iris);
+  drawFrontHair(c, lk);
+  drawHeadgear(c, lk);
+  outline(c);
+  return c;
+}
+
+export interface PortraitFrame {
+  look: number;
+  mood: Mood;
+  canvas: PixelCanvas;
 }
 
 export function buildPortraits(season?: Season): PortraitFrame[] {

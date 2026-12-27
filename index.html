@@ -8,10 +8,10 @@
     <style>
       :root {
         color-scheme: dark;
-        --ink: #f3e9d2;
-        --amber: #f7b978;
-        --ink-deep: #0d0f1a;
-        --slate: #7b8bab;
+        --ink: #fff8f0;
+        --amber: #ffbf70;
+        --ink-deep: #141126;
+        --slate: #5b5b9a;
       }
       * { box-sizing: border-box; }
       html, body {
@@ -57,21 +57,50 @@
         inset: 0;
         display: grid;
         place-items: center;
-        background: #0d0f1a;
+        background:
+          linear-gradient(180deg,
+            #141126 0%, #231d40 26%, #3a2f76 46%, #8f5bdc 60%,
+            #ff5e8a 72%, #ffbf70 80%, #ff8a57 81.5%, #141126 82%);
         transition: opacity 600ms ease;
         z-index: 20;
       }
+      #veil::before {
+        content: '';
+        position: absolute;
+        left: 0; right: 0;
+        top: 82%;
+        height: 1px;
+        background: #fff2ad;
+        opacity: 0.65;
+        box-shadow: 0 0 18px 2px rgba(255, 190, 112, 0.7);
+      }
       #veil.gone { opacity: 0; pointer-events: none; }
       #veil .mark {
-        font-size: 13px;
-        letter-spacing: 0.42em;
+        position: relative;
+        z-index: 1;
+        font-size: clamp(28px, 5vw, 54px);
+        font-weight: 800;
+        letter-spacing: 0.46em;
+        padding-left: 0.46em;
         text-transform: uppercase;
-        opacity: 0.65;
-        animation: breathe 2.8s ease-in-out infinite;
+        color: #fff2ad;
+        text-shadow: 0 0 26px rgba(255, 190, 112, 0.8), 0 3px 0 #141126;
+        animation: breathe 2.4s ease-in-out infinite;
+      }
+      #veil .mark::after {
+        content: 'KOLAM SORE';
+        display: block;
+        margin-top: 14px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.62em;
+        color: #cfd9f7;
+        text-shadow: none;
+        opacity: 0.82;
       }
       @keyframes breathe {
-        0%, 100% { opacity: 0.28; }
-        50% { opacity: 0.7; }
+        0%, 100% { opacity: 0.72; }
+        50% { opacity: 1; }
       }
 
       /* --- touch controls. The game is a canvas with pixel UI, but thumbs

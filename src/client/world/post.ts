@@ -27,34 +27,42 @@ void main() {
   vec2 texel = 1.0 / u_size;
   vec3 base = sampleAt(v_uv);
 
-  // --- bloom: a wide, cheap tap pattern, keeping only what is already bright
+  // --- dreamy two-ring bloom. A soft inner ring carries window and lantern
+  // light; a wider outer ring gives neon and sunset a gentle airbrushed
+  // halo. Only values already above the highlight threshold contribute, so
+  // cheeks and painted walls do not fog over.
   vec3 sum = vec3(0.0);
   const int TAPS = 8;
   for (int i = 0; i < TAPS; i++) {
-    float a = (float(i) / float(TAPS)) * 6.2831853;
+    float a = (float(i) / float(TAPS)) * 6.2831853 + 0.39;
     vec2 off = vec2(cos(a), sin(a));
-    sum += sampleAt(v_uv + off * texel * 2.0);
-    sum += sampleAt(v_uv + off * texel * 4.5);
+    sum += sampleAt(v_uv + off * texel * 2.4);
+    sum += sampleAt(v_uv + off * texel * 5.4);
   }
   sum /= float(TAPS * 2);
   float lum = dot(sum, vec3(0.299, 0.587, 0.114));
-  vec3 bright = sum * smoothstep(0.55, 0.95, lum);
+  float halo = smoothstep(0.58, 0.94, lum);
+  vec3 bright = sum * halo * halo * vec3(1.05, 0.99, 1.08);
   vec3 col = base + bright * u_bloom;
 
-  // --- grade, gently pushed toward the ambient tint
+  // --- grade, then a gentle saturation / contrast polish. Pixel art keeps
+  // its hard edges; what changes is that the midtones stop looking dusty.
   col *= u_grade;
+  float l = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(l), col, 1.12);
+  col = mix(col, smoothstep(0.0, 1.0, clamp(col, 0.0, 1.0)), 0.16);
 
-  // --- night lifts the shadows toward blue instead of crushing to black
-  col = mix(col, col * vec3(0.72, 0.80, 1.05) + vec3(0.02, 0.03, 0.06), u_night * 0.55);
+  // --- night cools shadows into moonlit indigo rather than crushing them
+  // to black, so lit windows and neon read as warm islands.
+  col = mix(col, col * vec3(0.88, 0.93, 1.10) + vec3(0.012, 0.016, 0.040), u_night * 0.50);
 
-  // --- vignette
+  // --- vignette: a framing edge, not a hole
   vec2 d = v_uv - 0.5;
   float vig = 1.0 - dot(d, d) * u_vignette;
   col *= vig;
 
   col += u_flash;
-
-  o = vec4(col, 1.0);
+  o = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
 export class Post {

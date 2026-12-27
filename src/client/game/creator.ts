@@ -12,8 +12,8 @@
  *  instead of a change.
  *
  *  So the preview is drawn as rectangles, straight from the generated
- *  PixelCanvas: 16x24 pixels at 5x is under four hundred rects, which the
- *  batcher does not notice. The atlas is only touched once, on confirm.
+ *  PixelCanvas: 32x48 pixels at 3x is under fifteen hundred filled pixels,
+ *  which the batcher does not notice. The atlas is only touched once, on confirm.
  *
  *  Every change is visible immediately and nothing is committed until Enter,
  *  so a player can wander through the whole space and back out unchanged. */
@@ -22,6 +22,7 @@ import { view } from '../engine/view';
 import { C } from '../art/palette';
 import { textWidth } from '../art/font';
 import type { Draw } from '../render/draw';
+import { Blend } from '../engine/batch';
 import type { Input } from '../engine/input';
 import { PixelCanvas } from '../art/canvas';
 import { framesForLooks } from '../art/character';
@@ -51,7 +52,8 @@ const ROWS: ReadonlyArray<readonly [keyof Choices, string]> = [
   ['lower', 'bawahan'],
 ];
 
-const PREVIEW_SCALE = 5;
+// 32x48 actors at 3x fill the same 96x144 slot the old 16x24 art did at 5x.
+const PREVIEW_SCALE = 3;
 
 /** What the creator hands back on confirm. The name is separate from the
  *  packed code because it is a string, and stuffing it into an integer to keep
@@ -207,33 +209,74 @@ export class Creator {
   draw(d: Draw): void {
     if (!this.open) return;
 
-    // Fully opaque. At 0.92 the clock, the purse and the control hints all
-    // read through it, and a screen you can see the game through does not
-    // read as a screen.
-    d.rect(0, 0, view.w, view.h, C.InkDeep, 1);
-
-    const cx = Math.round(view.w / 2);
-    d.textCentered('BIKIN KARAKTER', cx, 10, C.White, C.InkDeep);
     const touch = document.body.classList.contains('touch');
+    const canvas = this.build();
+    const cx = Math.round(view.w / 2);
+    const px = Math.round(view.w * 0.24) - (canvas.w * PREVIEW_SCALE) / 2;
+    const py = 27;
+    const baseY = py + canvas.h * PREVIEW_SCALE;
+
+    // --- Backdrop: a dusk vista so the first screen already carries the
+    // valley's mood. Fully opaque: the clock, purse and control hints must
+    // never bleed through a modal screen.
+    d.rect(0, 0, view.w, view.h, C.InkDeep, 1);
+    const bands: Array<[number, number, C, number]> = [
+      [0, 36, C.Ink, 0.58],
+      [36, 58, C.Dusk, 0.30],
+      [94, 28, C.Purple, 0.20],
+      [122, 30, C.Rose, 0.14],
+      [152, 28, C.InkDeep, 0.55],
+    ];
+    for (const [by, bh, bc, ba] of bands) d.rect(0, by, view.w, bh, bc, ba);
+    // A deterministic starfield: no shimmer while the player is choosing.
+    for (let i = 0; i < 54; i++) {
+      const sx = (i * 73 + 19) % view.w;
+      const sy = (i * 37 + 7) % 92;
+      const bright = i % 9 === 0;
+      d.rect(sx, sy, bright ? 2 : 1, 1,
+        bright ? C.Lantern : i % 4 === 0 ? C.Mist : C.Pale, bright ? 0.85 : 0.45);
+    }
+    // Additive glow behind the figure: a rose sun and low amber warmth,
+    // as if the character were standing on a ridge at dusk.
+    d.sprite('glow64', px - 46, py - 12, {
+      dw: 196, dh: 176, tint: [1.0, 0.34, 0.62], alpha: 0.13, blend: Blend.Add,
+    });
+    d.sprite('glow64', px - 10, py + 56, {
+      dw: 124, dh: 104, tint: [1.0, 0.66, 0.34], alpha: 0.13, blend: Blend.Add,
+    });
+    // Rolling near hills silhouetted along the bottom edge.
+    for (let x = 0; x < view.w; x += 4) {
+      const hgt = 12 + Math.round(Math.sin(x * 0.047) * 4 + Math.sin(x * 0.13 + 1.2) * 2);
+      d.rect(x, view.h - hgt, 4, hgt, C.Ink, 0.88);
+    }
+    // A few drifting petals and motes in the foreground.
+    for (let i = 0; i < 20; i++) {
+      const sx = (i * 97 + 31) % view.w;
+      const sy = 34 + ((i * 53 + 11) % 122);
+      const col = i % 3 === 0 ? C.Rose : i % 3 === 1 ? C.Lantern : C.Mist;
+      d.rect(sx, sy, i % 5 === 0 ? 2 : 1, 1, col, 0.5);
+    }
+
+    // --- header
+    d.textCentered('BIKIN KARAKTER', cx, 8, C.Lantern, C.InkDeep);
+    d.rect(cx - 74, 9, 12, 1, C.Amber, 0.8);
+    d.rect(cx + 62, 9, 12, 1, C.Amber, 0.8);
     d.textCentered(
       this.typing
         ? 'ketik nama  ·  enter/esc selesai ngetik'
         : touch
           ? 'tombol panah pilih baris · kiri/kanan ubah nilai'
           : 'wasd/panah pilih  ·  enter di nama buat ngetik  ·  r acak',
-      cx, 20, C.Mist, C.InkDeep, 0.8,
+      cx, 18, C.Pale, C.InkDeep, 0.86,
     );
 
-    // --- the character, drawn pixel by pixel rather than from the atlas
-    const canvas = this.build();
-    const px = Math.round(view.w * 0.24) - (canvas.w * PREVIEW_SCALE) / 2;
-    const py = 40;
-    // A plinth, so the figure stands on something instead of floating in the
-    // middle of a dim rectangle.
-    d.rect(
-      px - 6, py + canvas.h * PREVIEW_SCALE - 2,
-      canvas.w * PREVIEW_SCALE + 12, 4, C.Slate, 0.5,
-    );
+    // --- the figure on a lit dais, drawn pixel by pixel rather than from
+    // the atlas so changing a choice never rebakes the sheet.
+    d.rect(px - 16, baseY - 8, 128, 6, C.InkDeep, 0.35);
+    d.rect(px - 12, baseY - 5, 120, 2, C.Purple, 0.55);
+    d.rect(px - 4, baseY - 3, 104, 2, C.Purple, 0.85);
+    d.rect(px + 4, baseY - 1, 88, 2, C.Rose, 0.85);
+    d.rect(px + 14, baseY + 1, 68, 1, C.Amber, 0.8);
     for (let y = 0; y < canvas.h; y++) {
       for (let x = 0; x < canvas.w; x++) {
         const v = canvas.get(x, y);
@@ -245,22 +288,26 @@ export class Creator {
       }
     }
 
-    // --- the rows
-    const lx = Math.round(view.w * 0.45);
-    const lw = view.w - lx - 12;
-    let ly = 34;
+    // --- the rows on a single glass card
+    const lx = 148;
+    const lw = view.w - lx - 16;
+    d.panel(138, 25, lw + 22, 131, 0.97, C.Amber);
+    let ly = 33;
 
     // Name first, and shown as the name rather than as pips: it is the one
     // choice on this screen that other players actually read.
     {
       const here = this.row === 0;
-      if (here) d.rect(lx - 4, ly - 2, lw + 8, 11, C.Slate, 0.55);
-      d.text('nama', lx, ly, here ? C.White : C.Mist, here ? 1 : 0.75);
+      if (here) {
+        d.rect(lx - 5, ly - 2, lw + 10, 11, C.Slate, 0.62);
+        d.rect(lx - 5, ly - 2, 2, 11, C.Lantern, 0.95);
+      }
+      d.text('nama', lx, ly, here ? C.White : C.Pale, here ? 1 : 0.78);
       const blink = this.typing && (this.caret % 1) < 0.55 ? '_' : '';
       const n = (this.typing ? this.name_ : this.name) + blink;
-      const nx = lx + lw - textWidth(n) - 10;
-      if (this.typing) d.rect(nx - 3, ly - 2, textWidth(n) + 8, 11, C.Ink, 0.9);
-      d.text(n, nx, ly, C.Lantern, here ? 1 : 0.8);
+      const nx = lx + lw - textWidth(n) - 8;
+      if (this.typing) d.rect(nx - 3, ly - 2, textWidth(n) + 8, 11, C.Ink, 0.92);
+      d.text(n, nx, ly, C.Lantern, here ? 1 : 0.85);
       if (here && !this.typing) {
         d.text('<', nx - 10, ly, C.Lantern, 0.9);
         d.text('>', lx + lw - 6, ly, C.Lantern, 0.9);
@@ -274,43 +321,41 @@ export class Creator {
       const count = OPTION_COUNT[key];
       const value = this.choices[key];
 
-      if (here) d.rect(lx - 4, ly - 2, lw + 8, 11, C.Slate, 0.55);
-      d.text(label, lx, ly, here ? C.White : C.Mist, here ? 1 : 0.75);
+      if (here) {
+        d.rect(lx - 5, ly - 2, lw + 10, 11, C.Slate, 0.62);
+        d.rect(lx - 5, ly - 2, 2, 11, C.Lantern, 0.95);
+      }
+      d.text(label, lx, ly, here ? C.White : C.Pale, here ? 1 : 0.78);
 
       // The value as a position rather than a name. "kulit 2/3" says nothing;
       // a row of pips says how much is left to look through, which is the only
       // thing a player actually wants to know here.
-      const pipX = lx + lw - count * 5 - 14;
+      const pipX = lx + lw - count * 5 - 12;
       for (let p = 0; p < count; p++) {
-        // Unselected pips need to be visible, not merely present. At 0.6 alpha
-        // over the dark backdrop only the lit one showed, so every row looked
-        // like it had a single option.
         const on = p === value;
-        d.rect(pipX + p * 5, ly + 1, 4, 5, on ? C.Lantern : C.SlateLt,
-          on ? 1 : 0.85);
+        d.rect(pipX + p * 5, ly + 1, 4, 5, on ? C.Lantern : C.SlateLt, on ? 1 : 0.82);
       }
       if (here) {
-        // Arrows only on the active row: drawn on all nine they read as
-        // decoration and stop meaning "this one moves".
         d.text('<', pipX - 8, ly, C.Lantern, 0.9);
-        d.text('>', lx + lw - 10, ly, C.Lantern, 0.9);
+        d.text('>', lx + lw - 8, ly, C.Lantern, 0.9);
       }
       ly += 11;
     }
 
     // On desktop the confirmation key has to be named somewhere visible,
     // because Enter on the name row starts typing. On touch the contextual
-    // bar already carries ACAK and MULAI, and the bottom strip belongs to
-    // that bar, so no second line is drawn over it.
+    // bar already carries ACAK and MULAI.
     const code = `kode ${this.code.toString(36)}`;
     if (touch) {
-      d.text(code, view.w - textWidth(code) - 8, 10, C.Slate, 0.85);
+      d.text(code, view.w - textWidth(code) - 8, 8, C.Pale, 0.85);
     } else {
       const startHint = this.typing
         ? 'enter / esc selesai ngetik'
         : 'turun ke bawah, lalu enter / spasi buat mulai';
-      d.textCentered(startHint, Math.round(view.w / 2), view.h - 26, C.Lantern, C.InkDeep, 0.95);
-      d.text(code, view.w - textWidth(code) - 8, view.h - 12, C.Slate, 0.8);
+      d.rect(cx - 104, view.h - 22, 208, 12, C.InkDeep, 0.62);
+      d.rect(cx - 104, view.h - 22, 208, 1, C.Amber, 0.55);
+      d.textCentered(startHint, cx, view.h - 19, C.Lantern, C.InkDeep, 0.95);
+      d.text(code, view.w - textWidth(code) - 8, view.h - 9, C.Pale, 0.8);
     }
   }
 }

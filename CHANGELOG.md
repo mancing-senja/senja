@@ -89,6 +89,16 @@ Changelog; versi mengikuti `package.json`.
 
 ### Diubah
 
+- **Rombak visual total ("Mimpi Senja")** - palet 78 warna, keyframe cahaya,
+  shader langit-air, dan post bloom dirombak; aktor menjadi chibi anime
+  32×48 di `actor.ts` (rambut bervolume, mata besar, lengan dan pakaian
+  berlapis, rok, sneaker), potret 64×64 ditulis ulang dengan iris tiga tone,
+  catchlight, lock rambut, dan topi/kerudung yang jelas; rumput dan tanah
+  dibuat lebih tenang, seperlima pohon menjadi sakura, kuay mendapat jendela
+  neon, rail atap, blade sign, puddle lebih hidup, dan glow blok; Rimbun
+  Cahaya menjadi loam biru-hijau gelap dengan kolam violet beriak. Panel
+  kanvas memakai kartu kaca beraksen, layar BIKIN KARAKTER punya latar senja,
+  dan veil boot di-restyle. Detail di `docs/VISUAL-OVERHAUL.md`.
 - **Musik dan suara** tidak lagi generatif per area saja: tema distrik ditulis
   sebagai data dan dijadwalkan ke `AudioContext`, dengan crossfade dua band dan
   adaptasi jam/hujan.
@@ -101,6 +111,10 @@ Changelog; versi mengikuti `package.json`.
 
 ### Diperbaiki
 
+- **Karakter kustom tidak lagi menimpa preset 0** - `charKey()` memakai
+  `look % LOOK_COUNT`, sehingga slot kustom (12) terlipat ke 0 dan Pak Umar
+  ikut memakai penampilan pemain; kunci kini memakai indeks apa adanya
+  (hue jaringan tetap 0..11).
 - **NPC kembali ngobrol sekali sehari (QA BUG-001)** - sakelar uji percakapan
   AI yang tertinggal menyala dimatikan; `met`, `lastDay`, dan memori janji atau
   hadiah tersimpan lagi.

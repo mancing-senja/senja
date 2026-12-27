@@ -228,17 +228,37 @@ export class Draw {
    *  the top edge. The bevel is what separates "a window" from "a grey
    *  rectangle somebody drew". */
   panel(x: number, y: number, w: number, h: number, alpha = 1, accent: C | number = C.Slate): void {
-    this.rect(x + 2, y + 3, w, h, C.InkDeep, 0.38 * alpha);
-    // 97% keeps HUD cards readable over busy ground while preventing bright
-    // labels behind a full-screen panel from ghosting through its rows.
-    this.rect(x, y, w, h, C.Ink, Math.min(1, 0.97 * alpha));
-    this.rect(x + 1, y + 1, w - 2, 1, C.Slate, 0.5 * alpha);
-    this.frameRect(x, y, w, h, accent, 0.75 * alpha);
-    // Corner pips, so the border does not read as a plain box outline.
-    this.rect(x, y, 1, 1, C.InkDeep, alpha);
-    this.rect(x + w - 1, y, 1, 1, C.InkDeep, alpha);
-    this.rect(x, y + h - 1, 1, 1, C.InkDeep, alpha);
-    this.rect(x + w - 1, y + h - 1, 1, 1, C.InkDeep, alpha);
+    // Stepped shadow: two hard slabs read as depth without a blur.
+    this.rect(x + 2, y + 3, w, h, C.InkDeep, 0.22 * alpha);
+    this.rect(x + 1, y + 2, w, h, C.InkDeep, 0.30 * alpha);
+    // Deep body. 97% keeps HUD cards readable over busy ground while
+    // preventing bright labels behind a full-screen panel from ghosting.
+    this.rect(x, y, w, h, C.InkDeep, Math.min(1, 0.97 * alpha));
+    // Glass sheen: the upper part is a step lighter, with a one-row inner
+    // highlight. That is the whole trick that stops a card reading as a
+    // black rectangle cut out of the world.
+    const wash = Math.max(2, Math.min(h - 2, Math.round(h * 0.46)));
+    if (h > 4) {
+      this.rect(x + 1, y + 1, w - 2, wash, C.Slate, 0.36 * alpha);
+      this.rect(x + 1, y + 1, w - 2, 1, C.SlateLt, 0.55 * alpha);
+      this.rect(x + 2, y + 2, w - 4, 1, C.SlateLt, 0.20 * alpha);
+    }
+    // Rounded-in-one-pixel top corners: clear the outer corner pixel and
+    // let the accent edge start one pixel in, so wide cards feel softer.
+    if (w > 6 && h > 4) {
+      this.rect(x, y, 1, 1, C.InkDeep, alpha);
+      this.rect(x + w - 1, y, 1, 1, C.InkDeep, alpha);
+    }
+    // Accent keyline: the top edge takes the full accent; sides only a tint.
+    this.rect(x + 1, y, Math.max(0, w - 2), 1, accent, 0.95 * alpha);
+    this.rect(x, y + 1, 1, Math.max(0, h - 2), accent, 0.42 * alpha);
+    this.rect(x + w - 1, y + 1, 1, Math.max(0, h - 2), accent, 0.42 * alpha);
+    this.rect(x + 1, y + h - 1, Math.max(0, w - 2), 1, C.InkDeep, 0.95 * alpha);
+    // Corner ticks: lit top-left, accent bottom-right.
+    if (w > 12 && h > 8) {
+      this.rect(x + 2, y + 1, 4, 1, C.White, 0.40 * alpha);
+      this.rect(x + w - 6, y + h - 1, 4, 1, accent, 0.85 * alpha);
+    }
   }
 
   frameRect(x: number, y: number, w: number, h: number, c: C | number, alpha = 1): void {

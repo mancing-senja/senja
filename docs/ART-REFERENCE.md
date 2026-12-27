@@ -1,5 +1,10 @@
 # Referensi seni: sprite dan potret Senja
 
+> Catatan: dokumen ini merekam pass referensi pertama (commit `b0964b7`).
+> Rombak visual total sesudahnya mengganti ukuran aktor menjadi 32×48 dan
+> menulis ulang potret; lihat [`VISUAL-OVERHAUL.md`](VISUAL-OVERHAUL.md).
+> Angka 16×24 di bawah adalah kondisi sebelum rombak itu.
+
 Catatan arah seni dari enam lembar referensi yang dikirim pemilik (26 Des
 2026), dan cara pelajarannya dipakai di generator Senja. Semua aktor, potret,
 dan dunia tetap digambar kode saat boot dari palet 78 warna. Dokumen ini
@@ -20,13 +25,11 @@ keputusan bentuk, warna, dan cara menyajikan lembar karakter.
 
 ## Yang diterapkan di Senja
 
-### Aktor dunia (`src/client/art/character.ts`)
+### Aktor dunia (`src/client/art/character.ts`, renderer di `actor.ts`)
 
-- **Tetap 16×24 px**, bukan 48×48. Satu tile 16 px, kamera internal 320×180,
-  dan collision grid mengharapkan aktor setinggi satu setengah tile. Skala
-  referensi 48×48 akan menaikkan badan jadi tiga tile dan mengubah collision,
-  anchor, serta kamera. Itu keputusan Pixel dan Arka, bukan perubahan art
-  biasa.
+- **Dulu 16×24 px** (sekarang 32×48 sejak rombak visual; lihat
+  `VISUAL-OVERHAUL.md`), bukan 48×48. Skala referensi 48×48 tetap belum
+  dipakai.
 - **Tiga arah** (depan, samping, belakang); samping dicermin untuk kiri.
   Referensi memakai empat arah, tetapi pose Senja simetris sehingga cermin
   menghasilkan siluet yang sama.
@@ -88,8 +91,8 @@ memakai beberapa lebar dan tinggi. Tidak ada perubahan di pass ini.
 ## Menjaga aturan saat menambah seni
 
 1. Semua warna dari `palette.ts`; jangan menambah hex baru di generator.
-2. Aktor 16×24 dengan telapak di baris 22 dan badan boleh naik 1 px saat
-   jalan. Jangan menggeser baris telapak antar frame.
+2. Aktor (sekarang 32×48) dengan telapak di baris 46 dan badan boleh naik
+   1 px saat jalan. Jangan menggeser baris telapak antar frame.
 3. Penanda di array seni karakter hanya untuk base; warna akhir ditulis
    langsung oleh pass setelah penggantian awal.
 4. Potret 64×64, tiga suasana (`neutral`, `warm`, `cold`), wajah 3/4 ke kiri.

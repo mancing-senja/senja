@@ -1193,9 +1193,10 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     ui.syncShell();
 
     if (who && who.sayT <= 0) {
-      // Sit clear above the name tag (which ends at who.y - 25). At -30 the
-      // bubble landed straight on top of both the NPC and player names.
-      farm.prompt = { text: `[E] ngobrol sama ${who.name}`, x: who.x, y: who.y - 46 };
+      // Sit clear above the name tag. Actors are 48 px tall, so the label
+      // lands near who.y - 58 and the prompt needs another caption row of
+      // air above it; at -46 the bubble sat across the character's face.
+      farm.prompt = { text: `[E] ngobrol sama ${who.name}`, x: who.x, y: who.y - 70 };
       if (input.pressed('e')) {
         who.faceToward(player.x, player.y);
         who.talk(talkCtx());
@@ -1642,8 +1643,8 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     gl.viewport(0, 0, canvas.width, canvas.height);
     post.draw(
       rt.tex, view.w, view.h,
-      0.55 + L.night * 0.35,
-      0.55,
+      0.70 + L.night * 0.45,
+      0.46,
       [1, 1, 1],
       L.night,
       fishing.flash * (reduceMotion ? 0.06 : 0.35),

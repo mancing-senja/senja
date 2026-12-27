@@ -724,7 +724,7 @@ export function propRenderable(d: Draw, p: Prop, time: number, L: Lighting): Ren
  *  geometry. */
 export function drawNeonWash(d: Draw, map: WorldMap, camX: number, camY: number, time: number): void {
   for (const p of map.props) {
-    if (p.kind !== 'sign' && p.kind !== 'antenna') continue;
+    if (p.kind !== 'sign' && p.kind !== 'antenna' && p.kind !== 'block') continue;
     if (p.x < camX - 60 || p.x > camX + view.w + 60) continue;
     if (p.y < camY - 80 || p.y > camY + view.h + 90) continue;
 
@@ -733,23 +733,23 @@ export function drawNeonWash(d: Draw, map: WorldMap, camX: number, camY: number,
       : p.variant % 3 === 0 ? [0.15, 0.85, 1.0]
       : p.variant % 3 === 1 ? [1.0, 0.30, 0.65]
       : [0.55, 1.0, 0.82];
+    const baseAlpha = p.kind === 'block' ? 0.24 : p.kind === 'sign' ? 0.42 : 0.32;
+    const reach = p.kind === 'block' ? 5 : 5;
 
     // The wash only lands where there is actually wet ground under it.
     const tx = Math.floor(p.x / TILE);
     const startTy = Math.floor(p.y / TILE);
-    const flicker = 0.82 + 0.18 * Math.sin(time * 7.3 + p.x * 0.9) * Math.sin(time * 2.1 + p.y);
+    const flicker = 0.84 + 0.16 * Math.sin(time * 7.3 + p.x * 0.9) * Math.sin(time * 2.1 + p.y);
 
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < reach; k++) {
       const ty = startTy + k;
       const t = map.tiles[ty * MAP_W + tx] as Tile;
       if (t !== Tile.Concrete && t !== Tile.Grate) break;
       // Widens and fades with distance, and wobbles a little so it reads as
       // a reflection on water rather than as a painted stripe.
-      // Falls off fast. A long even column reads as a laser beam; a short
-      // one that dies within a few tiles reads as light on wet ground.
-      const fade = Math.pow(1 - k / 4, 1.5) * 0.26 * flicker;
+      const fade = Math.pow(1 - k / reach, 1.5) * baseAlpha * flicker;
       const wob = Math.sin(time * 1.4 + k * 0.8 + p.x * 0.05) * (k * 0.5);
-      const w = 6 + k * 4;
+      const w = (p.kind === 'block' ? 20 : 8) + k * 5;
       d.rectRGB(p.x - w / 2 + wob, ty * TILE, w, TILE, hue[0], hue[1], hue[2], fade);
     }
   }
@@ -903,7 +903,17 @@ export function drawLampLight(d: Draw, map: WorldMap, time: number, L: Lighting)
     switch (p.kind) {
       case 'lantern': break;
       case 'cabin':
-      case 'house': size = 64; break;
+      case 'house': size = 56; power = 0.42; lift = 18; break;
+      case 'block':
+        // Every cyber block spills its accent neon onto the street below.
+        size = 64;
+        power = 0.34;
+        lift = 30;
+        always = true;
+        tint = p.variant % 3 === 0 ? [0.14, 0.86, 1.0]
+          : p.variant % 3 === 1 ? [1.0, 0.30, 0.68]
+          : [0.45, 1.0, 0.78];
+        break;
       case 'torch':
         size = 32;
         tint = [1, 0.62, 0.28];
@@ -912,12 +922,11 @@ export function drawLampLight(d: Draw, map: WorldMap, time: number, L: Lighting)
         break;
       case 'sign':
         // Signs burn day and night — that is what makes the district read
-        // as a city rather than as a village with odd decorations. The halo
-        // stays small: the light that sells it is the wash on the ground,
-        // not a bloom the size of the sign itself.
-        size = 16;
-        power = 0.34;
-        lift = 14;
+        // as a city rather than as a village with odd decorations. A small
+        // halo lifts the housing off the wall; the ground wash does the rest.
+        size = 24;
+        power = 0.46;
+        lift = 16;
         always = true;
         tint = p.variant % 3 === 0 ? [0.15, 0.9, 1.0]
           : p.variant % 3 === 1 ? [1.0, 0.32, 0.68]

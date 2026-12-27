@@ -20,7 +20,7 @@ bukan cuma daftar file.
 ```
 main.ts
   └─ buildAtlas()          semua generator art jalan sekali, hasilnya
-     │                     ditempel ke satu canvas 1024², jadi 1 texture
+     │                     ditempel ke satu canvas 2048², jadi 1 texture
      ├─ buildMap()         medan + prop + spot + distrik, dari 1 seed
      ├─ new Net()          nyambung ke server room (opsional; solo tetap jalan)
      └─ loop 60 fps

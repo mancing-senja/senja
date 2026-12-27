@@ -65,15 +65,12 @@ export interface Atlas {
   h: number;
 }
 
-const ATLAS_W = 1024;
-/** Taller, not wider.
- *
- *  The 1024-square sheet was already about 95% full before the roster grew
- *  to eighty-six species; three sprites each tipped it over and the packer
- *  threw. Growing the height doubles the space for eight megabytes of
- *  texture instead of the sixteen a 2048 square would cost, and the packer
- *  fills in shelves top to bottom so the extra room is exactly where it
- *  gets used. Both dimensions stay powers of two. */
+const ATLAS_W = 2048;
+/** The 1024x2048 sheet was already 60% full before actors grew from 16x24
+ *  to 32x48; 432 larger frames need roughly half a million more pixels and
+ *  the shelf packer ran off the bottom. Doubling to a 2048 square keeps both
+ *  dimensions powers of two, gives shelves room to breathe sideways, and
+ *  costs the same 16 MB per texture the tall fix did. */
 const ATLAS_H = 2048;
 const PAD = 1;
 
@@ -271,9 +268,11 @@ export function buildAtlas(
   // --- scatter
   for (let i = 0; i < VARIANTS.tree; i++) {
     // Varying the size across the set matters more than varying the shape:
-    // a wood where every tree is the same height reads as wallpaper.
+    // a wood where every tree is the same height reads as wallpaper. A
+    // fifth of the grove blooms sakura pink to warm the whole valley.
     const scale = 0.78 + (i % 5) * 0.12;
-    add(`tree${i}`, makeTree(i + 1, { autumn: i % 5 === 4, scale }));
+    const blossom = i % 10 === 2 || i % 10 === 7;
+    add(`tree${i}`, makeTree(i + 1, { autumn: i % 5 === 4, blossom, scale }));
   }
   for (let i = 0; i < 4; i++) {
     // Smaller trees for the far treeline; the reduced palette contrast is

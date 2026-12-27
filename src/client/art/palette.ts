@@ -1,4 +1,4 @@
-/** One curated 32-colour palette for the whole game.
+/** One curated 78-colour palette for the whole game.
  *
  *  Everything — sprites, generated foliage, UI, shader output — is quantised
  *  to these ramps. A single shared palette is the cheapest way to make
@@ -9,75 +9,49 @@
  */
 
 export const PALETTE: readonly string[] = [
-  // --- 0-31: the pastoral core. These indices are frozen; everything
-  // already drawn refers to them by number.
-  // 0-5  ink & mist (outlines, night, fog)
-  '#10131f', '#1c2233', '#2e3852', '#4a5a7b', '#7b8bab', '#b9c4d8',
-  // 6-10 skin & wood
-  '#f2c9a0', '#d59a6b', '#a06a45', '#6f4630', '#4a2e21',
-  // 11-16 greens
-  '#2a4a35', '#3d6b45', '#5b9455', '#7cb85f', '#a8d472', '#d6e88f',
-  // 17-21 water
-  '#14324a', '#1d4d68', '#2c7288', '#4fa3a8', '#8fd4c4',
-  // 22-27 sky & sunset
-  '#f9e3b0', '#f7b978', '#e8825f', '#c25f6e', '#8a4f7d', '#4a3a6b',
-  // 28-31 accents
-  '#ffe9a8', '#ff9d5c', '#d8586b', '#f4f0e4',
+  // --- 0-31: the pastoral core. Indices are frozen; every generator and
+  // shader refers to them by number, so the mood of the valley can be
+  // retuned from this one table without touching a sprite.
+  // 0-5  ink & mist (deep violet shadows, cool daylight haze)
+  '#141126', '#231d40', '#3a3468', '#5b5b9a', '#8f97cf', '#cfd9f7',
+  // 6-10 skin & wood (warm honey timber, legacy skin markers)
+  '#ffd9b8', '#e7a583', '#c58e62', '#895a43', '#5a382d',
+  // 11-16 greens (emerald valleys with lime sunlit tips)
+  '#125a4a', '#1f7a57', '#379c68', '#63c37d', '#a2e68c', '#e2faa2',
+  // 17-21 water (clear turquoise: deep, mid, shallow, bright, foam)
+  '#113a6b', '#1b5f99', '#2c8fc6', '#5bcbe6', '#bdf6f2',
+  // 22-27 sky & sunset (peach gold, coral, sakura, violet)
+  '#fff0b0', '#ffbf70', '#ff885c', '#ff5e8a', '#8f5bdc', '#4a3684',
+  // 28-31 accents (lantern glow, fire, rose red, warm white)
+  '#fff2ad', '#ff9a45', '#ff5470', '#fff8f0',
 
-  // --- 32-39: medieval. A cool, desaturated stone ramp with the shadow
-  // hue-shifted toward violet, plus three saturated accents reserved for
-  // banners and gilding — never for whole surfaces.
-  '#2a2532', '#4a4455', '#6e6879', '#9a95a6', '#c8c3d0',
-  '#8f2d3a', '#2f5d8c', '#c8933c',
+  // --- 32-39: medieval. Moonlit stone with violet-blue shadows and three
+  // saturated accents kept for banners, heraldry, and gilding.
+  '#252347', '#3e3c6b', '#646394', '#9699c8', '#d3daf7',
+  '#e24466', '#447fe4', '#ffc857',
 
-  // --- 40-45: cyberpunk. The base is nearly black and very cool; the neon
-  // is deliberately only three colours, meant for thin strokes and glow.
-  // Painting a wall in neon is what makes cyberpunk pixel art look cheap.
-  '#0a1424', '#16283f', '#2b4463',
-  '#21e6ff', '#ff3d97', '#8cffcf',
+  // --- 40-45: cyberpunk. Inky purple-blue hulls; the neon is three
+  // luminous tubes meant for signage, trim and wet-street glow.
+  '#0b0a24', '#181b47', '#2d3574',
+  '#3ef4ff', '#ff3d9e', '#7dffc4',
 
-  // --- 46-47: arcane. Violet for crystal and rune, light violet for the
-  // bloom on top of it. Spirit glow borrows the neon mint above.
-  '#7a3fd4', '#b98cff',
+  // --- 46-47: arcane. Electric violet for crystal, rune and spirit bloom.
+  '#8a4dff', '#d2abff',
 
-  // --- 48-59: skin. Its own section, and the reason is a mistake worth
-  // naming: skin used to share the wood ramp at 6-10. Darker characters were
-  // therefore literally drawn in plank brown, and every shadow on every face
-  // ran toward mud, because that is what wood does and it is not what skin
-  // does. Skin in shadow shifts toward red — blood under it — and skin in
-  // light shifts toward yellow. A ramp that only gets darker is a ramp for
-  // furniture.
-  //
-  // Three ranges, four steps each: lit, base, shade, deep. Three rather than
-  // one long ramp because tone is not a slider — a fair face and a deep one
-  // have different hues at every step, not the same hue at different
-  // brightness, and stepping one ramp is what makes generated casts look
-  // like one person under six lamps.
-  // fair
-  '#ffe8d2', '#f8cdab', '#dc9f80', '#a96b5c',
-  // tan — the middle of the valley, and the most common here
-  '#f7d1a6', '#e3aa79', '#bd7c55', '#8d5040',
-  // deep
-  '#dc9f6e', '#b8764c', '#8b5034', '#5c3029',
+  // --- 48-59: skin. Three authored four-step ranges whose shadows shift
+  // toward rose instead of mud: fair, tan, deep.
+  '#fff0dc', '#ffd9bd', '#f0ad92', '#c5796c',
+  '#ffe2bd', '#f4bd8a', '#d68e64', '#a05f47',
+  '#ecb88d', '#c98a5b', '#9c603f', '#6c3c2e',
 
-  // --- 60-77: hair. Six ranges of three: shade, base, shine.
-  //
-  // The third step is the point. Anime hair is read by its highlight band —
-  // the ring of light across the crown — and a two-tone ramp cannot draw
-  // one. Black hair is deliberately blue-black rather than #000: a true
-  // black takes no highlight at all and reads as a hole cut in the head.
-  // black
-  '#171a2b', '#2b3049', '#4c5474',
-  // brown
-  '#44291d', '#6b452f', '#96674a',
-  // auburn
-  '#5a2717', '#8a4326', '#b86a3e',
-  // blonde
-  '#a2743a', '#d9a951', '#f2d68b',
-  // ash
-  '#454a60', '#6f7488', '#9ba2b6',
-  // dyed — one saturated range, because someone in every town has dyed it
-  '#963f5b', '#d4667f', '#f295ac',
+  // --- 60-77: hair. Six authored three-step ranges (shade, base, shine):
+  // black, brown, auburn, blonde, ash, and dyed pink.
+  '#1a1630', '#332b58', '#6e66b8',
+  '#492a27', '#7d4733', '#cb8758',
+  '#5f2626', '#9c3f34', '#ea7c58',
+  '#b47b36', '#f1c15c', '#fff2a2',
+  '#444a70', '#7b82ae', '#c6cdf0',
+  '#a12f68', '#f04f96', '#ffa8d4',
 ];
 
 /** Characters used in sprite string art. '.' is transparent. */

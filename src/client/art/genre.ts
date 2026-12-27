@@ -11,7 +11,7 @@
  *     the glow around them, never on a whole wall. A wall painted neon is
  *     the single fastest way to make cyberpunk pixel art look cheap. */
 
-import { BAYER4, PixelCanvas, Rng, TRANSPARENT, valueNoise } from './canvas';
+import { BAYER4, PixelCanvas, Rng, TRANSPARENT, tileNoise, valueNoise } from './canvas';
 import { C } from './palette';
 
 // ================================================================ medieval
@@ -268,18 +268,18 @@ export function makeConcreteTile(seed: number): PixelCanvas {
   // from colour changes inside a surface tile, so any per-pixel noise gets
   // lit as embossed gravel; a calm value with a couple of isolated marks
   // keeps the plaza flat while puddle decals and signs carry the detail.
-  c.fill(C.CyberSteel);
+  c.fill(C.CyberSlate);
   // One faint pour joint on some tiles only; broken every few pixels so
   // four variants don't line up into a grid across the plaza.
   if (seed % 2 === 0) {
-    for (let x = 0; x < 16; x++) if ((x * 3 + seed) % 5 !== 0) c.set(x, 0, C.CyberSlate);
+    for (let x = 0; x < 16; x++) if ((x * 3 + seed) % 5 !== 0) c.set(x, 0, C.CyberVoid);
   }
   if (seed === 3) {
-    for (let y = 1; y < 15; y++) if (y % 4 !== 0) c.set(1, y, C.CyberSlate);
+    for (let y = 1; y < 15; y++) if (y % 4 !== 0) c.set(1, y, C.CyberVoid);
   }
   // A couple of isolated grit pixels, never a repeated blob.
-  for (let i = 0; i < 2; i++) {
-    c.set(rng.int(2, 13), rng.int(2, 14), rng.chance(0.6) ? C.CyberSlate : C.SlateLt);
+  for (let i = 0; i < 3; i++) {
+    c.set(rng.int(2, 13), rng.int(2, 14), rng.chance(0.55) ? C.CyberSteel : C.Slate);
   }
   return c;
 }
@@ -305,20 +305,23 @@ export function makeNeonPuddle(seed: number): PixelCanvas {
       const r = Math.sqrt(dx * dx + dy * dy) + wobble * 0.32;
       if (r > 1) continue;
       // Rim catches a little sky; the body is a dark mirror.
-      if (r > 0.86 && dy < 0.1) c.set(x, y, C.SlateLt);
+      if (r > 0.84 && dy < 0.15) c.set(x, y, C.WaterBr);
       else if (r > 0.92) c.set(x, y, C.CyberSteel);
       else c.set(x, y, dx > 0.25 ? C.CyberVoid : C.CyberSlate);
     }
   }
-  // Horizontal reflection strokes: the puddle mirrors a sign, not a photo.
-  const strokes = rng.int(3, 5);
+  // Horizontal reflection strokes: the puddle mirrors signs, not a photo.
+  const hue2 = [C.NeonCyan, C.NeonMagenta, C.NeonMint][(seed + 1) % 3];
+  const strokes = rng.int(4, 6);
   for (let i = 0; i < strokes; i++) {
-    const sy = Math.round(cy - ry * 0.35 + rng.range(0, ry * 0.9));
-    const sx = Math.round(cx - rx * 0.5 + rng.range(0, rx * 0.6));
-    const len = rng.int(3, 8);
+    const sy = Math.round(cy - ry * 0.4 + rng.range(0, ry * 0.95));
+    const sx = Math.round(cx - rx * 0.55 + rng.range(0, rx * 0.65));
+    const len = rng.int(3, 9);
+    const col = i % 2 === 0 ? hue : hue2;
     for (let k = 0; k < len; k++) {
       if (c.get(sx + k, sy) === TRANSPARENT) break;
-      c.set(sx + k, sy, k === 0 || k === len - 1 ? C.CyberSteel : k === (len >> 1) ? hue : C.WaterSh);
+      c.set(sx + k, sy, k === 0 || k === len - 1 ? C.WaterSh : k === (len >> 1) ? C.Pale : col);
+      if (k > 0 && k < len - 1 && k % 3 === 1) c.set(sx + k, sy + (i % 2 === 0 ? 1 : -1), col);
     }
   }
   return c;
@@ -641,18 +644,50 @@ export function makeSpiritTree(seed: number): PixelCanvas {
  *  it, as if the light were coming up out of the soil. */
 export function makeGroveTile(seed: number): PixelCanvas {
   const c = new PixelCanvas(16, 16);
+  // Deep teal loam with indigo hollows. Previous version mixed bright green
+  // Forest patches over black, which read as noisy camouflage; keeping the
+  // ground dark lets the pool, mushrooms and crystals carry the light.
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      const n = valueNoise((x + seed * 16) * 0.22, (y + seed * 16) * 0.22, 67);
-      c.set(x, y, n > 0.62 ? C.Forest : n > 0.34 ? C.ForestDp : C.Ink);
+      const n = tileNoise(x, y, 16, 0.115, 67 + seed * 41);
+      const dither = BAYER4[(y & 3) * 4 + (x & 3)] / 16 - 0.5;
+      const v = n + dither * 0.2;
+      c.set(x, y, v > 0.57 ? C.ForestDp : v > 0.4 ? C.CyberSlate : C.Ink);
     }
   }
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      const v = valueNoise((x + seed * 16) * 0.5, (y + seed * 16) * 0.5, 89);
-      if (v > 0.86) c.set(x, y, C.Arcane);
-      else if (v > 0.83) c.set(x, y, C.Purple);
+  // Luminous spores and tiny glowing flowers, sparse: one quiet mark per
+  // tile and a flower on a third of tiles. Four bright marks per tile made
+  // the floor read as shuffled pixels; the pool and props should be the
+  // things that glow.
+  const rng = new Rng(seed * 7717 + 53);
+  {
+    const x = rng.int(0, 15);
+    const y = rng.int(0, 15);
+    const roll = rng.next();
+    if (roll < 0.28) {
+      c.set(x, y, C.Arcane);
+      c.set(x, (y + 1) % 16, C.Purple);
+    } else if (roll < 0.48) {
+      c.set(x, y, C.NeonMint);
+    } else if (roll < 0.72) {
+      c.set(x, y, C.Purple);
+      c.set((x + 1) % 16, y, C.CyberSteel);
+    } else if (roll < 0.90) {
+      c.set(x, y, C.GrassDk);
+      c.set(x, (y + 1) % 16, C.ForestDp);
+    } else {
+      c.set(x, y, C.CyberSteel);
     }
+  }
+  if (seed % 5 === 0) {
+    const x = rng.int(3, 11);
+    const y = rng.int(3, 11);
+    c.set(x, y, C.NeonMint);
+    c.set(x + 1, y, C.Arcane);
+    c.set(x, y + 1, C.Arcane);
+    c.set(x - 1, y, C.Arcane);
+    c.set(x, y - 1, C.ArcaneLt);
+    c.set(x + 1, y + 1, C.ForestDp);
   }
   return c;
 }
