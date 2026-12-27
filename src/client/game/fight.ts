@@ -14,6 +14,20 @@
 
 import type { Species } from './fishing';
 
+/** Napas Ikan tuning. Shared by the reel, the HUD and the fight check so the
+ *  drawn zone and the scored zone can never drift apart.
+ *
+ *  zone floor: tired hands still get a fair strip to hold.
+ *  breath window: a clean pump release widens the zone by 15% for 0.7s.
+ *  veil: top grades vanish for a short blink, never a long blindfold.
+ *  attack warn: the reel telegraphs runs and counters 0.55s in advance. */
+export const MIN_ZONE = 0.13;
+export const BREATH_WINDOW = 0.7;
+export const BREATH_ZONE_MUL = 1.15;
+export const VEIL_MAX = 0.55;
+export const VEIL_GAP = 2.6;
+export const ATTACK_WARN = 0.55;
+
 export type StyleId =
   | 'tenang' | 'lincah' | 'menyelam' | 'menggetar' | 'mengendap' | 'lari';
 
@@ -53,6 +67,13 @@ export interface FightState {
   gainMul: number;
   /** >0 hides the zone this frame. Only the top grades ever set it. */
   veil: number;
+  /** Remaining seconds of the current veil beat and the cooldown before the
+   *  next one may start. Keeps the hide a short, readable blink. */
+  veilT: number;
+  veilCooldown: number;
+  /** Current zone half-width after grade, pulse and breath. Written by
+   *  applyGrade so the HUD and debug read-out show the exact rules in play. */
+  zone: number;
   /** Grade-level burst cadence. Rare fish surge hard, then expose a short
    * recovery window instead of applying an opaque continuous difficulty tax. */
   gradePulse: number;
@@ -65,11 +86,25 @@ export function newFight(): FightState {
   return {
     t: 0, target: 0.5, vel: 0, phase: 0, beat: 0,
     home: 0.5, homeVel: 0, gainMul: 1, veil: 0,
+    veilT: 0, veilCooldown: 0, zone: 0.17,
     gradePulse: 0, gradeRecover: 0, gradeCooldown: 0, surgeDir: 1,
   };
 }
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+/** Zone half-width for a style at a grade tier. The floor applies before the
+ *  breath bonus, so a pump release still feels roomier on the tightest grade. */
+export function zoneWidthFor(
+  baseZone: number, tier: number,
+  opts: { pulse?: boolean; breath?: boolean } = {},
+): number {
+  const base = Math.max(
+    MIN_ZONE,
+    baseZone * (1 - tier * 0.075) * (opts.pulse ? 0.96 : 1),
+  );
+  return base * (opts.breath ? BREATH_ZONE_MUL : 1);
+}
 
 /** Keeps a wandering fish on the bar. Bouncing off the ends rather than
  *  sticking to them — a fish pinned at 0.0 is a fish you can park on and
@@ -330,6 +365,7 @@ export function styleFor(sp: Species): FightStyle {
  *  never means editing six behaviours. */
 export function applyGrade(
   style: FightStyle, s: FightState, dt: number, tier: number,
+  breath = false,
 ): { zone: number; gain: number; drain: number } {
   // Rare-grade pressure is a discrete beat, not a sine condition that shoves
   // every frame. A surge has a start/end and then a readable recovery window.
@@ -361,25 +397,37 @@ export function applyGrade(
   }
 
   // Legenda/Mitos still get the memory beat, but never stacked on a surge or
-  // its recovery. Difficulty layers sequence instead of producing spikes.
+  // its recovery, and never for longer than a short, fair blink. The old sine
+  // window could hide the zone for about two seconds straight; a timed beat
+  // capped at VEIL_MAX is readable from across the room (and on a phone).
+  s.veilT = Math.max(0, s.veilT - dt);
+  s.veilCooldown = Math.max(0, s.veilCooldown - dt);
+  if (s.veilT > 0 && (s.gradePulse > 0 || s.gradeRecover > 0)) {
+    s.veilT = 0;
+  }
   if (
     tier >= 4
     && s.t > 2.5
+    && s.veilT <= 0
+    && s.veilCooldown <= 0
     && s.gradePulse <= 0
     && s.gradeRecover <= 0
   ) {
-    const c = Math.sin(s.t * 0.9 + 1.3);
-    s.veil = c > 0.62 ? 1 : 0;
-  } else {
-    s.veil = 0;
+    s.veilT = VEIL_MAX;
+    s.veilCooldown = VEIL_GAP;
   }
+  s.veil = s.veilT > 0 ? 1 : 0;
 
   const recoveryBonus = s.gradeRecover > 0 ? 1.10 + tier * 0.015 : 1;
   const pulseDrain = s.gradePulse > 0 ? 1.08 : 1;
-  const pulseZone = s.gradePulse > 0 ? 0.96 : 1;
+  const zone = zoneWidthFor(style.zone, tier, {
+    pulse: s.gradePulse > 0,
+    breath,
+  });
+  s.zone = zone;
 
   return {
-    zone: Math.max(0.12, style.zone * (1 - tier * 0.075) * pulseZone),
+    zone,
     gain: style.gain * s.gainMul * (1 - tier * 0.05) * recoveryBonus,
     drain: style.drain * (1 + tier * 0.10) * pulseDrain,
   };

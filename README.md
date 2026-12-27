@@ -128,6 +128,14 @@ dulu. Rincian alur dan aturannya ada di [docs/UI_UX.md](docs/UI_UX.md).
   Benteng Lama, Dermaga Neon, dan Kolam Rimbun Cahaya. Tiap perairan punya
   pengali ikan khas dan tempo tunggu (`biteMul`) sendiri; barang temuan kini
   lebih sering muncul di air dangkal dan tidak dihitung sebagai ikan koleksi.
+- **Mancing Hidup dan Napas Ikan.** Tiga lapis opsional tanpa tombol baru:
+  Tepat Riak (lempar di pita emas), Goda Ikan (balasan pelan saat pelampung
+  turun), dan Kartu Hidup (julukan tangkapan). Di tarikan reel, Napas Ikan
+  menjaga lantai zona 0,13, memperlebar zona 15% selama 0,7 dtk setelah pompa
+  dilepas, membatasi kilau Legendaris/Mitos jadi 0,55 dtk, dan memberi isyarat
+  riak serta nada 0,55 dtk sebelum ikan lari atau melawan. Detail di
+  [docs/NAPAS-IKAN.md](docs/NAPAS-IKAN.md) dan
+  [docs/MANCING-HIDUP.md](docs/MANCING-HIDUP.md).
 - **4 area utama** dalam satu peta: desa pastoral sebagai hub, Benteng Lama
   (abad pertengahan), Dermaga Neon (cyberpunk), dan Rimbun Cahaya (fantasi).
   Tiap distrik genre punya warna, kabut, ikan, musik, dan gaya bicara sendiri.
@@ -381,6 +389,7 @@ koin.
 - [docs/QA.md](docs/QA.md) — audit QA dan bukti baseline
 - [docs/VISUAL-OVERHAUL.md](docs/VISUAL-OVERHAUL.md) — rombak visual Neo-Cozy Afterglow: palet, aktor, potret, tile, langit, UI
 - [docs/MANCING-HIDUP.md](docs/MANCING-HIDUP.md) — Tepat Riak, Goda Ikan, Kartu Hidup, dan angka rasanya
+- [docs/NAPAS-IKAN.md](docs/NAPAS-IKAN.md) — tarikan reel lebih lega: lantai zona, breath setelah pompa, kilau singkat, isyarat serangan
 - [docs/FISHING-ART.md](docs/FISHING-ART.md) — seni mancing "Air yang Hidup": riak, heart pip, pelampung, kartu, dan warna visual Mancing Hidup
 - [docs/STATUS-RILIS.md](docs/STATUS-RILIS.md) — status rilis, tautan online, dan aturan penyimpanan GitHub
 - [AGENTS.md](AGENTS.md) — aturan kerja singkat: GitHub sebagai penyimpanan utama, memori lokal dibersihkan

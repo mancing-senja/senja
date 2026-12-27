@@ -101,10 +101,19 @@ Ringkasnya: `typecheck`, `build`, `fight` (`all good`), `check:gameplay` (9),
 untuk Tepat Riak, Goda, kartu, dan jalur tanpa balasan, serta `check:ui`,
 `audio-check`, dan `smoke` bila mesin bersama sedang cukup lega.
 
-## Belum dikerjakan (usulan P1 dari paket desain)
+## Sesudah P0: Napas Ikan
+
+- **Napas Ikan** (usulan P1 bagian reel) sudah dirakit: lantai zona 0,13,
+  breath +15% selama 0,7 dtk setelah pompa dilepas, kilau Legendaris/Mitos
+  maksimal 0,55 dtk, dan isyarat 0,55 dtk sebelum ikan lari atau counter.
+  Tidak ada perubahan hadiah atau tombol. Detail dan angka di
+  [NAPAS-IKAN.md](NAPAS-IKAN.md).
+
+## Belum dikerjakan (usulan P1/P2 dari paket desain)
 - Tiga rasa riak (Kecil, Tenang, Besar, Kilau) dan variasi visual per distrik.
 - Kartu Terbaik di jurnal dan Buku Kartu yang tersimpan lintas room.
-- Napas Ikan dan Mode Santai pada reel.
+- Mode Santai P2 pada reel (kecepatan ikan x0,85 dan zona x1,15), butuh
+  keputusan produk dan pengaturan UI.
 - Uji rasa ke manusia: bandingkan main lama vs Mancing Hidup bersama 3 sampai 5
 orang internal dulu. Semua klaim "lebih hidup" dan "lebih santai" masih
 hipotesis desain sampai ada data penguji.

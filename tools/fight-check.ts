@@ -1,4 +1,5 @@
-/** Checks the fight styles behave differently from one another.
+/** Checks the fight styles behave differently from one another, and guards the
+ *  Napas Ikan tuning: zone floor, breath window, short veil, telegraph lead.
  *
  *  fishing.ts drags in the renderer, so the species table is read out of its
  *  source rather than imported. That is deliberate: the numbers being checked
@@ -7,7 +8,10 @@
  *  Run: npx tsx tools/fight-check.ts */
 
 import { readFileSync } from 'node:fs';
-import { STYLES, applyGrade, newFight, styleFor, type StyleId } from '../src/client/game/fight';
+import {
+  ATTACK_WARN, BREATH_WINDOW, BREATH_ZONE_MUL, MIN_ZONE, STYLES, VEIL_GAP,
+  VEIL_MAX, applyGrade, newFight, styleFor, zoneWidthFor, type StyleId,
+} from '../src/client/game/fight';
 import type { Species } from '../src/client/game/fishing';
 
 const src = readFileSync(new URL('../src/client/game/fishing.ts', import.meta.url), 'utf8');
@@ -141,12 +145,104 @@ let prevZone = Infinity;
 for (let tier = 0; tier <= 5; tier++) {
   const x = trace('tenang', 1.2, tier);
   console.log(`  tier ${tier}: zone ${x.zone.toFixed(3)}  veiled ${(x.veiled * 100).toFixed(0)}%`);
-  if (x.zone > prevZone) fail(`tier ${tier} is not tighter than the one below`);
-  if (x.zone < 0.12) fail(`tier ${tier} zone ${x.zone.toFixed(3)} is too tight to hold`);
+  if (x.zone > prevZone + 1e-9) fail(`tier ${tier} is not tighter than the one below`);
+  if (x.zone < MIN_ZONE - 1e-9) fail(`tier ${tier} zone ${x.zone.toFixed(3)} is below the floor`);
   prevZone = x.zone;
   if (tier >= 4 && x.veiled < 0.05) fail(`tier ${tier} should sometimes hide the zone`);
   if (tier < 4 && x.veiled > 0) fail(`tier ${tier} should never hide the zone`);
 }
+
+// --- Napas Ikan: fair floor, short veil, and a breath reward for rhythm
+console.log('\nNapas Ikan:');
+if (MIN_ZONE !== 0.13) fail(`zone floor should be 0.13, got ${MIN_ZONE}`);
+if (BREATH_WINDOW !== 0.7) fail(`breath window should be 0.7s, got ${BREATH_WINDOW}`);
+if (BREATH_ZONE_MUL !== 1.15) fail(`breath should widen the zone by 15%, got ${BREATH_ZONE_MUL}`);
+if (VEIL_MAX !== 0.55) fail(`veil cap should be 0.55s, got ${VEIL_MAX}`);
+if (ATTACK_WARN !== 0.55) fail(`attack telegraph should be 0.55s, got ${ATTACK_WARN}`);
+if (VEIL_GAP < 1.8) fail(`veil cooldown ${VEIL_GAP}s leaves no readable gap`);
+
+for (const id of Object.keys(STYLES) as StyleId[]) {
+  const st = STYLES[id];
+  let prev = Infinity;
+  for (let tier = 0; tier <= 5; tier++) {
+    const plain = zoneWidthFor(st.zone, tier);
+    const pulse = zoneWidthFor(st.zone, tier, { pulse: true });
+    const breath = zoneWidthFor(st.zone, tier, { breath: true });
+    if (plain < MIN_ZONE - 1e-9) fail(`${id} tier ${tier} zone ${plain.toFixed(3)} is below the floor`);
+    if (pulse < MIN_ZONE - 1e-9) fail(`${id} tier ${tier} pulse zone ${pulse.toFixed(3)} is below the floor`);
+    if (pulse > plain + 1e-9) fail(`${id} tier ${tier} pulse should not widen the zone`);
+    if (plain > prev + 1e-9) fail(`${id} tier ${tier} is looser than tier ${tier - 1}`);
+    if (Math.abs(breath - plain * BREATH_ZONE_MUL) > 1e-9) {
+      fail(`${id} tier ${tier} breath is ${(breath / plain).toFixed(3)}x, want ${BREATH_ZONE_MUL}x`);
+    }
+    prev = plain;
+  }
+}
+{
+  // Breath is only a wider hold window: it must never change reel gain or
+  // drain, and applyGrade must publish the scored width for the HUD.
+  const a = newFight(); a.t = 3.0;
+  const b = newFight(); b.t = 3.0;
+  const ta = applyGrade(STYLES.lari, a, 0, 5, false);
+  const tb = applyGrade(STYLES.lari, b, 0, 5, true);
+  if (Math.abs(ta.gain - tb.gain) > 1e-12) fail('breath must not change gain');
+  if (Math.abs(ta.drain - tb.drain) > 1e-12) fail('breath must not change drain');
+  if (Math.abs(tb.zone - ta.zone * BREATH_ZONE_MUL) > 1e-9) fail('breath should widen the zone by 15% even on the tightest grade');
+  if (Math.abs(a.zone - ta.zone) > 1e-12) fail('applyGrade must store the scored zone on the fight state');
+}
+function veilRuns(tier: number, styleId: StyleId): {
+  maxRun: number; starts: number; minGap: number; fraction: number;
+} {
+  const st = STYLES[styleId];
+  const s = newFight();
+  const dt = 1 / 60;
+  let run = 0;
+  let maxRun = 0;
+  let starts = 0;
+  let lastStart = -99;
+  let minGap = Infinity;
+  let veiled = 0;
+  let prev = 0;
+  const n = 60 * 40;
+  for (let i = 0; i < n; i++) {
+    s.t += dt;
+    s.gainMul = 1;
+    st.step(s, dt, 1.2);
+    applyGrade(st, s, dt, tier);
+    if (s.veil > 0) {
+      run++;
+      veiled++;
+      if (prev === 0) {
+        starts++;
+        if (lastStart >= 0) minGap = Math.min(minGap, s.t - lastStart);
+        lastStart = s.t;
+      }
+    } else {
+      if (run > maxRun) maxRun = run;
+      run = 0;
+    }
+    prev = s.veil;
+  }
+  if (run > maxRun) maxRun = run;
+  return { maxRun: maxRun * dt, starts, minGap, fraction: veiled / n };
+}
+for (const tier of [4, 5]) {
+  for (const styleId of ['tenang', 'lincah'] as StyleId[]) {
+    const v = veilRuns(tier, styleId);
+    console.log(
+      `  tier ${tier} ${styleId.padEnd(7)} max hide ${v.maxRun.toFixed(2)}s`
+      + `  hides ${v.starts}  min gap ${v.minGap.toFixed(2)}s  veiled ${(v.fraction * 100).toFixed(0)}%`,
+    );
+    if (v.maxRun > VEIL_MAX + 2 / 60) fail(`tier ${tier} ${styleId} hides for ${v.maxRun.toFixed(2)}s, cap is ${VEIL_MAX}s`);
+    if (v.starts < 3) fail(`tier ${tier} ${styleId} should still blink now and then`);
+    if (v.minGap < VEIL_GAP - 2 / 60) fail(`tier ${tier} ${styleId} hides again after only ${v.minGap.toFixed(2)}s`);
+    if (v.fraction < 0.05 || v.fraction > 0.25) fail(`tier ${tier} ${styleId} veiled share ${(v.fraction * 100).toFixed(0)}% is out of range`);
+  }
+}
+console.log(
+  `  floor ${MIN_ZONE}, breath +${Math.round((BREATH_ZONE_MUL - 1) * 100)}% for ${BREATH_WINDOW}s,`
+  + ` veil max ${VEIL_MAX}s, warn ${ATTACK_WARN}s: ok`,
+);
 
 // --- a competent player still wins, and an idle one still loses.
 //     This is the one that matters: six patterns are worthless if any of them
