@@ -380,6 +380,7 @@ koin.
 - [docs/CERITA.md](docs/CERITA.md) — kanon 23 warga, lore, dan kit teks
 - [docs/QA.md](docs/QA.md) — audit QA dan bukti baseline
 - [docs/VISUAL-OVERHAUL.md](docs/VISUAL-OVERHAUL.md) — rombak visual Neo-Cozy Afterglow: palet, aktor, potret, tile, langit, UI
+- [docs/MANCING-HIDUP.md](docs/MANCING-HIDUP.md) — Tepat Riak, Goda Ikan, Kartu Hidup, dan angka rasanya
 - [docs/ART-REFERENCE.md](docs/ART-REFERENCE.md) — pelajaran lembar referensi untuk aktor dan potret
 - [desain/README.md](desain/README.md) — paket desain sistem v2 (peta jalan lanjutan)
 - [desain-dunia/README.md](desain-dunia/README.md) — paket desain dunia dan distrik kelima

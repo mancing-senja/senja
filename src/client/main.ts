@@ -15,7 +15,7 @@ import type { PlotState } from '../shared/protocol';
 import { RenderTarget, createContext } from './engine/gl';
 import { Input } from './engine/input';
 import { DEFAULT_ZOOM_INDEX, ZOOM_STEPS, applyView, fitView, view } from './engine/view';
-import { installTouchControls } from './engine/touch';
+import { installTouchControls, syncCastButton } from './engine/touch';
 import { buildAtlas } from './art/atlas';
 import {
   SEASON_DAYS, dayOfSeason, seasonForDay, type Season,
@@ -800,6 +800,18 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   (window as unknown as Record<string, unknown>).__fight = (
     speciesId: string, gradeId: string,
   ) => fishing.debugFight(speciesId, gradeId, player);
+
+  /** Lightweight fishing read-out for play-feel checks. __dbg builds the
+   *  whole journal and orders table, which is too heavy to poll every frame
+   *  while a Playwright angler follows a reel. */
+  (window as unknown as Record<string, unknown>).__fish = () => ({
+    state: fishing.state,
+    reel: fishing.reel,
+    coins: farm.coins,
+    caught: player.caught,
+    px: Math.round(player.x),
+    py: Math.round(player.y),
+  });
 
   /** Audio read-out for automated checks: settings, music arrangement and
    *  the latest limiter peak/RMS at the time of the call. */
@@ -1604,6 +1616,11 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     }
     fishing.drawHud(draw);
     ui.reeling = fishing.state === 'reel';
+    ui.fishingBusy = fishing.busy;
+    syncCastButton(
+      fishing.state,
+      fishing.state === 'bite' || (fishing.state === 'nibble' && fishing.reel.godaArmed),
+    );
     const gStep = guideStep(guide);
     ui.draw(draw, {
       season: season.label,

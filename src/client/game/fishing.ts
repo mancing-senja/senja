@@ -4,7 +4,16 @@
  *  is a hold-to-keep-tension bar you have to actively fumble to lose, and
  *  failure costs you nothing but the cast. The interesting variable is
  *  *what* you catch, which depends on the time of day and how far out the
- *  bobber landed — not on reflexes. */
+ *  bobber landed, not on reflexes.
+ *
+ *  Mancing Hidup adds three small joys without turning the lake into a test:
+ *  - Tepat Riak: release the cast inside a generous golden band to land on
+ *    a glowing ripple. It only adds a small head start and never punishes a
+ *    normal cast.
+ *  - Goda Ikan: when the float dips, tap to answer with a gentle tug. One
+ *    reply per dip builds a curiosity combo; missing a window or tapping
+ *    early costs nothing and the fish still commits on its own.
+ *  - Kartu Hidup: every catch gets a small earned epithet for its card. */
 
 import { TILE } from '../../shared/constants';
 import {
@@ -700,6 +709,9 @@ export interface Catch {
   quality: CatchQualityId;
   qualityScore: number;
   grade: Grade;
+  /** Small earned nickname shown on the catch card. Optional so old saves
+   *  and persisted basket entries keep working untouched. */
+  epithet?: string;
   /** Fishery id the fish came from (e.g. "dermaga", "neon", "parit").
    *  Optional because older debug/persisted catches may not carry it; used
    *  by villager place orders. */
@@ -713,6 +725,99 @@ function colTint(c: C): [number, number, number] {
 
 const MAX_CAST = 96;
 const MIN_CAST = 26;
+/** Half-width of the Tepat Riak band, as a fraction of the power bar. */
+export const SWEET_POWER_TOL = 0.16;
+/** How long the float stays open for a gentle Goda reply after a dip. */
+export const GODA_WINDOW = 0.85;
+
+/** 0..1 curiosity earned from answering the fish's little dips. Reaching full
+ *  bonus needs a reply to every pre-bite dip; ignoring them never fails. */
+export function godaBonusFor(combo: number, need: number): number {
+  const maxReplies = Math.max(1, need - 1);
+  return clamp01(combo / maxReplies);
+}
+
+/** Clamps the band centre so its full width always fits on the bar. */
+export function sweetPowerFor(power: number, tol = SWEET_POWER_TOL): number {
+  return Math.max(tol, Math.min(1 - tol, clamp01(power)));
+}
+
+/** Returns the inclusive power range of the golden cast band. */
+export function sweetBand(power: number, tol = SWEET_POWER_TOL): { lo: number; hi: number; active: boolean } {
+  const lo = clamp01(power - tol);
+  const hi = clamp01(power + tol);
+  return { lo, hi, active: hi - lo > 0.01 };
+}
+
+/** Stable hash for playful catch epithets. */
+function tinyHash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+export interface EpithetOpts {
+  styleId?: string;
+  rain?: number;
+  sweet?: boolean;
+  godaPerfect?: boolean;
+}
+
+/** Every catch-card phrase lives in one table so uniqueness, length, and
+ *  tone can be checked mechanically. All entries are 15 characters or fewer. */
+export const EPITHET_POOLS = {
+  goda: ['Si Penasaran', 'Ahli Goda', 'Teman Curiga', 'Rajin Nyapa'],
+  sweet: ['Tepat Riak', 'Bintang Riak', 'Jago Lempar', 'Si Presisi'],
+  rain: ['Kawan Hujan', 'Anak Gerimis', 'Si Bibir Basah'],
+  legend: ['Hadiah Senja', 'Tamu Langit', 'Legenda Pulang', 'Bintang Malam'],
+  big: ['Si Paling Gede', 'Raksasa Hati', 'Moyang Kolam', 'Raja Tepi'],
+  small: ['Si Mungil', 'Kecil Berani', 'Saku Danau', 'Anak Baru'],
+  rare: ['Bintang Danau', 'Tamu Istimewa', 'Si Langka', 'Naik Kelas'],
+  clean: ['Murid Sabar', 'Jagoan Reel', 'Tangan Dingin', 'Rapi Sekali'],
+  rough: ['Berkat Tekad', 'Si Apa Adanya', 'Butuh Pelukan', 'Hari Berkah'],
+  lincah: ['Si Cepat', 'Kilat Kecil', 'Kaki Ringan'],
+  menyelam: ['Tukang Selam', 'Raja Dasar', 'Dasar Kolam'],
+  menggetar: ['Si Gemeteran', 'Getar Cinta', 'Gigi Gemetar'],
+  mengendap: ['Ahli Diam', 'Ninja Air', 'Tukang Ngumpet'],
+  lari: ['Si Tukang Lari', 'Murid Angin', 'Raja Kabur'],
+  tenang: ['Si Santai', 'Penghuni Tenang', 'Teman Senja', 'Kalem Sekali'],
+  generic: ['Kawan Mancing', 'Warga Danau', 'Cerita Hari Ini'],
+} as const satisfies Record<string, readonly string[]>;
+
+/** Short earned nickname for the catch card. Kept at 15 characters or fewer
+ *  so it fits the card without truncation. */
+export function epithetFor(
+  fish: Species, cm: number, grade: Grade, quality: CatchQualityId,
+  opts: EpithetOpts = {},
+): string {
+  const sizeK = (cm - fish.minCm) / Math.max(1, fish.maxCm - fish.minCm);
+  const styleId = opts.styleId ?? styleFor(fish).id;
+  const seed = tinyHash(`${fish.id}:${cm}:${grade.id}:${quality}:${Math.round((opts.rain ?? 0) * 10)}`);
+  const pick = <T>(pool: readonly T[], off = 0): T => pool[(seed + off) % pool.length];
+  const roll = seed % 100;
+
+  if (opts.godaPerfect) return pick(EPITHET_POOLS.goda);
+  if (opts.sweet && roll < 52) return pick(EPITHET_POOLS.sweet);
+  if ((opts.rain ?? 0) >= 0.55 && roll < 32) return pick(EPITHET_POOLS.rain);
+  if (grade.tier >= 4) return pick(EPITHET_POOLS.legend);
+  if (sizeK >= 0.82) return pick(EPITHET_POOLS.big);
+  if (sizeK <= 0.18) return pick(EPITHET_POOLS.small);
+  if (grade.tier >= 2) return pick(EPITHET_POOLS.rare);
+  if (quality === 'mulus') return pick(EPITHET_POOLS.clean);
+  if (quality === 'kasar') return pick(EPITHET_POOLS.rough, roll);
+  const byStyle: Record<string, readonly string[]> = {
+    lincah: EPITHET_POOLS.lincah,
+    menyelam: EPITHET_POOLS.menyelam,
+    menggetar: EPITHET_POOLS.menggetar,
+    mengendap: EPITHET_POOLS.mengendap,
+    lari: EPITHET_POOLS.lari,
+    tenang: EPITHET_POOLS.tenang,
+  };
+  return pick(byStyle[styleId] ?? EPITHET_POOLS.generic, roll);
+}
 
 function gearName(part: GearPart): string {
   return part === 'rod' ? 'joran' : part === 'line' ? 'senar' : 'kail';
@@ -908,6 +1013,23 @@ export class Fishing {
   private fishTravel = 0;
   private castUx = 0;
   private castUy = -1;
+  /** Tepat Riak target shown while aiming. The world marker and the power
+   *  band are both derived from the current facing ray, so they always
+   *  describe the same landing point. */
+  private sweetActive = false;
+  private sweetPower = 0.5;
+  private sweetX = 0;
+  private sweetY = 0;
+  private sweetHit = false;
+  /** Goda Ikan: a dip opens one reply window. The combo counts clean replies
+   *  and can never make the fish escape faster; it only warms the hook. */
+  private godaCombo = 0;
+  private godaArmed = false;
+  private godaWindow = 0;
+  private godaWaitT = 0;
+  private godaFlash = 0;
+  private godaBonusValue = 0;
+  private nibbleDip = 0;
   /** Which bait was consumed by this cast. Null means bare hook. */
   private baitedCast: BaitId | null = null;
   /** Set by the frame. Shifts what is biting without touching any species'
@@ -978,6 +1100,7 @@ export class Fishing {
   private highStick = 0;
   private sideLoad = 0;
   private hookText = '';
+  private hookBadge = '';
   private missText = 'lepas...';
   /** How this fish fights, chosen when it takes the hook. */
   private style: FightStyle = STYLES.tenang;
@@ -1024,12 +1147,14 @@ export class Fishing {
     this.pending = null;
     this.pendingCm = 0;
     this.baitedCast = null;
+    this.resetPlayState();
     this.momentum = 0;
     this.lineOut = 0;
     this.resetGearStress();
     this.hookHold = 1;
     this.mouth = 'normal';
     this.hookText = '';
+    this.hookBadge = '';
     this.missText = 'lepas...';
     this.nibbleText = 'ada gerakan...';
     p.locked = false;
@@ -1051,6 +1176,10 @@ export class Fishing {
     dragAdvice: string; highStick: number; sideLoad: number;
     nibbleClarity: number; weatherCue: string;
     style: string; zone: number; veil: boolean;
+    godaCombo: number; godaMax: number; godaWindow: number; godaArmed: boolean;
+    godaBonus: number; godaFlash: number;
+    sweetActive: boolean; sweetPower: number; sweetTol: number; sweetHit: boolean;
+    aimPower: number; miss: string;
   } {
     return {
       tension: this.tension, target: this.target, progress: this.progress,
@@ -1089,6 +1218,18 @@ export class Fishing {
       style: this.style.id,
       zone: Math.max(0.12, this.style.zone * (1 - this.pendingGrade.tier * 0.075)),
       veil: this.fight.veil > 0,
+      godaCombo: this.godaCombo,
+      godaMax: Math.max(1, this.nibbleNeed - 1),
+      godaWindow: this.godaWindow,
+      godaArmed: this.godaArmed,
+      godaBonus: this.godaBonusValue,
+      godaFlash: this.godaFlash,
+      sweetActive: this.sweetActive,
+      sweetPower: this.sweetPower,
+      sweetTol: SWEET_POWER_TOL,
+      sweetHit: this.sweetHit,
+      aimPower: this.power,
+      miss: this.missText,
     };
   }
 
@@ -1124,6 +1265,8 @@ export class Fishing {
           this.state = 'aim';
           this.power = 0;
           this.powerDir = 1;
+          this.sweetHit = false;
+          this.prepareSweetSpot(p, map);
           p.locked = true;
           p.action = 'cast';
           audio.blip(660, 0.05, 0.16);
@@ -1164,7 +1307,12 @@ export class Fishing {
             * rainActivity
             * this.castLane.waitMul
             * this.feeding.waitMul
-            * biteMul;
+            * biteMul
+            * (this.sweetHit ? 0.82 : 1);
+          // First cast ever: keep the wait short enough to reach the nibble
+          // and card while the player is still curious, without touching
+          // species or grade odds.
+          if (p.caught === 0) this.biteAt = Math.min(this.biteAt, 4.5);
         }
         break;
       }
@@ -1183,11 +1331,13 @@ export class Fishing {
           );
           // Deep water, a good spot and the small hours all improve the
           // odds, so chasing a rare fish means going somewhere for it
-          // rather than casting more times in the same place.
+          // rather than casting more times in the same place. A Tepat Riak
+          // cast adds a small tilt, never a guaranteed rarity.
           this.pendingGrade = rollGrade(
             clamp01(
               luckFrom(this.depth01, this.spot.depth, nightness(time))
-              + this.castLane.luckBonus,
+              + this.castLane.luckBonus
+              + (this.sweetHit ? 0.04 : 0),
             ),
           );
           this.pendingCm = rollCatchSize(this.pending, this.pendingGrade);
@@ -1198,6 +1348,13 @@ export class Fishing {
           this.style = styleFor(this.pending);
           this.mouth = mouthType(this.pending, this.style);
           this.nibbleDone = 0;
+          this.godaCombo = 0;
+          this.godaArmed = false;
+          this.godaWindow = 0;
+          this.godaWaitT = 0;
+          this.godaFlash = 0;
+          this.godaBonusValue = 0;
+          this.nibbleDip = 0;
 
           // The pre-bite now speaks the same language as the fight. A Wader
           // taps fast, a Gurame pulls down, an eel seems to stop touching the
@@ -1271,7 +1428,9 @@ export class Fishing {
             : this.turbidity >= 0.34 ? 'air mulai keruh'
               : this.rain >= 0.16 ? 'gerimis di pelampung' : '';
 
-          this.nibbleNeed = Math.max(1, Math.min(5, need));
+          // At least two dips: one to answer and one to commit on. This also
+          // gives quick 'lincah' fish a readable beat instead of a jump scare.
+          this.nibbleNeed = Math.max(2, Math.min(5, need));
           this.nibbleNext = this.nibbleGapMin
             + Math.random() * (this.nibbleGapMax - this.nibbleGapMin);
           this.state = 'nibble';
@@ -1282,18 +1441,44 @@ export class Fishing {
 
       case 'nibble': {
         // A tiny, nervous movement rather than the hard bite bounce.
+        this.godaFlash = Math.max(0, this.godaFlash - dt * 4.5);
+        this.godaWaitT = Math.max(0, this.godaWaitT - dt);
+        this.nibbleDip = Math.max(0, this.nibbleDip - dt * 4.5);
+        if (this.godaArmed) {
+          this.godaWindow = Math.max(0, this.godaWindow - dt);
+          if (this.godaWindow <= 0) {
+            // A missed window is not a failure. The fish simply settles and
+            // dips again; the curiosity already earned is kept.
+            this.godaArmed = false;
+            audio.blip(260, 0.035, 0.045);
+          }
+        }
         this.bobY += Math.sin(this.t * 10) * dt
           * (this.nibbleMotion + this.pendingGrade.tier * 0.25)
-          * this.nibbleClarity;
+          * this.nibbleClarity
+          + this.nibbleDip * dt * 8;
 
-        // Pulling on a nibble spooks the fish. This is the one new decision:
-        // watch the float, don't mash the button. The cost is still only a cast.
+        // Goda Ikan: one gentle reply per dip. Tapping before the float dips
+        // or after the window closes is harmless; mashing never multiplies
+        // the combo because a reply disarms the current dip.
         if (input.pressed(' ')) {
-          this.missText = 'terlalu cepat...';
-          this.state = 'miss';
-          this.t = 0;
-          audio.blip(210, 0.10, 0.12);
-          break;
+          if (this.godaArmed && this.godaWindow > 0) {
+            this.godaArmed = false;
+            this.godaWindow = 0;
+            this.godaCombo++;
+            this.godaFlash = 1;
+            this.godaWaitT = 0;
+            const maxReplies = Math.max(1, this.nibbleNeed - 1);
+            const full = this.godaCombo >= maxReplies;
+            particles.spawnSplash(this.bobX, this.bobY + 4, full ? 4 : 2);
+            particles.spawnSpark(this.bobX, this.bobY - 3, full ? 5 : 3);
+            audio.blip(470 + Math.min(4, this.godaCombo) * 55, 0.045, 0.15);
+            if (full) audio.blip(790, 0.07, 0.09);
+          } else {
+            this.godaWaitT = 0.6;
+            this.nibbleDip = Math.max(this.nibbleDip, 0.3);
+            audio.blip(235, 0.035, 0.055);
+          }
         }
 
         if (this.t >= this.nibbleNext) {
@@ -1301,12 +1486,15 @@ export class Fishing {
           const heavy = Math.min(4, 1 + Math.floor(this.pending!.fight));
           const visibleSplash = Math.max(2, Math.round((2 + heavy) * this.nibbleClarity));
           particles.spawnSplash(this.bobX, this.bobY + 3, visibleSplash);
+          this.nibbleDip = 1;
           // As visual noise rises, the tiny audio tick becomes slightly easier
           // to hear. Players never have to rely on vision alone in heavy rain.
           const cueVolume = 0.08 + (1 - this.nibbleClarity) * 0.07;
           audio.blip(300 + this.nibbleDone * 34, 0.035, cueVolume);
 
           if (this.nibbleDone >= this.nibbleNeed) {
+            this.godaArmed = false;
+            this.godaWindow = 0;
             if (this.pendingGrade.tier >= 5) {
               // Mitos gets a beat of impossible calm before the take. The
               // odds are still rare, but when it happens the lake announces
@@ -1325,6 +1513,8 @@ export class Fishing {
           } else {
             this.nibbleNext += this.nibbleGapMin
               + Math.random() * (this.nibbleGapMax - this.nibbleGapMin);
+            this.godaArmed = true;
+            this.godaWindow = GODA_WINDOW;
           }
         }
         break;
@@ -1365,9 +1555,11 @@ export class Fishing {
               : size.id === 'besar' ? 'kail kebesaran'
                 : 'ukuran kail kurang pas')
             : '';
-          this.hookText = fitHint
-            ? `${clean ? 'hook mantap!' : steady ? 'kena.' : 'nyaris telat...'} · ${fitHint}`
-            : (clean ? 'hook mantap!' : steady ? 'kena.' : 'nyaris telat...');
+          const hookBase = clean ? 'hook mantap!' : steady ? 'kena.' : 'nyaris telat...';
+          const godaB = godaBonusFor(this.godaCombo, this.nibbleNeed);
+          const sweetB = this.sweetHit ? 1 : 0;
+          this.hookText = fitHint ? `${hookBase} · ${fitHint}` : hookBase;
+          this.hookBadge = godaB >= 1 ? 'penasaran!' : sweetB ? 'tepat riak' : '';
           const timing = this.mouth === 'keras'
             ? (clean ? 1 : steady ? 0.86 : 0.68)
             : this.mouth === 'lunak'
@@ -1379,18 +1571,28 @@ export class Fishing {
             : this.mouth === 'keras'
               ? action.hookSet * size.hookSet
               : 1;
-          this.hookHold = clamp01(timing * mouthFit * this.hookFit);
+          // The playful layers only add a gentle head start. They never lower
+          // the fail line or change what can bite; a player who ignores both
+          // keeps the exact old fight rules.
+          this.godaBonusValue = godaB;
+          this.hookHold = clamp01(
+            timing * mouthFit * this.hookFit + godaB * 0.10 + sweetB * 0.03,
+          );
+          const baseProgress = clean ? 0.36 : steady ? 0.31 : 0.25;
+          this.progress = Math.min(0.55, baseProgress + godaB * 0.06 + sweetB * 0.04);
           this.state = 'reel';
           this.t = 0;
           this.tension = 0.5;
           this.target = 0.5;
-          this.progress = clean ? 0.36 : steady ? 0.31 : 0.25;
           this.slack = 0;
-          this.momentum = clean ? 0.16 : 0;
+          this.momentum = (clean ? 0.16 : 0) + godaB * 0.10;
           this.resetGearStress();
           this.fight = newFight();
           p.action = 'reel';
           audio.blip(clean ? 610 : 520, 0.06, clean ? 0.24 : 0.2);
+          if (godaB > 0 || sweetB > 0) {
+            audio.blip(godaB >= 1 ? 840 : 690, 0.09, 0.12);
+          }
         } else if (this.t > hookStats().biteWindow) {
           this.missText = 'terlambat...';
           this.state = 'miss';
@@ -2108,21 +2310,61 @@ export class Fishing {
   private targetX = 0;
   private targetY = 0;
 
+  /** Picks one visible water point within cast reach and turns it into a
+   *  generous power band. If no water is reachable along this facing ray the
+   *  golden band simply stays off and the normal cast is untouched. */
+  private prepareSweetSpot(p: LocalPlayer, map: WorldMap): void {
+    this.sweetActive = false;
+    this.sweetHit = false;
+    const hand = handPos(p);
+    const dir = castDirection(p.facing);
+    const span = MAX_CAST - MIN_CAST;
+    const at = (d: number): { x: number; y: number } => ({
+      x: hand.x + dir.x * d,
+      y: hand.y + dir.y * d,
+    });
+    const waterAt = (d: number): boolean => {
+      const pt = at(d);
+      return isWater(tileAt(map, Math.floor(pt.x / TILE), Math.floor(pt.y / TILE)));
+    };
+    // Keep the centre inside [tol, 1-tol] so the golden band never gets
+    // clipped into a narrower target at the ends of the power bar.
+    const margin = SWEET_POWER_TOL * span;
+    const candidates: number[] = [];
+    for (let d = MIN_CAST + margin; d <= MAX_CAST - margin; d += 4) {
+      if (waterAt(d)) candidates.push(d);
+    }
+    if (candidates.length === 0) return;
+    const comfortable = candidates.filter((d) => (
+      waterAt(d - SWEET_POWER_TOL * span) && waterAt(d + SWEET_POWER_TOL * span)
+    ));
+    // A brand-new angler's first casts put the ripple near the middle so
+    // the first five minutes reliably show all three small joys.
+    const novice = p.caught === 0
+      ? comfortable.filter((d) => {
+          const power = (d - MIN_CAST) / span;
+          return power >= 0.42 && power <= 0.58;
+        })
+      : [];
+    const pool = novice.length > 0 ? novice
+      : comfortable.length > 0 ? comfortable : candidates;
+    const dist = pool[Math.floor(Math.random() * pool.length)];
+    const pt = at(dist);
+    this.sweetPower = sweetPowerFor((dist - MIN_CAST) / span);
+    this.sweetX = pt.x;
+    this.sweetY = pt.y;
+    this.sweetActive = sweetBand(this.sweetPower).active;
+  }
+
   private beginCast(
     p: LocalPlayer, map: WorldMap, particles: Particles, audio: Audio,
     onCastNet: (x: number, y: number) => void,
   ): void {
     const hand = handPos(p);
     const dist = MIN_CAST + this.power * (MAX_CAST - MIN_CAST);
-    const dir = p.facing;
-    let dx = 0;
-    let dy = -1;
-    if (dir === 'left') { dx = -1; dy = -0.35; }
-    else if (dir === 'right') { dx = 1; dy = -0.35; }
-    else if (dir === 'down') { dx = 0; dy = 1; }
-    const len = Math.hypot(dx, dy);
-    dx /= len;
-    dy /= len;
+    const dir = castDirection(p.facing);
+    const dx = dir.x;
+    const dy = dir.y;
 
     let tx = hand.x + dx * dist;
     let ty = hand.y + dy * dist;
@@ -2134,6 +2376,21 @@ export class Fishing {
       tx -= dx * 4;
       ty -= dy * 4;
     }
+
+    // Tepat Riak: the release must sit inside the golden power band AND the
+    // bobber must actually land beside the marker. No band, no problem: a
+    // normal cast just skips the small head start.
+    const sweetPowerOk = this.sweetActive
+      && Math.abs(this.power - this.sweetPower) <= SWEET_POWER_TOL + 1e-6;
+    const sweetLanded = this.sweetActive
+      && Math.hypot(tx - this.sweetX, ty - this.sweetY) <= 12;
+    this.sweetHit = sweetPowerOk && sweetLanded;
+    if (this.sweetHit) {
+      particles.spawnSpark(this.sweetX, this.sweetY, 7);
+      audio.blip(760, 0.05, 0.12);
+      audio.blip(1020, 0.08, 0.075);
+    }
+    this.sweetActive = false;
 
     this.fromX = hand.x;
     this.fromY = hand.y;
@@ -2186,6 +2443,8 @@ export class Fishing {
   ): string {
     const fish = SPECIES.find((f) => f.id === speciesId);
     if (!fish) return `tidak ada spesies ${speciesId}`;
+    this.resetPlayState();
+    this.style = styleFor(fish);
     this.pendingGrade = gradeById(gradeId as GradeId);
     this.pendingCm = rollCatchSize(fish, this.pendingGrade);
     this.slack = 0;
@@ -2206,6 +2465,7 @@ export class Fishing {
   debugFight(speciesId: string, gradeId: string, p: LocalPlayer): string {
     const fish = SPECIES.find((f) => f.id === speciesId);
     if (!fish) return `tidak ada spesies ${speciesId}`;
+    this.resetPlayState();
     this.pending = fish;
     const grade = gradeById(gradeId as GradeId);
     // gradeById falls back to Biasa for anything it does not know, which in a
@@ -2270,9 +2530,15 @@ export class Fishing {
     // District water counts as its own fishery for place orders: Parit
     // Benteng Lama, Dermaga Neon, or Kolam Rimbun Cahaya.
     const where: FisheryId = districtFisheryId(this.district?.id) ?? (this.spot.id as FisheryId);
+    const epithet = epithetFor(fish, cm, grade, quality, {
+      styleId: styleFor(fish).id,
+      rain: this.rain,
+      sweet: this.sweetHit,
+      godaPerfect: this.godaBonusValue >= 0.999,
+    });
     this.lastCatch = {
       species: fish, cm, coins, perfect, quality, qualityScore, grade,
-      where,
+      where, epithet,
     };
     this.state = 'card';
     this.cardT = 0;
@@ -2351,18 +2617,32 @@ export class Fishing {
     this.hookWear = 0;
   }
 
+  private resetPlayState(): void {
+    this.sweetActive = false;
+    this.sweetHit = false;
+    this.godaCombo = 0;
+    this.godaArmed = false;
+    this.godaWindow = 0;
+    this.godaWaitT = 0;
+    this.godaFlash = 0;
+    this.godaBonusValue = 0;
+    this.nibbleDip = 0;
+  }
+
   private reset(p: LocalPlayer): void {
     this.state = 'idle';
     this.t = 0;
     this.pending = null;
     this.pendingCm = 0;
     this.baitedCast = null;
+    this.resetPlayState();
     this.momentum = 0;
     this.lineOut = 0;
     this.resetGearStress();
     this.hookHold = 1;
     this.mouth = 'normal';
     this.hookText = '';
+    this.hookBadge = '';
     this.missText = 'lepas...';
     p.locked = false;
     p.action = 'idle';
@@ -2370,11 +2650,43 @@ export class Fishing {
 
   /** World-space bits: the bobber, wake and escape cues. */
   drawWorld(d: Draw, time: number): void {
+    const ring = Math.floor((time * 3) % 4);
+
+    // Tepat Riak marker: a warm ripple on the water itself, not a UI ghost.
+    // It pulses gently so it reads as a living spot without demanding speed.
+    if (this.state === 'aim' && this.sweetActive) {
+      const pulse = 0.55 + 0.35 * Math.sin(time * 5);
+      const slowRing = Math.floor((time * 2.4 + 2) % 4);
+      d.sprite('glow32', this.sweetX - 16, this.sweetY - 16, {
+        alpha: 0.16 + 0.10 * pulse,
+        tint: colTint(C.SunGlow),
+        blend: Blend.Add,
+      });
+      d.spriteFoot(`ripple${ring}`, this.sweetX, this.sweetY + 6, {
+        alpha: 0.42 + 0.28 * pulse,
+        tint: colTint(C.Lemon),
+        blend: Blend.Add,
+      });
+      d.spriteFoot(`ripple${slowRing}`, this.sweetX, this.sweetY + 6, {
+        alpha: 0.22 + 0.14 * (1 - pulse),
+        tint: colTint(C.Aqua),
+        blend: Blend.Add,
+      });
+      const r = 6 + Math.sin(time * 5) * 1.4;
+      for (let i = 0; i < 4; i++) {
+        const ang = i * Math.PI / 2 + time * 0.25;
+        d.rect(
+          Math.round(this.sweetX + Math.cos(ang) * r),
+          Math.round(this.sweetY + Math.sin(ang) * r * 0.62),
+          1, 1, C.Lemon, 0.55 + 0.35 * pulse,
+        );
+      }
+    }
+
     const visual = this.bobber;
     if (!visual) return;
     const bx = visual.x;
     const by = visual.y;
-    const ring = Math.floor((time * 3) % 4);
 
     // During a fight the logical cast point stays put, but the hooked fish can
     // pull the float several pixels away. A short dotted wake makes that
@@ -2400,12 +2712,26 @@ export class Fishing {
     const diving = this.state === 'reel'
       && this.escapeT > 0
       && this.escapeKind === 'dive';
+    const dip = this.state === 'nibble' ? this.nibbleDip * 2.2 : 0;
     d.spriteFoot(`ripple${ring}`, bx, by + 6, { alpha: diving ? 0.28 : 0.5 });
-    d.spriteFoot('bobber', bx, by + (diving ? 5 : 3), { alpha: diving ? 0.62 : 1 });
+    d.spriteFoot('bobber', bx, by + (diving ? 5 : 3) - dip, { alpha: diving ? 0.62 : 1 });
 
     if (this.state === 'nibble') {
-      const twitch = Math.abs(Math.sin(this.t * 8)) * 1.5;
-      d.textCentered('·', bx, by - 12 - twitch, C.Mist, C.InkDeep, 0.7);
+      if (this.godaArmed) {
+        const beat = 0.55 + 0.35 * Math.abs(Math.sin(this.t * 7));
+        d.spriteFoot(`ripple${ring}`, bx, by + 6, {
+          alpha: 0.55 + 0.25 * beat,
+          tint: colTint(C.Lemon),
+          blend: Blend.Add,
+        });
+        const hop = Math.abs(Math.sin(this.t * 7)) * 2;
+        d.textCentered('♥', bx, by - 13 - hop, C.Lemon, C.InkDeep, 0.95);
+      } else if (this.godaFlash > 0) {
+        d.textCentered('♥', bx, by - 13 - this.godaFlash * 3, C.PinkGlow, C.InkDeep, this.godaFlash);
+      } else {
+        const twitch = Math.abs(Math.sin(this.t * 8)) * 1.2;
+        d.textCentered('·', bx, by - 12 - twitch, C.Mist, C.InkDeep, 0.7);
+      }
     }
     if (this.state === 'omen') {
       const pulse = 0.35 + 0.4 * Math.abs(Math.sin(this.t * 2.5));
@@ -2441,11 +2767,29 @@ export class Fishing {
       const w = 72;
       const x = cx - w / 2;
       const y = view.h - 34;
-      d.rect(x - 2, y - 2, w + 4, 10, C.InkDeep, 0.55);
-      d.rect(x, y, w, 6, C.Slate, 0.9);
-      d.rect(x, y, Math.round(w * this.power), 6, C.Amber);
-      d.rect(x + Math.round(w * this.power) - 1, y - 1, 2, 8, C.White);
-      d.textCentered('lepas buat lempar', cx, y - 12, C.Pale, C.InkDeep);
+      d.rect(x - 2, y - 2, w + 4, 10, C.InkDeep, 0.6);
+      d.rect(x, y, w, 6, C.Slate, 0.92);
+      const band = this.sweetActive ? sweetBand(this.sweetPower) : null;
+      if (band) {
+        const bx0 = x + Math.round(w * band.lo);
+        const bx1 = x + Math.round(w * band.hi);
+        const bw = Math.max(3, bx1 - bx0);
+        d.rect(bx0, y, bw, 6, C.Gold, 0.95);
+        d.rect(bx0, y, bw, 1, C.Lemon, 0.95);
+        d.rect(bx0, y + 5, bw, 1, C.Amber, 0.95);
+        // Tiny bright ticks make the band readable even on a bright sunset.
+        d.rect(bx0, y - 1, 1, 8, C.Lemon, 0.9);
+        d.rect(bx1 - 1, y - 1, 1, 8, C.Lemon, 0.9);
+      }
+      const px = x + Math.round(w * this.power);
+      if (band) d.rect(x, y + 3, Math.max(0, px - x), 2, C.Amber, 0.8);
+      else d.rect(x, y, Math.max(0, px - x), 6, C.Amber);
+      d.rect(Math.max(x, Math.min(x + w - 2, px - 1)), y - 1, 2, 8, C.White);
+      const inside = band !== null && Math.abs(this.power - this.sweetPower) <= SWEET_POWER_TOL;
+      const prompt = band
+        ? (inside ? 'lepas sekarang!' : 'lepas di pita emas')
+        : 'lepas buat lempar';
+      d.textCentered(prompt, cx, y - 12, inside ? C.Lemon : C.Pale, C.InkDeep, 0.95);
     }
 
     if (this.state === 'wait') {
@@ -2460,6 +2804,7 @@ export class Fishing {
         infoY -= 10;
       };
 
+      if (this.sweetHit) info('tepat riak · ikan mendekat', C.Lemon, 0.85);
       const hazard = spotHazardHint(this.spot);
       if (hazard) info(hazard, C.Mist, 0.62);
       if (this.castLane.id !== 'open') info(`lemparan: ${this.castLane.label}`, C.GrassLt);
@@ -2492,11 +2837,27 @@ export class Fishing {
     }
 
     if (this.state === 'nibble') {
-      d.textCentered(this.nibbleText, cx, view.h - 34, C.Mist, C.InkDeep, 0.85);
-      const read = this.weatherCue
-        ? `${this.weatherCue} · tunggu tarik jelas`
-        : 'tunggu sampai nyantol';
-      d.textCentered(read, cx, view.h - 22, C.Pale, C.InkDeep, 0.68);
+      d.textCentered(this.nibbleText, cx, view.h - 40, C.Mist, C.InkDeep, 0.85);
+      const prompt = this.godaArmed
+        ? 'pelampung turun! tekan pelan buat goda'
+        : this.godaWaitT > 0
+          ? 'pelan... tunggu pelampung turun'
+          : this.weatherCue
+            ? `${this.weatherCue} · tunggu pelampung turun`
+            : 'tunggu pelampung turun lagi';
+      const promptColour = this.godaArmed ? C.Lemon : this.godaWaitT > 0 ? C.Mist : C.Pale;
+      d.textCentered(prompt, cx, view.h - 29, promptColour, C.InkDeep, 0.92);
+      const maxReplies = Math.max(1, this.nibbleNeed - 1);
+      const full = this.godaCombo >= maxReplies;
+      const heartW = maxReplies * 8 - 3;
+      const pillW = heartW + 8;
+      const pillX = Math.round(cx - pillW / 2);
+      const pillY = view.h - 20;
+      d.rect(pillX, pillY, pillW, 9, C.InkDeep, 0.62);
+      d.rect(pillX, pillY, pillW, 1, full ? C.Lemon : C.CyanSoft, 0.34);
+      for (let i = 0; i < maxReplies; i++) {
+        drawHeartPip(d, pillX + 4 + i * 8, pillY + 2, i < Math.min(maxReplies, this.godaCombo), full);
+      }
     }
 
     if (this.state === 'omen') {
@@ -2582,12 +2943,13 @@ export class Fishing {
       // learn rather than six kinds of bad luck — but it went on its own line
       // under the bar at first, where the slack-line warning landed on top of
       // it. Below the bar belongs to the warning.
+      const topLine = this.t < 0.9 && this.hookText
+        ? (this.hookBadge ? `${this.hookText} · ${this.hookBadge}` : `${this.hookText} · ${mouthHint(this.mouth)}`)
+        : `${this.style.label}: ${this.style.hint}`;
       d.textCentered(
-        this.t < 0.9 && this.hookText
-          ? `${this.hookText} · ${mouthHint(this.mouth)}`
-          : `${this.style.label}: ${this.style.hint}`,
+        topLine,
         cx, y - 11,
-        this.t < 0.9 && this.hookText ? C.Lantern : C.Pale,
+        this.t < 0.9 && (this.hookText || this.hookBadge) ? C.Lantern : C.Pale,
         C.InkDeep, 0.85,
       );
 
@@ -2638,8 +3000,8 @@ export class Fishing {
     const c = this.lastCatch!;
     const g = c.grade;
     const t = this.cardT;
-    const w = 132;
-    const h = 62;
+    const w = 152;
+    const h = 74;
 
     // Entrance. A rare card arrives slower and overshoots before it
     // settles — the overshoot is the whole reason it reads as landing
@@ -2655,7 +3017,7 @@ export class Fishing {
     );
     const a = ease;
     const cx = x + 28;
-    const cy = y + 29;
+    const cy = y + 34;
 
     // --- rays, behind everything. Spokes that turn slowly and breathe.
     if (g.tier >= 3) {
@@ -2704,9 +3066,9 @@ export class Fishing {
     const bob = Math.sin(t * 2.8) * 1.6;
     const sway = Math.sin(t * 2.8 - 0.7) * 1.1;
     const key = `fishg${g.tier}_${c.species.id}`;
-    d.sprite(key, x + 8 + sway, y + 18 + bob, { alpha: a });
+    d.sprite(key, x + 8 + sway, y + 22 + bob, { alpha: a });
     if (g.tier >= 1) {
-      d.sprite(key, x + 8 + sway, y + 18 + bob, {
+      d.sprite(key, x + 8 + sway, y + 22 + bob, {
         tint: colTint(g.colour),
         // Barely there, and weaker the higher the grade. The sprite now
         // carries the escalation itself — crest, filaments, spines — so
@@ -2756,28 +3118,70 @@ export class Fishing {
       const lt = Math.max(0, Math.min(1, (t - 0.10 - i * 0.09) * 7));
       return a * lt;
     };
-    d.text(c.species.label, x + 54, y + 8, C.White, line(0));
-    d.text(g.label.toLowerCase(), x + 54, y + 19, g.colour, line(1));
-    d.text(`${c.cm} cm`, x + 54, y + 30, C.Amber, line(2));
+    d.text(c.species.label, x + 54, y + 7, C.White, line(0));
+    // The earned nickname sits right under the name in warm gold, like a
+    // little ribbon on a fishing-club certificate. Older catches without one
+    // simply skip the line.
+    if (c.epithet) {
+      d.text(c.epithet, x + 54, y + 17, C.Lemon, line(1));
+      d.rect(x + 54, y + 25, Math.min(44, textWidth(c.epithet)), 1, C.Gold, line(1) * 0.7);
+    }
+    d.text(g.label.toLowerCase(), x + 54, y + 29, g.colour, line(2));
+    d.text(`${c.cm} cm`, x + 54, y + 40, C.Amber, line(3));
 
     // The coins count up. Watching a number climb is the cheapest reward
     // animation there is and it never stops working.
     const cr = Math.max(0, Math.min(1, (t - 0.30) * 2.2));
     const shown = Math.round(c.coins * (1 - Math.pow(1 - cr, 3)));
     const coinTxt = `+${shown}`;
-    d.text(coinTxt, x + 54, y + 41, C.Lantern, line(3));
-    d.text('koin', x + 54 + textWidth(coinTxt) + 3, y + 41, C.SunGlow, line(3) * 0.8);
+    d.text(coinTxt, x + 54, y + 51, C.Lantern, line(4));
+    d.text('koin', x + 54 + textWidth(coinTxt) + 3, y + 51, C.SunGlow, line(4) * 0.8);
 
     if (c.quality === 'mulus') {
-      d.text('landing mulus!', x + 54, y + 52, C.Grass, line(4));
+      d.text('landing mulus!', x + 54, y + 62, C.Grass, line(5));
     } else if (c.quality === 'rapi') {
-      d.text('landing rapi', x + 54, y + 52, C.GrassLt, line(4));
+      d.text('landing rapi', x + 54, y + 62, C.GrassLt, line(5));
     } else {
-      d.text('landing kasar', x + 54, y + 52, C.Amber, line(4));
+      d.text('landing kasar', x + 54, y + 62, C.Amber, line(5));
     }
 
-    d.textCentered('spasi', view.w / 2, y + h + 5, C.Mist, C.InkDeep, a * 0.7);
+    const touchUi = typeof document !== 'undefined' && document.body.classList.contains('touch');
+    d.textCentered(touchUi ? 'ketuk LANJUT' : 'spasi', view.w / 2, y + h + 5, C.Mist, C.InkDeep, a * 0.7);
   }
+}
+
+const HEART_PIXELS: ReadonlyArray<readonly string[]> = [
+  ['.###.', '#####', '#####', '.###.', '..#..'],
+  ['.###.', '#...#', '#...#', '.###.', '..#..'],
+];
+
+/** Draws one 5x5 curiosity heart. Filled hearts are warm pink, turning gold
+ *  when the whole set is full; empty hearts are a quiet outline so the row
+ *  never reads as random dots. */
+function drawHeartPip(d: Draw, x: number, y: number, filled: boolean, full: boolean): void {
+  const pattern = HEART_PIXELS[filled ? 0 : 1];
+  for (let row = 0; row < pattern.length; row++) {
+    for (let col = 0; col < pattern[row].length; col++) {
+      if (pattern[row][col] !== '#') continue;
+      if (!filled) {
+        d.rect(x + col, y + row, 1, 1, C.Mist, 0.72);
+        continue;
+      }
+      const c = row >= 3 ? (full ? C.SunGlow : C.HotPink) : (full ? C.Lemon : C.PinkGlow);
+      d.rect(x + col, y + row, 1, 1, c, 1);
+    }
+  }
+  if (filled) d.rect(x + 1, y + 1, 1, 1, C.White, 0.9);
+}
+
+function castDirection(facing: LocalPlayer['facing']): { x: number; y: number } {
+  let dx = 0;
+  let dy = -1;
+  if (facing === 'left') { dx = -1; dy = -0.35; }
+  else if (facing === 'right') { dx = 1; dy = -0.35; }
+  else if (facing === 'down') { dx = 0; dy = 1; }
+  const len = Math.hypot(dx, dy);
+  return { x: dx / len, y: dy / len };
 }
 
 function facingWater(p: LocalPlayer, map: WorldMap): boolean {
