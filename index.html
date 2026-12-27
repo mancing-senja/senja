@@ -3,15 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0d0f1a" />
+    <meta name="theme-color" content="#070b1c" />
     <title>Senja — kolam sore</title>
     <style>
       :root {
         color-scheme: dark;
-        --ink: #f3e9d2;
-        --amber: #f7b978;
-        --ink-deep: #0d0f1a;
-        --slate: #7b8bab;
+        --ink: #fff4e6;
+        --amber: #ffc172;
+        --ink-deep: #070b1c;
+        --slate: #687cc0;
+        --cyan: #22f4ff;
+        --pink: #ff3fb4;
+        --violet: #9a5cff;
+        --gold: #ffe066;
+        --glass: rgba(16, 14, 44, 0.86);
+        --edge: rgba(132, 164, 255, 0.62);
       }
       * { box-sizing: border-box; }
       html, body {
@@ -19,7 +25,7 @@
         padding: 0;
         height: 100%;
         overflow: hidden;
-        background: var(--ink-deep);
+        background: radial-gradient(circle at 50% 30%, #1c1840 0%, #070b1c 72%);
         font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
         color: var(--ink);
       }
@@ -36,7 +42,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #veil { transition: none; }
-        #veil .mark { animation: none; opacity: 0.65; }
+        #veil .mark, #veil .orb, #veil .bar i { animation: none; opacity: 0.85; }
       }
       #app {
         position: fixed;
@@ -51,27 +57,96 @@
         touch-action: none;
         outline: none;
       }
-      /* Boot / loading veil — fades once the first frame is drawn. */
+      /* Boot splash — a neon-dusk title card that fades once the first
+         frame is ready. Keeps the same id and .mark hook the boot code and
+         reduced-motion checks rely on. */
       #veil {
         position: fixed;
         inset: 0;
         display: grid;
         place-items: center;
-        background: #0d0f1a;
-        transition: opacity 600ms ease;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 50% 64%, rgba(255, 92, 147, 0.85) 0%, rgba(154, 92, 255, 0.55) 24%, rgba(28, 24, 64, 0.15) 48%, transparent 62%),
+          linear-gradient(180deg, #050818 0%, #14103a 40%, #4a22b0 66%, #ff5c93 88%, #ffc172 100%);
+        transition: opacity 700ms ease;
         z-index: 20;
       }
+      #veil::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 50% 66%, rgba(255, 240, 184, 0.9) 0%, rgba(255, 193, 114, 0.55) 8%, transparent 22%),
+          repeating-linear-gradient(0deg, rgba(5, 8, 24, 0.0) 0 3px, rgba(5, 8, 24, 0.16) 3px 4px);
+        pointer-events: none;
+      }
       #veil.gone { opacity: 0; pointer-events: none; }
+      #veil .splash {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        text-align: center;
+        z-index: 1;
+      }
+      #veil .orb {
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        left: 50%;
+        top: 42%;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 240, 184, 0.65) 0%, rgba(255, 193, 114, 0.3) 34%, rgba(255, 92, 147, 0.14) 58%, transparent 72%);
+        z-index: -1;
+        animation: orbPulse 3.4s ease-in-out infinite;
+      }
       #veil .mark {
-        font-size: 13px;
-        letter-spacing: 0.42em;
-        text-transform: uppercase;
-        opacity: 0.65;
+        font-size: clamp(28px, 7vw, 54px);
+        font-weight: 900;
+        letter-spacing: 0.34em;
+        padding-left: 0.34em;
+        color: #fff7e6;
+        text-shadow: 0 0 14px rgba(255, 92, 147, 0.95), 0 0 38px rgba(154, 92, 255, 0.85), 0 3px 0 #4a22b0;
         animation: breathe 2.8s ease-in-out infinite;
       }
+      #veil .sub {
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #ffe4c4;
+        text-shadow: 0 1px 0 #1c1840;
+        opacity: 0.92;
+      }
+      #veil .bar {
+        width: 170px;
+        height: 4px;
+        margin-top: 4px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.18);
+        overflow: hidden;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
+      #veil .bar i {
+        display: block;
+        width: 42%;
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #22f4ff, #ff3fb4, #ffe066);
+        animation: loadBar 1.15s ease-in-out infinite alternate;
+      }
       @keyframes breathe {
-        0%, 100% { opacity: 0.28; }
-        50% { opacity: 0.7; }
+        0%, 100% { opacity: 0.8; transform: translateY(0); }
+        50% { opacity: 1; transform: translateY(-2px); }
+      }
+      @keyframes orbPulse {
+        0%, 100% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.96); }
+        50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+      }
+      @keyframes loadBar {
+        from { transform: translateX(-15%); }
+        to { transform: translateX(165%); }
       }
 
       /* --- touch controls. The game is a canvas with pixel UI, but thumbs
@@ -116,11 +191,12 @@
         -webkit-tap-highlight-color: transparent;
         font: 700 11px/1 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
         letter-spacing: 0.06em;
-        color: var(--ink);
-        background: rgba(13, 15, 26, 0.72);
-        border: 2px solid var(--slate);
-        border-radius: 6px;
-        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+        color: #fff7ec;
+        text-shadow: 0 1px 0 rgba(5, 5, 20, 0.65);
+        background: linear-gradient(180deg, rgba(58, 48, 126, 0.88), rgba(14, 12, 38, 0.9));
+        border: 2px solid var(--edge);
+        border-radius: 12px;
+        box-shadow: 0 3px 0 rgba(4, 4, 16, 0.62), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 0 14px rgba(34, 244, 255, 0.12);
         padding: 0;
         display: grid;
         place-items: center;
@@ -128,15 +204,15 @@
       }
       .tbtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
       .tbtn.on {
-        background: rgba(247, 185, 120, 0.38);
-        border-color: var(--amber);
+        background: linear-gradient(180deg, rgba(34, 244, 255, 0.55), rgba(255, 63, 180, 0.5));
+        border-color: #fff7e6;
         color: #fff;
         transform: translateY(1px);
-        box-shadow: none;
+        box-shadow: 0 0 16px rgba(34, 244, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
       }
       .tbtn.sm { height: 30px; padding: 0 8px; font-size: 10px; }
-      .tbtn.big { width: 64px; height: 64px; border-radius: 50%; font-size: 11px; }
-      #t-cast { width: 72px; height: 72px; border-color: var(--amber); color: var(--amber); }
+      .tbtn.big { width: 64px; height: 64px; border-radius: 50%; font-size: 11px; background: radial-gradient(circle at 35% 28%, rgba(56, 88, 186, 0.9), rgba(14, 12, 44, 0.92)); border-color: rgba(77, 232, 255, 0.8); box-shadow: 0 4px 0 rgba(4, 4, 16, 0.6), 0 0 18px rgba(34, 244, 255, 0.28); }
+      #t-cast { width: 72px; height: 72px; border-color: #ff9ccf; color: #fff7ec; background: radial-gradient(circle at 35% 28%, #ff6b9d 0%, #c83bb4 46%, #4a2298 100%); box-shadow: 0 4px 0 rgba(30, 8, 50, 0.65), 0 0 22px rgba(255, 63, 180, 0.45); }
       /* Extra keys that do not fit as permanent thumb buttons live behind
          MENU. The sheet sits ABOVE both button rows so MENU stays tappable
          and acts as its own close switch. Five columns keep it short enough
@@ -151,10 +227,10 @@
         gap: 6px;
         width: min(500px, calc(100vw - 20px));
         padding: 8px;
-        background: rgba(13, 15, 26, 0.96);
-        border: 2px solid var(--slate);
-        border-radius: 8px;
-        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+        background: linear-gradient(180deg, rgba(37, 28, 92, 0.97), rgba(10, 9, 32, 0.97));
+        border: 2px solid rgba(77, 232, 255, 0.7);
+        border-radius: 14px;
+        box-shadow: 0 5px 0 rgba(4, 4, 16, 0.6), 0 0 26px rgba(154, 92, 255, 0.35);
         z-index: 14;
         pointer-events: auto;
       }
@@ -176,26 +252,26 @@
         padding: 10px 12px 9px;
         display: grid;
         gap: 7px;
-        background: rgba(13, 15, 26, 0.96);
-        border: 2px solid #f7b978;
-        border-radius: 8px;
-        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+        background: linear-gradient(180deg, rgba(35, 27, 88, 0.97), rgba(10, 9, 32, 0.97));
+        border: 2px solid rgba(255, 107, 157, 0.82);
+        border-radius: 14px;
+        box-shadow: 0 5px 0 rgba(4, 4, 16, 0.6), 0 0 24px rgba(154, 92, 255, 0.38);
         font: 700 11px/1.2 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
         color: var(--ink);
         text-align: left;
       }
       #audio-panel[hidden] { display: none; }
       #audio-panel .ap-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-      #audio-panel .ap-title { color: #f7b978; letter-spacing: 0.18em; }
+      #audio-panel .ap-title { color: #4de8ff; letter-spacing: 0.18em; text-shadow: 0 0 10px rgba(77, 232, 255, 0.55); }
       #audio-panel .ap-hint { opacity: 0.62; font-weight: 400; font-size: 10px; }
       #audio-panel .ap-row { display: grid; grid-template-columns: 52px 1fr 30px; align-items: center; gap: 8px; }
       #audio-panel .ap-row span { opacity: 0.9; }
-      #audio-panel output { text-align: right; color: #f7b978; font-variant-numeric: tabular-nums; }
+      #audio-panel output { text-align: right; color: #ffe066; font-variant-numeric: tabular-nums; }
       #audio-panel input[type="range"] {
         width: 100%;
         height: 22px;
         margin: 0;
-        accent-color: #f7b978;
+        accent-color: #ff6b9d;
         touch-action: pan-x;
         cursor: pointer;
       }
@@ -220,10 +296,10 @@
         align-items: center;
         justify-content: center;
         flex-wrap: wrap;
-        background: rgba(13, 15, 26, 0.96);
-        border: 2px solid var(--amber);
-        border-radius: 8px;
-        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+        background: linear-gradient(180deg, rgba(34, 26, 86, 0.97), rgba(9, 8, 30, 0.97));
+        border: 2px solid rgba(77, 232, 255, 0.72);
+        border-radius: 13px;
+        box-shadow: 0 4px 0 rgba(4, 4, 16, 0.6), 0 0 22px rgba(34, 244, 255, 0.22);
         pointer-events: auto;
       }
       body.touch.panel-open #t-panelbar { display: flex; }
@@ -239,8 +315,8 @@
         font-size: 10px;
         white-space: nowrap;
       }
-      #t-panelbar .pkey.primary { border-color: var(--amber); color: var(--amber); }
-      #t-panelbar .pkey.close { border-color: var(--amber); color: var(--amber); }
+      #t-panelbar .pkey.primary { border-color: #4de8ff; color: #aef7ff; box-shadow: 0 0 14px rgba(34, 244, 255, 0.42); }
+      #t-panelbar .pkey.close { border-color: #ff6b9d; color: #ffd1e3; }
       body[data-panel="orders"] #t-panelbar .pkey[data-for~="orders"],
       body[data-panel="log"] #t-panelbar .pkey[data-for~="log"],
       body[data-panel="inspect"] #t-panelbar .pkey[data-for~="inspect"],
@@ -257,8 +333,8 @@
       body[data-panel="reading"] #t-panelbar .pkey-close,
       body[data-panel="talk-choice"] #t-panelbar .pkey-close,
       body[data-panel="talk-line"] #t-panelbar .pkey-close { display: grid; }
-      #rotate .mark { font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; }
-      #rotate .sub { margin-top: 10px; font-size: 12px; opacity: 0.65; }
+      #rotate .mark { font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; color: #fff7e6; text-shadow: 0 0 14px rgba(255, 92, 147, 0.8); }
+      #rotate .sub { margin-top: 10px; font-size: 12px; opacity: 0.72; color: #c7a6ff; }
       @media (orientation: portrait) {
         body.touch #touch { display: none; }
         body.touch #rotate {
@@ -266,7 +342,7 @@
           position: fixed;
           inset: 0;
           z-index: 30;
-          background: #0d0f1a;
+          background: radial-gradient(circle at 50% 60%, #4a22b0 0%, #14103a 46%, #050818 100%);
           place-items: center;
           align-content: center;
           text-align: center;
@@ -364,7 +440,14 @@
       </div>
     </div>
     <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
-    <div id="veil"><div class="mark">senja</div></div>
+    <div id="veil">
+      <div class="splash">
+        <div class="orb"></div>
+        <div class="mark">senja</div>
+        <div class="sub">kolam sore · afterglow</div>
+        <div class="bar"><i></i></div>
+      </div>
+    </div>
     <script type="module" src="/src/client/main.ts"></script>
     <script type="module" src="/src/client/game/npc-farming.ts"></script>
     <script type="module" src="/src/client/game/npc-visible-activity.ts"></script>

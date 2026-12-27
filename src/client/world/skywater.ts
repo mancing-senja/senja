@@ -85,34 +85,52 @@ vec3 skyAt(float wx, float up) {
   // parallax with a camera that moves twenty metres.
   vec2 d = vec2((wx - u_cam.x) - sunScreenX(), up - u_sunDir.y * 54.0);
   float dist = length(d * vec2(1.0, 1.6));
-  // Broad atmospheric glow, then the disc itself.
-  col += u_sun * exp(-dist * 0.055) * (0.30 - 0.16 * u_night);
+  // Broad atmospheric glow, a tighter corona, then the disc itself.
+  col += u_sun * exp(-dist * 0.040) * (0.34 - 0.18 * u_night);
+  col += mix(u_sun, vec3(1.0), 0.55) * exp(-dist * 0.115) * (0.28 - 0.12 * u_night);
   float disc = smoothstep(6.0, 3.5, dist);
-  col = mix(col, mix(u_sun, vec3(1.0), 0.5), disc * (1.0 - u_rain * 0.8));
+  col = mix(col, mix(u_sun, vec3(1.0), 0.62), disc * (1.0 - u_rain * 0.8));
+  col += vec3(1.0, 0.98, 0.94) * smoothstep(2.0, 0.5, dist) * (1.0 - u_night * 0.35) * (1.0 - u_rain * 0.7);
 
-  // --- stars, only once it is actually dark
+  // --- stars and a pastel aurora, only once it is actually dark
   if (u_night > 0.02) {
     vec2 sp = floor(vec2(wx * 0.16, up) * 0.7);
     float st = hash21(sp);
     float tw = 0.6 + 0.4 * sin(u_time * 2.0 + st * 40.0);
-    float star = step(0.988, st) * tw * smoothstep(5.0, 30.0, up);
-    col += vec3(0.85, 0.9, 1.0) * star * u_night * (1.0 - u_rain);
+    float star = step(0.984, st) * tw * smoothstep(5.0, 26.0, up);
+    vec3 starCol = mix(vec3(0.82, 0.92, 1.0), vec3(1.0, 0.82, 0.95), step(0.5, hash21(sp + 3.1)));
+    col += starCol * star * u_night * (1.0 - u_rain);
+
+    // Aurora ribbons: two soft mint / violet curtains drifting slowly across
+    // the upper sky. They only show at deep night, never during the day.
+    float aw = wx * 0.018 + u_time * 0.05;
+    float ribbon = sin(aw + sin(wx * 0.007 + 1.7) * 2.2);
+    float curtain = smoothstep(0.35, 1.0, ribbon)
+      * smoothstep(16.0, 38.0, up) * smoothstep(82.0, 44.0, up);
+    vec3 auroraCol = mix(vec3(0.20, 0.95, 0.78), vec3(0.62, 0.42, 1.0), 0.5 + 0.5 * sin(wx * 0.01 + 0.6));
+    col += auroraCol * curtain * smoothstep(0.55, 0.95, u_night) * (1.0 - u_rain) * 0.28;
   }
 
-  // --- clouds: two scrolling layers, lit from the sun side
+  // --- warm horizon bloom: a thin bright band where the sun meets the world
+  col += u_sun * smoothstep(18.0, 0.0, up) * (1.0 - u_rain * 0.7) * (0.10 - 0.04 * u_night);
+
+  // --- clouds: two scrolling layers plus high cirrus streaks
   float cx = wx * 0.030 + u_time * 0.006;
   float cy = up * 0.075;
   float c1 = fbm(vec2(cx, cy * 1.6 - 0.4));
   float c2 = fbm(vec2(cx * 1.9 - 4.0, cy * 2.2 + 2.0));
-  float cover = mix(0.63, 0.40, u_rain);
+  float cover = mix(0.61, 0.40, u_rain);
   float cloud = smoothstep(cover, cover + 0.18, c1 * 0.65 + c2 * 0.45);
-  cloud *= smoothstep(2.0, 18.0, up);
-  // Clouds catch light rather than sitting as grey slabs; the shaded side
-  // stays close to the sky it is sitting in.
-  vec3 cloudLit = mix(u_haze, mix(u_sun, vec3(1.0), 0.4), 0.62 - 0.35 * u_night);
-  vec3 cloudDark = mix(u_haze, u_mid, 0.42);
+  cloud *= smoothstep(2.0, 16.0, up);
+  // Stylised anime cirrus bands: long horizontal streaks high above.
+  float cirrus = fbm(vec2(wx * 0.021 + u_time * 0.009, up * 0.115 + 2.7));
+  float wisps = smoothstep(0.60, 0.86, cirrus) * smoothstep(22.0, 46.0, up) * 0.34;
+  vec3 cloudLit = mix(u_haze, mix(u_sun, vec3(1.0), 0.55), 0.72 - 0.36 * u_night);
+  vec3 cloudDark = mix(u_haze, u_mid, 0.38);
   float lit = smoothstep(-0.3, 0.6, (c1 - c2) + u_sunDir.x * 0.2);
-  col = mix(col, mix(cloudDark, cloudLit, lit), cloud * (0.6 + u_rain * 0.35));
+  col = mix(col, mix(cloudDark, cloudLit, lit), cloud * (0.62 + u_rain * 0.32));
+  col = mix(col, mix(cloudDark, cloudLit, 0.75), wisps * (1.0 - u_night * 0.5));
+  col += cloudLit * smoothstep(0.80, 1.0, cloud) * 0.08 * (1.0 - u_night);
 
   // --- distant hills. Far band is nearly haze; near band holds its shape.
   float px = wx;
@@ -120,14 +138,11 @@ vec3 skyAt(float wx, float up) {
   float r2 = 19.0 + ridge(px * 0.75, 0.006, 13.0, 31.0);
   float r1 = 8.0 + ridge(px * 0.95, 0.011, 8.0, 57.0);
 
-  // Each band is darker and less hazy than the one behind it. The
-  // separation between them is what creates the sense of distance.
-  // Green, not grey: the far shore is forest. Mixing each band toward the
-  // haze colour is what gives aerial perspective, and it also means the
-  // hills go orange at dusk and blue at night without extra keyframes.
-  vec3 hill3 = mix(u_haze, vec3(0.30, 0.40, 0.45), 0.55);
-  vec3 hill2 = mix(u_haze, vec3(0.19, 0.33, 0.30), 0.74 + 0.12 * u_night);
-  vec3 hill1 = mix(u_haze, vec3(0.09, 0.21, 0.15), 0.88 + 0.08 * u_night);
+  // Three receding silhouettes in cool blue-teal so sunsets and neon nights
+  // both feel deep without turning muddy.
+  vec3 hill3 = mix(u_haze, vec3(0.34, 0.40, 0.68), 0.55);
+  vec3 hill2 = mix(u_haze, vec3(0.15, 0.32, 0.49), 0.72 + 0.10 * u_night);
+  vec3 hill1 = mix(u_haze, vec3(0.05, 0.18, 0.26), 0.88 + 0.06 * u_night);
 
   if (up < r3) col = mix(col, hill3, 0.85);
   if (up < r2) col = mix(col, hill2, 0.92);
@@ -177,21 +192,30 @@ void main() {
     // Horizontal wave bands. Kept sparse — dense chop reads as noise at
     // this resolution and ruins the calm.
     float band = sin(depth * 0.30 - u_time * 0.8 + fbm(vec2(wx * 0.02, depth * 0.008)) * 5.0);
-    float crest = smoothstep(0.86, 1.0, band) * (0.16 + near * 0.34);
-    col += vec3(0.08, 0.13, 0.15) * crest;
+    float crest = smoothstep(0.84, 1.0, band) * (0.18 + near * 0.38);
+    col += mix(vec3(0.08, 0.16, 0.20), u_sun, 0.18) * crest;
+
+    // Caustic ribbons near the camera: soft shimmering bands that make the
+    // lake feel alive rather than a flat gradient.
+    float caust = sin(depth * 0.52 + wx * 0.15 + sin(wx * 0.045 + u_time * 0.35) * 2.0 + u_time * 1.1);
+    float shimmer = smoothstep(0.92, 1.0, caust) * near;
+    col += mix(u_waterNear, vec3(1.0), 0.45) * shimmer * 0.16 * (1.0 - u_rain * 0.8);
 
     // Haze piling up on the water right at the horizon. Without this the
     // waterline is a hard seam and the distance stops reading.
     col = mix(col, u_haze, smoothstep(10.0, 0.0, depth) * 0.3);
 
-    // A specular path under the sun — the single thing that sells "lake".
-    // Sparkles live on a coarse cell grid and only a few percent are lit at
-    // any moment: per-pixel glinting turns the whole surface into static.
-    float lane = exp(-abs((wx - u_cam.x) - sunScreenX()) * 0.032);
+    // A specular path under the sun or moon — the single thing that sells
+    // "lake". Sparkles live on a coarse grid and only a few percent are lit
+    // at any moment, with a second wider lane of soft glints.
+    float lane = exp(-abs((wx - u_cam.x) - sunScreenX()) * 0.030);
     vec2 cell = floor(vec2(wx, depth * 0.7));
     float r = hash21(cell);
-    float twinkle = step(0.992, fract(r + u_time * 0.5));
-    col += u_sun * twinkle * lane * (0.6 - u_night * 0.3) * (1.0 - u_rain * 0.85);
+    float twinkle = step(0.994, fract(r + u_time * 0.5));
+    col += u_sun * twinkle * lane * (0.62 - u_night * 0.28) * (1.0 - u_rain * 0.85);
+    float lane2 = exp(-abs((wx - u_cam.x) - sunScreenX()) * 0.022);
+    float glint2 = smoothstep(0.93, 1.0, sin(depth * 0.85 + wx * 0.23 - u_time * 2.2 + r * 6.28));
+    col += mix(u_sun, vec3(1.0), 0.35) * glint2 * lane2 * 0.20 * (1.0 - u_rain * 0.8) * (0.65 + 0.35 * (1.0 - u_night));
 
     // Rain stipples the surface flat.
     col = mix(col, u_waterNear * 0.85, u_rain * 0.35);

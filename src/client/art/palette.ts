@@ -9,75 +9,54 @@
  */
 
 export const PALETTE: readonly string[] = [
-  // --- 0-31: the pastoral core. These indices are frozen; everything
-  // already drawn refers to them by number.
+  // --- 0-31: Neo-Cozy Afterglow core. Indices are frozen so existing art,
+  // UI and save-relevant colour ids still mean the same role; the hex values
+  // are retuned toward jewel teals, vivid dusk pinks and deep indigo ink.
   // 0-5  ink & mist (outlines, night, fog)
-  '#10131f', '#1c2233', '#2e3852', '#4a5a7b', '#7b8bab', '#b9c4d8',
+  '#080b1c', '#11162e', '#202a52', '#3a4a82', '#7c91c9', '#c9d7f5',
   // 6-10 skin & wood
-  '#f2c9a0', '#d59a6b', '#a06a45', '#6f4630', '#4a2e21',
+  '#ffd3ad', '#e29a72', '#c07a4e', '#8a4f3a', '#512c2b',
   // 11-16 greens
-  '#2a4a35', '#3d6b45', '#5b9455', '#7cb85f', '#a8d472', '#d6e88f',
+  '#0b3b3a', '#135c4d', '#1d8659', '#35b36a', '#7fe07a', '#d4f78b',
   // 17-21 water
-  '#14324a', '#1d4d68', '#2c7288', '#4fa3a8', '#8fd4c4',
+  '#0a2a4d', '#0f4f7e', '#1a86b0', '#38d4d8', '#b2fff2',
   // 22-27 sky & sunset
-  '#f9e3b0', '#f7b978', '#e8825f', '#c25f6e', '#8a4f7d', '#4a3a6b',
+  '#fff0b8', '#ffc172', '#ff8a5b', '#ff5c93', '#9a5cff', '#4a3f9e',
   // 28-31 accents
-  '#ffe9a8', '#ff9d5c', '#d8586b', '#f4f0e4',
+  '#fff7c9', '#ff7a4d', '#ff3f68', '#fffaf0',
 
-  // --- 32-39: medieval. A cool, desaturated stone ramp with the shadow
-  // hue-shifted toward violet, plus three saturated accents reserved for
-  // banners and gilding — never for whole surfaces.
-  '#2a2532', '#4a4455', '#6e6879', '#9a95a6', '#c8c3d0',
-  '#8f2d3a', '#2f5d8c', '#c8933c',
+  // --- 32-39: medieval. Violet-shadowed stone with saturated banner accents.
+  '#1c1933', '#3b3558', '#5d5884', '#8884b0', '#c4c1e2',
+  '#c92f57', '#2e6fe0', '#f5b84b',
 
-  // --- 40-45: cyberpunk. The base is nearly black and very cool; the neon
-  // is deliberately only three colours, meant for thin strokes and glow.
-  // Painting a wall in neon is what makes cyberpunk pixel art look cheap.
-  '#0a1424', '#16283f', '#2b4463',
-  '#21e6ff', '#ff3d97', '#8cffcf',
+  // --- 40-45: cyberpunk. Ink-blue base with electric neon strokes.
+  '#070b1c', '#101c3a', '#22386a',
+  '#22f4ff', '#ff3fb4', '#6bffd0',
 
-  // --- 46-47: arcane. Violet for crystal and rune, light violet for the
-  // bloom on top of it. Spirit glow borrows the neon mint above.
-  '#7a3fd4', '#b98cff',
+  // --- 46-47: arcane. Electric violet and a bright bloom.
+  '#8b4dff', '#d0a8ff',
 
-  // --- 48-59: skin. Its own section, and the reason is a mistake worth
-  // naming: skin used to share the wood ramp at 6-10. Darker characters were
-  // therefore literally drawn in plank brown, and every shadow on every face
-  // ran toward mud, because that is what wood does and it is not what skin
-  // does. Skin in shadow shifts toward red — blood under it — and skin in
-  // light shifts toward yellow. A ramp that only gets darker is a ramp for
-  // furniture.
-  //
-  // Three ranges, four steps each: lit, base, shade, deep. Three rather than
-  // one long ramp because tone is not a slider — a fair face and a deep one
-  // have different hues at every step, not the same hue at different
-  // brightness, and stepping one ramp is what makes generated casts look
-  // like one person under six lamps.
-  // fair
-  '#ffe8d2', '#f8cdab', '#dc9f80', '#a96b5c',
-  // tan — the middle of the valley, and the most common here
-  '#f7d1a6', '#e3aa79', '#bd7c55', '#8d5040',
-  // deep
-  '#dc9f6e', '#b8764c', '#8b5034', '#5c3029',
+  // --- 48-59: skin. Lit, base, shade, deep for fair, tan and deep tones.
+  '#ffead6', '#fbd1b0', '#e3a588', '#b47163',
+  '#fbd5ad', '#e8ae7f', '#c4805b', '#935547',
+  '#e3a67a', '#bf7e57', '#92573c', '#63352f',
 
-  // --- 60-77: hair. Six ranges of three: shade, base, shine.
-  //
-  // The third step is the point. Anime hair is read by its highlight band —
-  // the ring of light across the crown — and a two-tone ramp cannot draw
-  // one. Black hair is deliberately blue-black rather than #000: a true
-  // black takes no highlight at all and reads as a hole cut in the head.
-  // black
-  '#171a2b', '#2b3049', '#4c5474',
-  // brown
-  '#44291d', '#6b452f', '#96674a',
-  // auburn
-  '#5a2717', '#8a4326', '#b86a3e',
-  // blonde
-  '#a2743a', '#d9a951', '#f2d68b',
-  // ash
-  '#454a60', '#6f7488', '#9ba2b6',
-  // dyed — one saturated range, because someone in every town has dyed it
-  '#963f5b', '#d4667f', '#f295ac',
+  // --- 60-77: hair. Shade, base, shine for six colour families.
+  '#14162b', '#2b3158', '#606ca0',
+  '#3d231c', '#6d412f', '#b57a56',
+  '#57201a', '#953f2b', '#d9784c',
+  '#8f5f2a', '#e0aa4f', '#ffe38c',
+  '#3a405e', '#6d7696', '#b1bbd6',
+  '#8f2e62', '#e04c8f', '#ff9cc9',
+
+  // --- 78-111: Afterglow accents. Modern anime-dusk highlights, glass UI
+  // tints and neon pops that sit on top of the core 78.
+  '#ff7eb6', '#ffd1e3', '#aef7ff', '#39c6ff', '#7c5cff', '#c7a6ff',
+  '#ffb347', '#ffe066', '#7dff9e', '#2ee6a8', '#ff5470', '#ff9a8b',
+  '#f7e8ff', '#2a2358', '#3b2f7a', '#161335', '#fff4d6', '#e0a97a',
+  '#f5c9a8', '#7a4b3a', '#1f6f78', '#63e6e2', '#0f9b8e', '#b8ff5c',
+  '#ff4d4d', '#ffd23f', '#8d6bff', '#5b8cff', '#ff8fd8', '#d9c7ff',
+  '#312b63', '#1c1840', '#ff6b9d', '#4de8ff',
 ];
 
 /** Characters used in sprite string art. '.' is transparent. */
@@ -114,6 +93,15 @@ export const enum C {
   HairBlondeSh = 69, HairBlonde = 70, HairBlondeHi = 71,
   HairAshSh = 72, HairAsh = 73, HairAshHi = 74,
   HairDyedSh = 75, HairDyed = 76, HairDyedHi = 77,
+
+  // neo afterglow accents (78-111)
+  Sakura = 78, Petal = 79, IceCyan = 80, SkyNeon = 81, UltraViolet = 82,
+  Lavender = 83, Tangerine = 84, Lemon = 85, AcidMint = 86, Jade = 87,
+  Coral = 88, Peach = 89, Glass = 90, Plum = 91, Grape = 92, Void = 93,
+  Cream = 94, Sand = 95, SandLt = 96, Clay = 97, TealDeep = 98, Aqua = 99,
+  Emerald = 100, LimeNeon = 101, RedNeon = 102, GoldLt = 103,
+  VioletGlow = 104, BlueGlow = 105, PinkGlow = 106, MistViolet = 107,
+  Panel = 108, PanelDeep = 109, HotPink = 110, CyanSoft = 111,
 }
 
 /** The three skin ranges, lit → deep. Index by tone, never by arithmetic

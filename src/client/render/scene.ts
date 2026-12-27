@@ -957,7 +957,8 @@ interface Particle {
   vy: number;
   life: number;
   maxLife: number;
-  kind: 'firefly' | 'rain' | 'splash' | 'mote' | 'leaf' | 'spark' | 'smoke' | 'bird';
+  kind: 'firefly' | 'rain' | 'splash' | 'mote' | 'leaf' | 'spark' | 'smoke' | 'bird'
+    | 'spore' | 'neon' | 'ember' | 'pollen';
   seed: number;
 }
 
@@ -1023,6 +1024,12 @@ export class Particles {
   air: { kind: 'petal' | 'haze' | 'leaf' | 'mist'; rate: number } =
     { kind: 'leaf', rate: 1 };
 
+  /** District-scoped drift: bioluminescent spores in the grove, cyan/magenta
+   *  sparks in the neon quay, warm embers around the keep, golden pollen
+   *  over the meadow. Purely decorative, set by the frame from the player's
+   *  district. */
+  biome: 'pastoral' | 'medieval' | 'cyber' | 'fantasy' | '' = '';
+
   update(dt: number, camX: number, camY: number, L: Lighting, rain: number): void {
     // --- ambient spawners, budgeted per second and tied to the weather
     this.acc += dt;
@@ -1060,6 +1067,43 @@ export class Particles {
       }
       if (L.night < 0.5 && Math.random() < 0.02 && this.count('bird') < 4) {
         this.spawnBird(camX, camY);
+      }
+      if (this.biome === 'fantasy' && this.count('spore') < 38 && Math.random() < 0.22) {
+        this.items.push({
+          x: camX + Math.random() * view.w,
+          y: camY + 24 + Math.random() * (view.h - 24),
+          vx: 0, vy: 0,
+          life: 0, maxLife: 5 + Math.random() * 5,
+          kind: 'spore', seed: Math.random() * 100,
+        });
+      }
+      if (this.biome === 'cyber' && this.count('neon') < 34 && Math.random() < 0.20) {
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        this.items.push({
+          x: camX + Math.random() * view.w,
+          y: camY + Math.random() * view.h,
+          vx: dir * (7 + Math.random() * 12), vy: (Math.random() - 0.5) * 4,
+          life: 0, maxLife: 3.5 + Math.random() * 3.5,
+          kind: 'neon', seed: Math.random() * 100,
+        });
+      }
+      if (this.biome === 'medieval' && this.count('ember') < 20 && Math.random() < 0.10) {
+        this.items.push({
+          x: camX + Math.random() * view.w,
+          y: camY + view.h * 0.55 + Math.random() * view.h * 0.45,
+          vx: 0, vy: 0,
+          life: 0, maxLife: 3 + Math.random() * 3,
+          kind: 'ember', seed: Math.random() * 100,
+        });
+      }
+      if (this.biome === 'pastoral' && L.night < 0.45 && this.count('pollen') < 28 && Math.random() < 0.12) {
+        this.items.push({
+          x: camX + Math.random() * view.w,
+          y: camY + 20 + Math.random() * (view.h - 20),
+          vx: 2 + Math.random() * 5, vy: -1 - Math.random() * 2,
+          life: 0, maxLife: 5 + Math.random() * 4,
+          kind: 'pollen', seed: Math.random() * 100,
+        });
       }
       // The season's own drift. Same particle, different weight and fall —
       // a petal is slower and wanders more than a leaf, and cold air barely
@@ -1125,6 +1169,22 @@ export class Particles {
         case 'bird':
           p.x += p.vx * dt;
           p.y += (p.vy + Math.sin(p.life * 1.1 + p.seed) * 6) * dt;
+          break;
+        case 'spore':
+          p.x += Math.sin(p.life * 0.85 + p.seed) * 6 * dt;
+          p.y -= (3.5 + (p.seed % 4)) * dt;
+          break;
+        case 'neon':
+          p.x += (p.vx + Math.sin(p.life * 2.4 + p.seed) * 4) * dt;
+          p.y += (p.vy + Math.cos(p.life * 1.7 + p.seed) * 4) * dt;
+          break;
+        case 'ember':
+          p.x += Math.sin(p.life * 2.1 + p.seed) * 9 * dt;
+          p.y -= (10 + (p.seed % 9)) * dt;
+          break;
+        case 'pollen':
+          p.x += (p.vx + Math.sin(p.life * 1.2 + p.seed) * 5) * dt;
+          p.y += (p.vy + Math.cos(p.life * 1.6 + p.seed) * 3) * dt;
           break;
       }
       // Cull anything that has drifted well off-camera.
@@ -1192,6 +1252,40 @@ export class Particles {
           d.rect(p.x + dir, p.y - flap, 1, 1, C.Ink, fade * 0.8);
           break;
         }
+        case 'spore': {
+          const cyan = p.seed > 50;
+          const pulse = 0.45 + 0.55 * Math.pow(Math.max(0, Math.sin(p.life * 1.9 + p.seed)), 2);
+          const a = fade * pulse * (0.45 + 0.55 * L.night);
+          d.sprite('glow16', p.x - 8, p.y - 8, {
+            tint: cyan ? [0.35, 1.0, 0.85] : [0.72, 0.55, 1.0],
+            alpha: a * (0.50 + 0.35 * L.night), blend: Blend.Add,
+          });
+          d.rect(p.x, p.y, 1, 1, cyan ? C.NeonMint : C.Lavender, a);
+          break;
+        }
+        case 'neon': {
+          const pink = p.seed > 50;
+          const flick = 0.45 + 0.55 * Math.pow(Math.max(0, Math.sin(p.life * 4.0 + p.seed * 2.0)), 2);
+          const a = fade * flick;
+          d.sprite('glow16', p.x - 8, p.y - 8, {
+            tint: pink ? [1.0, 0.35, 0.72] : [0.25, 0.92, 1.0],
+            alpha: a * 0.55, blend: Blend.Add,
+          });
+          d.rect(p.x, p.y, 2, 1, pink ? C.HotPink : C.CyanSoft, a);
+          break;
+        }
+        case 'ember': {
+          const flick = 0.55 + 0.45 * Math.sin(p.life * 6 + p.seed);
+          const a = fade * Math.max(0.2, flick) * (0.55 + 0.45 * L.night);
+          d.sprite('glow16', p.x - 8, p.y - 8, {
+            tint: [1.0, 0.52, 0.25], alpha: a * 0.45, blend: Blend.Add,
+          });
+          d.rect(p.x, p.y, 1, 1, C.Tangerine, a);
+          break;
+        }
+        case 'pollen':
+          d.rect(p.x, p.y, 1, 1, p.seed > 50 ? C.Lemon : C.White, fade * 0.55);
+          break;
       }
     }
   }

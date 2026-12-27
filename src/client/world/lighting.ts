@@ -52,43 +52,43 @@ interface Keyframe {
 const KEYS: Keyframe[] = [
   {
     t: 0.0, label: 'dini hari',
-    zenith: hex('#10131f'), mid: hex('#1c2233'), horizon: hex('#2e3852'),
-    ambient: hex('#6b7ca8'), sun: hex('#b9c4d8'), haze: hex('#2e3852'), night: 1, rim: 0.1,
+    zenith: hex('#050818'), mid: hex('#0c1030'), horizon: hex('#1e1d5a'),
+    ambient: hex('#7f8fe0'), sun: hex('#cfe0ff'), haze: hex('#1e2058'), night: 1, rim: 0.15,
   },
   {
     t: 0.20, label: 'subuh',
-    zenith: hex('#2e3852'), mid: hex('#8a4f7d'), horizon: hex('#e8825f'),
-    ambient: hex('#9d92b0'), sun: hex('#f7b978'), haze: hex('#c25f6e'), night: 0.45, rim: 0.5,
+    zenith: hex('#2a2a78'), mid: hex('#8a4bd8'), horizon: hex('#ff8a8a'),
+    ambient: hex('#b79ae6'), sun: hex('#ffc172'), haze: hex('#ff8a8a'), night: 0.42, rim: 0.65,
   },
   {
     t: 0.28, label: 'pagi',
-    zenith: hex('#4fa3a8'), mid: hex('#8fd4c4'), horizon: hex('#f9e3b0'),
-    ambient: hex('#ffe6c4'), sun: hex('#ffe9a8'), haze: hex('#f9e3b0'), night: 0, rim: 0.55,
+    zenith: hex('#2276d8'), mid: hex('#5fd6f2'), horizon: hex('#ffe4b0'),
+    ambient: hex('#ffe9cf'), sun: hex('#fff0b8'), haze: hex('#ffd9c2'), night: 0, rim: 0.62,
   },
   {
     t: 0.45, label: 'siang',
-    zenith: hex('#3f8fb8'), mid: hex('#84c6da'), horizon: hex('#d8ece6'),
-    ambient: hex('#ffffff'), sun: hex('#fff6dc'), haze: hex('#bcd9dc'), night: 0, rim: 0.35,
+    zenith: hex('#1474dc'), mid: hex('#4cc4f2'), horizon: hex('#d6f6f0'),
+    ambient: hex('#ffffff'), sun: hex('#fff7dc'), haze: hex('#a9e3ee'), night: 0, rim: 0.42,
   },
   {
     t: 0.62, label: 'sore',
-    zenith: hex('#3a6f96'), mid: hex('#f7b978'), horizon: hex('#f9e3b0'),
-    ambient: hex('#ffdcae'), sun: hex('#ffe9a8'), haze: hex('#f7cf9a'), night: 0, rim: 0.6,
+    zenith: hex('#3a58d0'), mid: hex('#ff9a7a'), horizon: hex('#ffe6a8'),
+    ambient: hex('#ffd9b5'), sun: hex('#ffe08a'), haze: hex('#ffb48a'), night: 0, rim: 0.68,
   },
   {
     t: 0.74, label: 'senja',
-    zenith: hex('#4a3a6b'), mid: hex('#c25f6e'), horizon: hex('#f7b978'),
-    ambient: hex('#ffc79a'), sun: hex('#ff9d5c'), haze: hex('#e8825f'), night: 0.12, rim: 0.85,
+    zenith: hex('#4a22b0'), mid: hex('#ff5c93'), horizon: hex('#ffc172'),
+    ambient: hex('#ffc3a8'), sun: hex('#ff8a5b'), haze: hex('#ff7a8a'), night: 0.12, rim: 0.92,
   },
   {
     t: 0.83, label: 'magrib',
-    zenith: hex('#2e3852'), mid: hex('#8a4f7d'), horizon: hex('#c25f6e'),
-    ambient: hex('#b58ba0'), sun: hex('#e8825f'), haze: hex('#8a4f7d'), night: 0.55, rim: 0.5,
+    zenith: hex('#221670'), mid: hex('#7a3fd4'), horizon: hex('#ff5c93'),
+    ambient: hex('#b58fd0'), sun: hex('#ff7a8a'), haze: hex('#9a4a9e'), night: 0.55, rim: 0.62,
   },
   {
     t: 0.92, label: 'malam',
-    zenith: hex('#10131f'), mid: hex('#1c2233'), horizon: hex('#4a3a6b'),
-    ambient: hex('#7386b4'), sun: hex('#b9c4d8'), haze: hex('#2e3852'), night: 1, rim: 0.15,
+    zenith: hex('#050818'), mid: hex('#0c1030'), horizon: hex('#34288a'),
+    ambient: hex('#8296e0'), sun: hex('#cfe0ff'), haze: hex('#1e2058'), night: 1, rim: 0.2,
   },
 ];
 

@@ -2,8 +2,10 @@
 
 Catatan arah seni dari enam lembar referensi yang dikirim pemilik (26 Des
 2026), dan cara pelajarannya dipakai di generator Senja. Semua aktor, potret,
-dan dunia tetap digambar kode saat boot dari palet 78 warna. Dokumen ini
-bukan lisensi untuk menyalin karakter di lembar referensi.
+dan dunia tetap digambar kode saat boot dari palet 112 warna (78 inti + 34
+aksen Afterglow). Lembar referensi lalu dikembangkan jadi rombak total di
+[docs/VISUAL-OVERHAUL.md](VISUAL-OVERHAUL.md). Dokumen ini bukan lisensi
+untuk menyalin karakter di lembar referensi.
 
 ## Lembar yang dibaca
 
@@ -83,13 +85,15 @@ memakai beberapa lebar dan tinggi. Tidak ada perubahan di pass ini.
 - **Arah kiri/kanan terpisah** selain cermin samping.
 - **PNG potret manual** lewat `public/art/portraits/` sudah ada sebagai jalur
   opsional; belum ada yang dipasang.
-- **Palet 64/364 warna** dari referensi tidak dipakai. Senja tetap 78 warna.
+- **Palet 64/364 warna** dari referensi tidak dipakai. Senja memakai 78
+  warna inti + 34 aksen baru di palet 112 warna.
 
 ## Menjaga aturan saat menambah seni
 
 1. Semua warna dari `palette.ts`; jangan menambah hex baru di generator.
-2. Aktor 16×24 dengan telapak di baris 22 dan badan boleh naik 1 px saat
-   jalan. Jangan menggeser baris telapak antar frame.
+2. Aktor Neo-Cozy 24×32 (`neo-character.ts`) dengan telapak tetap di baseline
+   bawah canvas; badan boleh naik 1 px saat jalan. Jangan menggeser baris
+   telapak antar frame. Aturan lama 16×24 sudah tidak dipakai.
 3. Penanda di array seni karakter hanya untuk base; warna akhir ditulis
    langsung oleh pass setelah penggantian awal.
 4. Potret 64×64, tiga suasana (`neutral`, `warm`, `cold`), wajah 3/4 ke kiri.

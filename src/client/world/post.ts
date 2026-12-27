@@ -27,30 +27,39 @@ void main() {
   vec2 texel = 1.0 / u_size;
   vec3 base = sampleAt(v_uv);
 
-  // --- bloom: a wide, cheap tap pattern, keeping only what is already bright
+  // --- bloom: wide + tight rings around bright pixels. The tight ring gives
+  // a clean neon core, the wide ring gives the dreamy afterglow.
   vec3 sum = vec3(0.0);
-  const int TAPS = 8;
+  const int TAPS = 12;
   for (int i = 0; i < TAPS; i++) {
     float a = (float(i) / float(TAPS)) * 6.2831853;
     vec2 off = vec2(cos(a), sin(a));
-    sum += sampleAt(v_uv + off * texel * 2.0);
-    sum += sampleAt(v_uv + off * texel * 4.5);
+    sum += sampleAt(v_uv + off * texel * 1.8);
+    sum += sampleAt(v_uv + off * texel * 4.2);
+    sum += sampleAt(v_uv + off * texel * 8.0);
   }
-  sum /= float(TAPS * 2);
+  sum /= float(TAPS * 3);
   float lum = dot(sum, vec3(0.299, 0.587, 0.114));
-  vec3 bright = sum * smoothstep(0.55, 0.95, lum);
-  vec3 col = base + bright * u_bloom;
+  vec3 bright = sum * smoothstep(0.52, 0.95, lum);
+  vec3 col = base + bright * u_bloom * vec3(1.0, 0.92, 1.02);
 
-  // --- grade, gently pushed toward the ambient tint
+  // gentle highlight roll-off for a glossy modern-pixel look
+  float baseLum = dot(base, vec3(0.299, 0.587, 0.114));
+  col += smoothstep(0.72, 1.0, baseLum) * 0.07 * vec3(1.0, 0.86, 0.94);
+
+  // --- grade + a touch of extra saturation
   col *= u_grade;
+  float gray = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(gray), col, 1.10);
 
-  // --- night lifts the shadows toward blue instead of crushing to black
-  col = mix(col, col * vec3(0.72, 0.80, 1.05) + vec3(0.02, 0.03, 0.06), u_night * 0.55);
+  // --- night lifts the shadows toward indigo instead of crushing to black
+  col = mix(col, col * vec3(0.74, 0.82, 1.08) + vec3(0.025, 0.022, 0.07), u_night * 0.55);
 
-  // --- vignette
+  // --- violet-tinted vignette keeps the eye in the middle of the frame
   vec2 d = v_uv - 0.5;
-  float vig = 1.0 - dot(d, d) * u_vignette;
-  col *= vig;
+  float vig = dot(d, d) * u_vignette;
+  col *= 1.0 - vig * 0.92;
+  col = mix(col, col * vec3(0.72, 0.66, 0.98), clamp(vig, 0.0, 1.0) * 0.55);
 
   col += u_flash;
 

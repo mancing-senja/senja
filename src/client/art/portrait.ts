@@ -30,6 +30,7 @@ import { C, RGB_PALETTE } from './palette';
 import { LOOKS, LOOK_COUNT, type Look } from './character';
 import { GARMENTS, clothFrom, drawGarment } from './garment';
 import { wearFor, type Season } from '../world/season';
+import { makeNeoPortrait } from './neo-portrait';
 
 export const PORTRAIT_W = 64;
 export const PORTRAIT_H = 64;
@@ -987,8 +988,11 @@ export function buildPortraits(season?: Season): PortraitFrame[] {
   const moods: Mood[] = ['neutral', 'warm', 'cold'];
   for (let i = 0; i < LOOK_COUNT; i++) {
     for (const mood of moods) {
+      // Seasonal outfit layers stay in the old generator's data; the
+      // Afterglow portrait repaints the bust from the same Look record.
+      void season;
       out.push({
-        look: i, mood, canvas: makePortrait(LOOKS[i], mood, i + 1, season),
+        look: i, mood, canvas: makeNeoPortrait(LOOKS[i], mood, i + 1),
       });
     }
   }
