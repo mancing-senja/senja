@@ -1,0 +1,151 @@
+kebijakan,label,spot,perairan,waktu,ev_tangkapan,p_tepat_riak,p_goda_penuh_rata,dtk_tangkapan_baseline,dtk_tangkapan_baru,koin_menit_baseline,koin_menit_baru,delta_persen
+nyantai,Nyantai (abaikan pita & goda),dermaga,Dermaga Tua,siang,94,0.0,0.0,20.0,20.0,282.0,282.0,0.0
+nyantai,Nyantai (abaikan pita & goda),dermaga,Dermaga Tua,senja,144,0.0,0.0,20.0,20.0,432.0,432.0,0.0
+nyantai,Nyantai (abaikan pita & goda),dermaga,Dermaga Tua,malam,193,0.0,0.0,20.0,20.0,579.0,579.0,0.0
+nyantai,Nyantai (abaikan pita & goda),teluk,Teluk Eceng,siang,52,0.0,0.0,18.16,18.16,171.9,171.9,0.0
+nyantai,Nyantai (abaikan pita & goda),teluk,Teluk Eceng,senja,85,0.0,0.0,18.16,18.16,280.9,280.9,0.0
+nyantai,Nyantai (abaikan pita & goda),teluk,Teluk Eceng,malam,121,0.0,0.0,18.16,18.16,399.9,399.9,0.0
+nyantai,Nyantai (abaikan pita & goda),tanjung,Tanjung Batu,siang,158,0.0,0.0,20.92,20.92,453.1,453.1,0.0
+nyantai,Nyantai (abaikan pita & goda),tanjung,Tanjung Batu,senja,218,0.0,0.0,20.92,20.92,625.2,625.2,0.0
+nyantai,Nyantai (abaikan pita & goda),tanjung,Tanjung Batu,malam,279,0.0,0.0,20.92,20.92,800.1,800.1,0.0
+nyantai,Nyantai (abaikan pita & goda),muara,Muara Sungai,siang,95,0.0,0.0,19.69,19.69,289.5,289.5,0.0
+nyantai,Nyantai (abaikan pita & goda),muara,Muara Sungai,senja,141,0.0,0.0,19.69,19.69,429.6,429.6,0.0
+nyantai,Nyantai (abaikan pita & goda),muara,Muara Sungai,malam,190,0.0,0.0,19.69,19.69,578.9,578.9,0.0
+nyantai,Nyantai (abaikan pita & goda),sungai,Sungai Bening,siang,79,0.0,0.0,19.38,19.38,244.5,244.5,0.0
+nyantai,Nyantai (abaikan pita & goda),sungai,Sungai Bening,senja,120,0.0,0.0,19.38,19.38,371.4,371.4,0.0
+nyantai,Nyantai (abaikan pita & goda),sungai,Sungai Bening,malam,156,0.0,0.0,19.38,19.38,482.8,482.8,0.0
+nyantai,Nyantai (abaikan pita & goda),rawa,Rawa Teduh,siang,126,0.0,0.0,20.31,20.31,372.3,372.3,0.0
+nyantai,Nyantai (abaikan pita & goda),rawa,Rawa Teduh,senja,182,0.0,0.0,20.31,20.31,537.7,537.7,0.0
+nyantai,Nyantai (abaikan pita & goda),rawa,Rawa Teduh,malam,229,0.0,0.0,20.31,20.31,676.6,676.6,0.0
+nyantai,Nyantai (abaikan pita & goda),lubuk,Lubuk Dalam,siang,153,0.0,0.0,21.54,21.54,426.2,426.2,0.0
+nyantai,Nyantai (abaikan pita & goda),lubuk,Lubuk Dalam,senja,222,0.0,0.0,21.54,21.54,618.5,618.5,0.0
+nyantai,Nyantai (abaikan pita & goda),lubuk,Lubuk Dalam,malam,291,0.0,0.0,21.54,21.54,810.7,810.7,0.0
+nyantai,Nyantai (abaikan pita & goda),benteng,Parit Benteng Lama,siang,113,0.0,0.0,20.0,20.0,339.0,339.0,0.0
+nyantai,Nyantai (abaikan pita & goda),benteng,Parit Benteng Lama,senja,154,0.0,0.0,20.0,20.0,462.0,462.0,0.0
+nyantai,Nyantai (abaikan pita & goda),benteng,Parit Benteng Lama,malam,191,0.0,0.0,20.0,20.0,573.0,573.0,0.0
+nyantai,Nyantai (abaikan pita & goda),neon,Dermaga Neon,siang,117,0.0,0.0,20.0,20.0,351.0,351.0,0.0
+nyantai,Nyantai (abaikan pita & goda),neon,Dermaga Neon,senja,164,0.0,0.0,20.0,20.0,492.0,492.0,0.0
+nyantai,Nyantai (abaikan pita & goda),neon,Dermaga Neon,malam,208,0.0,0.0,20.0,20.0,624.0,624.0,0.0
+nyantai,Nyantai (abaikan pita & goda),rimbun,Kolam Rimbun Cahaya,siang,116,0.0,0.0,20.0,20.0,348.0,348.0,0.0
+nyantai,Nyantai (abaikan pita & goda),rimbun,Kolam Rimbun Cahaya,senja,175,0.0,0.0,20.0,20.0,525.0,525.0,0.0
+nyantai,Nyantai (abaikan pita & goda),rimbun,Kolam Rimbun Cahaya,malam,232,0.0,0.0,20.0,20.0,696.0,696.0,0.0
+sesekali_hp,"Sesekali, HP (coba 50%)",dermaga,Dermaga Tua,siang,94,0.416,0.36,20.0,19.54,282.0,292.0,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",dermaga,Dermaga Tua,senja,144,0.416,0.36,20.0,19.54,432.0,447.3,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",dermaga,Dermaga Tua,malam,193,0.416,0.36,20.0,19.54,579.0,599.5,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",teluk,Teluk Eceng,siang,52,0.416,0.36,18.16,17.83,171.9,177.0,2.99
+sesekali_hp,"Sesekali, HP (coba 50%)",teluk,Teluk Eceng,senja,85,0.416,0.36,18.16,17.83,280.9,289.3,2.99
+sesekali_hp,"Sesekali, HP (coba 50%)",teluk,Teluk Eceng,malam,121,0.416,0.36,18.16,17.83,399.9,411.8,2.99
+sesekali_hp,"Sesekali, HP (coba 50%)",tanjung,Tanjung Batu,siang,158,0.416,0.36,20.92,20.39,453.1,470.3,3.79
+sesekali_hp,"Sesekali, HP (coba 50%)",tanjung,Tanjung Batu,senja,218,0.416,0.36,20.92,20.39,625.2,648.8,3.79
+sesekali_hp,"Sesekali, HP (coba 50%)",tanjung,Tanjung Batu,malam,279,0.416,0.36,20.92,20.39,800.1,830.4,3.79
+sesekali_hp,"Sesekali, HP (coba 50%)",muara,Muara Sungai,siang,95,0.416,0.36,19.69,19.25,289.5,299.5,3.46
+sesekali_hp,"Sesekali, HP (coba 50%)",muara,Muara Sungai,senja,141,0.416,0.36,19.69,19.25,429.6,444.5,3.46
+sesekali_hp,"Sesekali, HP (coba 50%)",muara,Muara Sungai,malam,190,0.416,0.36,19.69,19.25,578.9,598.9,3.46
+sesekali_hp,"Sesekali, HP (coba 50%)",sungai,Sungai Bening,siang,79,0.416,0.36,19.38,18.97,244.5,252.8,3.37
+sesekali_hp,"Sesekali, HP (coba 50%)",sungai,Sungai Bening,senja,120,0.416,0.36,19.38,18.97,371.4,383.9,3.37
+sesekali_hp,"Sesekali, HP (coba 50%)",sungai,Sungai Bening,malam,156,0.416,0.36,19.38,18.97,482.8,499.1,3.37
+sesekali_hp,"Sesekali, HP (coba 50%)",rawa,Rawa Teduh,siang,126,0.416,0.36,20.31,19.82,372.3,385.8,3.63
+sesekali_hp,"Sesekali, HP (coba 50%)",rawa,Rawa Teduh,senja,182,0.416,0.36,20.31,19.82,537.7,557.2,3.63
+sesekali_hp,"Sesekali, HP (coba 50%)",rawa,Rawa Teduh,malam,229,0.416,0.36,20.31,19.82,676.6,701.1,3.63
+sesekali_hp,"Sesekali, HP (coba 50%)",lubuk,Lubuk Dalam,siang,153,0.416,0.36,21.54,20.96,426.2,443.0,3.94
+sesekali_hp,"Sesekali, HP (coba 50%)",lubuk,Lubuk Dalam,senja,222,0.416,0.36,21.54,20.96,618.5,642.8,3.94
+sesekali_hp,"Sesekali, HP (coba 50%)",lubuk,Lubuk Dalam,malam,291,0.416,0.36,21.54,20.96,810.7,842.6,3.94
+sesekali_hp,"Sesekali, HP (coba 50%)",benteng,Parit Benteng Lama,siang,113,0.416,0.36,20.0,19.54,339.0,351.0,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",benteng,Parit Benteng Lama,senja,154,0.416,0.36,20.0,19.54,462.0,478.4,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",benteng,Parit Benteng Lama,malam,191,0.416,0.36,20.0,19.54,573.0,593.3,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",neon,Dermaga Neon,siang,117,0.416,0.36,20.0,19.54,351.0,363.4,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",neon,Dermaga Neon,senja,164,0.416,0.36,20.0,19.54,492.0,509.4,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",neon,Dermaga Neon,malam,208,0.416,0.36,20.0,19.54,624.0,646.1,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",rimbun,Kolam Rimbun Cahaya,siang,116,0.416,0.36,20.0,19.54,348.0,360.3,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",rimbun,Kolam Rimbun Cahaya,senja,175,0.416,0.36,20.0,19.54,525.0,543.6,3.54
+sesekali_hp,"Sesekali, HP (coba 50%)",rimbun,Kolam Rimbun Cahaya,malam,232,0.416,0.36,20.0,19.54,696.0,720.7,3.54
+aktif_hp,"Aktif, HP (coba 90%)",dermaga,Dermaga Tua,siang,94,0.75,0.722,20.0,19.17,282.0,300.3,6.5
+aktif_hp,"Aktif, HP (coba 90%)",dermaga,Dermaga Tua,senja,144,0.75,0.722,20.0,19.17,432.0,460.1,6.5
+aktif_hp,"Aktif, HP (coba 90%)",dermaga,Dermaga Tua,malam,193,0.75,0.722,20.0,19.17,579.0,616.7,6.5
+aktif_hp,"Aktif, HP (coba 90%)",teluk,Teluk Eceng,siang,52,0.75,0.722,18.16,17.57,171.9,181.2,5.46
+aktif_hp,"Aktif, HP (coba 90%)",teluk,Teluk Eceng,senja,85,0.75,0.722,18.16,17.57,280.9,296.2,5.46
+aktif_hp,"Aktif, HP (coba 90%)",teluk,Teluk Eceng,malam,121,0.75,0.722,18.16,17.57,399.9,421.7,5.46
+aktif_hp,"Aktif, HP (coba 90%)",tanjung,Tanjung Batu,siang,158,0.75,0.722,20.92,19.97,453.1,484.6,6.96
+aktif_hp,"Aktif, HP (coba 90%)",tanjung,Tanjung Batu,senja,218,0.75,0.722,20.92,19.97,625.2,668.7,6.96
+aktif_hp,"Aktif, HP (coba 90%)",tanjung,Tanjung Batu,malam,279,0.75,0.722,20.92,19.97,800.1,855.8,6.96
+aktif_hp,"Aktif, HP (coba 90%)",muara,Muara Sungai,siang,95,0.75,0.722,19.69,18.9,289.5,307.8,6.34
+aktif_hp,"Aktif, HP (coba 90%)",muara,Muara Sungai,senja,141,0.75,0.722,19.69,18.9,429.6,456.8,6.34
+aktif_hp,"Aktif, HP (coba 90%)",muara,Muara Sungai,malam,190,0.75,0.722,19.69,18.9,578.9,615.6,6.34
+aktif_hp,"Aktif, HP (coba 90%)",sungai,Sungai Bening,siang,79,0.75,0.722,19.38,18.64,244.5,259.6,6.17
+aktif_hp,"Aktif, HP (coba 90%)",sungai,Sungai Bening,senja,120,0.75,0.722,19.38,18.64,371.4,394.4,6.17
+aktif_hp,"Aktif, HP (coba 90%)",sungai,Sungai Bening,malam,156,0.75,0.722,19.38,18.64,482.8,512.7,6.17
+aktif_hp,"Aktif, HP (coba 90%)",rawa,Rawa Teduh,siang,126,0.75,0.722,20.31,19.44,372.3,397.1,6.66
+aktif_hp,"Aktif, HP (coba 90%)",rawa,Rawa Teduh,senja,182,0.75,0.722,20.31,19.44,537.7,573.5,6.66
+aktif_hp,"Aktif, HP (coba 90%)",rawa,Rawa Teduh,malam,229,0.75,0.722,20.31,19.44,676.6,721.7,6.66
+aktif_hp,"Aktif, HP (coba 90%)",lubuk,Lubuk Dalam,siang,153,0.75,0.722,21.54,20.5,426.2,457.1,7.25
+aktif_hp,"Aktif, HP (coba 90%)",lubuk,Lubuk Dalam,senja,222,0.75,0.722,21.54,20.5,618.5,663.3,7.25
+aktif_hp,"Aktif, HP (coba 90%)",lubuk,Lubuk Dalam,malam,291,0.75,0.722,21.54,20.5,810.7,869.4,7.25
+aktif_hp,"Aktif, HP (coba 90%)",benteng,Parit Benteng Lama,siang,113,0.75,0.722,20.0,19.17,339.0,361.0,6.5
+aktif_hp,"Aktif, HP (coba 90%)",benteng,Parit Benteng Lama,senja,154,0.75,0.722,20.0,19.17,462.0,492.0,6.5
+aktif_hp,"Aktif, HP (coba 90%)",benteng,Parit Benteng Lama,malam,191,0.75,0.722,20.0,19.17,573.0,610.3,6.5
+aktif_hp,"Aktif, HP (coba 90%)",neon,Dermaga Neon,siang,117,0.75,0.722,20.0,19.17,351.0,373.8,6.5
+aktif_hp,"Aktif, HP (coba 90%)",neon,Dermaga Neon,senja,164,0.75,0.722,20.0,19.17,492.0,524.0,6.5
+aktif_hp,"Aktif, HP (coba 90%)",neon,Dermaga Neon,malam,208,0.75,0.722,20.0,19.17,624.0,664.6,6.5
+aktif_hp,"Aktif, HP (coba 90%)",rimbun,Kolam Rimbun Cahaya,siang,116,0.75,0.722,20.0,19.17,348.0,370.6,6.5
+aktif_hp,"Aktif, HP (coba 90%)",rimbun,Kolam Rimbun Cahaya,senja,175,0.75,0.722,20.0,19.17,525.0,559.1,6.5
+aktif_hp,"Aktif, HP (coba 90%)",rimbun,Kolam Rimbun Cahaya,malam,232,0.75,0.722,20.0,19.17,696.0,741.3,6.5
+aktif_desktop,"Aktif, desktop (coba 100%)",dermaga,Dermaga Tua,siang,94,0.993,0.81,20.0,18.9,282.0,306.6,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",dermaga,Dermaga Tua,senja,144,0.993,0.81,20.0,18.9,432.0,469.7,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",dermaga,Dermaga Tua,malam,193,0.993,0.81,20.0,18.9,579.0,629.6,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",teluk,Teluk Eceng,siang,52,0.993,0.81,18.16,17.39,171.9,184.4,7.31
+aktif_desktop,"Aktif, desktop (coba 100%)",teluk,Teluk Eceng,senja,85,0.993,0.81,18.16,17.39,280.9,301.4,7.31
+aktif_desktop,"Aktif, desktop (coba 100%)",teluk,Teluk Eceng,malam,121,0.993,0.81,18.16,17.39,399.9,429.1,7.31
+aktif_desktop,"Aktif, desktop (coba 100%)",tanjung,Tanjung Batu,siang,158,0.993,0.81,20.92,19.66,453.1,495.6,9.37
+aktif_desktop,"Aktif, desktop (coba 100%)",tanjung,Tanjung Batu,senja,218,0.993,0.81,20.92,19.66,625.2,683.7,9.37
+aktif_desktop,"Aktif, desktop (coba 100%)",tanjung,Tanjung Batu,malam,279,0.993,0.81,20.92,19.66,800.1,875.1,9.37
+aktif_desktop,"Aktif, desktop (coba 100%)",muara,Muara Sungai,siang,95,0.993,0.81,19.69,18.65,289.5,314.1,8.52
+aktif_desktop,"Aktif, desktop (coba 100%)",muara,Muara Sungai,senja,141,0.993,0.81,19.69,18.65,429.6,466.2,8.52
+aktif_desktop,"Aktif, desktop (coba 100%)",muara,Muara Sungai,malam,190,0.993,0.81,19.69,18.65,578.9,628.2,8.52
+aktif_desktop,"Aktif, desktop (coba 100%)",sungai,Sungai Bening,siang,79,0.993,0.81,19.38,18.4,244.5,264.8,8.29
+aktif_desktop,"Aktif, desktop (coba 100%)",sungai,Sungai Bening,senja,120,0.993,0.81,19.38,18.4,371.4,402.2,8.29
+aktif_desktop,"Aktif, desktop (coba 100%)",sungai,Sungai Bening,malam,156,0.993,0.81,19.38,18.4,482.8,522.9,8.29
+aktif_desktop,"Aktif, desktop (coba 100%)",rawa,Rawa Teduh,siang,126,0.993,0.81,20.31,19.15,372.3,405.6,8.95
+aktif_desktop,"Aktif, desktop (coba 100%)",rawa,Rawa Teduh,senja,182,0.993,0.81,20.31,19.15,537.7,585.9,8.95
+aktif_desktop,"Aktif, desktop (coba 100%)",rawa,Rawa Teduh,malam,229,0.993,0.81,20.31,19.15,676.6,737.2,8.95
+aktif_desktop,"Aktif, desktop (coba 100%)",lubuk,Lubuk Dalam,siang,153,0.993,0.81,21.54,20.16,426.2,467.9,9.76
+aktif_desktop,"Aktif, desktop (coba 100%)",lubuk,Lubuk Dalam,senja,222,0.993,0.81,21.54,20.16,618.5,678.8,9.76
+aktif_desktop,"Aktif, desktop (coba 100%)",lubuk,Lubuk Dalam,malam,291,0.993,0.81,21.54,20.16,810.7,889.8,9.76
+aktif_desktop,"Aktif, desktop (coba 100%)",benteng,Parit Benteng Lama,siang,113,0.993,0.81,20.0,18.9,339.0,368.6,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",benteng,Parit Benteng Lama,senja,154,0.993,0.81,20.0,18.9,462.0,502.4,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",benteng,Parit Benteng Lama,malam,191,0.993,0.81,20.0,18.9,573.0,623.1,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",neon,Dermaga Neon,siang,117,0.993,0.81,20.0,18.9,351.0,381.7,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",neon,Dermaga Neon,senja,164,0.993,0.81,20.0,18.9,492.0,535.0,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",neon,Dermaga Neon,malam,208,0.993,0.81,20.0,18.9,624.0,678.5,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",rimbun,Kolam Rimbun Cahaya,siang,116,0.993,0.81,20.0,18.9,348.0,378.4,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",rimbun,Kolam Rimbun Cahaya,senja,175,0.993,0.81,20.0,18.9,525.0,570.9,8.74
+aktif_desktop,"Aktif, desktop (coba 100%)",rimbun,Kolam Rimbun Cahaya,malam,232,0.993,0.81,20.0,18.9,696.0,756.8,8.74
+selalu_tepat,Batas atas (selalu tepat riak),dermaga,Dermaga Tua,siang,94,1.0,1.0,20.0,18.89,282.0,306.8,8.8
+selalu_tepat,Batas atas (selalu tepat riak),dermaga,Dermaga Tua,senja,144,1.0,1.0,20.0,18.89,432.0,470.0,8.8
+selalu_tepat,Batas atas (selalu tepat riak),dermaga,Dermaga Tua,malam,193,1.0,1.0,20.0,18.89,579.0,630.0,8.8
+selalu_tepat,Batas atas (selalu tepat riak),teluk,Teluk Eceng,siang,52,1.0,1.0,18.16,17.38,171.9,184.5,7.36
+selalu_tepat,Batas atas (selalu tepat riak),teluk,Teluk Eceng,senja,85,1.0,1.0,18.16,17.38,280.9,301.6,7.36
+selalu_tepat,Batas atas (selalu tepat riak),teluk,Teluk Eceng,malam,121,1.0,1.0,18.16,17.38,399.9,429.3,7.36
+selalu_tepat,Batas atas (selalu tepat riak),tanjung,Tanjung Batu,siang,158,1.0,1.0,20.92,19.65,453.1,495.9,9.44
+selalu_tepat,Batas atas (selalu tepat riak),tanjung,Tanjung Batu,senja,218,1.0,1.0,20.92,19.65,625.2,684.2,9.44
+selalu_tepat,Batas atas (selalu tepat riak),tanjung,Tanjung Batu,malam,279,1.0,1.0,20.92,19.65,800.1,875.6,9.44
+selalu_tepat,Batas atas (selalu tepat riak),muara,Muara Sungai,siang,95,1.0,1.0,19.69,18.64,289.5,314.3,8.58
+selalu_tepat,Batas atas (selalu tepat riak),muara,Muara Sungai,senja,141,1.0,1.0,19.69,18.64,429.6,466.5,8.58
+selalu_tepat,Batas atas (selalu tepat riak),muara,Muara Sungai,malam,190,1.0,1.0,19.69,18.64,578.9,628.6,8.58
+selalu_tepat,Batas atas (selalu tepat riak),sungai,Sungai Bening,siang,79,1.0,1.0,19.38,18.39,244.5,264.9,8.35
+selalu_tepat,Batas atas (selalu tepat riak),sungai,Sungai Bening,senja,120,1.0,1.0,19.38,18.39,371.4,402.4,8.35
+selalu_tepat,Batas atas (selalu tepat riak),sungai,Sungai Bening,malam,156,1.0,1.0,19.38,18.39,482.8,523.2,8.35
+selalu_tepat,Batas atas (selalu tepat riak),rawa,Rawa Teduh,siang,126,1.0,1.0,20.31,19.15,372.3,405.9,9.02
+selalu_tepat,Batas atas (selalu tepat riak),rawa,Rawa Teduh,senja,182,1.0,1.0,20.31,19.15,537.7,586.2,9.02
+selalu_tepat,Batas atas (selalu tepat riak),rawa,Rawa Teduh,malam,229,1.0,1.0,20.31,19.15,676.6,737.6,9.02
+selalu_tepat,Batas atas (selalu tepat riak),lubuk,Lubuk Dalam,siang,153,1.0,1.0,21.54,20.15,426.2,468.2,9.84
+selalu_tepat,Batas atas (selalu tepat riak),lubuk,Lubuk Dalam,senja,222,1.0,1.0,21.54,20.15,618.5,679.3,9.84
+selalu_tepat,Batas atas (selalu tepat riak),lubuk,Lubuk Dalam,malam,291,1.0,1.0,21.54,20.15,810.7,890.4,9.84
+selalu_tepat,Batas atas (selalu tepat riak),benteng,Parit Benteng Lama,siang,113,1.0,1.0,20.0,18.89,339.0,368.8,8.8
+selalu_tepat,Batas atas (selalu tepat riak),benteng,Parit Benteng Lama,senja,154,1.0,1.0,20.0,18.89,462.0,502.7,8.8
+selalu_tepat,Batas atas (selalu tepat riak),benteng,Parit Benteng Lama,malam,191,1.0,1.0,20.0,18.89,573.0,623.4,8.8
+selalu_tepat,Batas atas (selalu tepat riak),neon,Dermaga Neon,siang,117,1.0,1.0,20.0,18.89,351.0,381.9,8.8
+selalu_tepat,Batas atas (selalu tepat riak),neon,Dermaga Neon,senja,164,1.0,1.0,20.0,18.89,492.0,535.3,8.8
+selalu_tepat,Batas atas (selalu tepat riak),neon,Dermaga Neon,malam,208,1.0,1.0,20.0,18.89,624.0,678.9,8.8
+selalu_tepat,Batas atas (selalu tepat riak),rimbun,Kolam Rimbun Cahaya,siang,116,1.0,1.0,20.0,18.89,348.0,378.6,8.8
+selalu_tepat,Batas atas (selalu tepat riak),rimbun,Kolam Rimbun Cahaya,senja,175,1.0,1.0,20.0,18.89,525.0,571.2,8.8
+selalu_tepat,Batas atas (selalu tepat riak),rimbun,Kolam Rimbun Cahaya,malam,232,1.0,1.0,20.0,18.89,696.0,757.3,8.8

@@ -1,0 +1,517 @@
+{
+  "versi": "1.0-draf",
+  "tanggal": "2026-12-27",
+  "basis_repo": "mancing-senja/senja@cb8b71e (main)",
+  "prototipe_dibaca": "kerja Pixel di feat/mancing-hidup, 27 Des 2026 (belum final)",
+  "status": "draf desain [usulan]; belum diuji di build atau playtest",
+  "asumsi_model": {
+    "kualitas_landing": "rapi x1,10",
+    "waktu_tunggu_rata_detik": 6.15,
+    "waktu_tetap_per_tangkapan_detik": 13.85,
+    "ev_sumber": "desain/04-balancing-dan-tabel-angka.md",
+    "catatan": "Waktu tetap 13,85 dtk adalah asumsi; wajib diukur Vera."
+  },
+  "prinsip": [
+    "Satu tombol utama (Spasi / LEMPAR); tanpa baris tombol baru.",
+    "Semua lapisan opsional: mengabaikan Tepat Riak dan Goda Ikan mengembalikan aturan V2 persis.",
+    "Tidak ada hukuman, kehilangan umpan, atau cooldown karena salah waktu.",
+    "Hadiah kecil: tempo, kenyamanan, dan julukan; tanpa mata uang baru, tanpa ubah harga/grade dasar.",
+    "Cue memakai air, warna, suara, dan satu baris teks; tanpa panel HUD baru."
+  ],
+  "tepat_riak": {
+    "status": "[putusan] P0 sudah ada di prototipe Pixel; angka rekomendasi di bawah",
+    "power_speed_per_detik": 1.15,
+    "jarak_lempar_px": [
+      26,
+      96
+    ],
+    "tol_prototipe": 0.14,
+    "tol_rekomendasi": 0.16,
+    "lebar_pita_rekomendasi": 0.32,
+    "land_tolerance_px": 12,
+    "sweet_power_clamp": [
+      0.16,
+      0.84
+    ],
+    "hadiah": {
+      "waitMul": 0.82,
+      "luck": 0.04,
+      "hookHold": 0.03,
+      "progress": 0.04
+    },
+    "peluang_masuk_pita": [
+      {
+        "tol": 0.12,
+        "lebar_pita": 0.24,
+        "lebar_persen": 24.0,
+        "jendela_detik": 0.209,
+        "peluang": {
+          "desktop": 0.763,
+          "hp": 0.335,
+          "santai": 0.123
+        },
+        "aim_detik": {
+          "desktop": 0.51,
+          "hp": 0.56,
+          "santai": 0.62
+        }
+      },
+      {
+        "tol": 0.14,
+        "lebar_pita": 0.28,
+        "lebar_persen": 28.0,
+        "jendela_detik": 0.243,
+        "peluang": {
+          "desktop": 0.944,
+          "hp": 0.606,
+          "santai": 0.253
+        },
+        "aim_detik": {
+          "desktop": 0.49,
+          "hp": 0.54,
+          "santai": 0.6
+        }
+      },
+      {
+        "tol": 0.16,
+        "lebar_pita": 0.32,
+        "lebar_persen": 32.0,
+        "jendela_detik": 0.278,
+        "peluang": {
+          "desktop": 0.993,
+          "hp": 0.833,
+          "santai": 0.433
+        },
+        "aim_detik": {
+          "desktop": 0.48,
+          "hp": 0.53,
+          "santai": 0.59
+        }
+      },
+      {
+        "tol": 0.18,
+        "lebar_pita": 0.36,
+        "lebar_persen": 36.0,
+        "jendela_detik": 0.313,
+        "peluang": {
+          "desktop": 1.0,
+          "hp": 0.952,
+          "santai": 0.629
+        },
+        "aim_detik": {
+          "desktop": 0.46,
+          "hp": 0.51,
+          "santai": 0.57
+        }
+      },
+      {
+        "tol": 0.2,
+        "lebar_pita": 0.4,
+        "lebar_persen": 40.0,
+        "jendela_detik": 0.348,
+        "peluang": {
+          "desktop": 1.0,
+          "hp": 0.991,
+          "santai": 0.796
+        },
+        "aim_detik": {
+          "desktop": 0.44,
+          "hp": 0.49,
+          "santai": 0.55
+        }
+      }
+    ],
+    "efek_luck_ke_ev_per_tangkapan_persen": 2.78,
+    "opsi_kalibrasi_jika_bonus_terlalu_besar": [
+      {
+        "label": "prototipe (disarankan untuk playtest pertama)",
+        "waitMul": 0.82,
+        "luck": 0.04,
+        "ev_gain_persen": 2.78,
+        "delta_min_persen": 7.36,
+        "delta_rata_persen": 8.78,
+        "delta_maks_persen": 9.84
+      },
+      {
+        "label": "sedang",
+        "waitMul": 0.84,
+        "luck": 0.03,
+        "ev_gain_persen": 2.08,
+        "delta_min_persen": 6.1,
+        "delta_rata_persen": 7.34,
+        "delta_maks_persen": 8.26
+      },
+      {
+        "label": "hemat",
+        "waitMul": 0.86,
+        "luck": 0.02,
+        "ev_gain_persen": 1.38,
+        "delta_min_persen": 4.86,
+        "delta_rata_persen": 5.92,
+        "delta_maks_persen": 6.71
+      },
+      {
+        "label": "tanpa bonus luck",
+        "waitMul": 0.86,
+        "luck": 0.0,
+        "ev_gain_persen": 0.0,
+        "delta_min_persen": 3.43,
+        "delta_rata_persen": 4.48,
+        "delta_maks_persen": 5.26
+      }
+    ],
+    "catatan": "Pita di dekat ujung bar harus dijepit ke [tol, 1-tol] agar lebarnya tidak menyusut."
+  },
+  "goda_ikan": {
+    "status": "[putusan] P0 sudah ada di prototipe Pixel",
+    "jendela_detik": 0.85,
+    "min_manggut": 2,
+    "maks_manggut": 5,
+    "balasan_maks": "nibbleNeed - 1 (1 sampai 4)",
+    "input": "Spasi saat jendela terbuka; tap di luar jendela tidak menghukum",
+    "hadiah": {
+      "hookHold_x_bonus": 0.1,
+      "progress_x_bonus": 0.06,
+      "momentum_x_bonus": 0.1,
+      "epitet": "goda_penuh saat godaBonus >= 0,999"
+    },
+    "tabel": [
+      {
+        "manggut": 2,
+        "balasan_maks": 1,
+        "peluang_penuh": {
+          "0.5": 0.5,
+          "0.7": 0.7,
+          "0.9": 0.9
+        },
+        "bonus_rata": {
+          "0.5": 0.5,
+          "0.7": 0.7,
+          "0.9": 0.9
+        }
+      },
+      {
+        "manggut": 3,
+        "balasan_maks": 2,
+        "peluang_penuh": {
+          "0.5": 0.25,
+          "0.7": 0.49,
+          "0.9": 0.81
+        },
+        "bonus_rata": {
+          "0.5": 0.5,
+          "0.7": 0.7,
+          "0.9": 0.9
+        }
+      },
+      {
+        "manggut": 4,
+        "balasan_maks": 3,
+        "peluang_penuh": {
+          "0.5": 0.125,
+          "0.7": 0.343,
+          "0.9": 0.729
+        },
+        "bonus_rata": {
+          "0.5": 0.5,
+          "0.7": 0.7,
+          "0.9": 0.9
+        }
+      },
+      {
+        "manggut": 5,
+        "balasan_maks": 4,
+        "peluang_penuh": {
+          "0.5": 0.062,
+          "0.7": 0.24,
+          "0.9": 0.656
+        },
+        "bonus_rata": {
+          "0.5": 0.5,
+          "0.7": 0.7,
+          "0.9": 0.9
+        }
+      }
+    ],
+    "catatan": "Goda tidak mengubah waktu tunggu atau peluang spesies. Satu balasan per manggut; tap beruntun tidak menumpuk."
+  },
+  "kartu_hidup": {
+    "status": "[putusan] P0 epitet sudah ada di prototipe Pixel",
+    "panjang_maks": 15,
+    "deterministik": true,
+    "prioritas": [
+      "goda penuh",
+      "tepat riak (52% saat tepat riak)",
+      "hujan >= 0,55 (32%)",
+      "grade Legendaris/Mitos",
+      "ikan sangat besar (>= 82% rentang)",
+      "ikan sangat kecil (<= 18% rentang)",
+      "grade Langka/Epik",
+      "landing mulus",
+      "landing kasar",
+      "gaya tarung ikan"
+    ],
+    "kolam_prototipe": {
+      "goda_penuh": [
+        "Si Penasaran",
+        "Ahli Goda",
+        "Murid Sabar",
+        "Teman Curiga"
+      ],
+      "tepat_riak": [
+        "Tepat Riak",
+        "Bintang Riak",
+        "Jago Lempar",
+        "Anak Sungai"
+      ],
+      "hujan": [
+        "Kawan Hujan",
+        "Anak Gerimis",
+        "Si Bibir Basah"
+      ],
+      "grade_legendaris_plus": [
+        "Hadiah Senja",
+        "Tamu Langit",
+        "Legenda Pulang",
+        "Bintang Malam"
+      ],
+      "ikan_besar": [
+        "Si Paling Gede",
+        "Raksasa Hati",
+        "Moyang Kolam",
+        "Raja Tepi"
+      ],
+      "ikan_kecil": [
+        "Si Mungil",
+        "Kecil Berani",
+        "Saku Danau",
+        "Anak Baru"
+      ],
+      "grade_langka_plus": [
+        "Bintang Danau",
+        "Tamu Istimewa",
+        "Si Langka",
+        "Naik Kelas"
+      ],
+      "landing_mulus": [
+        "Murid Sabar",
+        "Jagoan Reel",
+        "Tangan Dingin",
+        "Rapi Sekali"
+      ],
+      "landing_kasar": [
+        "Berkat Tekad",
+        "Si Apa Adanya",
+        "Butuh Pelukan",
+        "Hari Berkah"
+      ],
+      "gaya_lincah": [
+        "Si Cepat",
+        "Kilat Kecil",
+        "Kaki Ringan"
+      ],
+      "gaya_menyelam": [
+        "Tukang Selam",
+        "Raja Dasar",
+        "Dasar Kolam"
+      ],
+      "gaya_menggetar": [
+        "Si Gemeteran",
+        "Getar Cinta",
+        "Gigi Gemetar"
+      ],
+      "gaya_mengendap": [
+        "Ahli Diam",
+        "Ninja Air",
+        "Tukang Ngumpet"
+      ],
+      "gaya_lari": [
+        "Si Tukang Lari",
+        "Murid Angin",
+        "Raja Kabur"
+      ],
+      "gaya_tenang": [
+        "Si Santai",
+        "Penghuni Tenang",
+        "Teman Senja",
+        "Kalem Sekali"
+      ],
+      "cadangan": [
+        "Kawan Mancing",
+        "Warga Danau",
+        "Cerita Hari Ini"
+      ]
+    },
+    "statistik": {
+      "total_frasa_unik": 56,
+      "total_slot": 57,
+      "duplikat_lintas_kolam": [
+        "Murid Sabar"
+      ],
+      "terlalu_panjang": [],
+      "terlalu_pendek": [],
+      "ada_em_dash": [],
+      "rata_distinct_20_campuran": 14.5,
+      "min_distinct_20_campuran": 10,
+      "rata_distinct_20_wader": 13.3,
+      "min_distinct_20_wader": 8,
+      "frasa_terpakai_di_simulasi": 48,
+      "total_tangkapan_simulasi": 8000
+    },
+    "catatan_simpan": "Catch.epithet hanya di memori; farm.ts SavedCatch belum menyalinnya (opsional untuk P0 karena kartu tampil langsung).",
+    "usulan_p1": [
+      "Tambah perairan dan fase ke seed agar julukan terasa seperti memori tempat.",
+      "Ganti \"Anak Sungai\" dengan frasa netral karena Tepat Riak bisa terjadi di semua perairan.",
+      "Simpan kartu terbaik per spesies di jurnal (butuh simpan-muat, P1)."
+    ]
+  },
+  "riak_p1": {
+    "status": "[usulan] P1, belum dirakit; P0 cukup satu riak emas",
+    "jenis": [
+      {
+        "id": "kecil",
+        "label": "Riak Kecil",
+        "bobot_dangkal": 45,
+        "bobot_dalam": 20,
+        "bobot_distrik": 30,
+        "waitMul": 0.78,
+        "bias": "maxCm <= 28 x1,30",
+        "sizeBias": 0.0,
+        "luck": 0.04,
+        "nibbleGapMul": 0.88,
+        "visual": "cincin tipis ganda, kuning lemon",
+        "suara": "plip-plip tinggi lembut"
+      },
+      {
+        "id": "tenang",
+        "label": "Riak Tenang",
+        "bobot_dangkal": 35,
+        "bobot_dalam": 35,
+        "bobot_distrik": 40,
+        "waitMul": 0.82,
+        "bias": "tanpa bias",
+        "sizeBias": 0.0,
+        "luck": 0.04,
+        "nibbleGapMul": 1.0,
+        "visual": "cincin aqua tunggal, pelan",
+        "suara": "denting lembut (default P0)"
+      },
+      {
+        "id": "besar",
+        "label": "Riak Besar",
+        "bobot_dangkal": 12,
+        "bobot_dalam": 37,
+        "bobot_distrik": 22,
+        "waitMul": 0.9,
+        "bias": "maxCm >= 55 x1,30",
+        "sizeBias": 0.06,
+        "luck": 0.05,
+        "nibbleGapMul": 1.0,
+        "visual": "cincin emas tebal, denyut pelan",
+        "suara": "blup rendah"
+      },
+      {
+        "id": "kilau",
+        "label": "Riak Kilau",
+        "bobot_dangkal": 8,
+        "bobot_dalam": 8,
+        "bobot_distrik": 8,
+        "waitMul": 0.86,
+        "bias": "tanpa bias",
+        "sizeBias": 0.0,
+        "luck": 0.08,
+        "nibbleGapMul": 1.0,
+        "visual": "kilau bintang, warna pelangi",
+        "suara": "akor dua nada"
+      }
+    ],
+    "catatan": "Bobot per kelompok perairan: dangkal (teluk, sungai, dermaga), dalam (tanjung, muara, rawa, lubuk), distrik (benteng, neon, rimbun). Semua hanya berlaku saat Tepat Riak; lempar biasa tetap V2."
+  },
+  "fight_p1": {
+    "status": "[usulan] P1 opsional untuk Bima/Pixel; bukan syarat P0",
+    "ide": "Napas Ikan: setelah pump/recovery berhasil, zona melebar +15% selama 0,7 dtk; veil grade atas dibatasi 0,55 dtk; zona minimum 0,13.",
+    "alasan": "Fight grade atas bisa 12-19 dtk dan sebagian pemain lelah; beri jeda bernapas tanpa menurunkan hadiah."
+  },
+  "kpi": {
+    "tepat_riak_hit_rate_desktop": ">= 0,75 saat mencoba",
+    "tepat_riak_hit_rate_hp": ">= 0,55 saat mencoba",
+    "porsi_lempar_mengabaikan_pita": "20-45% (bukti tidak terasa wajib)",
+    "goda_balas_rata": "1-2 per tangkapan",
+    "goda_penuh_rate": "0,25-0,55",
+    "delta_koin_menit_sesekali_persen": [
+      2.5,
+      4.5
+    ],
+    "delta_koin_menit_aktif_hp_persen": [
+      5.0,
+      7.5
+    ],
+    "delta_koin_menit_aktif_desktop_persen": [
+      7.0,
+      10.0
+    ],
+    "delta_koin_menit_abaikan_persen": 0.0,
+    "catatan_dampak": "Dihitung dari model 13,85 dtk tetap; bukan hasil playtest. Bila terasa terlalu besar, pakai opsi kalibrasi waitMul 0,86 + luck 0,02 (maks sekitar 6,7%).",
+    "epitet_unik_20_tangkapan_campuran_min": 8,
+    "kuesioner_hidup_min": 4.0,
+    "kuesioner_rileks_min": 4.0,
+    "kuesioner_ingin_lagi_min": 4.0
+  },
+  "ringkasan_kebijakan": [
+    {
+      "id": "nyantai",
+      "label": "Nyantai (abaikan pita & goda)",
+      "peluang_coba": 0.0,
+      "profil": "desktop",
+      "p_tepat_riak_efektif": 0.0,
+      "p_goda_penuh_rata3": 0.0,
+      "delta_koin_menit_min": 0.0,
+      "delta_koin_menit_rata": 0.0,
+      "delta_koin_menit_maks": 0.0
+    },
+    {
+      "id": "sesekali_hp",
+      "label": "Sesekali, HP (coba 50%)",
+      "peluang_coba": 0.5,
+      "profil": "hp",
+      "p_tepat_riak_efektif": 0.416,
+      "p_goda_penuh_rata3": 0.36,
+      "delta_koin_menit_min": 2.99,
+      "delta_koin_menit_rata": 3.53,
+      "delta_koin_menit_maks": 3.94
+    },
+    {
+      "id": "aktif_hp",
+      "label": "Aktif, HP (coba 90%)",
+      "peluang_coba": 0.9,
+      "profil": "hp",
+      "p_tepat_riak_efektif": 0.75,
+      "p_goda_penuh_rata3": 0.722,
+      "delta_koin_menit_min": 5.46,
+      "delta_koin_menit_rata": 6.49,
+      "delta_koin_menit_maks": 7.25
+    },
+    {
+      "id": "aktif_desktop",
+      "label": "Aktif, desktop (coba 100%)",
+      "peluang_coba": 1.0,
+      "profil": "desktop",
+      "p_tepat_riak_efektif": 0.993,
+      "p_goda_penuh_rata3": 0.81,
+      "delta_koin_menit_min": 7.31,
+      "delta_koin_menit_rata": 8.72,
+      "delta_koin_menit_maks": 9.76
+    },
+    {
+      "id": "selalu_tepat",
+      "label": "Batas atas (selalu tepat riak)",
+      "peluang_coba": 1.0,
+      "profil": "desktop",
+      "p_tepat_riak_efektif": 1.0,
+      "p_goda_penuh_rata3": 1.0,
+      "delta_koin_menit_min": 7.36,
+      "delta_koin_menit_rata": 8.78,
+      "delta_koin_menit_maks": 9.84
+    }
+  ]
+}

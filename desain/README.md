@@ -10,6 +10,8 @@ Label yang dipakai di seluruh paket:
 - `[putusan]` = butuh keputusan Pixel atau pemilik sebelum dirakit.
 
 > **Catatan lingkup.** Game di repo adalah **Senja**: game mancing pixel santai multipemain (room hingga 8 orang), dengan kebun bareng, 4 distrik genre, warga berwatak, koleksi 80 ikan + 6 temuan, dan sejak Fishing V2: joran/senar/kail dengan kondisi & servis, 4 jenis umpan, drag, rod action, ukuran kail, cuaca, feeding window, serta kualitas landing. Dokumen "Lembah Kecil" di `proyek-01/` dibuat untuk konsep lain sebelum repo dibuka dan **tidak dipakai** untuk Senja. Paket ini tidak menambah combat, crafting, atau open world pertanian.
+>
+> **Paket lanjutan (27 Des 2026):** `mancing-hidup/README.md` membahas rasa mancing fun tapi rileks (Tepat Riak, Goda Ikan, Kartu Hidup) di atas `main@cb8b71e`, terpisah dari paket ekonomi v2 ini.
 
 ---
 
