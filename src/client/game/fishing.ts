@@ -27,6 +27,11 @@ import { textWidth } from '../art/font';
 import type { Input } from '../engine/input';
 import type { Draw } from '../render/draw';
 import { Blend } from '../engine/batch';
+import {
+  drawAimBar, drawCatchCardBack, drawCatchCardFront, drawFishingAmbient,
+  drawFishingCues, drawHeartPip, drawSweetRipple, HEART_PIP_STEP,
+  type CatchCardArt,
+} from '../render/fishing-life';
 import type { Particles } from '../render/scene';
 import { Tile, isWater, tileAt, type WorldMap } from '../world/map';
 import { DEFAULT_SPOT, spotAt, type Spot } from '../world/spots';
@@ -1035,6 +1040,9 @@ export class Fishing {
   /** Set by the frame. Shifts what is biting without touching any species'
    *  own numbers. */
   season!: Season;
+  /** 0..1 night strength, written by main purely so ambience can switch
+   *  from a damselfly to fireflies. Never read by any fishing rule. */
+  night = 0;
 
   /** Rolled the moment the fish takes, not when it lands — the grade has to
    *  be known during the fight, because it is what makes the fight hard. */
@@ -2648,39 +2656,39 @@ export class Fishing {
     p.action = 'idle';
   }
 
+  /** Read-only snapshot for the drawing helpers. Everything here is already
+   *  public to the renderer; keeping it in one place means ambience cannot
+   *  accidentally feed back into a rule. */
+  private fxView(time: number) {
+    return {
+      state: this.state,
+      t: this.t,
+      time,
+      bobber: this.bobber,
+      rain: this.rain,
+      night: this.night,
+      districtId: this.district?.id ?? null,
+      escapeKind: this.escapeKind,
+      escapeT: this.escapeT,
+      reserveBurstT: this.reserveBurstT,
+      fishOffsetX: this.fishOffsetX,
+      fishOffsetY: this.fishOffsetY,
+      godaArmed: this.godaArmed,
+    };
+  }
+
   /** World-space bits: the bobber, wake and escape cues. */
   drawWorld(d: Draw, time: number): void {
+    const fx = this.fxView(time);
+    // Water life first: rings, shadows, bubbles and fireflies all sit under
+    // the float. None of it depends on a catch or a bite roll.
+    drawFishingAmbient(d, fx);
     const ring = Math.floor((time * 3) % 4);
 
-    // Tepat Riak marker: a warm ripple on the water itself, not a UI ghost.
-    // It pulses gently so it reads as a living spot without demanding speed.
+    // Tepat Riak marker: a warm golden ripple on the water itself, not a UI
+    // ghost. drawSweetRipple pulses it gently so it reads as a living spot.
     if (this.state === 'aim' && this.sweetActive) {
-      const pulse = 0.55 + 0.35 * Math.sin(time * 5);
-      const slowRing = Math.floor((time * 2.4 + 2) % 4);
-      d.sprite('glow32', this.sweetX - 16, this.sweetY - 16, {
-        alpha: 0.16 + 0.10 * pulse,
-        tint: colTint(C.SunGlow),
-        blend: Blend.Add,
-      });
-      d.spriteFoot(`ripple${ring}`, this.sweetX, this.sweetY + 6, {
-        alpha: 0.42 + 0.28 * pulse,
-        tint: colTint(C.Lemon),
-        blend: Blend.Add,
-      });
-      d.spriteFoot(`ripple${slowRing}`, this.sweetX, this.sweetY + 6, {
-        alpha: 0.22 + 0.14 * (1 - pulse),
-        tint: colTint(C.Aqua),
-        blend: Blend.Add,
-      });
-      const r = 6 + Math.sin(time * 5) * 1.4;
-      for (let i = 0; i < 4; i++) {
-        const ang = i * Math.PI / 2 + time * 0.25;
-        d.rect(
-          Math.round(this.sweetX + Math.cos(ang) * r),
-          Math.round(this.sweetY + Math.sin(ang) * r * 0.62),
-          1, 1, C.Lemon, 0.55 + 0.35 * pulse,
-        );
-      }
+      drawSweetRipple(d, this.sweetX, this.sweetY, time, 'gold');
     }
 
     const visual = this.bobber;
@@ -2714,20 +2722,19 @@ export class Fishing {
       && this.escapeKind === 'dive';
     const dip = this.state === 'nibble' ? this.nibbleDip * 2.2 : 0;
     d.spriteFoot(`ripple${ring}`, bx, by + 6, { alpha: diving ? 0.28 : 0.5 });
-    d.spriteFoot('bobber', bx, by + (diving ? 5 : 3) - dip, { alpha: diving ? 0.62 : 1 });
+    // The new float is ten pixels tall instead of six; anchoring its foot a
+    // little lower keeps the same waterline as the old speck.
+    d.spriteFoot('bobber', bx, by + (diving ? 8 : 6) - dip, { alpha: diving ? 0.68 : 1 });
 
     if (this.state === 'nibble') {
       if (this.godaArmed) {
-        const beat = 0.55 + 0.35 * Math.abs(Math.sin(this.t * 7));
-        d.spriteFoot(`ripple${ring}`, bx, by + 6, {
-          alpha: 0.55 + 0.25 * beat,
-          tint: colTint(C.Lemon),
-          blend: Blend.Add,
-        });
+        // Reply window: the water blushes gold and a golden heart hops over
+        // the float, so the short window reads from across the pond.
+        drawSweetRipple(d, bx, by, time, 'gold', 0.95);
         const hop = Math.abs(Math.sin(this.t * 7)) * 2;
-        d.textCentered('♥', bx, by - 13 - hop, C.Lemon, C.InkDeep, 0.95);
+        drawHeartPip(d, bx - 4, by - 21 - hop, 2, 1, true);
       } else if (this.godaFlash > 0) {
-        d.textCentered('♥', bx, by - 13 - this.godaFlash * 3, C.PinkGlow, C.InkDeep, this.godaFlash);
+        drawHeartPip(d, bx - 4, by - 21 - this.godaFlash * 3, 2, this.godaFlash);
       } else {
         const twitch = Math.abs(Math.sin(this.t * 8)) * 1.2;
         d.textCentered('·', bx, by - 12 - twitch, C.Mist, C.InkDeep, 0.7);
@@ -2757,6 +2764,8 @@ export class Fishing {
         d.textCentered('~', bx, by - 13, C.Mist, C.InkDeep, 0.82);
       }
     }
+    // Foreground droplets for the big beats, drawn over the float.
+    drawFishingCues(d, fx);
   }
 
   /** Screen-space HUD. Drawn with the camera parked at the origin. */
@@ -2764,41 +2773,21 @@ export class Fishing {
     const cx = view.w / 2;
 
     if (this.state === 'aim') {
-      const w = 72;
-      const x = cx - w / 2;
-      const y = view.h - 34;
-      d.rect(x - 2, y - 2, w + 4, 10, C.InkDeep, 0.6);
-      d.rect(x, y, w, 6, C.Slate, 0.92);
+      // Glass power bar in render/fishing-life.ts. The golden Tepat Riak band
+      // comes from the same sweet band the rules use, so bar and result agree.
       const band = this.sweetActive ? sweetBand(this.sweetPower) : null;
-      if (band) {
-        const bx0 = x + Math.round(w * band.lo);
-        const bx1 = x + Math.round(w * band.hi);
-        const bw = Math.max(3, bx1 - bx0);
-        d.rect(bx0, y, bw, 6, C.Gold, 0.95);
-        d.rect(bx0, y, bw, 1, C.Lemon, 0.95);
-        d.rect(bx0, y + 5, bw, 1, C.Amber, 0.95);
-        // Tiny bright ticks make the band readable even on a bright sunset.
-        d.rect(bx0, y - 1, 1, 8, C.Lemon, 0.9);
-        d.rect(bx1 - 1, y - 1, 1, 8, C.Lemon, 0.9);
-      }
-      const px = x + Math.round(w * this.power);
-      if (band) d.rect(x, y + 3, Math.max(0, px - x), 2, C.Amber, 0.8);
-      else d.rect(x, y, Math.max(0, px - x), 6, C.Amber);
-      d.rect(Math.max(x, Math.min(x + w - 2, px - 1)), y - 1, 2, 8, C.White);
-      const inside = band !== null && Math.abs(this.power - this.sweetPower) <= SWEET_POWER_TOL;
-      const prompt = band
-        ? (inside ? 'lepas sekarang!' : 'lepas di pita emas')
-        : 'lepas buat lempar';
-      d.textCentered(prompt, cx, y - 12, inside ? C.Lemon : C.Pale, C.InkDeep, 0.95);
+      drawAimBar(d, cx, view.h - 44, this.power, band ? { center: this.sweetPower, tol: SWEET_POWER_TOL } : undefined);
     }
 
     if (this.state === 'wait') {
-      d.textCentered('...', cx, view.h - 30, C.Pale, C.InkDeep, 0.7);
+      // Anchor above the control-hint strip: at 320px wide the old lines sat
+      // on top of "wasd jalan ..." and the room pill.
+      d.textCentered('...', cx, view.h - 44, C.Pale, C.InkDeep, 0.7);
       const where = this.district ? `${this.district.label} · ${this.spot.label}` : this.spot.label;
       if (this.spot.id !== 'kolam' || this.district) {
-        d.textCentered(where, cx, view.h - 20, C.Amber, C.InkDeep, 0.6);
+        d.textCentered(where, cx, view.h - 34, C.Amber, C.InkDeep, 0.6);
       }
-      let infoY = view.h - 40;
+      let infoY = view.h - 54;
       const info = (text: string, colour: C, alpha = 0.64): void => {
         d.textCentered(text, cx, infoY, colour, C.InkDeep, alpha);
         infoY -= 10;
@@ -2829,15 +2818,14 @@ export class Fishing {
           C.Amber, 0.68,
         );
       }
-
       if (this.baitedCast) {
         const bait = baitById(this.baitedCast);
-        d.textCentered(`${bait.label.toLowerCase()} · ${bait.hint}`, cx, view.h - 10, C.Grass, C.InkDeep, 0.65);
+        info(`${bait.label.toLowerCase()} · ${bait.hint}`, C.Grass, 0.65);
       }
     }
 
     if (this.state === 'nibble') {
-      d.textCentered(this.nibbleText, cx, view.h - 40, C.Mist, C.InkDeep, 0.85);
+      d.textCentered(this.nibbleText, cx, view.h - 57, C.Mist, C.InkDeep, 0.85);
       const prompt = this.godaArmed
         ? 'pelampung turun! tekan pelan buat goda'
         : this.godaWaitT > 0
@@ -2846,34 +2834,36 @@ export class Fishing {
             ? `${this.weatherCue} · tunggu pelampung turun`
             : 'tunggu pelampung turun lagi';
       const promptColour = this.godaArmed ? C.Lemon : this.godaWaitT > 0 ? C.Mist : C.Pale;
-      d.textCentered(prompt, cx, view.h - 29, promptColour, C.InkDeep, 0.92);
+      d.textCentered(prompt, cx, view.h - 46, promptColour, C.InkDeep, 0.92);
       const maxReplies = Math.max(1, this.nibbleNeed - 1);
       const full = this.godaCombo >= maxReplies;
-      const heartW = maxReplies * 8 - 3;
+      const heartW = maxReplies * HEART_PIP_STEP - 1;
       const pillW = heartW + 8;
       const pillX = Math.round(cx - pillW / 2);
-      const pillY = view.h - 20;
-      d.rect(pillX, pillY, pillW, 9, C.InkDeep, 0.62);
+      // Sits above the bottom control-hint strip, clear of the room pill.
+      const pillY = view.h - 37;
+      d.rect(pillX, pillY, pillW, 12, C.InkDeep, 0.62);
       d.rect(pillX, pillY, pillW, 1, full ? C.Lemon : C.CyanSoft, 0.34);
       for (let i = 0; i < maxReplies; i++) {
-        drawHeartPip(d, pillX + 4 + i * 8, pillY + 2, i < Math.min(maxReplies, this.godaCombo), full);
+        const filled = i < Math.min(maxReplies, this.godaCombo);
+        drawHeartPip(d, pillX + 4 + i * HEART_PIP_STEP, pillY + 2, filled ? 2 : 0, 1, full);
       }
     }
 
     if (this.state === 'omen') {
       const msg = this.t < 0.65 ? 'air mendadak diam...' : 'sesuatu besar bergerak...';
-      d.textCentered(msg, cx, view.h - 34, this.pendingGrade.colour, C.InkDeep, 0.95);
-      d.textCentered('jangan tarik dulu', cx, view.h - 22, C.Pale, C.InkDeep, 0.7);
+      d.textCentered(msg, cx, view.h - 44, this.pendingGrade.colour, C.InkDeep, 0.95);
+      d.textCentered('jangan tarik dulu', cx, view.h - 34, C.Pale, C.InkDeep, 0.7);
     }
 
     if (this.state === 'bite') {
-      d.textCentered('TARIK!', cx, view.h - 34, C.Lantern, C.InkDeep);
+      d.textCentered('TARIK!', cx, view.h - 44, C.Lantern, C.InkDeep);
     }
 
     if (this.state === 'reel') {
       const w = 96;
       const x = cx - w / 2;
-      const y = view.h - 32;
+      const y = view.h - 48;
       d.rect(x - 2, y - 2, w + 4, 14, C.InkDeep, 0.6);
       d.rect(x, y, w, 8, C.Slate, 0.95);
 
@@ -2990,7 +2980,7 @@ export class Fishing {
     }
 
     if (this.state === 'miss') {
-      d.textCentered(this.missText, cx, view.h - 34, C.Mist, C.InkDeep);
+      d.textCentered(this.missText, cx, view.h - 44, C.Mist, C.InkDeep);
     }
 
     if (this.state === 'card' && this.lastCatch) this.drawCard(d);
@@ -3048,6 +3038,13 @@ export class Fishing {
     const qualityAccent = c.quality === 'mulus' ? C.Grass
       : c.quality === 'rapi' ? C.WaterBr : C.Slate;
     d.panel(x, y, w, h, a, g.tier > 0 ? g.colour : qualityAccent);
+    const art: CatchCardArt = {
+      x, y, w, h, cx, cy, t, a,
+      accent: (g.tier > 0 ? g.colour : qualityAccent) as C,
+      styleId: styleFor(c.species).id,
+      epithet: c.epithet,
+    };
+    drawCatchCardBack(d, art);
 
     // --- glow behind the fish, breathing.
     if (g.glow > 0) {
@@ -3119,12 +3116,10 @@ export class Fishing {
       return a * lt;
     };
     d.text(c.species.label, x + 54, y + 7, C.White, line(0));
-    // The earned nickname sits right under the name in warm gold, like a
-    // little ribbon on a fishing-club certificate. Older catches without one
-    // simply skip the line.
+    // The earned nickname sits in the ribbon painted by drawCatchCardBack.
+    // Older catches without one simply skip the line.
     if (c.epithet) {
-      d.text(c.epithet, x + 54, y + 17, C.Lemon, line(1));
-      d.rect(x + 54, y + 25, Math.min(44, textWidth(c.epithet)), 1, C.Gold, line(1) * 0.7);
+      d.text(c.epithet, x + 64, y + 15, C.Lemon, line(1));
     }
     d.text(g.label.toLowerCase(), x + 54, y + 29, g.colour, line(2));
     d.text(`${c.cm} cm`, x + 54, y + 40, C.Amber, line(3));
@@ -3145,33 +3140,15 @@ export class Fishing {
       d.text('landing kasar', x + 54, y + 62, C.Amber, line(5));
     }
 
+    drawCatchCardFront(d, art);
+    // Hint on a small pill so it survives the bright dock, pier and water.
     const touchUi = typeof document !== 'undefined' && document.body.classList.contains('touch');
-    d.textCentered(touchUi ? 'ketuk LANJUT' : 'spasi', view.w / 2, y + h + 5, C.Mist, C.InkDeep, a * 0.7);
+    const hint = touchUi ? 'ketuk LANJUT' : 'spasi';
+    const hw = textWidth(hint);
+    d.rect(view.w / 2 - hw / 2 - 5, y + h + 2, hw + 10, 11, C.InkDeep, 0.56 * a);
+    d.frameRect(view.w / 2 - hw / 2 - 5, y + h + 2, hw + 10, 11, C.SlateLt, 0.24 * a);
+    d.textCentered(hint, view.w / 2, y + h + 5, C.Cream, C.InkDeep, a * 0.9);
   }
-}
-
-const HEART_PIXELS: ReadonlyArray<readonly string[]> = [
-  ['.###.', '#####', '#####', '.###.', '..#..'],
-  ['.###.', '#...#', '#...#', '.###.', '..#..'],
-];
-
-/** Draws one 5x5 curiosity heart. Filled hearts are warm pink, turning gold
- *  when the whole set is full; empty hearts are a quiet outline so the row
- *  never reads as random dots. */
-function drawHeartPip(d: Draw, x: number, y: number, filled: boolean, full: boolean): void {
-  const pattern = HEART_PIXELS[filled ? 0 : 1];
-  for (let row = 0; row < pattern.length; row++) {
-    for (let col = 0; col < pattern[row].length; col++) {
-      if (pattern[row][col] !== '#') continue;
-      if (!filled) {
-        d.rect(x + col, y + row, 1, 1, C.Mist, 0.72);
-        continue;
-      }
-      const c = row >= 3 ? (full ? C.SunGlow : C.HotPink) : (full ? C.Lemon : C.PinkGlow);
-      d.rect(x + col, y + row, 1, 1, c, 1);
-    }
-  }
-  if (filled) d.rect(x + 1, y + 1, 1, 1, C.White, 0.9);
 }
 
 function castDirection(facing: LocalPlayer['facing']): { x: number; y: number } {

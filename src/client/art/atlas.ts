@@ -4,6 +4,7 @@
 
 import { PixelCanvas, TRANSPARENT } from './canvas';
 import { makeNormalMap } from './normals';
+import { makeFishingRipple, makeHeartPip } from './fishing';
 import { C, PALETTE } from './palette';
 import {
   makeAntenna, makeBanner, makeChainFence, makeCobbleTile, makeConcreteTile,
@@ -409,6 +410,11 @@ export function buildAtlas(
   add('bobber', makeBobber());
   add('rowboat', makeRowboat());
   for (let i = 0; i < 4; i++) add(`ripple${i}`, makeRipple(i));
+  for (const kind of ['small', 'calm', 'big', 'gold', 'kilau', 'burst'] as const) {
+    for (let i = 0; i < 4; i++) add(`ripple_${kind}${i}`, makeFishingRipple(kind, i));
+  }
+  for (let i = 0; i < 3; i++) add(`heart${i}`, makeHeartPip(i as 0 | 1 | 2));
+  add('heart_gold', makeHeartPip(2, true));
   add('glow16', makeGlow(16));
   add('glow32', makeGlow(32));
   add('glow64', makeGlow(64));

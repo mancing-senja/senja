@@ -554,18 +554,42 @@ export function drawFishingLine(d: Draw, a: Actor, time: number): void {
   const rodLen = 11 + rodAngle * 2.5;
   const rx = hand.x + Math.cos(ang) * rodLen;
   const ry = hand.y + Math.sin(ang) * rodLen - (2.5 + rodAngle * 3.5);
-  plot(d, hand.x, hand.y, rx, ry, C.WoodDk);
+
+  // Rod: a dark shadow stroke, a warm wood body and a single honey highlight
+  // near the grip so it reads as varnished cane instead of a brown stick.
+  plot(d, hand.x, hand.y + 1, rx, ry + 1, C.InkDeep, 0.45);
+  plot(d, hand.x, hand.y, rx, ry, C.WoodDk, 0.95);
+  plot(d, hand.x + 0.4, hand.y - 0.2, rx, ry - 0.2, C.Wood, 0.75);
+  const midX = hand.x + (rx - hand.x) * 0.45;
+  const midY = hand.y + (ry - hand.y) * 0.45;
+  d.rect(Math.round(midX), Math.round(midY), 1, 1, C.Amber, 0.8);
+  // Reel seat / guide ring: two cool pixels near the grip catch the sky.
+  d.rect(Math.round(hand.x + (rx - hand.x) * 0.16), Math.round(hand.y + (ry - hand.y) * 0.16), 1, 1, C.Cream, 0.8);
+  d.rect(Math.round(rx), Math.round(ry), 1, 1, C.Lemon, 0.8);
 
   // Tight line straightens; slack bows. Drag slip adds a tiny travelling
   // vibration so the reel can be read in-world before the warning text lands.
   const sag = 5.8 - tension * 4.2 + dragSlip * 1.4
     + Math.sin(time * (1.7 + dragSlip * 4)) * (0.55 + dragSlip * 0.9);
-  const steps = 10;
+  const steps = 12;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const x = rx + (bx - rx) * t;
     const y = ry + (by - ry) * t + Math.sin(t * Math.PI) * sag;
-    d.rect(x, y, 1, 1, C.Pale, 0.55);
+    // Shadow thread sits one pixel below, then the bright line over it.
+    d.rect(x, y + 1, 1, 1, C.InkDeep, 0.22);
+    // Line colour tells the story before the HUD does: slack is misty, a
+    // healthy hold is cream, high tension warms to lemon, and the last few
+    // percent blush coral. Never a flashing alarm, only a temperature.
+    const lineCol = tension <= 0.08 ? C.Mist
+      : tension >= 0.94 ? C.Coral
+        : tension >= 0.72 ? C.Lemon : C.Cream;
+    d.rect(x, y, 1, 1, lineCol, 0.58);
+    // A tiny bead of light travels down the line toward the float, showing
+    // which way the water is pulling without adding any UI.
+    if (i === Math.floor((time * 2.2) % (steps + 1))) {
+      d.rect(x, y, 1, 1, C.White, 0.8);
+    }
   }
 }
 
@@ -584,10 +608,10 @@ export function drawActorReflection(d: Draw, a: Actor, time: number): void {
   d.reflection(key, a.x, a.y, time, 0.3, 0.58, flip);
 }
 
-function plot(d: Draw, x0: number, y0: number, x1: number, y1: number, col: C): void {
+function plot(d: Draw, x0: number, y0: number, x1: number, y1: number, col: C, alpha = 1): void {
   const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    d.rect(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 1, 1, col, 1);
+    d.rect(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 1, 1, col, alpha);
   }
 }

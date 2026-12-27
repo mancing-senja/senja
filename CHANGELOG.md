@@ -100,6 +100,17 @@ Changelog; versi mengikuti `package.json`.
 
 ### Diubah
 
+- **Visual mancing "Air yang Hidup"** - ambient kolam saat menunggu (riak
+  tenang, gelembung, bayangan ikan, kilau, capung/kunang-kunang mengikuti jam
+  dan hujan), riak dan percikan untuk manggut, TARIK, dan tarik, pelampung
+  glossy 8×10, joran dan tali yang hidup dengan warna mengikuti tension, bar
+  bidik kaca dengan pita emas Tepat Riak, riak emas penanda Tepat Riak dan
+  balasan Goda, sprite hati untuk Goda Ikan (termasuk versi emas saat penuh),
+  HUD bawah yang naik di atas baris kontrol, serta kartu tangkapan 152×74
+  dengan medali kolam, lambang pose per gaya ikan, pita julukan, dan pil
+  petunjuk. Menyiapkan 4 rasa riak P1 (Kecil/Tenang/Besar/Kilau) dan heart pip
+  separuh di atlas. Tidak ada perubahan aturan, angka, input, teks, audio,
+  server, atau dependency. Detail di `docs/FISHING-ART.md`.
 - **Visual overhaul Neo-Cozy Afterglow** - palet diperluas ke 112 warna (78
   inti di-retune + 34 aksen Afterglow), aktor dunia baru 24x32 dengan rambut
   berlapis, mata ekspresif, streetwear, backpack, headphone, dan hood

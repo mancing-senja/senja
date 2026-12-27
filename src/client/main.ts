@@ -1081,6 +1081,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     // Read the cast key before the state advances: the lake's sound layer
     // uses it to tell a gentle reply from an early "pelan..." tap.
     const pressedCast = input.pressed(' ');
+    fishing.night = L.night;
     fishing.update(
       dt, input, player, map, time, rain, particles, audio,
       (c) => handleCatch(c, false),
