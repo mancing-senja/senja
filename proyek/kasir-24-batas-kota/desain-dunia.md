@@ -179,6 +179,8 @@ Setiap proyek punya dua tahap: kumpulkan iuran atau bahan, lalu kerja bakti sing
 9. **Tidak ada properti mati.** Setiap bangku, papan, sumur, jemuran, gerobak, papan nama, dan loket minimal punya satu tanggapan singkat, animasi, atau fungsi. Kalau tidak punya guna, jangan dipasang.
 10. **Hidup tidak harus selalu ramai orang.** Asap dapur pagi, jemuran sore, lampu jendela malam, genangan hujan, kupu-kupu di kebun, dan klakson jauh dari terminal ikut dihitung sebagai kehidupan selama terlihat atau terdengar.
 
+Selaras dengan kontrak kepadatan Gagas di dokumen 06: hampa berarti layar tanpa pilihan, benda, atau orang; sepi berarti blok waktu tanpa kegiatan. Batas jalan kosong di kota maksimal 6 detik dan di pinggiran maksimal 10 detik. Aturan 8 detik di dokumen ini adalah rata-rata seluruh peta; kota memakai batas 6 detik, pinggiran 10 detik. Untuk peta 192 x 128, anggaran tabel 4.7 menggantikan hitungan 41 titik untuk peta 144 x 96: 13 POI utama, lebih dari 50 titik isi mikro, 20 warga latar, dan tiga proyek bersama.
+
 ### 4.7 Anggaran isi per zona
 
 Tabel ini adalah kontrak minimum. Kalau satu zona dibangun dengan isi kurang dari kolom ini, zona itu belum boleh disebut selesai.
@@ -401,6 +403,8 @@ Angka syarat akhir bukan keputusan Bumi. Tabel ini mengikat keadaan dunia dengan
 | P2: setelah tamat | Shift Bonus, Mode Lembur, papan rekor, variasi cuaca, Pasar Minggu dan Malam Pasar, tantangan foto dan ikan langka, event penghuni baru | Umur main panjang tanpa mengganggu cerita | P1 lulus QA |
 
 P0 sengaja berupa potongan uji, bukan alasan mengecilkan dunia. Begitu rasa 20 menit pertama terbukti, P1 langsung membangun peta penuh 192 x 128 dengan anggaran isi di bagian 4.7.
+
+Catatan lintas desain: sesuai usulan Gagas, kalau kerangka Batas Kota yang lebih ramping dipilih, Papan Warga, Dapur Toko, pelanggan tetap yang berubah, dan Mode Lembur sebaiknya masuk P1, bukan P2, supaya dunia tidak terasa sepi setelah Malam 5. Tempatnya sudah disediakan di peta, interior Toko, dan Lapangan.
 
 ## 12. Serah terima
 
