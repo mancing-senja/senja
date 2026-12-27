@@ -16,6 +16,7 @@
  *  triangle beep, so every existing cue inherits the new timbre. */
 
 import { Music, type Mood } from './music';
+import { FishingAudio } from './fishing-audio';
 
 export type { Mood };
 export type Surface = 'grass' | 'dirt' | 'stone' | 'wood' | 'water';
@@ -89,6 +90,9 @@ export class Audio {
   /** The band. Ambience tells you where you are; this tells you how the
    *  place feels. */
   readonly music = new Music();
+  /** Mancing Hidup's sound layer: aim guide, Goda duet, reel line voice,
+   *  card codas and fishing focus. See fishing-audio.ts. */
+  readonly fishing: FishingAudio;
 
   muted = false;
   private settings: AudioSettings = { ...DEFAULT_SETTINGS };
@@ -113,8 +117,6 @@ export class Audio {
   private nextChime = 7;
   private nextDrip = 0.5;
   private stepTimer = 0;
-  private reelTimer = 0;
-  private creakTimer = 0;
   private scene: AudioScene = {
     genre: 'pastoral', weight: 1, indoors: false, nearWater: 0.55, flow: 0, season: 'semi',
   };
@@ -122,6 +124,7 @@ export class Audio {
   constructor() {
     this.loadSettings();
     this.muted = this.settings.muted;
+    this.fishing = new FishingAudio(this);
   }
 
   // ------------------------------------------------------------ settings
@@ -249,6 +252,9 @@ export class Audio {
     this.brownBuf = makeNoise(ctx, 'brown', 3);
     this.amb = this.buildAmbience(ctx);
     this.music.start(ctx, this.musicBus);
+    if (this.sfxBus && this.whiteBuf && this.brownBuf) {
+      this.fishing.attach(ctx, this.sfxBus, this.whiteBuf, this.brownBuf);
+    }
 
     // Fade in rather than starting at full volume in the player's ears.
     const now = ctx.currentTime;
@@ -1031,36 +1037,6 @@ export class Audio {
     if (on) this.o({ t: t + 0.12, dur: 0.1, f: 700, f1: 480, gain: 0.035, attack: 0.003, hold: 0.02 });
   }
 
-  /** A fishing reel tick and, at high tension, a quiet line creak. Driven by
-   *  main.ts from the reel state so fishing.ts need not know about it. */
-  updateReel(dt: number, reeling: boolean, tension: number): void {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    if (this.muted) return;
-    if (!reeling) {
-      this.reelTimer = Math.min(this.reelTimer, 0.05);
-      this.creakTimer = Math.min(this.creakTimer, 0.25);
-      return;
-    }
-    const t = Math.max(0, Math.min(1, tension));
-    this.reelTimer -= dt;
-    if (this.reelTimer <= 0) {
-      const at = ctx.currentTime + 0.01;
-      this.n({ t: at, dur: 0.014, gain: 0.016, type: 'bandpass', f: 3400, q: 2.2, attack: 0.001 });
-      this.o({ t: at, dur: 0.016, f: 880 + t * 160, f1: 700, gain: 0.008, type: 'triangle', attack: 0.001, hold: 0.006 });
-      this.reelTimer = 0.13 - t * 0.05 + Math.random() * 0.015;
-    }
-    if (t > 0.72) {
-      this.creakTimer -= dt;
-      if (this.creakTimer <= 0) {
-        const at = ctx.currentTime + 0.01;
-        this.o({ t: at, dur: 0.17, f: 98, f1: 72, gain: 0.024, type: 'triangle', attack: 0.03, hold: 0.07 });
-        this.n({ t: at, dur: 0.18, gain: 0.012, type: 'bandpass', f: 430, q: 1.2, attack: 0.05 });
-        this.creakTimer = 0.45 + Math.random() * 0.45;
-      }
-    }
-  }
-
   /** Soft failure cue when a hooked fish throws the hook or breaks free. */
   escape(): void {
     const ctx = this.ctx;
@@ -1149,6 +1125,7 @@ export class Audio {
   debugInfo(): {
     started: boolean; state: string; settings: AudioSettings;
     music: ReturnType<Music['debugInfo']>; scene: AudioScene;
+    fishing: ReturnType<FishingAudio['debugInfo']>;
     level: { rms: number; peak: number };
   } {
     return {
@@ -1157,6 +1134,7 @@ export class Audio {
       settings: this.getSettings(),
       music: this.music.debugInfo(),
       scene: { ...this.scene },
+      fishing: this.fishing.debugInfo(),
       level: this.probeLevel(),
     };
   }

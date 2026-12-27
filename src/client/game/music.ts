@@ -1078,6 +1078,8 @@ export class Music {
   private rain = 0;
   private duckUntil = 0;
   private muted = false;
+  /** Fishing focus: the band steps back while keeping the tune going. */
+  private focus = false;
   private arr: Arrangement = arrangementFor('siang', 0, 0);
 
   start(ctx: AudioContext, destination: AudioNode): void {
@@ -1087,7 +1089,7 @@ export class Music {
     this.sum = ctx.createGain();
     this.sum.gain.value = 0.9;
     this.output = ctx.createGain();
-    this.output.gain.value = this.muted ? 0 : 1;
+    this.output.gain.value = this.muted ? 0 : this.focus ? 0.76 : 1;
     this.sum.connect(this.output).connect(destination);
 
     const convolver = ctx.createConvolver();
@@ -1151,11 +1153,29 @@ export class Music {
     if (!this.ctx || !this.output) return;
     const now = this.ctx.currentTime;
     holdParam(this.output.gain, now);
-    this.output.gain.setTargetAtTime(m ? 0 : 1, now, 0.06);
+    this.output.gain.setTargetAtTime(m ? 0 : this.focus ? 0.76 : 1, now, 0.06);
+  }
+
+  /** Steps the band back to 76% while a cast, fight or card is on screen.
+   *  Unlike duckFor() this never cuts the tune: the lake comes forward, the
+   *  district keeps playing underneath, and the mix returns on idle. */
+  setFocus(on: boolean): void {
+    if (this.focus === on) return;
+    this.focus = on;
+    if (!this.ctx || !this.output) return;
+    const now = this.ctx.currentTime;
+    const base = this.focus ? 0.76 : 1;
+    const ducking = now < this.duckUntil;
+    const want = this.muted ? 0 : ducking ? 0.38 * base : base;
+    holdParam(this.output.gain, now);
+    this.output.gain.setTargetAtTime(want, now, 0.16);
   }
 
   /** Plain read-out for the debug hook and tests. */
-  debugInfo(): { mood: Mood; target: Mood; players: number; bpm: number; drums: number; tone: number; label: string } {
+  debugInfo(): {
+    mood: Mood; target: Mood; players: number; bpm: number; drums: number;
+    tone: number; label: string; focus: boolean;
+  } {
     return {
       mood: this.mood,
       target: this.target,
@@ -1164,6 +1184,7 @@ export class Music {
       drums: this.arr.drums,
       tone: this.arr.tone,
       label: this.targetTimeLabel,
+      focus: this.focus,
     };
   }
 
@@ -1184,7 +1205,8 @@ export class Music {
 
     const now = ctx.currentTime;
     const ducking = now < this.duckUntil;
-    const want = this.muted ? 0 : ducking ? 0.38 : 1;
+    const base = this.focus ? 0.76 : 1;
+    const want = this.muted ? 0 : ducking ? 0.38 * base : base;
     this.output.gain.setTargetAtTime(want, now, 0.07);
 
     for (const p of this.players) p.tick(now, a);

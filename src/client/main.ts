@@ -1078,14 +1078,15 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     };
 
     fishing.season = season;
-    const prevFishing = fishing.state;
+    // Read the cast key before the state advances: the lake's sound layer
+    // uses it to tell a gentle reply from an early "pelan..." tap.
+    const pressedCast = input.pressed(' ');
     fishing.update(
       dt, input, player, map, time, rain, particles, audio,
       (c) => handleCatch(c, false),
       (x, y) => net.send({ t: 'cast', bx: x, by: y }),
     );
-    audio.updateReel(dt, fishing.state === 'reel', fishing.lineFeel.tension);
-    if (prevFishing === 'reel' && fishing.state === 'miss') audio.escape();
+    audio.fishing.update(dt, fishing, pressedCast);
     const walked = Math.hypot(player.x - posX, player.y - posY) > 0.12;
     audio.updateFootsteps(dt, walked && player.action === 'walk' && !ui.chatOpen, footSurface());
     player.bobber = fishing.bobber;

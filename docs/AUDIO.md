@@ -14,12 +14,15 @@ Dokumen ini menjelaskan arah suara, mesin yang sudah jalan, aturan mixing, dan c
 | Berkas | Isi |
 | --- | --- |
 | `src/client/game/music.ts` | Empat tema komposisi, mesin sequencer, crossfade, adaptasi waktu/hujan, ducking |
-| `src/client/game/audio.ts` | Bus mixing, simpan/muat pengaturan volume, ambience berlapis, seluruh SFX, footstep, reel |
+| `src/client/game/audio.ts` | Bus mixing, simpan/muat pengaturan volume, ambience berlapis, seluruh SFX, footstep; memiliki `audio.fishing` |
+| `src/client/game/fishing-audio.ts` | Lapisan suara Mancing Hidup: panduan riak, goda, omen, garis reel, coda kartu, fokus musik |
 | `src/client/game/audio-ui.ts` | Panel volume DOM (Musik/Efek/Alam) dan penangkap tombol `U` |
 | `src/client/main.ts` | Panggilan SFX per aksi, panggilan `audio.update(..., scene)`, hook debug `__audio()` |
 | `index.html` | Markup + gaya panel volume, tombol `VOLUME` di lembar MENU HP |
 | `src/client/game/ui.ts` | Satu baris bantuan diperbarui (`g / m / u`) |
 | `scripts/audio-check.mjs` | Uji otomatis audio di Chromium headless (RMS/peak, bus, distrik, malam, persistensi) |
+| `scripts/audio-mancing-check.mjs` | Uji browser alur Mancing Hidup dan isolasi bus efek untuk layar suara mancing |
+| `docs/AUDIO-MANCING.md` | Rincian cue mancing, palet, coda julukan, dan cara cek |
 | `docs/AUDIO.md` | Dokumen ini |
 
 ## 3. Musik
@@ -145,6 +148,7 @@ Game ini tidak punya sistem tempur/musuh, jadi "kena" dan "musuh mati" dari brie
 
 - **Headroom:** limiter menahan puncak saat musik, hujan, footstep, dan jingle bertumpuk. Target puncak di bawah −1 dBFS; diukur lewat `AnalyserNode` di ujung limiter (lihat bagian 8).
 - **Ducking:** bite menurunkan output musik ke 38% selama 2,2 dtk.
+- **Fokus mancing:** selama ada lemparan, tarikan, kartu, atau ikan lepas (`fishing.state !== 'idle'`), band distrik turun pelan ke 76%, tidak dihentikan. Rinciannya di `docs/AUDIO-MANCING.md`.
 - **Volume terpisah:** `U` membuka panel **Musik / Efek / Alam** (0–100%, langkah 5%). `M` membisukan semuanya dan mengingat statusnya. Semua pengaturan disimpan di `localStorage` kunci `senja.audio.v1` (`{music, sfx, ambience, muted}`), dibaca sebelum audio dimulai, dan langsung berlaku tanpa reload.
 - **HP:** panel bisa dibuka lewat tombol `VOLUME` di lembar MENU sentuh; tombol `SUARA` tetap untuk mute cepat. Slider memakai input native sehingga bisa digeser jari, panah keyboard, dan pembaca layar.
 - **Perilaku senyap:** audio hanya mulai setelah gestur pertama (klik/sentuh/tombol) sesuai kebijakan browser. Saat panel volume terbuka, tombol game ditahan agar tidak jalan/lempar kail di belakang panel.
@@ -158,17 +162,20 @@ Game ini tidak punya sistem tempur/musuh, jadi "kena" dan "musuh mati" dari brie
   npm run build
   SENJA_PORT=8795 npx vite preview --port 4191 --strictPort &
   node scripts/audio-check.mjs
+  node scripts/audio-mancing-check.mjs
+  npm run check:mancing-audio
   ```
 
-  Port 8795 sengaja tidak dipakai server room supaya uji jam/malam memakai jam lokal (`__setTime`), bukan jam server. Skrip mencetak PASS/FAIL, rata-rata/maksimum RMS dan puncak limiter, lalu menyimpan tangkapan layar ke `senja-kerja/bukti/nada/`.
-- Hasil ukur terakhir (24 cek lulus, 0 gagal): RMS rata-rata pastoral 0,046 / medieval 0,033 / cyber 0,034 / fantasy 0,060; puncak tertinggi 0,25 (jauh di bawah clipping); ambience saja 0,022; efek saja (tangkapan Mitos + milestone) puncak 0,15. Malam menurunkan drum ke < 0,1 tanpa keheningan. Log dan tangkapan layar ada di `senja-kerja/bukti/nada/` (`HASIL.md`, `audio-check.log`, `01`–`04-*.png`).
+  Port 8795 sengaja tidak dipakai server room supaya uji jam/malam memakai jam lokal (`__setTime`), bukan jam server. Skrip mencetak PASS/FAIL, rata-rata/maksimum RMS dan puncak limiter, lalu menyimpan tangkapan layar ke `senja-kerja/bukti/nada/`. Log layar suara mancing ada di subfolder `mancing/`.
+- Hasil ukur terakhir (31 cek lulus, 0 gagal, pada `feat/audio-mancing`): RMS rata-rata medieval 0,032 / cyber 0,036 / fantasy 0,064 / pastoral 0,039; puncak tertinggi 0,25 (jauh di bawah clipping); malam menurunkan drum ke 0,097 dengan musik tetap terdengar (avg 0,048); pagi mengembalikan drum ke 0,615. Log run ini ada di `senja-kerja/bukti/nada/mancing/audio-check-regresi.log`; bukti audio v2 sebelumnya tetap di `senja-kerja/bukti/nada/` (`HASIL.md`, `audio-check.log`, `01`–`04-*.png`).
 
 Yang belum diuji: penilaian selera dengan telinga manusia (headless hanya mengukur level dan error), pengeras suara HP fisik, dan Safari/iOS nyata. Bass sudah diberi harmonik sinus/sub supaya tetap terdengar di speaker kecil, tetapi tetap perlu didengar langsung sebelum rilis.
 
 ## 9. Serah terima ke Pixel
 
-- Semua perubahan ada di worktree `senja-kerja/wt-nada`, branch `feat/audio-v2`, di atas `main` terbaru saat dikerjakan (`e6ba207`). Belum di-push atau di-merge.
-- Berkas yang perlu di-merge: `music.ts`, `audio.ts`, `audio-ui.ts` (baru), `main.ts`, `index.html`, `ui.ts`, `scripts/audio-check.mjs` (baru), `docs/AUDIO.md` (baru).
-- Titik rawan konflik bila tim lain menyentuh berkas yang sama: `main.ts` (hook SFX & scene), `index.html` (panel volume + tombol `VOLUME` di lembar sentuh), `ui.ts` (satu baris bantuan). Semua perubahan di luar modul audio bersifat aditif dan ditandai komentar.
-- Setelah merge: jalankan `npm run typecheck`, `npm run build`, `node scripts/smoke.mjs` (bawaan repo), lalu `node scripts/audio-check.mjs` terhadap preview. Tidak ada dependency baru.
+- Fondasi audio v2 (empat tema, ambience, bus, panel volume) sudah di-merge ke `main` lewat `5889432`.
+- Pekerjaan suara untuk tugas "mancing fun tapi rileks" ada di branch `feat/audio-mancing` (worktree `senja-kerja/wt-nada`, di atas `main` `fc787ce`), belum di-merge. Rinciannya di `docs/AUDIO-MANCING.md`.
+- Berkas yang perlu di-merge untuk lapisan mancing: `src/client/game/fishing-audio.ts` (baru), `src/client/game/audio.ts`, `src/client/game/music.ts`, `src/client/main.ts`, `tools/mancing-audio-check.ts` (baru), `scripts/audio-mancing-check.mjs` (baru), `scripts/audio-check.mjs` (tiga timeout tunggu halaman), `package.json` (skrip `check:mancing-audio`), `docs/AUDIO-MANCING.md` (baru), `docs/AUDIO.md`.
+- Titik rawan konflik bila tim lain menyentuh berkas yang sama: `main.ts` (satu panggilan `audio.fishing.update`), `package.json` (satu baris skrip). `fishing.ts`, `ui.ts`, `index.html`, dan server tidak disentuh.
+- Setelah merge: jalankan `npm run typecheck`, `npm run build`, `npm run check:mancing-audio`, `node scripts/smoke.mjs` (bawaan repo), lalu `node scripts/audio-check.mjs` dan `node scripts/audio-mancing-check.mjs` terhadap preview. Tidak ada dependency baru.
 - Tidak menyentuh database, tidak menambah aset eksternal, tidak mengubah mekanik game.

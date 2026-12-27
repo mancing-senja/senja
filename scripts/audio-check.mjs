@@ -85,7 +85,7 @@ const sample = (ms = 3000, step = 200) => page.evaluate(async ({ ms, step }) => 
 }, { ms, step });
 
 await page.goto(URL, { waitUntil: 'load' });
-await page.waitForFunction(() => !document.getElementById('veil'), null, { timeout: 30000, polling: 150 });
+await page.waitForFunction(() => !document.getElementById('veil'), null, { timeout: 60000, polling: 150 });
 await page.mouse.click(240, 135);
 await sleep(2400);
 
@@ -135,9 +135,11 @@ await setSlider('ap-music', 55);
 let stored = await page.evaluate(() => JSON.parse(localStorage.getItem('senja.audio.v1') ?? 'null'));
 check(stored && Math.abs(stored.music - 0.55) < 1e-6, 'Volume tersimpan ke localStorage', JSON.stringify(stored));
 mark('sebelum reload');
-await page.reload({ waitUntil: 'load', timeout: 20000 });
+// The shared build box can be under heavy load from other agents' browsers;
+// give the reload and veil fade generous headroom instead of flaking.
+await page.reload({ waitUntil: 'load', timeout: 60000 });
 mark('setelah reload load');
-await page.waitForFunction(() => !document.getElementById('veil'), null, { timeout: 30000, polling: 150 });
+await page.waitForFunction(() => !document.getElementById('veil'), null, { timeout: 60000, polling: 150 });
 mark('setelah veil hilang');
 info = await audioInfo();
 check(Math.abs(info.settings.music - 0.55) < 1e-6, 'Volume bertahan setelah reload', String(info.settings.music));
