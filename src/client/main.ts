@@ -1078,6 +1078,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     };
 
     fishing.season = season;
+    fishing.night = L.night;
     const prevFishing = fishing.state;
     fishing.update(
       dt, input, player, map, time, rain, particles, audio,

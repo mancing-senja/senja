@@ -905,11 +905,31 @@ export function makeCrop(look: CropArt, stage: number): PixelCanvas {
 }
 
 export function makeBobber(): PixelCanvas {
-  const c = new PixelCanvas(5, 6);
-  c.disc(2, 3, 2, 2.2, C.Red);
-  c.hline(0, 3, 5, C.White);
-  c.set(1, 2, C.Rose);
-  c.set(2, 1, C.InkDeep);
+  // Slightly oversized glossy float: at 4x zoom the old five-pixel dot read
+  // as a stray red speck, especially against sunlit water. This one keeps a
+  // white band and a highlight so its bob is legible from across the pond.
+  const c = new PixelCanvas(8, 10);
+  c.set(3, 0, C.InkDeep);
+  c.set(4, 0, C.Cream);
+  for (let y = 1; y <= 8; y++) {
+    for (let x = 0; x < 8; x++) {
+      const dx = (x - 3.5) / 3.25;
+      const dy = (y - 4.8) / 4.05;
+      if (dx * dx + dy * dy > 1) continue;
+      let col = C.RedNeon;
+      if (y <= 2) col = dx < -0.15 ? C.Coral : C.RedNeon;
+      else if (y === 3) col = dx > 0.45 ? C.Coral : C.RedNeon;
+      else if (y >= 4 && y <= 5) col = dx > 0.25 ? C.Mist : C.Cream;
+      else if (y >= 6) col = dx > 0.35 ? C.Red : C.Coral;
+      c.set(x, y, col);
+    }
+  }
+  c.set(2, 2, C.PinkGlow);
+  c.set(2, 3, C.Petal);
+  c.set(1, 4, C.White);
+  c.set(1, 5, C.Cream);
+  c.set(5, 7, C.RedNeon);
+  c.set(4, 8, C.Red);
   c.outline(C.InkDeep, false);
   return c;
 }
