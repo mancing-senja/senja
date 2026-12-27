@@ -257,7 +257,7 @@ Total sekitar 8.000-12.000 kata teks `[asumsi]`. Semua teks bisa dipisah ke satu
 | Kota | Pasar Pagi, terminal dan halte angkot, 4-8 titik pengantaran (kantor, kafe, kampus, ruko, taman), 6 titik Kartu Pos, tempat jadwal warga kota |
 | Pinggiran | Balai warga, warung, jembatan sungai (spot mancing 1), empang (spot mancing 2), Pasar Ikan, sawah, 6 titik Kartu Pos, rumah warga pinggiran |
 
-**Anggaran jarak `[usulan]`:** Toko ke pusat kota <= 30 detik jalan kaki; Toko ke pusat pinggiran <= 30 detik; POI terjauh <= 40 detik dari toko; dengan Sepeda Ontel x0,625. Setiap 10 detik berjalan ada minimal satu hal yang bisa dilihat atau disentuh. Tidak ada lorong kosong lebih dari 15 detik.
+**Anggaran jarak `[usulan]`:** Toko ke pusat kota <= 30 detik jalan kaki; Toko ke pusat pinggiran <= 30 detik; POI terjauh <= 40 detik dari toko; dengan Sepeda Ontel x0,625. Setiap 10 detik berjalan ada minimal satu hal yang bisa dilihat atau disentuh. Tidak ada lorong kosong lebih dari 15 detik. Aturan kepadatan lengkap (titik isi tetap, pengisi rutin, blok waktu, gerbang isi zona): lihat dokumen 06.
 
 **Jadwal warga:** 3 blok waktu per hari (pagi 06.00-11.00, siang/sore 11.00-18.00, malam 18.00-23.00), masing-masing menunjuk POI. Warga yang babak ceritanya sedang siap membawa penanda `!`.
 

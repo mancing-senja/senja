@@ -13,6 +13,8 @@ Label di paket ini:
 
 **Tafsir arahan pemilik.** Gagas membaca "gameplay beta pertama" sebagai **Kasir 24 build pertama** (5 malam, meja kasir, kesabaran, laci, Lembur tanpa akhir), karena itu build pertama yang dimainkan pemilik. Bila yang dimaksud adalah beta open world `Lembah Kecil: Musim Bintang`, arah di paket ini tetap menjawab: kegiatan sampingan hidup lagi, tetapi kebun tidak dikembalikan sebagai inti karena pemilik sudah menolak game pertanian.
 
+**Arahan lanjutan 27 Des 2026.** Pemilik menegaskan peta luas boleh selama tidak sepi dan hampa. Tanggapan Gagas ada di `06-luas-tapi-tidak-hampa.md`: anggaran titik isi per zona, pengisi rutin, matriks blok waktu, kriteria lulus, dan aturan gerbang isi zona.
+
 ---
 
 ## Jawaban satu menit
@@ -55,6 +57,7 @@ Yang tidak ditambah: kebun, ternak, combat, crafting, meter energi, mata uang ke
 | `03-ritme-harian-aktivitas-dan-cerita.md` | Kalender 21 hari, ritme pagi-siang-malam, 4 kegiatan sampingan, relasi dan hadiah, kerangka cerita, kontrak data untuk Tinta dan Bumi. |
 | `04-balancing-dan-tabel-angka.md` | Semua tabel angka, model rasio kesabaran, ekonomi tiga profil, kurva Lembur, kriteria lulus terukur. |
 | `05-rencana-bertahap-dan-handoff.md` | Irisan build (greget dulu, dunia kemudian), pembagian kerja, risiko, keputusan terbuka, langkah cek. |
+| `06-luas-tapi-tidak-hampa.md` | Kontrak kepadatan dunia untuk peta luas: 41 titik isi tetap, warga latar, matriks blok waktu, pagar ekonomi, kriteria lulus, dan gerbang isi zona. |
 | `alat/model_kasir_kota.py` | Model dan validator desain (bukan kode produksi). |
 | `tabel/parameter-kasir-kota.json` | Semua konstanta, tabel, dan ringkasan model siap dibaca mesin. |
 | `tabel/model-shift.csv`, `model-lembur.csv`, `model-profil.csv` | Hasil hitung model. |
@@ -83,11 +86,12 @@ flowchart TD
 4. **Mode Lembur dibuka setelah Shift 3** dan memberi hadiah milestone sekali saja (Rp25.000, Rp50.000, Rp100.000), supaya greget arcade terasa lebih awal.
 5. **Kerangka 21 hari dan 12 warga inti.** Tinta bebas mengganti nama, peran, dan plot; Gagas hanya mengikat jumlah babak, gerbang hari, dan hadiah mekanis. Bila waktu mepet, turunkan minimum ke 8 warga (4 kota + 4 pinggiran) dengan ambang akhir: bintang tetap >= 30, hati >= 24, warga tuntas >= 6.
 6. **Urutan build.** Setujui Irisan 1 "Hari Pertama" dulu (lihat dokumen 05) sebelum membangun seluruh 21 hari, supaya rasa main bisa diuji sebelum konten membengkak.
+7. **Kontrak kepadatan dunia.** Setujui aturan dokumen 06: luas peta boleh, asal anggaran titik isi, pengisi rutin, kepadatan orang, dan gerbang isi zona terpenuhi.
 
 ## Serah terima
 
 - **Tujuan:** menjawab arahan pemilik 27 Des 2026: gameplay beta pertama yang seru, cerita rasa Stardew Valley di kota dan pinggiran desa, banyak cerita, dan kegiatan selain kasir, tanpa mengulang kesalahan game pertanian.
 - **Masukan:** `kasir-24-lembah-kecil/` (README, `site/js/data.js`, `site/js/engine.js`, `site/js/world.js`), `kasir-24/` (README, `site/game.js`), `piagam-tim.md`, `AGENTS.md` repo, `docs/STATUS-RILIS.md`.
-- **Hasil:** paket desain di `proyek/kasir-24-kota/desain/` berisi 6 dokumen, 1 skrip model, 1 JSON parameter, dan 3 CSV model. Semua angka dihitung ulang oleh skrip.
+- **Hasil:** paket desain di `proyek/kasir-24-kota/desain/` berisi 7 dokumen, 1 skrip model, 1 JSON parameter, dan 3 CSV model. Semua angka dihitung ulang oleh skrip.
 - **Catatan/batas:** Gagas tidak menulis kode produksi dan tidak menyentuh file game. Angka rasio waktu layanan adalah asumsi model (1 unit = 1,2 dtk, tunai = 6 dtk, QRIS = 1,8 dtk) yang wajib diukur Vera di build. Tidak ada klaim lulus playtest.
 - **Langkah cek:** baca `README.md` ini, lalu `02-spesifikasi-kasir-24.md` dan `04-balancing-dan-tabel-angka.md`; jalankan `python3 proyek/kasir-24-kota/desain/alat/model_kasir_kota.py --cetak`; periksa `tabel/model-shift.csv`.
