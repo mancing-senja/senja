@@ -272,7 +272,7 @@ export const REGISTERS: Record<Register, TopicPools> = {
     fishRecent: [
       '{f}. Tangkapan yang pantas.',
       'Kudengar kau menarik {f} dari parit. Tidak buruk.',
-      '{f} dari air sedingin itu — patut dibanggakan.',
+      '{f} dari air sedingin itu. Patut dibanggakan.',
     ],
     fishGeneral: [
       'Ikan di parit ini lebih tua daripada kita berdua.',
@@ -288,7 +288,7 @@ export const REGISTERS: Record<Register, TopicPools> = {
       'Katanya tuan benteng ini tenggelam di paritnya sendiri. Tak ada yang tahu benar.',
       'Menara timur tidak pernah runtuh oleh perang. Runtuh sendiri, malam hari.',
       'Ada yang bilang, sesuatu di parit itu ikut menjaga tembok.',
-      'Jangan bermalam di halaman. Bukan karena hantu — karena dingin.',
+      'Jangan bermalam di halaman. Bukan karena hantu, karena dingin.',
     ],
     order: [
       'Papan di kampung itu menyimpan permintaan yang tak sempat diucapkan. Periksa ia.',

@@ -1,6 +1,6 @@
 # Cerita & Suara Senja
 
-**Penulis:** Tinta (cerita & teks, Studio Pixel) · **Basis:** `main` `6795e03`
+**Penulis:** Tinta (cerita & teks, Studio Pixel) · **Basis:** `main` `0de6c58`
 **Status:** kanon kerja untuk semua teks pemain. Kode adalah sumber teks; dokumen ini peta, aturan nada, dan kit teks untuk sistem berikutnya.
 
 ---
@@ -43,7 +43,7 @@ Kalau suatu saat jawabannya ditulis, tulis sebagai **satu versi dari seseorang y
 | `cyber` | Dermaga Neon | Ringkas, teknis, capek, jenaka kering, menyebut lampu/pipa/tagihan | "Hujan. Drainase blok tiga mampet lagi, tiap kali." |
 | `fantasy` | Rimbun Cahaya | Berbelit, pelan, puitis tipis, kalimat sering menggantung | "Hujan di sini tidak jatuh. Ia turun pelan-pelan, seperti sedang berpikir." |
 
-Register mengatur **cara bicara**. `src/client/game/cast.ts` mengatur **siapa yang bicara**: tiap warga punya kartu kanon dan kalimat sendiri untuk topik `self`, `story`, `meet`, `order`, dan `gift`.
+Register mengatur **cara bicara**. `src/client/game/cast.ts` mengatur **siapa yang bicara**: tiap warga punya kartu kanon dan kalimat sendiri untuk topik `self`, `story`, `meet`, `order`, `gift`, `fish` (tanggapan tangkapan terakhir), dan `fishTalk` (obrolan mancing umum).
 
 ---
 
@@ -156,6 +156,7 @@ Semua ada di `src/client/game/lore.ts`, tersebar di 28 tile unik yang bisa dijan
 - **Pesanan Warga** adalah bentuk warga minta tolong tanpa nagih. Teksnya sengaja tidak mengulang nama warga (nama sudah ada di baris atas panel) dan muat di panel tanpa terpotong. Warga yang menerima ingat barangnya (`gift`); kalimat terima kasihnya muncul lagi saat ngobrol.
 - **Langkah Koleksi** memberi nama pada perjalanan pemain: Pemancing Baru → Pengenal Air → Penjaga Dermaga → Pencari Arus → Pembaca Danau → Penjelajah Empat Rasa → Pemburu Senja → Legenda Lembah. Gelar ini bukan gelar militer; ini julukan yang disepakati warga pelan-pelan.
 - **Cerita di genangan:** Dermaga Neon adalah satu-satunya wilayah yang punya "masalah" nyata (air hangat, batas kedaluwarsa). Senja tidak menghakimi; pemain cuma diberi tahu lewat benda dan warga.
+- **Mancing Hidup** (`docs/MANCING-HIDUP-TEKS.md`): saat menunggu, slot `...` diganti **Kabar Air**, satu kalimat suasana dari tempat dan waktu pemain (110 baris untuk 7 spot, 3 distrik, dan air terbuka). 23 warga punya 46 tanggapan tangkapan (`{f}`) dan 49 obrolan mancing sendiri, plus topik kecil `mancing`; NPC tanpa kartu memakai pool register. Semua 86 blurb jurnal ikan dan temuan ditulis ulang seperlunya agar muat dua baris di lembar detail (sebelumnya 46 terpotong). Tidak ada perubahan angka, peluang, atau tombol.
 
 ---
 
@@ -210,3 +211,4 @@ Pengumuman tahap dipicu sekali per tahap per room. Tahap 4 tidak menghapus pengu
 3. Untuk catatan sejarah, ikuti aturan issue #4: tinggalkan pertanyaan, jangan bertentangan dengan 28 catatan yang sudah ada tanpa alasan, dan pastikan `dx`/`dy` mendarat di tile yang bisa dijangkau (bukan air, bukan `Blocked`).
 4. Kalimat pesanan warga harus muat di panel pesanan: lebar maksimum 276 px pada font piksel (target aman ≤270 px) dan tidak mengulang nama warga.
 5. Jalankan `npm run typecheck` dan `npm run build` sebelum commit. Untuk perubahan isi cerita, cek juga bahwa semua 28 penanda lore mendarat di tile unik yang bisa dijangkau dan semua 23 id pemain di `cast.ts` cocok dengan `villagerDefs()`.
+6. Untuk teks mancing (blurb jurnal, julukan kartu, Kabar Air, kalimat warga soal mancing), jalankan `npx tsx tools/mancing-text-check.ts` selain cek di atas. Blurb jurnal wajib muat 2 baris pada 92 px; Kabar Air satu baris HUD maksimal 196 px; julukan kartu maksimal 15 karakter.

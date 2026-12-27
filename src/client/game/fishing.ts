@@ -40,6 +40,7 @@ import type { LocalPlayer } from './player';
 import { handPos } from './player';
 import type { Audio } from './audio';
 import type { Season } from '../world/season';
+import { waterKabar, type WaterPhase } from './water-kabar';
 import {
   COMMON, gradeById, luckFrom, rollGrade, type Grade, type GradeId,
 } from './grade';
@@ -75,7 +76,7 @@ export const SPECIES: Species[] = [
   {
     id: 'wader', label: 'Wader', value: 8, minCm: 6, maxCm: 14,
     weight: [6, 5, 3, 2], fight: 0.4,
-    blurb: 'Kecil, ramai, ga pernah bikin kecewa.',
+    blurb: 'Kecil, ramai, ga pernah kecewa.',
   },
   {
     id: 'seluang', label: 'Seluang', value: 7, minCm: 5, maxCm: 12,
@@ -122,7 +123,7 @@ export const SPECIES: Species[] = [
   {
     id: 'gabus', label: 'Gabus', value: 32, minCm: 22, maxCm: 50,
     weight: [1.5, 1.5, 3.5, 4], fight: 1.5,
-    blurb: 'Predator sabar. Kamu juga harus sabar.',
+    blurb: 'Predator sabar. Kamu juga.',
   },
   {
     id: 'moonperch', label: 'Betik Bulan', value: 34, minCm: 14, maxCm: 30,
@@ -137,12 +138,12 @@ export const SPECIES: Species[] = [
   {
     id: 'hampala', label: 'Hampala', value: 40, minCm: 20, maxCm: 45,
     weight: [2, 3, 3.5, 1], fight: 1.5,
-    blurb: 'Nyamber umpan kayak lagi buru-buru.',
+    blurb: 'Nyamber umpan tanpa basa-basi.',
   },
   {
     id: 'emberkoi', label: 'Koi Bara', value: 48, minCm: 20, maxCm: 42,
     weight: [0.8, 1.5, 5, 2], fight: 1.3,
-    blurb: 'Warnanya kayak langit jam enam sore.',
+    blurb: 'Warnanya kayak langit senja.',
   },
   {
     id: 'bawal', label: 'Bawal', value: 44, minCm: 18, maxCm: 38,
@@ -152,12 +153,12 @@ export const SPECIES: Species[] = [
   {
     id: 'duskeel', label: 'Belut Senja', value: 58, minCm: 30, maxCm: 70,
     weight: [0.4, 0.4, 3.5, 3], fight: 1.6,
-    blurb: 'Panjang, sabar, lebih sabar dari kamu.',
+    blurb: 'Sabar. Lebih sabar dari kamu.',
   },
   {
     id: 'belida', label: 'Belida', value: 70, minCm: 30, maxCm: 65,
     weight: [0.4, 0.5, 1.5, 2], fight: 1.7,
-    blurb: 'Pipih kayak pisau. Susah ketemu sekarang.',
+    blurb: 'Pipih kayak pisau. Susah dicari.',
   },
 
   // --- rare, deep water, mostly after dark
@@ -169,7 +170,7 @@ export const SPECIES: Species[] = [
   {
     id: 'glassfin', label: 'Sirip Kaca', value: 95, minCm: 12, maxCm: 26,
     weight: [0.4, 0.5, 0.9, 1.2], fight: 1.1,
-    blurb: 'Nyaris tembus pandang. Jarang keliatan.',
+    blurb: 'Tembus pandang. Jarang muncul.',
   },
   {
     id: 'ikanhantu', label: 'Ikan Hantu', value: 140, minCm: 40, maxCm: 95,
@@ -179,7 +180,7 @@ export const SPECIES: Species[] = [
   {
     id: 'bintangair', label: 'Bintang Air', value: 165, minCm: 10, maxCm: 22,
     weight: [0.05, 0.05, 0.3, 1.0], fight: 1.0,
-    blurb: 'Kecil, terang, cuma muncul pas langit bersih.',
+    blurb: 'Kecil, terang, suka langit bersih.',
   },
 
   // --- Benteng Lama. Cold, still moat water under old stone.
@@ -191,24 +192,24 @@ export const SPECIES: Species[] = [
   {
     id: 'koibenteng', label: 'Koi Benteng', value: 78, minCm: 22, maxCm: 48,
     weight: [1.5, 2.0, 2.2, 1.2], fight: 1.3,
-    blurb: 'Katanya keturunan koi peliharaan penghuni benteng.',
+    blurb: 'Katanya turunan koi penghuni benteng.',
   },
   {
     id: 'ikanpanji', label: 'Ikan Panji', value: 96, minCm: 18, maxCm: 40,
     weight: [0.8, 1.0, 1.6, 1.4], fight: 1.6,
-    blurb: 'Siripnya berkibar persis panji di menara itu.',
+    blurb: 'Siripnya berkibar kayak panji menara.',
   },
 
   // --- Dermaga Neon. Warm outfall water; nothing here is quite natural.
   {
     id: 'kromsirip', label: 'Krom Sirip', value: 64, minCm: 16, maxCm: 38,
     weight: [1.5, 1.5, 2.0, 2.6], fight: 1.4,
-    blurb: 'Siripnya memantul cahaya papan reklame.',
+    blurb: 'Siripnya mantulin papan reklame.',
   },
   {
     id: 'ikanstatik', label: 'Ikan Statik', value: 88, minCm: 12, maxCm: 30,
     weight: [1.0, 1.0, 1.8, 2.8], fight: 1.2,
-    blurb: 'Kalau dipegang, tangan kesemutan sedikit.',
+    blurb: 'Dipegang sebentar, tangan kesemutan.',
   },
   {
     id: 'nikelmas', label: 'Nikel Mas', value: 118, minCm: 20, maxCm: 44,
@@ -220,17 +221,17 @@ export const SPECIES: Species[] = [
   {
     id: 'sisikembun', label: 'Sisik Embun', value: 72, minCm: 10, maxCm: 24,
     weight: [1.6, 1.2, 1.6, 2.4], fight: 0.9,
-    blurb: 'Sisiknya basah terus, walau sudah lama di darat.',
+    blurb: 'Basah terus, walau udah di darat.',
   },
   {
     id: 'ikanrembulan', label: 'Ikan Rembulan', value: 135, minCm: 20, maxCm: 46,
     weight: [0.4, 0.4, 1.4, 2.6], fight: 1.5,
-    blurb: 'Cuma naik kalau air kolamnya lagi terang.',
+    blurb: 'Naik cuma kalau kolamnya terang.',
   },
   {
     id: 'naganila', label: 'Naga Nila', value: 190, minCm: 45, maxCm: 110,
     weight: [0.15, 0.15, 0.8, 1.6], fight: 2.2,
-    blurb: 'Panjang, pelan, dan sama sekali tidak takut.',
+    blurb: 'Panjang, pelan, tanpa rasa takut.',
   },
 
   // --- Kampung: shallows and reed beds. What you actually catch most nights.
@@ -247,7 +248,7 @@ export const SPECIES: Species[] = [
   {
     id: 'bader', label: 'Bader', value: 15, minCm: 10, maxCm: 24,
     weight: [4, 4, 3, 1], fight: 0.7,
-    blurb: 'Perak tipis, gampang lepas dari tangan.',
+    blurb: 'Perak tipis, gampang lepas.',
   },
   {
     id: 'lukas', label: 'Lukas', value: 17, minCm: 12, maxCm: 26,
@@ -267,7 +268,7 @@ export const SPECIES: Species[] = [
   {
     id: 'tambakan', label: 'Tambakan', value: 21, minCm: 14, maxCm: 30,
     weight: [3, 3, 3, 1.5], fight: 0.8,
-    blurb: 'Bibirnya tebal, kayak lagi cemberut.',
+    blurb: 'Bibirnya tebal, suka cemberut.',
   },
   {
     id: 'sepatsiam', label: 'Sepat Siam', value: 12, minCm: 8, maxCm: 18,
@@ -282,17 +283,17 @@ export const SPECIES: Species[] = [
   {
     id: 'toman', label: 'Toman', value: 86, minCm: 40, maxCm: 95,
     weight: [1, 1, 2, 2.5], fight: 2.0,
-    blurb: 'Anaknya oranye. Induknya bukan main.',
+    blurb: 'Anaknya oranye. Induknya buas.',
   },
   {
     id: 'kelabau', label: 'Kelabau', value: 42, minCm: 26, maxCm: 52,
     weight: [2, 2.5, 2.5, 1.5], fight: 1.3,
-    blurb: 'Sisiknya gede, kayak uang logam lama.',
+    blurb: 'Sisiknya kayak uang logam lama.',
   },
   {
     id: 'betutu', label: 'Betutu', value: 66, minCm: 20, maxCm: 45,
     weight: [0.5, 0.5, 2, 3.5], fight: 1.1,
-    blurb: 'Diam di dasar sampai kamu lupa dia ada.',
+    blurb: 'Diam di dasar sampai kamu lupa.',
   },
   {
     id: 'sili', label: 'Sili', value: 54, minCm: 28, maxCm: 64,
@@ -312,7 +313,7 @@ export const SPECIES: Species[] = [
   {
     id: 'waderpari', label: 'Wader Pari', value: 10, minCm: 7, maxCm: 15,
     weight: [5, 4.5, 3, 1.5], fight: 0.4,
-    blurb: 'Punggungnya bergaris kayak jalur setapak.',
+    blurb: 'Punggungnya kayak jalur setapak.',
   },
   {
     id: 'paray', label: 'Paray', value: 9, minCm: 6, maxCm: 14,
@@ -327,7 +328,7 @@ export const SPECIES: Species[] = [
   {
     id: 'hampalaraja', label: 'Hampala Raja', value: 72, minCm: 38, maxCm: 70,
     weight: [1.5, 2, 2.5, 1], fight: 1.9,
-    blurb: 'Yang tua. Sudah pernah lepas sekali.',
+    blurb: 'Yang tua. Sudah pernah lepas.',
   },
   {
     id: 'jambal', label: 'Jambal', value: 58, minCm: 30, maxCm: 72,
@@ -339,7 +340,7 @@ export const SPECIES: Species[] = [
   {
     id: 'lelebulan', label: 'Lele Bulan', value: 46, minCm: 25, maxCm: 52,
     weight: [0.4, 0.3, 2, 5], fight: 1.3,
-    blurb: 'Kumisnya panjang, ingatannya lebih panjang.',
+    blurb: 'Kumis panjang, ingatannya panjang.',
   },
   {
     id: 'udanggalah', label: 'Udang Galah', value: 33, minCm: 12, maxCm: 26,
@@ -349,17 +350,17 @@ export const SPECIES: Species[] = [
   {
     id: 'sidatmuda', label: 'Sidat Muda', value: 62, minCm: 30, maxCm: 68,
     weight: [0.5, 0.4, 2, 4.5], fight: 1.6,
-    blurb: 'Lahir jauh di laut, pulang ke sungai ini.',
+    blurb: 'Lahir jauh di laut, pulang ke sini.',
   },
   {
     id: 'ikankaca', label: 'Ikan Kaca', value: 44, minCm: 8, maxCm: 16,
     weight: [0.6, 0.6, 2, 4], fight: 0.5,
-    blurb: 'Tulangnya kelihatan kalau diangkat ke lampu.',
+    blurb: 'Diangkat ke lampu, tulang kelihatan.',
   },
   {
     id: 'betikapi', label: 'Betik Api', value: 52, minCm: 14, maxCm: 28,
     weight: [0.3, 0.3, 2.5, 4.5], fight: 1.0,
-    blurb: 'Siripnya menyala sedikit di air gelap.',
+    blurb: 'Siripnya menyala pelan di gelap.',
   },
   {
     id: 'kepitingrawa', label: 'Kepiting Rawa', value: 26, minCm: 10, maxCm: 20,
@@ -376,54 +377,54 @@ export const SPECIES: Species[] = [
   {
     id: 'ikanperisai', label: 'Ikan Perisai', value: 68, minCm: 22, maxCm: 46,
     weight: [1, 1, 1.8, 2.4], fight: 1.6,
-    blurb: 'Sisiknya tersusun rapi seperti pelat zirah.',
+    blurb: 'Sisiknya tersusun kayak pelat zirah.',
   },
   {
     id: 'lelemenara', label: 'Lele Menara', value: 74, minCm: 30, maxCm: 62,
     weight: [0.8, 0.8, 2, 2.8], fight: 1.7,
-    blurb: 'Ditemukan di dasar parit, dekat pondasi.',
+    blurb: 'Ditemukan di dasar parit benteng.',
   },
   {
     id: 'ikanlonceng', label: 'Ikan Lonceng', value: 88, minCm: 16, maxCm: 34,
     weight: [0.8, 1, 1.6, 1.8], fight: 1.2,
-    blurb: 'Kalau diangkat, siripnya berbunyi pelan.',
+    blurb: 'Diangkat, siripnya berbunyi pelan.',
   },
   {
     id: 'koipusaka', label: 'Koi Pusaka', value: 132, minCm: 28, maxCm: 55,
     weight: [0.8, 1.2, 1.6, 1.0], fight: 1.5,
-    blurb: 'Coraknya tidak berubah sejak benteng masih berdiri.',
+    blurb: 'Corak lama, sejak benteng berdiri.',
   },
   {
     id: 'ikankunci', label: 'Ikan Kunci', value: 104, minCm: 14, maxCm: 30,
     weight: [0.5, 0.6, 1.2, 1.6], fight: 1.1,
-    blurb: 'Bentuknya persis kunci gerbang yang hilang.',
+    blurb: 'Persis kunci gerbang hilang.',
   },
   {
     id: 'guramibatu', label: 'Gurami Batu', value: 59, minCm: 20, maxCm: 42,
     weight: [1.2, 1.4, 1.6, 1.2], fight: 1.3,
-    blurb: 'Abu-abu seperti tembok yang menaunginya.',
+    blurb: 'Abu-abu kayak tembok benteng.',
   },
   {
     id: 'belutparit', label: 'Belut Parit', value: 77, minCm: 32, maxCm: 70,
     weight: [0.6, 0.6, 1.8, 2.6], fight: 1.8,
-    blurb: 'Hidup di celah batu yang tidak ada yang ukur.',
+    blurb: 'Hidup di celah batu yang tak terukur.',
   },
 
   // --- Dermaga Neon. Warm outfall water; nothing here is quite natural.
   {
     id: 'ikansolder', label: 'Ikan Solder', value: 70, minCm: 14, maxCm: 32,
     weight: [1.2, 1.2, 1.8, 2.4], fight: 1.2,
-    blurb: 'Baunya seperti bengkel. Rasanya jangan tanya.',
+    blurb: 'Baunya bengkel. Jangan tanya rasa.',
   },
   {
     id: 'sirippanel', label: 'Sirip Panel', value: 82, minCm: 18, maxCm: 36,
     weight: [1, 1.2, 1.8, 2.4], fight: 1.4,
-    blurb: 'Siripnya datar dan bersegi, seperti dicetak.',
+    blurb: 'Datar, bersegi, kayak dicetak.',
   },
   {
     id: 'ikankabel', label: 'Ikan Kabel', value: 94, minCm: 26, maxCm: 58,
     weight: [0.8, 0.8, 1.6, 2.6], fight: 1.6,
-    blurb: 'Panjang, berlapis, dan hangat waktu dipegang.',
+    blurb: 'Panjang, berlapis, hangat dipegang.',
   },
   {
     id: 'parineon', label: 'Pari Neon', value: 148, minCm: 24, maxCm: 50,
@@ -438,7 +439,7 @@ export const SPECIES: Species[] = [
   {
     id: 'bawalkrom', label: 'Bawal Krom', value: 86, minCm: 18, maxCm: 38,
     weight: [1, 1.2, 1.6, 1.8], fight: 1.3,
-    blurb: 'Memantulkan papan reklame di seberang.',
+    blurb: 'Mantulin papan reklame seberang.',
   },
   {
     id: 'lelevoltase', label: 'Lele Voltase', value: 112, minCm: 28, maxCm: 60,
@@ -460,17 +461,17 @@ export const SPECIES: Species[] = [
   {
     id: 'sisikkabut', label: 'Sisik Kabut', value: 108, minCm: 16, maxCm: 34,
     weight: [1.2, 1.0, 1.6, 2.2], fight: 0.9,
-    blurb: 'Batasnya kabur, seperti belum selesai digambar.',
+    blurb: 'Batasnya kabur, belum selesai.',
   },
   {
     id: 'ikanakar', label: 'Ikan Akar', value: 88, minCm: 22, maxCm: 48,
     weight: [1.4, 1.2, 1.4, 1.8], fight: 1.4,
-    blurb: 'Sirip belakangnya bercabang seperti akar.',
+    blurb: 'Siripnya bercabang kayak akar.',
   },
   {
     id: 'ikandoa', label: 'Ikan Doa', value: 158, minCm: 18, maxCm: 38,
     weight: [0.4, 0.4, 1.4, 2.4], fight: 1.2,
-    blurb: 'Yang menangkapnya konon berhenti meminta.',
+    blurb: 'Konon penangkapnya berhenti minta.',
   },
   {
     id: 'naganilamuda', label: 'Naga Nila Muda', value: 96, minCm: 25, maxCm: 52,
@@ -485,12 +486,12 @@ export const SPECIES: Species[] = [
   {
     id: 'ikanbisik', label: 'Ikan Bisik', value: 142, minCm: 10, maxCm: 22,
     weight: [0.5, 0.4, 1.2, 2.2], fight: 0.8,
-    blurb: 'Kecil dan tidak pernah membuat riak.',
+    blurb: 'Kecil, dan tak pernah bikin riak.',
   },
   {
     id: 'sidatcahaya', label: 'Sidat Cahaya', value: 206, minCm: 40, maxCm: 95,
     weight: [0.15, 0.15, 0.8, 1.8], fight: 2.3,
-    blurb: 'Panjangnya diukur dari cerita, bukan dari meteran.',
+    blurb: 'Diukur dari cerita, bukan meteran.',
   },
 
   // --- More of what the lake gives back.
@@ -500,12 +501,12 @@ export const SPECIES: Species[] = [
   {
     id: 'jaringsobek', label: 'Jaring Sobek', value: 3, minCm: 20, maxCm: 40,
     weight: [4, 4, 4, 4], fight: 0.4,
-    blurb: 'Punya siapa ini, tidak ada yang mengaku.',
+    blurb: 'Punya siapa? Tak ada yang mengaku.',
   },
   {
     id: 'botolkaca', label: 'Botol Kaca', value: 4, minCm: 12, maxCm: 20,
     weight: [4, 4, 4, 4], fight: 0.3,
-    blurb: 'Ada kertas di dalamnya. Sudah hancur.',
+    blurb: 'Kertas di dalamnya sudah hancur.',
   },
   {
     id: 'rantaikarat', label: 'Rantai Karat', value: 6, minCm: 15, maxCm: 30,
@@ -522,12 +523,12 @@ export const SPECIES: Species[] = [
   {
     id: 'oldboot', label: 'Sepatu Butut', value: 2, minCm: 25, maxCm: 30,
     weight: [4, 4, 4, 4], fight: 0.3,
-    blurb: 'Seseorang kehilangan ini. Lama sekali lalu.',
+    blurb: 'Seseorang kehilangan ini dulu.',
   },
   {
     id: 'kaleng', label: 'Kaleng Kosong', value: 1, minCm: 10, maxCm: 14,
     weight: [4, 4, 3.2, 3.2], fight: 0.2,
-    blurb: 'Setidaknya danaunya jadi lebih bersih.',
+    blurb: 'Setidaknya danau jadi lebih bersih.',
   },
 ];
 
@@ -1110,6 +1111,11 @@ export class Fishing {
   private hookText = '';
   private hookBadge = '';
   private missText = 'lepas...';
+  /** One quiet line for the place shown instead of "..." while waiting. Set
+   *  when the cast lands, from the district (or spot), phase, rain, and a
+   *  per-cast counter so the pool turns before a line repeats. */
+  private kabar = '';
+  private kabarSeq = 0;
   /** How this fish fights, chosen when it takes the hook. */
   private style: FightStyle = STYLES.tenang;
   private fight: FightState = newFight();
@@ -1303,6 +1309,12 @@ export class Fishing {
           this.state = 'wait';
           p.action = 'wait';
           this.t = 0;
+          this.kabar = waterKabar({
+            place: this.district?.id ?? this.spot.id,
+            phase: phaseLabel(time) as WaterPhase,
+            rain: this.rain,
+            seq: this.kabarSeq++,
+          });
           // Better rods are a comfort upgrade, not a different game. Even
           // the top tier still leaves enough quiet to look at the lake.
           this.feeding = feedingCondition(
@@ -2652,6 +2664,7 @@ export class Fishing {
     this.hookText = '';
     this.hookBadge = '';
     this.missText = 'lepas...';
+    this.kabar = '';
     p.locked = false;
     p.action = 'idle';
   }
@@ -2781,8 +2794,13 @@ export class Fishing {
 
     if (this.state === 'wait') {
       // Anchor above the control-hint strip: at 320px wide the old lines sat
-      // on top of "wasd jalan ..." and the room pill.
-      d.textCentered('...', cx, view.h - 44, C.Pale, C.InkDeep, 0.7);
+      // on top of "wasd jalan ..." and the room pill. Kabar air takes the
+      // old "..." slot so waiting has something small to notice; it is
+      // atmosphere only and never competes with the cues below.
+      d.textCentered(
+        this.kabar || '...', cx, view.h - 44,
+        C.Pale, C.InkDeep, this.kabar ? 0.76 : 0.7,
+      );
       const where = this.district ? `${this.district.label} · ${this.spot.label}` : this.spot.label;
       if (this.spot.id !== 'kolam' || this.district) {
         d.textCentered(where, cx, view.h - 34, C.Amber, C.InkDeep, 0.6);

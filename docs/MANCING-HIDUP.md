@@ -83,6 +83,22 @@ yang mengikuti reel tiap frame tanpa membangun seluruh `__dbg()`.
 Semua bonus hanya menambah sedikit awal yang baik. Tidak ada perubahan pada
 peluang spesies, tabel grade, harga, hadiah, pesanan, jurnal, atau kondisi alat.
 
+## Teks dan suasana (Tinta)
+Ditambahkan di atas P0 tanpa mengubah angka atau aturan main. Rincian dan kit
+teks P1 ada di [MANCING-HIDUP-TEKS.md](MANCING-HIDUP-TEKS.md).
+- **Kabar Air** (`src/client/game/water-kabar.ts`): saat situasi `wait`, slot
+  `...` di HUD berisi satu kalimat suasana dari tempat, fase waktu, dan hujan
+  (110 baris untuk 7 spot, 3 distrik, dan air terbuka; lebar maksimal 196 px).
+  Murni suasana, tanpa petunjuk atau bonus.
+- **Obrolan mancing warga** (`cast.ts`, `dialogue.ts`): 23 warga punya 46
+  tanggapan tangkapan terakhir (`own.fish`, `{f}`) dan 49 obrolan mancing
+  (`own.fishTalk`), ditambah topik kecil `mancing`. NPC tanpa kartu tetap
+  memakai pool register.
+- **Blurb jurnal**: seluruh 86 blurb ikan dan temuan kini muat dua baris di
+  lembar detail (92 px); sebelumnya 46 terpotong, termasuk Koi Pusaka yang
+  empat baris. Tidak ada perubahan id, harga, ukuran, bobot, atau peluang.
+- Cek teks murni: `npx tsx tools/mancing-text-check.ts`.
+
 ## Berkas yang disentuh
 - `src/client/game/fishing.ts`: konstanta dan fungsi murni (`sweetPowerFor`,
   `sweetBand`, `godaBonusFor`, `epithetFor`), state aim/nibble/bite, HUD, riak
