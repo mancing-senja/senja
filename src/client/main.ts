@@ -1299,6 +1299,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
 
     net.update(dt, player.x, player.y, player.facing, player.action);
     particles.air = { kind: season.air, rate: season.airRate };
+    particles.biome = dz.weight > 0.5 && dz.district ? dz.district.genre : 'pastoral';
     particles.update(dt, camX, camY, L, rain);
     // Panels that Ui owns itself (chat, map, online players) get their panel
     // sounds by watching the state change instead of editing every handler.

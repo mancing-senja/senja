@@ -1003,7 +1003,7 @@ export class Ui {
     const y = 4;
     // Taller than it was, for the calendar line. A world with a season needs
     // to say which one somewhere the player can find without asking.
-    d.panel(x, y, 58, 30, 0.9);
+    d.panel(x, y, 58, 30, 0.9, C.CyanSoft);
     d.text(label, x + 5, y + 3, C.White);
     d.text(ctx.phase, x + 5, y + 12, C.Amber, 0.9);
     d.text(`${ctx.season} ${ctx.seasonDay}`, x + 5, y + 21, C.Mist, 0.85);
@@ -1034,7 +1034,7 @@ export class Ui {
     const w = Math.max(44, textWidth(text) + 30, textWidth(seedText) + 12, textWidth(orderText) + 12);
     const x = view.w - w - 4;
     const y = 4;
-    d.panel(x, y, w, 39, 0.9);
+    d.panel(x, y, w, 39, 0.9, C.CyanSoft);
     d.rect(x + 5, y + 5, 5, 5, C.Lantern);
     d.rect(x + 6, y + 6, 2, 2, C.SunGlow);
     d.text(text, x + 14, y + 4, C.White);
@@ -1054,7 +1054,7 @@ export class Ui {
     const w = Math.min(view.w - 8, textWidth(line) + 12);
     const x = Math.round(view.w / 2 - w / 2);
     const y = 4;
-    d.panel(x, y, w, 13, 0.82, C.Amber);
+    d.panel(x, y, w, 13, 0.82, C.PinkGlow);
     d.textCentered(line, view.w / 2, y + 3, C.Lantern, C.InkDeep, 0.95);
   }
 
@@ -1117,7 +1117,7 @@ export class Ui {
     const line = 'MALAM LAMPION · Ikan Lentera x3';
     const w = Math.min(view.w - 8, textWidth(line) + 14);
     const x = Math.round(view.w / 2 - w / 2);
-    d.panel(x, 4, w, 13, 0.86, C.Amber);
+    d.panel(x, 4, w, 13, 0.86, C.HotPink);
     d.textCentered(line, view.w / 2, 7, C.Lantern, C.InkDeep, 0.95);
   }
 
@@ -1215,7 +1215,7 @@ export class Ui {
       const w = textWidth(label) + 15;
       const x = Math.round(view.w / 2 - w / 2);
       const y = view.h - 15;
-      d.panel(x, y, w, 12, 0.78);
+      d.panel(x, y, w, 12, 0.78, C.CyanSoft);
       d.rect(x + 4, y + 4, 3, 3, dot);
       d.text(label, x + 10, y + 3, C.Pale, 0.92);
       return;
@@ -1226,7 +1226,7 @@ export class Ui {
     const w = textWidth(label) + 15;
     const x = 4;
     const y = view.h - 15;
-    d.panel(x, y, w, 12, 0.85);
+    d.panel(x, y, w, 12, 0.85, C.CyanSoft);
     d.rect(x + 4, y + 4, 3, 3, dot);
     d.text(label, x + 10, y + 3, C.Pale, 0.9);
   }

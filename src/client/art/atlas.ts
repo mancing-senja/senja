@@ -16,6 +16,7 @@ import {
   LOOK_COUNT, buildCharacterFrames, charKey, framesForLooks, type Look,
 } from './character';
 import { buildPortraits, portraitKey } from './portrait';
+import { buildNeoSurfaces } from './neo';
 import { seasonal, type Season } from '../world/season';
 import {
   makeAnvil, makeBarrelIn, makeBed, makeChair, makeChest, makeFloorTile,
@@ -65,7 +66,7 @@ export interface Atlas {
   h: number;
 }
 
-const ATLAS_W = 1024;
+const ATLAS_W = 2048;
 /** Taller, not wider.
  *
  *  The 1024-square sheet was already about 95% full before the roster grew
@@ -75,6 +76,10 @@ const ATLAS_W = 1024;
  *  fills in shelves top to bottom so the extra room is exactly where it
  *  gets used. Both dimensions stay powers of two. */
 const ATLAS_H = 2048;
+// Wider than the original 1024 square: the 24x32 Afterglow actors and
+// 64x64 portraits need more shelf room, and 2048x2048 keeps the sheet
+// within the 2048 GPU texture limit common on phones (same 16 MB RGBA as
+// a 1024x4096 sheet, without the 4096 edge).
 const PAD = 1;
 
 class ShelfPacker {
@@ -191,8 +196,11 @@ export function buildAtlas(
   const isFoliage = (name: string): boolean =>
     FOLIAGE.some((p) => name.startsWith(p));
 
+  const neo = buildNeoSurfaces();
   const add = (name: string, pc: PixelCanvas): void => {
-    let art = overrides.get(name) ?? pc;
+    // Hand-drawn overrides win, then the Afterglow surface pass, then the
+    // original generator. Keeps every existing frame name and size stable.
+    let art = overrides.get(name) ?? neo.get(name) ?? pc;
     if (season && isFoliage(name)) art = recolour(art, season);
     const f = packer.place(art.w, art.h);
     ctx.putImageData(art.toImageData(), f.x, f.y);

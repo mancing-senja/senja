@@ -224,21 +224,35 @@ export class Draw {
     );
   }
 
-  /** A UI panel: drop shadow, fill, border, and a one-pixel highlight along
-   *  the top edge. The bevel is what separates "a window" from "a grey
-   *  rectangle somebody drew". */
+  /** A Neo-Cozy glass panel: deep indigo body, soft outer shadow, luminous
+   *  accent border, top sheen and little corner brackets. Keeps 97% opacity
+   *  so world labels never ghost through the copy. */
   panel(x: number, y: number, w: number, h: number, alpha = 1, accent: C | number = C.Slate): void {
-    this.rect(x + 2, y + 3, w, h, C.InkDeep, 0.38 * alpha);
-    // 97% keeps HUD cards readable over busy ground while preventing bright
-    // labels behind a full-screen panel from ghosting through its rows.
-    this.rect(x, y, w, h, C.Ink, Math.min(1, 0.97 * alpha));
-    this.rect(x + 1, y + 1, w - 2, 1, C.Slate, 0.5 * alpha);
-    this.frameRect(x, y, w, h, accent, 0.75 * alpha);
-    // Corner pips, so the border does not read as a plain box outline.
-    this.rect(x, y, 1, 1, C.InkDeep, alpha);
-    this.rect(x + w - 1, y, 1, 1, C.InkDeep, alpha);
-    this.rect(x, y + h - 1, 1, 1, C.InkDeep, alpha);
-    this.rect(x + w - 1, y + h - 1, 1, 1, C.InkDeep, alpha);
+    // layered soft shadow
+    this.rect(x + 2, y + 3, w, h, C.Void, 0.42 * alpha);
+    this.rect(x + 1, y + 2, w, h, C.InkDeep, 0.32 * alpha);
+    // dark glass body with a subtle indigo inner wash
+    this.rect(x, y, w, h, C.InkDeep, Math.min(1, 0.97 * alpha));
+    this.rect(x + 1, y + 1, w - 2, h - 2, C.PanelDeep, Math.min(1, 0.94 * alpha));
+    // top glass sheen
+    this.rect(x + 1, y + 1, w - 2, 1, C.SlateLt, 0.85 * alpha);
+    this.rect(x + 1, y + 2, w - 2, 1, C.Slate, 0.42 * alpha);
+    // bottom inner shadow
+    this.rect(x + 1, y + h - 2, w - 2, 1, C.Void, 0.42 * alpha);
+    // accent frame
+    this.frameRect(x, y, w, h, accent, 0.92 * alpha);
+    // glowing corner brackets, 3px arms
+    this.rect(x, y, 3, 1, accent, alpha);
+    this.rect(x, y, 1, 3, accent, alpha);
+    this.rect(x + w - 3, y, 3, 1, accent, alpha);
+    this.rect(x + w - 1, y, 1, 3, accent, alpha);
+    this.rect(x, y + h - 1, 3, 1, accent, alpha);
+    this.rect(x, y + h - 3, 1, 3, accent, alpha);
+    this.rect(x + w - 3, y + h - 1, 3, 1, accent, alpha);
+    this.rect(x + w - 1, y + h - 3, 1, 3, accent, alpha);
+    // tiny white sparkle on the lit corners
+    this.rect(x + 1, y + 1, 1, 1, C.White, 0.65 * alpha);
+    this.rect(x + w - 2, y + 1, 1, 1, C.White, 0.35 * alpha);
   }
 
   frameRect(x: number, y: number, w: number, h: number, c: C | number, alpha = 1): void {

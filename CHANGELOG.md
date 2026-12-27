@@ -89,6 +89,19 @@ Changelog; versi mengikuti `package.json`.
 
 ### Diubah
 
+- **Visual overhaul Neo-Cozy Afterglow** - palet diperluas ke 112 warna (78
+  inti di-retune + 34 aksen Afterglow), aktor dunia baru 24x32 dengan rambut
+  berlapis, mata ekspresif, streetwear, backpack, headphone, dan hood
+  bertelinga; 12 pose dan 3 arah tetap sama. Potret percakapan 64x64 baru
+  dengan iris multi-tone, catchlight, blush, kacamata, dan tiga mood yang
+  terbaca. Tile permukaan baru untuk rumput, tanah, pasir, dermaga, cobble,
+  concrete, grove, dan masonry; atlas 2048x2048. Langit delapan keyframe baru
+  dengan aurora, cirrus, halo matahari/bulan, air berkilau dengan caustic,
+  post-processing bloom tiga ring dan vignette ungu, plus partikel khas tiap
+  distrik (pollen, ember, percikan neon, spora). UI memakai panel kaca indigo
+  dengan bracket bercahaya, splash boot senja baru, tombol HP kaca neon, dan
+  panggung pembuat karakter baru. Tidak ada perubahan gameplay. Detail di
+  `docs/VISUAL-OVERHAUL.md`.
 - **Musik dan suara** tidak lagi generatif per area saja: tema distrik ditulis
   sebagai data dan dijadwalkan ke `AudioContext`, dengan crossfade dua band dan
   adaptasi jam/hujan.

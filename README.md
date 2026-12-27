@@ -7,7 +7,8 @@ yang baru pulang kerja.
 [![CI](https://github.com/mancing-senja/senja/actions/workflows/ci.yml/badge.svg)](https://github.com/mancing-senja/senja/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Mayoritas art runtime di-generate lewat kode** dari satu palet 78 warna.
+> **Mayoritas art runtime di-generate lewat kode** dari satu palet 112 warna
+> (78 inti + 34 aksen Afterglow).
 > Ada beberapa PNG di `public/art/portraits/` sebagai palette/template buat
 > authoring potret; sprite game tetap dipanggang ke atlas saat boot. Musiknya
 > juga disintesis. Baca [CONTRIBUTING.md](CONTRIBUTING.md) sebelum ngoding.
@@ -296,8 +297,9 @@ akan keluar lagi sebelum isi kantongnya terpakai.
 
 Mayoritas sprite runtime digambar sebagai data lalu dipanggang jadi texture
 atlas saat boot (`src/client/art/`). Pohon, semak, batu, rumput, dan petak
-kebun di-generate dari seed. Palet utama dikunci di 78 warna supaya semua
-area tetap terasa berasal dari dunia yang sama.
+kebun di-generate dari seed. Palet utama dikunci di 112 warna (78 inti +
+34 aksen Afterglow) supaya semua area tetap terasa berasal dari dunia yang
+sama. Arah visual terbaru ada di [docs/VISUAL-OVERHAUL.md](docs/VISUAL-OVERHAUL.md).
 
 File PNG di `public/art/portraits/` adalah aset authoring/template potret,
 bukan pengganti sistem atlas runtime.
@@ -377,6 +379,7 @@ koin.
 - [docs/AUDIO.md](docs/AUDIO.md) — tema musik adaptif, bus audio, ambience, SFX, panel volume
 - [docs/CERITA.md](docs/CERITA.md) — kanon 23 warga, lore, dan kit teks
 - [docs/QA.md](docs/QA.md) — audit QA dan bukti baseline
+- [docs/VISUAL-OVERHAUL.md](docs/VISUAL-OVERHAUL.md) — rombak visual Neo-Cozy Afterglow: palet, aktor, potret, tile, langit, UI
 - [docs/ART-REFERENCE.md](docs/ART-REFERENCE.md) — pelajaran lembar referensi untuk aktor dan potret
 - [desain/README.md](desain/README.md) — paket desain sistem v2 (peta jalan lanjutan)
 - [desain-dunia/README.md](desain-dunia/README.md) — paket desain dunia dan distrik kelima
