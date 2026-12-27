@@ -75,3 +75,67 @@ Nilai `item` yang dikenali: `joran_serat`, `senar_kepang`, `kail_tajam`, `joran_
 
 - `template-kosong/`: berkas CSV berisi baris judul saja. Salin seluruh folder sebelum sesi.
 - `../contoh/`: data sintetis untuk menguji alat. **Bukan hasil playtest nyata.**
+
+---
+
+# Alat Uji Mancing Rileks
+
+`hitung-mancing-rileks.mjs` membaca CSV uji mancing rileks dan mencetak ringkasan Markdown. Tanpa dependensi, butuh Node 22 atau lebih baru. Protokol dan ambangnya ada di `../09-uji-mancing-rileks.md`.
+
+## Menjalankan
+
+```bash
+node docs/playtest/alat/hitung-mancing-rileks.mjs <folder-data>
+node docs/playtest/alat/hitung-mancing-rileks.mjs <folder-data> --out ringkasan-mancing.md
+```
+
+Contoh uji dengan data sintetis:
+
+```bash
+node docs/playtest/alat/hitung-mancing-rileks.mjs docs/playtest/contoh-mancing-rileks
+```
+
+## Berkas dan kolom
+
+Semua berkas CSV memakai baris judul. Kode peserta harus sama persis di semua berkas.
+
+### `peserta.csv` (wajib)
+
+`peserta_id,gelombang,perangkat,urutan_build,valid,catatan`
+
+- `gelombang`: `internal` atau `eksternal`.
+- `urutan_build`: `lama_baru`, `baru_lama`, atau `baru_saja`.
+- `valid`: `1` atau `0` (boleh `ya` atau `tidak`). Kolom kosong dianggap tidak valid.
+
+### `penilaian.csv` (wajib)
+
+`peserta_id,build,menyenangkan,terasa_hidup,santai,ingin_lagi,membosankan,wajib_mengejar,usaha_mental,jelas,otonomi,beda_tiap_tangkapan`
+
+- `build`: `lama` atau `baru`.
+- Satu baris untuk setiap peserta dan setiap build yang diisi.
+- Semua nilai skala 1 sampai 5. Untuk `membosankan`, `wajib_mengejar`, dan `usaha_mental`, makin rendah makin baik.
+
+### `pilihan.csv` (opsional, wajib untuk mode perbandingan)
+
+`peserta_id,lebih_hidup,lebih_santai,lebih_ingin_lagi,milih_setelah_kerja,alasan`
+
+- Empat kolom pilihan bernilai `baru`, `lama`, atau `seri`.
+
+### `wawancara.csv` (wajib)
+
+`peserta_id,momen_spesifik,pernah_lewat_pita,pernah_lewat_goda,bingung_setelah_lempar2,pertanyaan_lempar1,catatan`
+
+- Empat kolom pertama berupa `0` atau `1`; `pertanyaan_lempar1` berupa bilangan bulat 0 atau lebih.
+
+## Aturan hitung
+
+- Bila ada peserta eksternal valid, ringkasan dan ambang memakai **hanya peserta eksternal valid**. Bila belum ada, ringkasan memakai semua peserta valid dan ditandai indikatif internal.
+- Putusan resmi butuh minimal 6 peserta eksternal valid. Alat tetap menghitung bila kurang, dengan peringatan.
+- Ambang M1 sampai M8 adalah operasionalisasi butir R1 sampai R8 di paket desain Gagas; M9 sampai M13 tambahan riset Sari. Semua masih hipotesis.
+- Mode satu build (`baru_saja`) membuat M13 tidak berlaku; syarat relatif pada M1, M2, dan M9 hanya dinilai bila data build lama tersedia.
+- Alat tidak menilai kualitas alasan terbuka, bug, atau keparahan temuan. Itu dibaca manual dari CSV.
+
+## Folders
+
+- `template-mancing-rileks/`: empat berkas CSV berisi baris judul saja untuk uji mancing rileks.
+- `../contoh-mancing-rileks/`: data sintetis untuk menguji `hitung-mancing-rileks.mjs`. **Bukan hasil playtest nyata.**
