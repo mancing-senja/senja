@@ -1013,9 +1013,9 @@ export class Fishing {
   private fishTravel = 0;
   private castUx = 0;
   private castUy = -1;
-  /** Tepat Riak target shown while aiming. `sweetDist` is measured along the
-   *  current facing ray from the hand, so the world marker and the power band
-   *  always describe the same landing point. */
+  /** Tepat Riak target shown while aiming. The world marker and the power
+   *  band are both derived from the current facing ray, so they always
+   *  describe the same landing point. */
   private sweetActive = false;
   private sweetPower = 0.5;
   private sweetX = 0;
