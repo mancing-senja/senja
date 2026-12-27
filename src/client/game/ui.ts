@@ -26,6 +26,7 @@ import type { LoreFragment } from './lore';
 import type { Farm } from './farm';
 import type { NetStatus, RoomPlayerSummary } from './net';
 import { drawWorldMapPanel } from './world-map-panel';
+import { placeWord, weatherWord, type CardBook } from '../world/card-book';
 import type { OrderView } from './orders';
 import {
   VALLEY_MAX_POINTS, VALLEY_TIERS, acceptedDonation, nextValleyTier,
@@ -135,6 +136,8 @@ export interface HudCtx {
   valley: ValleyView;
   /** True during dusk on day 7 of a season. */
   lampion?: boolean;
+  /** Local keepsake book: one best catch card per species. */
+  cardBook?: CardBook;
 }
 
 // Board swatches come straight from the character looks, so a row is
@@ -779,14 +782,23 @@ export class Ui {
     const sp = this.selectedSpecies();
     if (!sp) return;
     const e = ctx.farm.log[sp.id];
+    const card = e && ctx.cardBook ? ctx.cardBook.best(sp.id) : undefined;
     // Two columns with a hard divide between them. The first pass let the
     // blurb run under the whole panel width and it landed straight across
     // the bite-time bars — the two halves have to own their own space.
     const touch = isTouch();
-    const w = 224;
+    // Buku Kartu adds a slim third column on the right when there is a saved
+    // card and enough room. The original columns keep their exact width; on
+    // very narrow viewports the old 224px sheet is kept unchanged.
+    const wide = Boolean(card) && view.w >= 280;
+    const w = wide ? Math.min(304, view.w - 8) : 224;
     const h = touch ? 168 : 180;
     const x = Math.round(view.w / 2 - w / 2);
     const y = this.topFor(h);
+    // The two original columns keep their 224px sheet's inner right edge even
+    // when Buku Kartu widens the panel, so stat values never slide into the
+    // new third column.
+    const RIGHT_EDGE = x + 224 - 8;
     const tier = e ? (e.bestGrade ?? 0) : 0;
     const grade = GRADES[Math.min(GRADES.length - 1, Math.max(0, tier))];
     const accent = e ? grade.colour : C.Slate;
@@ -807,9 +819,10 @@ export class Ui {
     }
 
     d.text(sp.label, LEFT, y + 7, C.White);
-    d.text(grade.label.toLowerCase(), x + w - textWidth(grade.label) - 8, y + 7, accent, 0.95);
+    d.text(grade.label.toLowerCase(), RIGHT_EDGE - textWidth(grade.label), y + 7, accent, 0.95);
     d.rect(x + 6, y + 17, w - 12, 1, C.Slate, 0.6);
     d.rect(RIGHT - 8, y + 20, 1, h - 32, C.Slate, 0.35);
+    if (wide) d.rect(x + 216, y + 20, 1, h - 32, C.Slate, 0.35);
 
     // --- left: the fish, swimming, at the best grade you have landed it
     // at. A still sprite in a reference panel reads as a diagram; the same
@@ -895,7 +908,7 @@ export class Ui {
     let ry = y + 24;
     const row = (k: string, v: string, col: C): void => {
       d.text(k, RIGHT, ry, C.Mist, 0.8);
-      d.text(v, x + w - textWidth(v) - 8, ry, col, 0.95);
+      d.text(v, RIGHT_EDGE - textWidth(v), ry, col, 0.95);
       ry += 11;
     };
     row('rekor kamu', `${e.best} cm`, C.Amber);
@@ -922,11 +935,38 @@ export class Ui {
       const by = ry + i * 10;
       d.text(PH[i], RIGHT, by, C.Pale, 0.85);
       const bx = RIGHT + 32;
-      const bw = x + w - 8 - bx;
+      const bw = RIGHT_EDGE - bx;
       d.rect(bx, by + 1, bw, 5, C.Slate, 0.55);
       const fill = Math.round((sp.weight[i] / peak) * bw);
       const best = sp.weight[i] >= peak - 0.001;
       d.rect(bx, by + 1, fill, 5, best ? C.Lantern : C.Water, 0.95);
+    }
+
+    // --- third column: the best saved card for this species. Pure memory:
+    // nickname, size, landing, grade, place, phase, weather and day.
+    if (wide && card) {
+      const cx = x + 224;
+      const cw = x + w - 8 - cx;
+      d.text('BUKU KARTU', cx, y + 24, C.Mist, 0.8);
+      let cy = y + 35;
+      for (const line of wrapText(card.epithet, cw).slice(0, 2)) {
+        d.text(line, cx, cy, C.Lemon, 0.98);
+        cy += LINE_H;
+      }
+      cy += 2;
+      d.text(clipTo(`${card.cm} cm, ${card.quality}`, cw), cx, cy, C.Amber, 0.95);
+      cy += 10;
+      const cg = GRADES[Math.min(GRADES.length - 1, Math.max(0, card.gradeTier))];
+      d.text(clipTo(cg.label.toLowerCase(), cw), cx, cy, cg.colour, 0.95);
+      cy += 10;
+      for (const line of wrapText(placeWord(card.where), cw).slice(0, 2)) {
+        d.text(line, cx, cy, C.GrassLt, 0.88);
+        cy += LINE_H;
+      }
+      cy += 1;
+      d.text(clipTo(`${card.phase}, ${weatherWord(card.rain)}`, cw), cx, cy, C.WaterBr, 0.9);
+      cy += 10;
+      d.text(clipTo(`hari ${card.day}, ${card.season}`, cw), cx, cy, C.Mist, 0.75);
     }
 
     if (!isTouch()) d.textCentered('e / esc tutup', view.w / 2, y + h - 10, C.Mist, C.InkDeep, 0.7);

@@ -190,6 +190,28 @@ offline, saat tab disembunyikan, dan saat `pagehide`.
 - Ganti musim membangun ulang atlas dengan `extraLooks()` supaya wajah kustom
   tidak hilang di pergantian musim.
 
+### Buku Kartu (`world/card-book.ts`)
+
+Kartu Hidup dari Mancing Hidup tadinya hanya tampil beberapa detik saat
+tangkapan mendarat. `CardBook` menyimpan satu kartu terbaik per spesies di
+localStorage `senja.kartu.v1`, terpisah dari profil server dan `senja.farm.v1`.
+Isinya: `epithet`, `cm`, `gradeTier`, `quality`, `where`, `phase`, `rain`,
+`season`, `day`, dan `savedAt`. `handleCatch` di `main.ts` mencatatnya untuk
+tangkapan nyata maupun debug; tidak ada aturan mancing yang berubah.
+
+- Kartu terbaik dipilih dengan urutan grade, ukuran, lalu kualitas landing.
+  Nilai seri mempertahankan kartu lama, jadi buku tidak berubah-ubah tanpa
+  alasan. Tidak ada koin, hadiah, atau peringkat.
+- Semua field dibersihkan lewat `sanitizeCard`/`sanitizeCardBook`; JSON rusak,
+  nilai di luar batas, id aneh, dan `__proto__` tidak bisa merusak boot. Bila
+  localStorage penuh atau diblokir, buku tetap hidup di memori sesi.
+- Jurnal memakai `ui.ts` untuk menambah kolom `BUKU KARTU` di kanan lembar
+  detail ikan ketika kartu tersedia dan lebar layar cukup. Tampilan dua kolom
+  lama tidak bergeser.
+- Data ini lokal per browser, bukan sinkronisasi lintas perangkat; dunia room
+  online tetap tidak mengirim kartu. Buku lama tanpa kartu tetap aman dan
+  mendapat kartu pada tangkapan berikutnya.
+
 ### Kontrol sentuh & shell UI (`engine/touch.ts`, `game/ui.ts`, `index.html`)
 
 Tombol sentuh tidak punya jalur input kedua: tiap tombol mengirim

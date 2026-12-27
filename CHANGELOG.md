@@ -7,6 +7,14 @@ Changelog; versi mengikuti `package.json`.
 
 ### Ditambahkan
 
+- **Buku Kartu (`senja.kartu.v1`)** - satu "kartu terbaik" per spesies
+  tersimpan di browser lintas room dan reload: julukan, cm, grade, kualitas
+  landing, perairan, fase hari, cuaca, musim, dan hari. Jurnal menampilkan
+  kartu itu sebagai kolom kecil `BUKU KARTU` saat detail ikan dibuka. Pilihan
+  terbaik memakai urutan grade, ukuran, lalu kualitas; seri mempertahankan
+  kenangan pertama. Murni kenangan, tanpa koin, papan peringkat, atau hukuman,
+  dan semua isi localStorage divalidasi. Detail di `docs/BUKU-KARTU.md`;
+  `npm run check:cardbook` menguji 9 kasus tanpa browser.
 - **Mancing Hidup (Tepat Riak, Goda Ikan, Kartu Hidup)** - tiga momen kecil
   opsional di alur mancing yang memakai tombol yang sama: pita emas 32% dan
   riak bercahaya buat lemparan pas (bonus tunggu x0,82, luck +0,04, hook dan

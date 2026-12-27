@@ -23,6 +23,7 @@ import {
 import {
   advancePlotsWhileAway, loadWorld, safeDay, saveWorld,
 } from './world/world-save';
+import { CardBook } from './world/card-book';
 import { loadHandDrawn } from './art/handdrawn';
 import type { PixelCanvas } from './art/canvas';
 import { LOOKS, LOOK_COUNT, type Look } from './art/character';
@@ -161,6 +162,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
   const player = new LocalPlayer(name, face === null ? hue : LOOK_COUNT, map);
   const fishing = new Fishing();
   const farm = new Farm();
+  const cardBook = new CardBook();
   // Coins, basket, seeds, harvest and journal survive reloads even without
   // a room server; the server profile still merges on top when present.
   player.caught = Math.max(player.caught, farm.savedCaught);
@@ -459,6 +461,20 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
     const isRecord = c.cm > prevBest && c.cm >= Math.max(20, prevBest);
     const isRare = c.species.value >= 90;
     farm.addCatch(c);
+    // Buku Kartu keeps the best card per species on this device, separate
+    // from the server profile. Side effects never block the catch itself.
+    cardBook.record({
+      speciesId: c.species.id,
+      epithet: c.epithet ?? 'Kawan Mancing',
+      cm: c.cm,
+      gradeTier: c.grade.tier,
+      quality: c.quality,
+      where: c.where,
+      phase: phaseLabel(time),
+      rain,
+      season: season.label,
+      day: dayCount,
+    });
     player.caught++;
     if (!fromDebug) {
       // Anyone close enough to have seen it remembers it. Distance is the
@@ -1649,6 +1665,7 @@ function boot(handDrawn: ReadonlyMap<string, PixelCanvas>): void {
       title: currentTitle(farm.log),
       valley: currentValley(),
       lampion: lampionActive,
+      cardBook,
     });
 
     // Last, so it covers the HUD. Drawn before it, the clock and the coin
