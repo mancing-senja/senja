@@ -1,0 +1,62 @@
+{
+  "cell": [
+    96,
+    64
+  ],
+  "cols": 8,
+  "rows": 4,
+  "effects": [
+    {
+      "id": "cast",
+      "row": 0,
+      "frames": 8,
+      "fps": 12,
+      "duration": 0.583,
+      "contactFrame": 2,
+      "pivot": [
+        48,
+        40
+      ],
+      "emptyLast": true
+    },
+    {
+      "id": "rippleHit",
+      "row": 1,
+      "frames": 8,
+      "fps": 12,
+      "duration": 0.583,
+      "contactFrame": 2,
+      "pivot": [
+        48,
+        40
+      ],
+      "emptyLast": true
+    },
+    {
+      "id": "catch",
+      "row": 2,
+      "frames": 8,
+      "fps": 12,
+      "duration": 0.583,
+      "contactFrame": 2,
+      "pivot": [
+        48,
+        40
+      ],
+      "emptyLast": true
+    },
+    {
+      "id": "miss",
+      "row": 3,
+      "frames": 8,
+      "fps": 12,
+      "duration": 0.583,
+      "contactFrame": 2,
+      "pivot": [
+        48,
+        40
+      ],
+      "emptyLast": true
+    }
+  ]
+}

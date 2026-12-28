@@ -1,113 +1,142 @@
 ---
 name: pixel-art-forge
-description: "Set a pixel-art visual direction and enforce it: palette roles, value-first shapes, native-size readability, tile seams, lighting/VFX, code-generated sprite batches, and asset audits. Use when designing or polishing pixel visuals, tiles, backgrounds, VFX, icons, or auditing a pixel game for palette drift, filler noise, and blurry pseudo-pixel art."
-example-prompt: "Bikin art bible pixel 24 warna untuk game hutan senja, lalu buat tile rumput/air/dermaga 16x16 dan sprite props yang lolos audit palet dan seam."
+description: "Set and enforce a pixel-art visual system: locked palette, value planes, computed light, form/material, tile seams, VFX budgets, stretch-safe 9-slice UI kits, and asset audits. Use when choosing art direction, drawing tiles or scenes, fixing flat lighting, palette drift, speckle, blurry pseudo-pixel art, or auditing PNG sheets. Not for character animation or level flow; use character or level forge. Triggers: art bible, palet, warna, tileset, seam, lighting, 9-slice, kontras, audit gambar."
+example-prompt: "Bikin art bible pixel 32 warna untuk dermaga danau senja, gambar tileset 16x16 dan panel 9-slice yang lolos audit palet, seam, dan stretch."
+version: "2.0.0"
 ---
 
 # Pixel Art Forge
 
-Aim for one coherent visual system that reads at native resolution, not a
-collection of pretty images. Value and silhouette first, color second, detail
-last.
+Aim for one coherent visual system that reads at native resolution: value and
+silhouette first, light and colour second, detail last. The brief always wins
+over a generic style rule.
 
 ## 1. Inspect and lock the art bible
 
-Before drawing, record in `docs/ART-BIBLE.md` (or the repo's art doc):
+Before drawing, record in `docs/ART-BIBLE.md` or the repo's art doc:
 
-- **View and camera:** top-down or three-quarter; light direction; horizon.
-- **Grid:** native resolution, integer scale, tile size (16x16 default), actor
-  (24x32 or 32x48), portrait (64x64), outline thickness.
-- **Palette:** 16 to 48 named colors grouped into roles: ink/shadow, mid,
-  light, accent. Keep 2 to 4 shades per material. Define hue bias (e.g. cool
-  violet shadows, warm peach highlights).
-- **Shape language:** round and soft for safe/cozy, angular for danger/old
-  stone; tile landmarks that must be recognized from two screens away.
-- **Motion:** gentle idle, 1 px walk bob, short flashes; no constant shimmer
-  on large surfaces.
-- **Forbidden:** unlisted hex colors, anti-aliased edges, blurred gradients,
+- **Camera and view:** top-down, three-quarter, or side; one light direction;
+  horizon and depth planes.
+- **Grid:** native resolution, whole-number display scale, tile size (16x16
+  default), actor cell (24x32 or 32x48), portrait cell (64x64), outline width.
+- **Palette:** 16 to 48 named colours grouped by role: ink/shadow, mid, light,
+  accent. Keep 2 to 4 shades per material; state hue bias, for example cool
+  violet shadows and warm amber highlights.
+- **Shape language:** round and soft for safe/cozy, angular for danger or old
+  stone; one landmark silhouette readable from two screens away.
+- **Motion and light:** whole-pixel steps, gentle idle, short flashes, no
+  shimmer on large surfaces; ambient level plus key/emissive lights.
+- **Forbidden:** unlisted hex colours, anti-aliased edges, blurred gradients,
   photoreal texture, copied characters or logos.
 
-## 2. Make the picture read without color
+## 2. Compose with planes, form, material, and light
 
-1. **Value first:** convert the scene to grayscale. Foreground, midground, and
-   background should separate; a dark character on dark water is a bug.
-2. **One big shape, one supporting detail:** a tree is a crown + trunk before
-   leaves; a stall is an awning + counter before 12 bottles. A prop smaller
-   than 24 px at game scale gets one idea only.
-3. **Cluster detail, leave air:** group texture marks; keep 40 to 60% of a
-   surface calm. Every mark needs a cause you can name (plank seam, rain
-   streak, moss on the north face, chip at a corner).
-4. **No filler noise:** do not sprinkle random pixels or dither on walls,
-   grass, or UI "to add texture". On faces at an angle, marks follow the face.
+A frame is a stack of depth planes, not one flat painting.
 
-## 3. Palette discipline
+- **Planes:** far, mid, play, foreground. Give each a value range and detail
+  budget: about 70% calm, 30% detail, and calm is never empty. Background
+  light stays rigid to its layer when the camera moves.
+- **Form:** every mass larger than about 2.5% of the frame shows a lit side and
+  a shade side. A flat fill gives light nothing to model.
+- **Material:** 2 to 4 ramp steps; marks follow structure (plank seam, moss on
+  the north face, chip at a corner). Clusters are 2 px or wider; isolated
+  specks stay rare and deliberate.
+- **Light:** compute ambient plus key plus emissive pools, then snap the result
+  to the locked palette. A lamp is an emissive fixture with a real pool landing
+  on a surface; glow is a small halo, never a painted ring. Accents stay under
+  about 10% of the frame.
+- **Value first:** convert to grayscale. Foreground, play plane, and background
+  must separate; a dark actor on dark water is a bug.
 
-- Draw only from the locked palette. Recolor variants by palette swap, not a
-  new set of colors.
-- Accents (neon, gold, warning) stay under about 10% of a scene. A warm light
-  source gets a cool shadow, not a second rainbow.
-- Dark outlines use the darkest material color, not pure black; highlights use
-  the lightest ramp step. Avoid pure white on large surfaces.
-- Run `scripts/pixel_art_audit.py` on exported sheets:
-  `python scripts/pixel_art_audit.py sheet.png --max-colors 48 --expect-size 1024x512 --json`.
+## 3. Palette and code-generated workflow
 
-## 4. Code-generated or reference-led workflow
-
-- **Procedural/code art:** build a tiny pixel buffer with primitives, palette
-  roles, and seeded randomness; render 4x or 6x previews with nearest-neighbor
-  scaling; inspect the preview every iteration. Generate families from shared
-  parts (base + palette swap + accessory), not 40 unrelated one-offs.
-- **Complex organic subjects:** do not draw a dragon, face, or detailed
-  vehicle purely from imagination. Ask for or find a reference/rough, reduce
-  it to shapes and 3 to 5 values, redraw clean pixels, then look again. Never
-  trace or ship copyrighted reference art; references are for study only.
+- Draw only from the locked palette. Recolour variants by palette swap, not by
+  inventing new colours.
+- Outlines use the darkest material colour, not pure black; large surfaces do
+  not use pure white.
+- **Procedural art:** build a small pixel buffer with primitives, palette
+  roles, and seeded randomness; preview at 3x to 6x nearest-neighbor; inspect
+  every iteration; share parts across a family (base + palette swap + accessory).
+- **Complex organic subjects:** never draw a detailed face, creature, or
+  vehicle purely from imagination. Use an approved reference or rough, reduce
+  it to shapes and 3 to 5 values, redraw clean pixels, then look again. Do not
+  trace or ship copyrighted reference art.
 - **AI images as raw material:** only with permission and budget; downscale
-  with nearest-neighbor, quantize to the palette, clean stray pixels, and
-  never accept fake checkerboard transparency or baked text.
+  nearest-neighbor, quantize to the palette, clean stray pixels, reject fake
+  checkerboard transparency and baked text.
 
-## 5. Tiles, props, and world rhythm
+## 4. Tiles and world rhythm
 
-- Test every tile in a 3x3 repeat at the game's zoom, not as a single tile.
-  Run the seam metric: `python scripts/pixel_art_audit.py tile.png --seam`.
-- Vary variant placement with a seed; avoid one eye-catching landmark repeated
-  every tile. Edge transitions follow the tile's material, not a random mask.
-- Props have a stable foot anchor and a shadow that matches the light
-  direction. Do not bake collision or interaction prompts into the art.
-- Keep a landmark hierarchy: one large silhouette per screen, 2 to 4 medium
-  props, clusters of small decor. Cap micro-decor that reads as visual noise.
+A tile only matters next to its neighbours. Fix the contract before drawing:
+
+- tile grid, size, projection/camera pitch, footprint, foot anchor, and light
+  direction; keep them identical for the whole set.
+- flat ground gets even, level lighting with no per-tile gradient or cast
+  shadow; directional shading belongs to things that stand up.
+- Test every tile in a 3x3 repeat at game zoom. Run
+  `scripts/pixel_art_audit.py tile.png --seam --max-seam 1.6`.
+- Vary placement with a seed; edge transitions follow material adjacency, not
+  random masks. Keep one big silhouette per screen, 2 to 4 medium props, and
+  clusters of small decor.
+- Props have a stable foot anchor and a shadow matching the light direction.
+  Do not bake collision or interaction prompts into the art.
+
+## 5. Stretch-safe UI kits (9-slice)
+
+- Put ornament, rivets, leaves, or bevels in the four corners only. Keep the
+  centre plain or evenly textured, and bake no text into the texture.
+- Use 9-slice only for elements that resize; icons, portraits, and fixed
+  badges keep their exact size.
+- Design icons at their smallest rendered size (for example 16x16 or 32x32)
+  with heavier strokes and fewer elements; audit essential marks for at least
+  3:1 contrast against their real background.
+- Generate the texture from the same locked palette, export it, and run
+  `scripts/ui_slice_audit.py panel.png --inset 8 --preview stretched.png`.
+  Inspect the 120, 200, and 300 px previews; corners must stay pixel-exact and
+  the centre must not smear.
 
 ## 6. VFX and lighting budget
 
-- Build an effect in three beats: **anticipation** (wind-up), **contact**
-  (1 to 3 frames, brightest), **dissipation** (long, slower fade or particles).
-- Spend the biggest flash, shake, and particle bursts only on rare/high-value
-  moments. A common tap gets a small, clean response.
-- Particles inherit motion and color from the object that caused them. Avoid
-  full-screen additive glow that hides UI or gameplay information.
-- Respect reduced motion: replace shake/pulse with a static highlight when
-  `prefers-reduced-motion` is on.
-- Check VFX on top of the busiest real background, not a black canvas.
+- Build effects in three beats: **windup** (telegraph), **contact** (1 to 3
+  frames, brightest), **dissipation** (longer, slower fade). Use
+  `pixel-vfx-forge` and its `pixel_vfx_audit.py` for code-drawn effects.
+- One bright core per event. Spend the biggest flash, shake, and particle
+  burst on rare/high-value moments; a common tap gets a small, clean response.
+- Particles inherit motion and colour from their cause. Never let additive
+  glow cover the HUD or gameplay information.
+- Respect reduced motion: replace shake/pulse with a static highlight.
+- Check VFX on the busiest real background, never on a black canvas alone.
 
-## 7. Deliver and prove
+## 7. Audit, fix, and prove
 
-- Produce a contact sheet or sheet PNG in the repo plus one native-scale
-  screenshot over the real game background.
-- Run palette/alpha/size audit and inspect results. Record palette and
-  provenance in the repo, not in chat memory.
-- If an asset fails, fix the source or generator, not only the preview.
+Run these on the exported sheet or the canvas pixels from the running build:
+
+```bash
+python3 scripts/pixel_art_audit.py sheet.png --max-colors 48 --expect-size 1040x560 --max-isolated-pct 12
+python3 scripts/pixel_art_audit.py tiles/*.png --expect-size 16x16 --max-colors 12 --seam --max-seam 1.6
+python3 scripts/ui_slice_audit.py panel.png --inset 8 --preview stretched.png --max-colors 48
+```
+
+`pixel_art_audit.py` reports size, palette count, alpha, luma range, structure
+(dark share, edge density, isolated speckle), top colours, and seams. If a
+check fails, fix the generator or source art, not only the preview. Record
+palette and provenance in the repo, not in chat memory.
 
 ## Red flags
 
-- More than 48 unique colors in a small sheet, or 4+ shades per material.
-- Pillow-shaded soft gradients or blurry "pixel style" edges.
+- Flat cut-out scenes with no lit/shade side or depth planes.
+- More than 48 colours, 4+ shades per material, or palette drift per frame.
+- Pillow-shaded gradients, blurry "pixel-style" edges, or per-frame pixel boil.
 - Every tile has a bright flower, every wall is speckled, every screen is
   neon glass.
-- Details only readable when zoomed 8x; UI text baked into sprites.
-- Character reads as a colored blob in grayscale or silhouette.
+- A 9-slice button with a centred emblem, gradient, or text that smears.
+- Details only readable at 8x zoom; labels baked into sprites.
+- A lamp halo painted as a flat circle with no surface to land on.
 
 ## Reference files
 
-- `scripts/pixel_art_audit.py` — size, palette count, alpha, luma range, top
-  colors, and optional tile seam metric.
-- `references/art-bible-template.md` — copy into a project.
-- `references/sources.md` — public research notes and links.
+- `scripts/pixel_art_audit.py` - palette, size, alpha, value/speckle, seam audit.
+- `scripts/ui_slice_audit.py` - 9-slice stretch-safety audit and preview.
+- `references/art-bible-template.md` - copy into a project.
+- `references/light-and-planes.md` - concrete layer, light, and UI checklist.
+- `references/sources.md` - public research notes and links.

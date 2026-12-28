@@ -1,0 +1,552 @@
+[
+  {
+    "id": "pixel-game-forge.s1",
+    "prompt": "gue mau mulai bikin game pixel cozy dari nol, bantu tentukan scope vertical slice 3 menit",
+    "expected": [
+      "pixel-game-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-game-forge.s2",
+    "prompt": "audit deh game pixel gue, masih berasa belum jadi, bingung mulai dari mana",
+    "expected": [
+      "pixel-game-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-game-forge.s3",
+    "prompt": "bikin rencana kerja game pixel offline satu layar buat rilis demo minggu depan",
+    "expected": [
+      "pixel-game-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-game-forge.s4",
+    "prompt": "skill game pixel mana yang cocok buat proyek baru ini dan gimana urutan pakainya",
+    "expected": [
+      "pixel-game-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-game-forge.nm1",
+    "prompt": "bikin halaman landing portfolio fotografer pakai React dan Tailwind",
+    "expected": [],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-game-forge.nm2",
+    "prompt": "cari ide judul dan caption promosi game di TikTok",
+    "expected": [],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-art-forge.s1",
+    "prompt": "palet warna game pixel gue kayak acak-acakan, bantu kunci art bible 32 warna",
+    "expected": [
+      "pixel-art-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-art-forge.s2",
+    "prompt": "bikin tileset rumput air dermaga 16x16 yang seam-nya nggak kelihatan",
+    "expected": [
+      "pixel-art-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-art-forge.s3",
+    "prompt": "scene pixel gue flat banget, cara bikin lighting dan bayangan sore yang bener",
+    "expected": [
+      "pixel-art-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-art-forge.s4",
+    "prompt": "tombol UI game bisa melar tanpa rusak sudutnya? bikin 9-slice pixel",
+    "expected": [
+      "pixel-art-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-art-forge.nm1",
+    "prompt": "bikin animasi walk cycle karakter pixel 4 arah dengan baseline stabil",
+    "expected": [
+      "pixel-character-forge"
+    ],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-art-forge.nm2",
+    "prompt": "baca sensor kamera HP buat scan QR di web",
+    "expected": [],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-character-forge.s1",
+    "prompt": "rancang 4 karakter pixel asli buat desa danau, siluetnya harus beda semua",
+    "expected": [
+      "pixel-character-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-character-forge.s2",
+    "prompt": "sprite walk cycle 24x32 kaki geser dan baseline naik turun, benerin",
+    "expected": [
+      "pixel-character-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-character-forge.s3",
+    "prompt": "portrait 64x64 karakter pixel dengan 3 ekspresi",
+    "expected": [
+      "pixel-character-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-character-forge.s4",
+    "prompt": "cast NPC pixel gue semua mirip, gimana bikin roster kebaca satu detik",
+    "expected": [
+      "pixel-character-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-character-forge.nm1",
+    "prompt": "bikin tileset batu dan rumput 16x16 yang nyambung",
+    "expected": [
+      "pixel-art-forge"
+    ],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-character-forge.nm2",
+    "prompt": "desain logo maskot perusahaan dalam format vektor SVG",
+    "expected": [],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-sfx-forge.s1",
+    "prompt": "bikin sfx pixel buat lempar joran, pelampung, tarik ikan pakai WebAudio tanpa file",
+    "expected": [
+      "pixel-sfx-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-sfx-forge.s2",
+    "prompt": "suara klik UI gue kasar dan clipping, benerin envelope dan mix",
+    "expected": [
+      "pixel-sfx-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-sfx-forge.s3",
+    "prompt": "cara bikin miss sound lembut nggak menghukum tapi tetap jelas",
+    "expected": [
+      "pixel-sfx-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-sfx-forge.s4",
+    "prompt": "audio game gue semua terdengar sama keras dan becek, bantu set bus dan compressor",
+    "expected": [
+      "pixel-sfx-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-sfx-forge.nm1",
+    "prompt": "ganti soundtrack video vlog perjalanan pakai lagu bebas royalti",
+    "expected": [],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-sfx-forge.nm2",
+    "prompt": "desain level pertama game platformer pixel",
+    "expected": [
+      "pixel-level-forge"
+    ],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-design-forge.s1",
+    "prompt": "loop mancing gue masih nggak kerasa fun, bantu desain ulang 5 menit pertama",
+    "expected": [
+      "pixel-design-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-design-forge.s2",
+    "prompt": "bikin layer opsional yang bikin seru tapi nggak menghukum kalau dilewatin",
+    "expected": [
+      "pixel-design-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-design-forge.s3",
+    "prompt": "onboarding game cozy gue bikin pemain bingung, tolong rapikan",
+    "expected": [
+      "pixel-design-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-design-forge.s4",
+    "prompt": "cara bikin juice dan feedback pas kena ikan biar nagih tapi tetap santai",
+    "expected": [
+      "pixel-design-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-design-forge.nm1",
+    "prompt": "bikin portrait karakter pixel dengan tiga emosi berbeda",
+    "expected": [
+      "pixel-character-forge"
+    ],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-design-forge.nm2",
+    "prompt": "bikin dashboard analitik penjualan toko online",
+    "expected": [],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-level-forge.s1",
+    "prompt": "desain map dermaga danau 18x12 buat game pixel top-down, jalan ke kuil harus jelas",
+    "expected": [
+      "pixel-level-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-level-forge.s2",
+    "prompt": "pemain gue nyasar terus di level pixel, cara pasang landmark dan wayfinding",
+    "expected": [
+      "pixel-level-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-level-forge.s3",
+    "prompt": "cek peta ASCII game, semua tile walkable harus konek dan goal bisa dicapai",
+    "expected": [
+      "pixel-level-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-level-forge.s4",
+    "prompt": "blockout level pixel: spawn, jalur utama, hidden nook, dan titik mancing",
+    "expected": [
+      "pixel-level-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-level-forge.nm1",
+    "prompt": "bikin panel UI 9-slice yang melar tanpa merusak sudut",
+    "expected": [
+      "pixel-art-forge"
+    ],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-level-forge.nm2",
+    "prompt": "susun jadwal rilis produk dan anggaran marketing",
+    "expected": [],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-vfx-forge.s1",
+    "prompt": "bikin effect riak air pixel 3 beat: windup, contact, recover buat game canvas",
+    "expected": [
+      "pixel-vfx-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-vfx-forge.s2",
+    "prompt": "hitstop pas kena ikan bikin frame gerak terus padahal harusnya freeze",
+    "expected": [
+      "pixel-vfx-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-vfx-forge.s3",
+    "prompt": "particle splash sama sparkle gue lebay dan nutupin HUD, bantu rapiin budget vfx",
+    "expected": [
+      "pixel-vfx-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-vfx-forge.s4",
+    "prompt": "bikin contact sheet efek pixel code-only, deterministic, tanpa gambar",
+    "expected": [
+      "pixel-vfx-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-vfx-forge.nm1",
+    "prompt": "bikin karakter pixel 4 arah lengkap dengan animasi jalan",
+    "expected": [
+      "pixel-character-forge"
+    ],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-vfx-forge.nm2",
+    "prompt": "edit video transisi bebas glitch buat presentasi kantor",
+    "expected": [],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-qa-forge.s1",
+    "prompt": "game pixel gue lolos build tapi masih error di HP, susun cek rilis yang bener",
+    "expected": [
+      "pixel-qa-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-qa-forge.s2",
+    "prompt": "cara nulis evaluasi skill AI biar ketauan salah routing should dan near-miss",
+    "expected": [
+      "pixel-qa-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-qa-forge.s3",
+    "prompt": "bug cuma muncul kadang di browser, gimana bikin bukti reproduksi yang jelas",
+    "expected": [
+      "pixel-qa-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-qa-forge.s4",
+    "prompt": "bikin quality gate buat sprite sheet, audio, dan level sebelum merge",
+    "expected": [
+      "pixel-qa-forge"
+    ],
+    "kind": "should",
+    "notes": ""
+  },
+  {
+    "id": "pixel-qa-forge.nm1",
+    "prompt": "bikin lembar sprite karakter 24x32 dengan animasi lengkap",
+    "expected": [
+      "pixel-character-forge"
+    ],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "pixel-qa-forge.nm2",
+    "prompt": "test unit API pembayaran Stripe pakai mock server",
+    "expected": [],
+    "kind": "near-miss",
+    "notes": "kata kunci mirip, pemiliknya tetangga atau bukan game"
+  },
+  {
+    "id": "combo.01",
+    "prompt": "bikin vertical slice game pixel dari nol: desain loop, karakter, tileset, SFX, terus cek build",
+    "expected": [
+      "pixel-game-forge",
+      "pixel-design-forge"
+    ],
+    "kind": "combo",
+    "notes": ""
+  },
+  {
+    "id": "combo.02",
+    "prompt": "bikin map dermaga aman buat pemain baru lalu cek reachability goal",
+    "expected": [
+      "pixel-level-forge",
+      "pixel-qa-forge"
+    ],
+    "kind": "combo",
+    "notes": ""
+  },
+  {
+    "id": "combo.03",
+    "prompt": "bikin sprite sheet 4 arah lalu audit baseline dan paletnya",
+    "expected": [
+      "pixel-character-forge",
+      "pixel-art-forge"
+    ],
+    "kind": "combo",
+    "notes": ""
+  },
+  {
+    "id": "combo.04",
+    "prompt": "splash air pixel dengan windup dan hitstop, terus ukur suara perciknya",
+    "expected": [
+      "pixel-vfx-forge",
+      "pixel-sfx-forge"
+    ],
+    "kind": "combo",
+    "notes": ""
+  },
+  {
+    "id": "combo.05",
+    "prompt": "loop mancing santai satu tombol, feedback 100ms, suara gagal yang lembut",
+    "expected": [
+      "pixel-design-forge",
+      "pixel-sfx-forge"
+    ],
+    "kind": "combo",
+    "notes": ""
+  },
+  {
+    "id": "combo.06",
+    "prompt": "bikin HUD 9-slice yang tetap kebaca di HP dan cek kontrasnya",
+    "expected": [
+      "pixel-art-forge",
+      "pixel-design-forge"
+    ],
+    "kind": "combo",
+    "notes": ""
+  },
+  {
+    "id": "combo.07",
+    "prompt": "siapkan rilis demo game pixel: bukti Playwright desktop HP, audit audio, dan bersihkan proses",
+    "expected": [
+      "pixel-qa-forge",
+      "pixel-game-forge"
+    ],
+    "kind": "combo",
+    "notes": ""
+  },
+  {
+    "id": "combo.08",
+    "prompt": "eval kualitas skill pixel: cek trigger near-miss dan bukti audit gambar",
+    "expected": [
+      "pixel-qa-forge",
+      "pixel-game-forge"
+    ],
+    "kind": "combo",
+    "notes": ""
+  },
+  {
+    "id": "none.01",
+    "prompt": "bikin landing page portofolio fotografer pakai Next.js",
+    "expected": [],
+    "kind": "none",
+    "notes": ""
+  },
+  {
+    "id": "none.02",
+    "prompt": "cara investasi saham pemula 2026",
+    "expected": [],
+    "kind": "none",
+    "notes": ""
+  },
+  {
+    "id": "none.03",
+    "prompt": "resep rendang padang yang empuk",
+    "expected": [],
+    "kind": "none",
+    "notes": ""
+  },
+  {
+    "id": "none.04",
+    "prompt": "bikin surat lamaran kerja admin gudang",
+    "expected": [],
+    "kind": "none",
+    "notes": ""
+  },
+  {
+    "id": "none.05",
+    "prompt": "setup Nginx reverse proxy dan sertifikat SSL",
+    "expected": [],
+    "kind": "none",
+    "notes": ""
+  },
+  {
+    "id": "none.06",
+    "prompt": "bikin spreadsheet anggaran bulanan keluarga",
+    "expected": [],
+    "kind": "none",
+    "notes": ""
+  },
+  {
+    "id": "none.07",
+    "prompt": "cara edit video pernikahan di CapCut",
+    "expected": [],
+    "kind": "none",
+    "notes": ""
+  },
+  {
+    "id": "none.08",
+    "prompt": "analisis regresi linear untuk skripsi ekonomi",
+    "expected": [],
+    "kind": "none",
+    "notes": ""
+  }
+]

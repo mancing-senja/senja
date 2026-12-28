@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Audit WAV sound effects with the Python standard library only.
 
-Measures duration, peak/RMS dBFS, clipped samples, DC offset, band energy and
-the share of energy at 400 Hz and above (roughly what a phone speaker keeps).
+Measures duration, peak/RMS dBFS, clipped samples, DC offset, onset attack time (to 50% peak), spectral
+centroid, band energy and the share of energy at 400 Hz and above (roughly what a
+phone speaker keeps).
 
 Examples:
   python sfx_audit.py cue.wav --max-peak-dbfs -1 --min-speaker-share 40
-  python sfx_audit.py *.wav --json
+  python sfx_audit.py *.wav --max-attack-ms 40 --min-centroid 250 --json
 """
 from __future__ import annotations
 
@@ -19,6 +20,16 @@ import wave
 from pathlib import Path
 
 EPS = 1e-12
+
+
+def struct_int16(data: bytes, n: int) -> list[int]:
+    import struct
+    return list(struct.unpack("<%dh" % n, data[:n * 2]))
+
+
+def struct_int32(data: bytes, n: int) -> list[int]:
+    import struct
+    return list(struct.unpack("<%di" % n, data[:n * 4]))
 
 
 def read_wav(path: Path) -> tuple[int, int, int, list[float]]:
@@ -51,16 +62,6 @@ def read_wav(path: Path) -> tuple[int, int, int, list[float]]:
     return rate, channels, width * 8, mono
 
 
-def struct_int16(data: bytes, n: int) -> list[int]:
-    import struct
-    return list(struct.unpack("<%dh" % n, data[:n * 2]))
-
-
-def struct_int32(data: bytes, n: int) -> list[int]:
-    import struct
-    return list(struct.unpack("<%di" % n, data[:n * 4]))
-
-
 def fft(a: list[complex]) -> None:
     n = len(a)
     j = 0
@@ -88,14 +89,13 @@ def fft(a: list[complex]) -> None:
         length <<= 1
 
 
-def band_shares(samples: list[float], rate: int) -> dict[str, float]:
+def spectral_metrics(samples: list[float], rate: int) -> dict:
     size = 1024
     if len(samples) < size:
-        size = 256 if len(samples) >= 256 else 64
+        size = 512 if len(samples) >= 512 else 256 if len(samples) >= 256 else 64
     hop = size // 2
     window = [0.5 - 0.5 * math.cos(2 * math.pi * i / (size - 1)) for i in range(size)]
     power = [0.0] * (size // 2 + 1)
-    frames = 0
     for start in range(0, max(1, len(samples) - size + 1), hop):
         chunk = samples[start:start + size]
         if len(chunk) < size:
@@ -104,11 +104,12 @@ def band_shares(samples: list[float], rate: int) -> dict[str, float]:
         fft(buf)
         for k in range(size // 2 + 1):
             power[k] += (buf[k].real ** 2 + buf[k].imag ** 2)
-        frames += 1
     bands = {"sub_lt120": 0.0, "lowmid_120_400": 0.0, "mid_400_2000": 0.0, "high_ge2000": 0.0}
     total = sum(power) + EPS
+    weighted = 0.0
     for k, p in enumerate(power):
         hz = k * rate / size
+        weighted += hz * p
         if hz < 120:
             bands["sub_lt120"] += p
         elif hz < 400:
@@ -117,7 +118,20 @@ def band_shares(samples: list[float], rate: int) -> dict[str, float]:
             bands["mid_400_2000"] += p
         else:
             bands["high_ge2000"] += p
-    return {name: round(100.0 * value / total, 1) for name, value in bands.items()}
+    return {
+        "bands_pct": {name: round(100.0 * value / total, 1) for name, value in bands.items()},
+        "centroid_hz": round(weighted / total, 1),
+    }
+
+
+def attack_ms(samples: list[float], rate: int, peak: float) -> float:
+    if peak <= 0:
+        return 0.0
+    threshold = peak * 0.5
+    for i, v in enumerate(samples):
+        if abs(v) >= threshold:
+            return round(1000.0 * i / rate, 2)
+    return round(1000.0 * len(samples) / rate, 2)
 
 
 def audit(path: Path, args: argparse.Namespace) -> dict:
@@ -132,7 +146,10 @@ def audit(path: Path, args: argparse.Namespace) -> dict:
     dc = sum(samples) / len(samples)
     clipped = sum(1 for v in samples if abs(v) >= 0.999)
     duration = len(samples) / rate
-    bands = band_shares(samples, rate)
+    spectral = spectral_metrics(samples, rate)
+    bands = spectral["bands_pct"]
+    centroid = spectral["centroid_hz"]
+    attack = attack_ms(samples, rate, peak)
     speaker_share = round(bands["mid_400_2000"] + bands["high_ge2000"], 1)
 
     if peak < 0.002:
@@ -149,6 +166,12 @@ def audit(path: Path, args: argparse.Namespace) -> dict:
         problems.append(f"duration {duration:.2f}s > {args.max_duration}s")
     if duration < args.min_duration:
         problems.append(f"duration {duration:.3f}s < {args.min_duration}s")
+    if args.max_attack_ms is not None and attack > args.max_attack_ms:
+        problems.append(f"attack {attack} ms > {args.max_attack_ms} ms")
+    if args.min_centroid is not None and centroid < args.min_centroid:
+        problems.append(f"spectral centroid {centroid} Hz < {args.min_centroid} Hz")
+    if args.max_centroid is not None and centroid > args.max_centroid:
+        problems.append(f"spectral centroid {centroid} Hz > {args.max_centroid} Hz")
 
     return {
         "file": str(path),
@@ -158,6 +181,8 @@ def audit(path: Path, args: argparse.Namespace) -> dict:
         "duration_s": round(duration, 3),
         "peak_dbfs": round(peak_db, 2),
         "rms_dbfs": round(rms_db, 2),
+        "attack_ms": attack,
+        "centroid_hz": centroid,
         "clipped_samples": clipped,
         "dc_offset": round(dc, 5),
         "bands_pct": bands,
@@ -175,6 +200,9 @@ def main() -> int:
     parser.add_argument("--max-clipped", type=int, default=0)
     parser.add_argument("--max-duration", type=float, default=30.0)
     parser.add_argument("--min-duration", type=float, default=0.015)
+    parser.add_argument("--max-attack-ms", type=float, default=None)
+    parser.add_argument("--min-centroid", type=float, default=None)
+    parser.add_argument("--max-centroid", type=float, default=None)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
@@ -197,8 +225,8 @@ def main() -> int:
             mark = "PASS" if r["ok"] else "FAIL"
             print(
                 f"{mark} {r['file']} dur={r.get('duration_s')}s peak={r.get('peak_dbfs')}dBFS "
-                f"rms={r.get('rms_dbfs')}dBFS >=400Hz={r.get('speaker_share_ge400_pct')}% "
-                f"clipped={r.get('clipped_samples')}"
+                f"rms={r.get('rms_dbfs')}dBFS attack={r.get('attack_ms')}ms centroid={r.get('centroid_hz')}Hz "
+                f">=400Hz={r.get('speaker_share_ge400_pct')}% clipped={r.get('clipped_samples')}"
             )
             for problem in r.get("problems", []):
                 print(f"     - {problem}")

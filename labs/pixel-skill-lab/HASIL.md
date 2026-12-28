@@ -1,49 +1,101 @@
-# Hasil Check Pixel Skill Lab
+# Hasil Check Pixel Skill Lab 02: Dermaga Senja
 
-## Playwright (`npm run check:skill-lab`)
+Bukti mentah: `check.log` (Playwright + forge audit) dan `audit.log` (Python).
+Artefak: `exports/`. Screenshot: `screenshots/`.
 
-24 PASS, 0 FAIL, dua kali berturut-turut. Log mentah: `check.log`.
+## Ringkasan
 
-- Desktop 1280x900: 4 kartu karakter terisi, 8 tombol SFX, palet 39 warna,
-  dunia 448x320 terisi dengan palet terkunci, toggle siluet, ganti karakter,
-  toggle suasana malam, dialog lembar karakter, tanpa error halaman/console.
-- HP 390x844 DPR 2: tidak ada overflow horizontal, target sentuh minimum 44 px,
-  tap tombol utama mulai membidik lalu rilis di tengah pita emas dihitung kena.
-- Loop: klik dan keyboard Spasi; 3 kena selesai dan tombol jadi `MAIN LAGI`;
-  meleset tidak mengurangi progres, pesan tetap lembut.
-- Suara: klik tombol memutar dan status berubah; semua 8 SFX diukur lewat
-  `OfflineAudioContext` dari fungsi synthesizer yang sama.
+- `npm run check:skill-lab`: **48 PASS, 0 FAIL** untuk Playwright dan
+  **9 grup audit PASS** (skill validator, trigger eval heuristic, lembar
+  karakter, walk sheet, 9-slice, VFX, peta, tile seam, 10 WAV).
+- Desktop 1280x900, HP potret 390x844, HP lanskap 844x390, dan konteks
+  `prefers-reduced-motion: reduce`.
+- Semua gambar dan suara di halaman dibuat runtime. Tidak ada request aset
+  gambar/audio dan tidak ada error halaman atau console.
 
-## Metrik SFX (dari halaman lab)
+## Playwright (48 cek)
 
-| SFX | Durasi | Peak | RMS | Energi >=400 Hz | Clip |
-|---|---:|---:|---:|---:|---:|
-| Geser | 0.09 s | -13.4 dBFS | -29.0 dBFS | 99.6% | 0 |
-| Pilih | 0.28 s | -11.9 dBFS | -23.0 dBFS | 100% | 0 |
-| Lempar | 0.27 s | -12.1 dBFS | -32.1 dBFS | 81.4% | 0 |
-| Pelampung | 0.20 s | -7.1 dBFS | -22.7 dBFS | 86.8% | 0 |
-| Goda | 0.30 s | -13.6 dBFS | -25.0 dBFS | 76.9% | 0 |
-| Tarik! | 0.39 s | -10.4 dBFS | -22.9 dBFS | 100% | 0 |
-| Dapat ikan | 0.68 s | -9.7 dBFS | -22.5 dBFS | 100% | 0 |
-| Meleset | 0.30 s | -14.8 dBFS | -26.9 dBFS | 62.5% | 0 |
+- **Dunia:** kanvas penuh, 36 warna dari 39 palet, 8 gerbang kualitas hidup
+  semuanya lolos. Cahaya lentera terukur +89% luma dengan rasio hangat 1.55 di
+  suasana Senja; mode Malam menurunkan ambient dan menaikkan gain lentera
+  menjadi +132%.
+- **Karakter:** 4 kartu terisi, 4 aktor lulus audit JS 16 frame masing-masing,
+  baseline baris 31, tanpa frame kembar. Siluet bisa ditoggle; dialog lembar
+  karakter + walk sheet terbuka.
+- **Kontrol:** keyboard ArrowRight menggerakkan aktor; D-pad hold menggerakkan
+  ke kiri; di HP, tap D-pad menggeser aktor dan target tombol minimal 44 px.
+- **Loop:** LEMPAR memulai cast dan suara Lempar; menunggu selesai di TARIK!;
+  lepas di tengah pita emas menghasilkan TEPAT, hitstop 3 tick tercatat, kartu
+  muncul, buku kartu bertambah. Kartu bertahan setelah reload. Meleset tidak
+  mengurangi kartu atau progres. Tiga tangkapan berturut-turut menambah kartu
+  unik dan memutar riak. Setelah kartu diambil, LEMPAR dari jauh auto-walk ke
+  riak berikutnya lalu mulai cast.
+- **Suara:** 10 SFX terukur offline; puncak -7.09 sampai -14.85 dBFS, 0 clip,
+  energi >=400 Hz 60.1% sampai 100%, onset attack 7.75 sampai 9.31 ms, centroid
+  475.8 sampai 2638.6 Hz. Dua keluarga cue punya 3 varian dengan selisih waveform
+  minimum 140.4%. Klik tombol memutar suara, status berubah, varian berputar,
+  slider volume dan mute bekerja.
+- **UI/VFX/Level:** 9-slice lolos di lebar 110/180/250, tengah 1 warna, kontras
+  minimum 5.9:1. Empat VFX 8 frame: puncak luma di frame 2, frame 7 kosong (0
+  piksel). Peta 176/176 sel terjangkau, 0 dead end, 1 pulau, gerbang 14 langkah,
+  titik riak ketiga terjangkau, 4 landmark terlihat.
 
-Semua di bawah -1 dBFS, tanpa clipping, dan minimal 62,5% energi ada di
-400 Hz ke atas (ambang tes 35%). Ini bukti level dan distribusi frekuensi,
-BUKAN bukti telinga manusia bilang enak didengar.
+## Audit gambar
 
-## Audit gambar (`skills/pixel-art-forge/scripts/pixel_art_audit.py`)
+| Artefak | Ukuran | Warna | Hasil |
+|---|---|---:|---|
+| `characters-sheet.png` | 1040x560 | 35 (dari 39 palet) | PASS, isolated 0.0%, luma 12.7..242.5 |
+| `walk-awan.png` | 96x128, sel 24x32, 4x4 | 20 | PASS, semua 4 baris foot row 31, drift 0, 0 duplikat |
+| `fx-sheet.png` | 768x256, sel 96x64, 8x4 | 14 | PASS, 4 efek, peak frame 2 = contact, frame 7 kosong |
+| `panel.png` | 24x24, inset 8 | 8 | PASS, tengah 1 warna, 3 lebar sudut utuh |
+| 6 tile | 16x16 | 3..8 | PASS, seam x 0.0; seam y 0.0 kecuali dock 1.03 dan stone 1.36 (<1.6) |
 
-- `screenshots/characters-sheet.png`: PASS, 1040x560, 35 warna terpakai dari
-  palet 39 (batas 48), luma 12,7 sampai 242,5.
-- 5 ubin 16x16: PASS semua, 3 sampai 5 warna per ubin, seam x/y: dock 0.00/0.99,
-  sisanya 0.00 (batas 1.6). Log: `audit.log`.
-- Uji alat SFX pada WAV 660 Hz sintetis 0,25 dtk: PASS, peak -7.99 dBFS, RMS
-  -17.07 dBFS, 100% energi >=400 Hz, 0 clip.
+## Audit suara (WAV hasil ekspor browser)
 
-## Apa yang belum diuji
+| Cue | Durasi | Puncak dBFS | RMS dBFS | Onset ms | Centroid Hz | >=400 Hz | Clip |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Geser | 0.17 s | -12.60 | -28.73 | 8.67 | 745.2 | 99.6% | 0 |
+| Pilih | 0.36 s | -11.86 | -22.99 | 9.00 | 772.8 | 99.9% | 0 |
+| Lempar | 0.35 s | -11.65 | -32.56 | 9.27 | 1695.8 | 81.0% | 0 |
+| Percik | 0.42 s | -7.96 | -28.06 | 9.31 | 2638.6 | 60.1% | 0 |
+| Pelampung | 0.28 s | -7.09 | -22.63 | 8.73 | 527.6 | 87.6% | 0 |
+| Goda | 0.38 s | -13.55 | -24.94 | 8.44 | 511.0 | 74.4% | 0 |
+| Tarik! | 0.47 s | -10.38 | -22.82 | 8.73 | 1047.0 | 100.0% | 0 |
+| Dapat ikan | 0.76 s | -9.43 | -22.48 | 9.08 | 1130.3 | 100.0% | 0 |
+| Meleset | 0.38 s | -14.85 | -26.93 | 8.98 | 475.8 | 63.7% | 0 |
+| Kartu | 0.33 s | -14.14 | -27.09 | 7.75 | 1129.6 | 100.0% | 0 |
 
-- Audisi telinga manusia di speaker HP fisik, headphone, dan laptop.
-- Safari/iOS dan Firefox.
-- Playtest manusia untuk klaim "fun/relaxing"; mini-loop hanya contoh pola.
-- Skill belum dicoba di proyek game lain di luar lab ini; itu langkah validasi
-  berikutnya yang paling murah.
+Catatan: "onset attack" adalah waktu dari awal hingga 50% puncak, karena cue
+berbentuk arpeggio seperti Dapat ikan mencapai puncak global di nada terakhir.
+Ini angka bentuk gelombang, bukan bukti enak didengar.
+
+## Validator dan eval skill
+
+- `skills/scripts/validate_skills.py`: 8 skill, 64 prompt eval, 0 masalah.
+  Semua SKILL.md di bawah 260 baris (116..179), deskripsi 462..548 karakter,
+  link relatif hidup, skrip bisa dikompilasi, tanpa em dash dan tanpa pola token.
+- `skills/evals/run_trigger_evals.py --check --heuristic`: dataset valid
+  (32 should, 16 near-miss, 8 combo, 8 none). Heuristik TF-IDF: 57/64 (89.1%),
+  precision 0.710, recall 0.891; should 96.9%, near-miss 93.8%, combo 37.5%,
+  none 100%. Combo lemah karena router kantong-kata tidak mengerti dua maksud
+  sekaligus; ini **bukan** angka akurasi model judge.
+
+## Masalah yang tertangkap alat dan diperbaiki
+
+- Tile dock versi awal gagal seam y (rasio 1.81 > 1.6); setelah pola papan
+  disusun ulang, audit melaporkan 1.03 dan lolos.
+- Metrik "attack" awal memakai 90% puncak global; untuk arpeggio Dapat ikan itu
+  terbaca 239 ms karena puncak ada di nada terakhir. Definisi diganti menjadi
+  onset attack (50% puncak) di JS dan `sfx_audit.py`, lalu ambang 60 ms dipakai
+  konsisten.
+- Selama pengembangan, snapshot palet sempat mengembalikan nama warna alih-alih
+  hex; histogram kanvas menangkap dunia yang hampir hitam dan test warna
+  palet/terang memaksa perbaikan sebelum dikirim.
+
+## Yang belum diuji
+
+- Audisi telinga manusia di speaker HP fisik, headphone, atau laptop.
+- Safari/iOS, Firefox, dan perangkat fisik.
+- Playtest manusia untuk klaim "fun" atau "relaks".
+- Model judge untuk routing skill; yang ada baru heuristik TF-IDF.
+- Proyek game kedua di luar lab ini.

@@ -1,15 +1,76 @@
-== sheet
-PASS labs/pixel-skill-lab/screenshots/characters-sheet.png size=1040x560 colors=35 luma=[12.7, 242.5]
-== tiles
-PASS labs/pixel-skill-lab/screenshots/tiles/dock.png size=16x16 colors=5 luma=[22.5, 211.1]
-     seams={'x': 0.0, 'y': 0.99}
-PASS labs/pixel-skill-lab/screenshots/tiles/grass.png size=16x16 colors=3 luma=[82.0, 215.0]
+== skill validator
+PASS skill pixel-art-forge lines=142 desc=494ch scripts=yes
+PASS skill pixel-character-forge lines=124 desc=462ch scripts=yes
+PASS skill pixel-design-forge lines=148 desc=548ch scripts=no
+PASS skill pixel-game-forge lines=179 desc=474ch scripts=no
+PASS skill pixel-level-forge lines=116 desc=483ch scripts=yes
+PASS skill pixel-qa-forge lines=127 desc=534ch scripts=no
+PASS skill pixel-sfx-forge lines=161 desc=507ch scripts=yes
+PASS skill pixel-vfx-forge lines=131 desc=492ch scripts=yes
+PASS skill family: 8 skills, 64 eval prompts, 0 problem(s)
+
+== trigger evals (schema + heuristic sanity)
+PASS eval dataset: 64 prompts across 8 skills
+     kinds: should=32, near-miss=16, combo=8, none=8
+HEURISTIC router: pass 57/64 (89.1%) precision=0.710 recall=0.891 by_kind={'should': 0.969, 'near-miss': 0.938, 'combo': 0.375, 'none': 1.0}
+  MISS pixel-game-forge.nm2 [near-miss] picked=['pixel-design-forge', 'pixel-game-forge', 'pixel-qa-forge', 'pixel-sfx-forge'] expected=[] :: cari ide judul dan caption promosi game di TikTok
+  MISS pixel-art-forge.s4 [should] picked=['pixel-design-forge', 'pixel-game-forge', 'pixel-qa-forge'] expected=['pixel-art-forge'] :: tombol UI game bisa melar tanpa rusak sudutnya? bikin 9-slice pixel
+  MISS combo.01 [combo] picked=['pixel-game-forge', 'pixel-qa-forge'] expected=['pixel-design-forge', 'pixel-game-forge'] :: bikin vertical slice game pixel dari nol: desain loop, karakter, tileset, SFX, terus cek build
+  MISS combo.02 [combo] picked=['pixel-level-forge'] expected=['pixel-level-forge', 'pixel-qa-forge'] :: bikin map dermaga aman buat pemain baru lalu cek reachability goal
+  MISS combo.03 [combo] picked=['pixel-character-forge'] expected=['pixel-art-forge', 'pixel-character-forge'] :: bikin sprite sheet 4 arah lalu audit baseline dan paletnya
+  MISS combo.06 [combo] picked=['pixel-art-forge', 'pixel-qa-forge'] expected=['pixel-art-forge', 'pixel-design-forge'] :: bikin HUD 9-slice yang tetap kebaca di HP dan cek kontrasnya
+  MISS combo.08 [combo] picked=['pixel-qa-forge'] expected=['pixel-game-forge', 'pixel-qa-forge'] :: eval kualitas skill pixel: cek trigger near-miss dan bukti audit gambar
+
+== character sheet audit
+PASS labs/pixel-skill-lab/exports/characters-sheet.png size=1040x560 colors=35 luma=[12.7, 242.5] isolated=0.0% edges=2.6%
+
+== walk sheet audit (4 directions x 4 frames)
+PASS labs/pixel-skill-lab/exports/walk-awan.png size=96x128 grid=4x4 colors=20 empty=0 dupes=0
+     row 0 foot_rows=[31, 31, 31, 31] drift=0
+     row 1 foot_rows=[31, 31, 31, 31] drift=0
+     row 2 foot_rows=[31, 31, 31, 31] drift=0
+     row 3 foot_rows=[31, 31, 31, 31] drift=0
+
+== 9-slice stretch audit + preview
+PASS labs/pixel-skill-lab/exports/panel.png size=24x24 insets=[8, 8, 8, 8] colors=8 centre_colors=1
+     preview=labs/pixel-skill-lab/exports/panel-stretched.png
+
+== VFX sheet + metadata audit
+PASS labs/pixel-skill-lab/exports/fx-sheet.png size=768x256 grid=8x4 colors=14
+     row 0 cast peak=2 declared=2 nonempty=7 last_px=0
+     row 1 rippleHit peak=2 declared=2 nonempty=7 last_px=0
+     row 2 catch peak=2 declared=2 nonempty=7 last_px=0
+     row 3 miss peak=2 declared=2 nonempty=7 last_px=0
+
+== level reachability + landmark audit
+PASS labs/pixel-skill-lab/exports/level.map size=18x12 walkable=176/176 islands=1 dead_ends=0 branch=161 landmarks_visible=4
+     goal (14, 2) steps=14
+     goal (15, 10) steps=7
+
+== tile seam + palette audit
+PASS labs/pixel-skill-lab/exports/tiles/dock.png size=16x16 colors=5 luma=[22.5, 211.1] isolated=0.8% edges=35.4%
+     seams={'x': 0.0, 'y': 1.03}
+PASS labs/pixel-skill-lab/exports/tiles/flower.png size=16x16 colors=8 luma=[82.0, 242.5] isolated=2.3% edges=17.5%
      seams={'x': 0.0, 'y': 0.0}
-PASS labs/pixel-skill-lab/screenshots/tiles/sand.png size=16x16 colors=4 luma=[150.0, 242.5]
+PASS labs/pixel-skill-lab/exports/tiles/grass.png size=16x16 colors=3 luma=[82.0, 215.0] isolated=0.0% edges=12.5%
      seams={'x': 0.0, 'y': 0.0}
-PASS labs/pixel-skill-lab/screenshots/tiles/stone.png size=16x16 colors=3 luma=[38.2, 108.9]
+PASS labs/pixel-skill-lab/exports/tiles/sand.png size=16x16 colors=4 luma=[150.0, 242.5] isolated=2.0% edges=9.0%
      seams={'x': 0.0, 'y': 0.0}
-PASS labs/pixel-skill-lab/screenshots/tiles/water.png size=16x16 colors=4 luma=[66.5, 210.9]
+PASS labs/pixel-skill-lab/exports/tiles/stone.png size=16x16 colors=3 luma=[38.2, 108.9] isolated=1.6% edges=33.5%
+     seams={'x': 0.0, 'y': 1.36}
+PASS labs/pixel-skill-lab/exports/tiles/water.png size=16x16 colors=4 luma=[66.5, 210.9] isolated=2.7% edges=7.9%
      seams={'x': 0.0, 'y': 0.0}
-== sfx_audit sample
-PASS /tmp/sfx-test.wav dur=0.25s peak=-7.99dBFS rms=-17.07dBFS >=400Hz=100.0% clipped=0
+
+== WAV audit (10 exported cues)
+PASS labs/pixel-skill-lab/exports/wav/alert.wav dur=0.47s peak=-10.38dBFS rms=-22.82dBFS attack=8.73ms centroid=1047.0Hz >=400Hz=100.0% clipped=0
+PASS labs/pixel-skill-lab/exports/wav/card.wav dur=0.33s peak=-14.14dBFS rms=-27.09dBFS attack=7.75ms centroid=1129.6Hz >=400Hz=100.0% clipped=0
+PASS labs/pixel-skill-lab/exports/wav/cast.wav dur=0.35s peak=-11.65dBFS rms=-32.56dBFS attack=9.27ms centroid=1695.8Hz >=400Hz=81.0% clipped=0
+PASS labs/pixel-skill-lab/exports/wav/confirm.wav dur=0.36s peak=-11.86dBFS rms=-22.99dBFS attack=9.0ms centroid=772.8Hz >=400Hz=99.9% clipped=0
+PASS labs/pixel-skill-lab/exports/wav/goda.wav dur=0.38s peak=-13.55dBFS rms=-24.94dBFS attack=8.44ms centroid=511.0Hz >=400Hz=74.4% clipped=0
+PASS labs/pixel-skill-lab/exports/wav/miss.wav dur=0.38s peak=-14.85dBFS rms=-26.93dBFS attack=8.98ms centroid=475.8Hz >=400Hz=63.7% clipped=0
+PASS labs/pixel-skill-lab/exports/wav/plop.wav dur=0.28s peak=-7.09dBFS rms=-22.63dBFS attack=8.73ms centroid=527.6Hz >=400Hz=87.6% clipped=0
+PASS labs/pixel-skill-lab/exports/wav/reward.wav dur=0.76s peak=-9.43dBFS rms=-22.48dBFS attack=9.08ms centroid=1130.3Hz >=400Hz=100.0% clipped=0
+PASS labs/pixel-skill-lab/exports/wav/splash.wav dur=0.42s peak=-7.96dBFS rms=-28.06dBFS attack=9.31ms centroid=2638.6Hz >=400Hz=60.1% clipped=0
+PASS labs/pixel-skill-lab/exports/wav/tick.wav dur=0.17s peak=-12.6dBFS rms=-28.73dBFS attack=8.67ms centroid=745.2Hz >=400Hz=99.6% clipped=0
+
+Forge audit OK (9/9).

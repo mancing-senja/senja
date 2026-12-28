@@ -1,32 +1,51 @@
-# Art Bible Template
+# Art Bible: <project>
 
-## View and grid
-- View / camera:
-- Light direction:
-- Native resolution / integer scale:
-- Tile / actor / portrait / font sizes:
-- Filtering: nearest, no mipmaps
+## Camera and frame
+- View and pitch:
+- Logical resolution and display scale:
+- Tile size / actor cell / portrait cell / outline:
+- Light direction and time of day:
 
 ## Palette roles
-| Role | Hex | Use |
-|---|---|---|
-| Ink | #... | outlines, deep shadow |
-| Shadow / Mid / Light | #... | material ramps |
-| Warm accent | #... | lantern, reward, UI focus |
-| Cool accent | #... | water, neon, magic |
+| Role | Hex | Use | Forbidden use |
+|---|---|---|---|
+| Ink | | outlines, deepest shadow | large fills |
+| Shadow | | shaded planes | |
+| Mid | | base material | |
+| Light | | lit edge | |
+| Accent | | reward, goal, danger (pick one job) | decoration |
 
-Total palette target: 16 to 48 colors. Max 4 shades per material.
+Rules: 16 to 48 colours total, 2 to 4 shades per material, no unlisted hex.
+Hue bias:
 
-## Shape language
-- Safe / cozy:
-- Danger / old stone:
-- Landmark scale:
+## Planes and light
+- Far plane: value range, haze, detail budget, parallax:
+- Mid plane:
+- Play plane: first two readable objects, contrast target 3:1:
+- Foreground: coverage limit, parallax:
+- Ambient / key / emissive accents:
+- How light is snapped back to the palette:
 
-## Surfaces and motion
-- What causes texture marks:
-- Idle/walk/flash budget:
+## Shape and material language
+- Safe / cozy shapes:
+- Danger / old / stone shapes:
+- Big landmark silhouette:
+- Texture causes (plank, moss, chip, reed):
+
+## Motion and VFX budget
+- Idle/walk steps and whole-pixel rules:
+- Common cue VFX (small):
+- Rare reward VFX (bigger):
 - Reduced-motion replacement:
 
-## Forbidden list
-- Unlisted colors, anti-aliased edges, copied characters/logos, baked text,
-  filler speckle, neon on every surface.
+## UI kit
+- 9-slice source and insets:
+- Icons and smallest rendered size:
+- Max on-screen panels, text minimum height, touch target 44 px:
+
+## Forbidden
+- anti-aliasing, unlisted colours, gradients, photoreal texture, traced or copied art,
+- baked text in textures, filler speckle, painted halos without a fixture.
+
+## Evidence
+- Sheets audited, commands used, failures found and fixed:
