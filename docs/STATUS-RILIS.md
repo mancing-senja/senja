@@ -37,6 +37,18 @@ menumpuk data kerja di memori OpenBot atau berkas lokal.
   ulang di `main` gabungan ini; belum ada playtest manusia; room online
   memakai penyimpanan memori server tanpa Supabase.
 
+## Pixel Skill Lab (28 Desember 2026)
+
+- Lima skill lokal Pixel Forge (`pixel-game-forge`, `pixel-art-forge`,
+  `pixel-character-forge`, `pixel-sfx-forge`, `pixel-design-forge`) sudah
+  terdaftar di OpenBot dan sumbernya ada di `skills/`.
+- Lab playable (karakter, dunia ubin, 8 SFX WebAudio, Tepat Riak) ada di
+  `labs/pixel-skill-lab/` dan bisa dimainkan online di
+  https://senja-kolam-sore-game-mancing-santai-di-kampung-ey7r2pkar4.openbot.site/skill-lab/
+- Riset dan sumber: `docs/riset/skill-ai-game-pixel-2026-12.md`.
+- Bukti: `labs/pixel-skill-lab/HASIL.md` (24 cek Playwright, audit gambar,
+  metrik SFX).
+
 ## Rujukan
 
 - [README.md](../README.md)
