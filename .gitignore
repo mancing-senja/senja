@@ -14,3 +14,7 @@ data/
 
 # QA evidence written by `npm run qa`
 qa-out/
+
+# Python bytecode from local audit scripts
+__pycache__/
+*.pyc
