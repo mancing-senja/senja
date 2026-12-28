@@ -13,7 +13,11 @@
  *  - Goda Ikan: when the float dips, tap to answer with a gentle tug. One
  *    reply per dip builds a curiosity combo; missing a window or tapping
  *    early costs nothing and the fish still commits on its own.
- *  - Kartu Hidup: every catch gets a small earned epithet for its card. */
+ *  - Kartu Hidup: every catch gets a small earned epithet for its card.
+ *
+ *  Napas Ikan (P1) makes the reel itself kinder: a clean pump release widens
+ *  the hold zone briefly, top grades only blink out of sight, and fish beats
+ *  and hard-pressure counters are telegraphed half a second ahead. */
 
 import { TILE } from '../../shared/constants';
 import {
@@ -44,7 +48,8 @@ import {
   COMMON, gradeById, luckFrom, rollGrade, type Grade, type GradeId,
 } from './grade';
 import {
-  STYLES, applyGrade, newFight, styleFor, type FightState, type FightStyle,
+  ATTACK_WARN, BREATH_WINDOW, STYLES, applyGrade, newFight, styleFor,
+  type FightState, type FightStyle,
 } from './fight';
 import {
   baitById, baitWeight, brokenPart, conditionFactor, consumeBaitCast,
@@ -883,6 +888,19 @@ function escapeBeat(style: string, used: number): EscapeBeat | null {
   return { at: 0.70, label: 'ikan coba lari sekali lagi', kind: 'run', mul: 1.10, duration: 1.2 };
 }
 
+const COUNTER_TELEGRAPH = 'ikan gelisah — turunkan joran';
+
+/** Plain-language heads-up for the 0.55s before a fish makes its move. */
+function telegraphHintFor(kind: EscapeKind): string {
+  switch (kind) {
+    case 'jump': return 'ikan siap lompat — turunkan tekanan';
+    case 'dive': return 'ikan siap menyelam — jangan sampai slack';
+    case 'headshake': return 'ikan siap menggeleng — jangan tahan keras';
+    case 'roll': return 'ikan siap berguling — jangan paksa';
+    default: return 'ikan siap lari — biarkan drag kerja';
+  }
+}
+
 function spotHazardHint(spot: Spot): string {
   if (spot.abrasion >= 0.65) return 'batu tajam · senar tahan gesek';
   if (spot.cover >= 0.72) return 'cover rapat · jaga ikan tetap keluar';
@@ -1061,6 +1079,14 @@ export class Fishing {
   private pumpCharge = 0;
   private pumpRecovery = 0;
   private pumpBonus = 0;
+  /** Napas Ikan: seconds left in the 15% wider zone after a clean pump
+   *  release. Reward for rhythm, never a new button or a reward change. */
+  private breathT = 0;
+  /** Attack telegraphs. The beat still lands; the ripple, soft tone and HUD
+   *  line simply arrive 0.55s early so the angler can read it. */
+  private escapeWarnT = 0;
+  private queuedEscape: EscapeBeat | null = null;
+  private counterWarnT = 0;
   private rodAngle = 0.35;
   private lastPullHeld = false;
   private pressureT = 0;
@@ -1183,7 +1209,8 @@ export class Fishing {
     hookHold: number; escape: string; warning: string;
     dragAdvice: string; highStick: number; sideLoad: number;
     nibbleClarity: number; weatherCue: string;
-    style: string; zone: number; veil: boolean;
+    style: string; zone: number; veil: boolean; breath: number;
+    escapeWarn: number; counterWarn: number; queuedEscape: string; telegraph: string;
     godaCombo: number; godaMax: number; godaWindow: number; godaArmed: boolean;
     godaBonus: number; godaFlash: number;
     sweetActive: boolean; sweetPower: number; sweetTol: number; sweetHit: boolean;
@@ -1224,8 +1251,15 @@ export class Fishing {
       nibbleClarity: this.nibbleClarity,
       weatherCue: this.weatherCue,
       style: this.style.id,
-      zone: Math.max(0.12, this.style.zone * (1 - this.pendingGrade.tier * 0.075)),
+      zone: this.fight.zone,
       veil: this.fight.veil > 0,
+      breath: this.breathT,
+      escapeWarn: this.escapeWarnT,
+      counterWarn: this.counterWarnT,
+      queuedEscape: this.queuedEscape?.kind ?? '',
+      telegraph: this.escapeWarnT > 0 && this.queuedEscape
+        ? telegraphHintFor(this.queuedEscape.kind)
+        : this.counterWarnT > 0 ? COUNTER_TELEGRAPH : '',
       godaCombo: this.godaCombo,
       godaMax: Math.max(1, this.nibbleNeed - 1),
       godaWindow: this.godaWindow,
@@ -1616,23 +1650,24 @@ export class Fishing {
         this.counterT = Math.max(0, this.counterT - dt);
         this.counterCooldown = Math.max(0, this.counterCooldown - dt);
         this.escapeT = Math.max(0, this.escapeT - dt);
-        if (this.escapeT <= 0) {
+        this.breathT = Math.max(0, this.breathT - dt);
+
+        // Napas Ikan: a due fish beat is announced 0.55s early with a ripple
+        // and a soft tone. The beat still lands; the angler just gets time to
+        // read what is coming instead of being surprised by it.
+        if (this.queuedEscape) {
+          this.escapeWarnT = Math.max(0, this.escapeWarnT - dt);
+          if (this.escapeWarnT <= 0) {
+            this.startEscapeBeat(this.queuedEscape, particles, audio);
+            this.queuedEscape = null;
+          }
+        } else if (this.escapeT <= 0) {
           const beat = escapeBeat(this.style.id, this.escapeUsed);
           if (beat && this.progress >= beat.at && this.fishStamina > 0.34) {
-            this.escapeT = beat.duration;
-            this.escapeName = beat.label;
-            this.escapeKind = beat.kind;
-            this.escapeMul = beat.mul;
-            this.escapeUsed++;
-            this.momentum = Math.max(0, this.momentum - 0.18);
-            const splash = beat.kind === 'jump' ? 10
-              : beat.kind === 'headshake' || beat.kind === 'roll' ? 8
-              : beat.kind === 'dive' ? 5 : 6;
-            particles.spawnSplash(this.bobX, this.bobY + 3, splash);
-            if (beat.kind === 'jump' && this.pendingGrade.tier >= 2) {
-              particles.spawnSpark(this.bobX, this.bobY - 5, 4 + this.pendingGrade.tier);
-            }
-            audio.blip(250 + this.escapeUsed * 40, 0.07, 0.12);
+            this.queuedEscape = beat;
+            this.escapeWarnT = ATTACK_WARN;
+            particles.spawnSplash(this.bobX, this.bobY + 3, 4);
+            audio.blip(310, 0.07, 0.11);
           }
         }
 
@@ -1687,7 +1722,9 @@ export class Fishing {
         f.t += dt;
         f.gainMul = 1;
         this.style.step(f, dt, fight);
-        const tune = applyGrade(this.style, f, dt, this.pendingGrade.tier);
+        const tune = applyGrade(
+          this.style, f, dt, this.pendingGrade.tier, this.breathT > 0,
+        );
 
         // Microhabitat now has an actual direction in the fight. Fish hooked
         // beside cover try to get back into it; current-seam fish use the flow;
@@ -1742,21 +1779,38 @@ export class Fishing {
         const hardPressure = pulling
           && this.tension > 0.82
           && this.escapeT <= 0
+          && this.escapeWarnT <= 0
+          && this.counterT <= 0
           && !this.snagged;
         this.pressureT = hardPressure
           ? this.pressureT + dt
           : Math.max(0, this.pressureT - dt * 0.85);
-        if (
-          this.pressureT >= 1.25
+        // Napas Ikan: warn before the hard-pressure counter. The cue lasts
+        // 0.55s; easing the rod during it lets the fish settle instead of
+        // snapping back. Keep holding hard and the counter still lands.
+        if (this.counterWarnT > 0) {
+          this.counterWarnT = Math.max(0, this.counterWarnT - dt);
+          if (this.counterWarnT <= 0) {
+            if (hardPressure) {
+              this.counterT = 0.90;
+              this.counterCooldown = 3.8;
+              this.momentum = Math.max(0, this.momentum - 0.20);
+              particles.spawnSplash(this.bobX, this.bobY + 3, 5);
+              audio.blip(235, 0.07, 0.11);
+            } else {
+              this.counterCooldown = 1.6;
+            }
+            this.pressureT = 0;
+          }
+        } else if (
+          hardPressure
+          && this.pressureT >= 1.25
           && this.counterCooldown <= 0
           && this.fishStamina > 0.45
         ) {
-          this.counterT = 0.90;
-          this.counterCooldown = 3.8;
-          this.pressureT = 0;
-          this.momentum = Math.max(0, this.momentum - 0.20);
-          particles.spawnSplash(this.bobX, this.bobY + 3, 5);
-          audio.blip(235, 0.07, 0.11);
+          this.counterWarnT = ATTACK_WARN;
+          particles.spawnSplash(this.bobX, this.bobY + 3, 4);
+          audio.blip(310, 0.07, 0.11);
         }
 
         // --- realistic tackle load ---------------------------------------
@@ -1959,6 +2013,7 @@ export class Fishing {
         if (!pulling && this.lastPullHeld && this.pumpCharge >= 0.28) {
           this.pumpBonus = this.pumpCharge;
           this.pumpRecovery = 0.42 + this.pumpCharge * 0.58;
+          this.breathT = BREATH_WINDOW;
           this.pumpCharge = 0;
         }
         if (this.pumpRecovery > 0) {
@@ -2111,6 +2166,9 @@ export class Fishing {
         const nearBank = this.progress >= 0.90 && this.lineOut <= 0.18;
         const landingPressure = this.tension >= 0.24 && this.tension <= 0.80;
         const landingSafe = this.escapeT <= 0
+          && this.escapeWarnT <= 0
+          && this.counterWarnT <= 0
+          && !this.queuedEscape
           && !this.snagged
           && this.dragSlip < 0.22
           && this.hookHold > 0.18;
@@ -2154,7 +2212,9 @@ export class Fishing {
         // Kencang -> Longgar under shock, Longgar -> Seimbang once stable,
         // Seimbang -> Kencang only when the fish is tired or spool is urgent.
         const overload = Math.max(rodRatio, lineRatio, hookRatio);
-        const shockActive = this.escapeT > 0 || this.counterT > 0 || this.reserveBurstT > 0;
+        const shockActive = this.escapeT > 0 || this.counterT > 0
+          || this.escapeWarnT > 0 || this.counterWarnT > 0
+          || this.reserveBurstT > 0;
         const safeRecovery = !shockActive
           && !this.snagged
           && this.hookHold > 0.56
@@ -2196,6 +2256,10 @@ export class Fishing {
           this.tackleWarning = this.tension > 0.86
             ? 'nyangkut — jangan ditarik paksa'
             : 'nyangkut — tekan sedang, arahkan keluar';
+        } else if (this.queuedEscape && this.escapeWarnT > 0) {
+          this.tackleWarning = telegraphHintFor(this.queuedEscape.kind);
+        } else if (this.counterWarnT > 0) {
+          this.tackleWarning = COUNTER_TELEGRAPH;
         } else if (this.escapeT > 0) {
           this.tackleWarning = this.dragAdvice
             ? `${this.escapeName} · ${this.dragAdvice}`
@@ -2224,6 +2288,8 @@ export class Fishing {
             : 'dekat tepi — tahan stabil, serok pelan';
         } else if (recoveryActive && this.pumpBonus >= 0.42) {
           this.tackleWarning = 'joran turun — gulung senar';
+        } else if (this.breathT > 0) {
+          this.tackleWarning = 'napas ikan — zona melebar';
         } else if (this.pumpCharge >= 0.72 && pulling) {
           this.tackleWarning = 'angkat stabil — siap turunkan joran';
         } else if (this.dragSlip > 0.28) {
@@ -2282,7 +2348,15 @@ export class Fishing {
           this.state = 'miss';
           this.t = 0;
           audio.blip(155, 0.18, 0.16);
-        } else if (this.progress >= 1 && this.lineOut <= 0.10 && this.landingT >= 0.55) {
+        } else if (
+          this.progress >= 1
+          && this.lineOut <= 0.10
+          && this.landingT >= 0.55
+          && this.escapeT <= 0
+          && this.escapeWarnT <= 0
+          && this.counterWarnT <= 0
+          && !this.queuedEscape
+        ) {
           this.commitWear();
           this.land(fish, particles, audio, onCatch, p);
         } else if (this.progress >= 1) {
@@ -2570,6 +2644,25 @@ export class Fishing {
     onCatch(this.lastCatch);
   }
 
+  /** Starts a fish beat after its telegraph has finished. Kept in one place
+   *  so the warning and the attack cannot drift into two different rules. */
+  private startEscapeBeat(beat: EscapeBeat, particles: Particles, audio: Audio): void {
+    this.escapeT = beat.duration;
+    this.escapeName = beat.label;
+    this.escapeKind = beat.kind;
+    this.escapeMul = beat.mul;
+    this.escapeUsed++;
+    this.momentum = Math.max(0, this.momentum - 0.18);
+    const splash = beat.kind === 'jump' ? 10
+      : beat.kind === 'headshake' || beat.kind === 'roll' ? 8
+      : beat.kind === 'dive' ? 5 : 6;
+    particles.spawnSplash(this.bobX, this.bobY + 3, splash);
+    if (beat.kind === 'jump' && this.pendingGrade.tier >= 2) {
+      particles.spawnSpark(this.bobX, this.bobY - 5, 4 + this.pendingGrade.tier);
+    }
+    audio.blip(250 + this.escapeUsed * 40, 0.07, 0.12);
+  }
+
   private resetGearStress(): void {
     this.gearLoad = 0;
     this.fishStamina = 1;
@@ -2579,6 +2672,10 @@ export class Fishing {
     this.pumpCharge = 0;
     this.pumpRecovery = 0;
     this.pumpBonus = 0;
+    this.breathT = 0;
+    this.escapeWarnT = 0;
+    this.queuedEscape = null;
+    this.counterWarnT = 0;
     this.habitatIntent = 0;
     this.habitatText = '';
     this.fishOffsetX = 0;
@@ -2754,6 +2851,14 @@ export class Fishing {
       d.rect(bx - 5, by + 7, 3, 1, C.WaterBr, pulse * 0.6);
       d.rect(bx + 3, by + 7, 3, 1, C.WaterBr, pulse * 0.6);
     }
+    if (this.state === 'reel' && (this.escapeWarnT > 0 || this.counterWarnT > 0)) {
+      // Napas Ikan telegraph: a pulsing aqua ripple and a small "!" above the
+      // float. It reads from the water itself, so the angler does not have to
+      // stare at the bar to see the fish winding up.
+      const pulse = 0.55 + 0.4 * Math.abs(Math.sin(time * 10));
+      drawSweetRipple(d, bx, by, time, 'burst', pulse);
+      d.textCentered('!', bx, by - 18 - pulse * 2, C.Amber, C.InkDeep, 0.95);
+    }
     if (this.state === 'reel' && this.escapeT > 0) {
       if (this.escapeKind === 'jump') {
         const hop = Math.abs(Math.sin(this.escapeT * 8)) * 4;
@@ -2867,13 +2972,14 @@ export class Fishing {
       d.rect(x - 2, y - 2, w + 4, 14, C.InkDeep, 0.6);
       d.rect(x, y, w, 8, C.Slate, 0.95);
 
-      // The zone you are trying to sit in. Its width is the style's, narrowed
-      // by the grade, and it has to be drawn at the width the rules actually
-      // use — a bar that lies about where the edge is teaches nothing.
-      const tier = this.pendingGrade.tier;
-      const zone = Math.max(0.13, this.style.zone - tier * 0.026);
+      // The zone you are trying to sit in. applyGrade stores the exact width
+      // the rules scored this frame, so the bar cannot drift narrower or wider
+      // than the real hold window. A pump release adds an aqua halo while the
+      // Napas Ikan window is open.
+      const zone = this.fight.zone;
       const zoneW = Math.round(w * zone * 2);
       const zoneX = x + Math.round(this.target * w) - zoneW / 2;
+      const breathing = this.breathT > 0;
       if (this.fight.veil > 0) {
         // Out of sight, top grades only. The zone is still there and still
         // moving; you are holding the line on where you last saw it. Drawn as
@@ -2881,6 +2987,10 @@ export class Fishing {
         // tell "hidden" from "gone", or the bar looks broken.
         d.frameRect(zoneX, y, zoneW, 8, C.Mist, 0.5);
       } else {
+        if (breathing) {
+          const glow = 0.55 + 0.4 * Math.abs(Math.sin(this.t * 9));
+          d.frameRect(zoneX - 2, y - 2, zoneW + 4, 12, C.IceCyan, glow);
+        }
         d.rect(zoneX, y, zoneW, 8, C.Forest, 0.9);
         d.rect(zoneX, y, zoneW, 1, C.Grass, 0.9);
       }
@@ -2892,7 +3002,6 @@ export class Fishing {
       const mx = x + Math.round(this.tension * w);
       const stuck = this.tension <= 0.03 || this.tension >= 0.97;
       d.rect(mx - 1, y - 2, 3, 12, stuck ? C.Red : C.White);
-      if (stuck) d.textCentered('senar lepas!', cx, y + 15, C.Red, C.InkDeep, 0.95);
 
       // Tiny rod-action meter: amber fills while lifting, green drains while
       // lowering/recovering. It teaches pump-and-reel visually without adding
@@ -2933,18 +3042,24 @@ export class Fishing {
       // learn rather than six kinds of bad luck — but it went on its own line
       // under the bar at first, where the slack-line warning landed on top of
       // it. Below the bar belongs to the warning.
-      const topLine = this.t < 0.9 && this.hookText
-        ? (this.hookBadge ? `${this.hookText} · ${this.hookBadge}` : `${this.hookText} · ${mouthHint(this.mouth)}`)
-        : `${this.style.label}: ${this.style.hint}`;
+      // The pinned-line warning used to share the row under the bar with the
+      // tackle warning, so a counter cue at full tension was unreadable. It
+      // now takes the title row; the row below belongs to the warning alone.
+      const hookLine = this.t < 0.9 && (this.hookText || this.hookBadge);
+      const topLine = stuck
+        ? 'senar lepas!'
+        : hookLine
+          ? (this.hookBadge ? `${this.hookText} · ${this.hookBadge}` : `${this.hookText} · ${mouthHint(this.mouth)}`)
+          : `${this.style.label}: ${this.style.hint}`;
       d.textCentered(
         topLine,
         cx, y - 11,
-        this.t < 0.9 && (this.hookText || this.hookBadge) ? C.Lantern : C.Pale,
+        stuck ? C.Red : hookLine ? C.Lantern : C.Pale,
         C.InkDeep, 0.85,
       );
 
       if (this.tackleWarning) {
-        const hard = this.gearLoad >= 1.15 || this.hookHold < 0.32 || this.snagged;
+        const hard = stuck || this.gearLoad >= 1.15 || this.hookHold < 0.32 || this.snagged;
         d.textCentered(
           `${this.tackleWarning} · ${Math.round(this.gearLoad * 100)}%`,
           cx, y + 15, hard ? C.Red : C.Amber, C.InkDeep, 0.88,

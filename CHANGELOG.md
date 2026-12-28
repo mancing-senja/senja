@@ -7,6 +7,15 @@ Changelog; versi mengikuti `package.json`.
 
 ### Ditambahkan
 
+- **Napas Ikan** - lapisan P1 untuk tarikan reel yang lebih lega dan terbaca,
+  tanpa tombol atau hadiah baru. Zona tahan punya lantai 0,13; melepas pompa
+  dengan bersih melebarkan zona 15% selama 0,7 dtk dengan bingkai aqua dan teks
+  `napas ikan`; kilau Legendaris/Mitos dibatasi 0,55 dtk dengan jeda minimal
+  2,6 dtk dan batal saat surge; beat lari serta counter tekanan keras diberi
+  isyarat riak aqua, tanda `!`, nada pendek, dan teks HUD 0,55 dtk lebih awal.
+  Melunakkan joran saat isyarat counter membatalkan counter. Gain dan drain
+  tidak berubah. `npm run fight` menambah cek lantai zona, breath, dan durasi
+  kilau; detail di `docs/NAPAS-IKAN.md`.
 - **Mancing Hidup (Tepat Riak, Goda Ikan, Kartu Hidup)** - tiga momen kecil
   opsional di alur mancing yang memakai tombol yang sama: pita emas 32% dan
   riak bercahaya buat lemparan pas (bonus tunggu x0,82, luck +0,04, hook dan
@@ -136,6 +145,12 @@ Changelog; versi mengikuti `package.json`.
 
 ### Diperbaiki
 
+- **Bar zona tarikan jujur dan teks tidak menumpuk** - lebar zona di HUD dan
+  `window.__fish().reel.zone` sekarang membaca `fight.zone` yang sama dengan
+  aturan `applyGrade` (sebelumnya HUD memakai rumus terpisah yang bisa lebih
+  sempit dari aturan). Tulisan `senar lepas!` pindah ke baris judul di atas bar
+  supaya tidak lagi menimpa baris peringatan saat tension mentok, termasuk
+  isyarat counter Napas Ikan.
 - **NPC kembali ngobrol sekali sehari (QA BUG-001)** - sakelar uji percakapan
   AI yang tertinggal menyala dimatikan; `met`, `lastDay`, dan memori janji atau
   hadiah tersimpan lagi.
