@@ -1,0 +1,2597 @@
+{
+ "meta": {
+  "judul": "Kasir 24: Kota & Pinggiran (usulan Gagas)",
+  "tanggal": "2026-12-27",
+  "status": "draf desain, belum dirakit dan belum diuji",
+  "basis": "build Kasir 24: Lembah Kecil v2.0"
+ },
+ "upah": {
+  "mataUang": "Rupiah",
+  "dasar": 15000,
+  "perTuntas": 3000,
+  "bonusBintang": {
+   "3": 20000,
+   "2": 8000,
+   "1": 0
+  },
+  "tipDasar": 400,
+  "tipPerRenovasi": 100,
+  "flowMaks": 5,
+  "flowTier": [
+   {
+    "min": 0,
+    "mult": 1.0
+   },
+   {
+    "min": 2,
+    "mult": 1.25
+   },
+   {
+    "min": 4,
+    "mult": 1.5
+   },
+   {
+    "min": 5,
+    "mult": 2.0
+   }
+  ],
+  "rushMultSabar": 0.85,
+  "rushMultTips": 1.5,
+  "celemekMultSabar": 1.2
+ },
+ "bintang": {
+  "3": "kabur == 0 DAN salah <= 1",
+  "2": "kabur <= 1 DAN tuntas >= ceil(0,75 * N)",
+  "1": "selain itu"
+ },
+ "shiftCerita": [
+  {
+   "no": 1,
+   "hari": 1,
+   "judul": "Pelanggan Pertama",
+   "n": 6,
+   "sabar": 50,
+   "l1": 1,
+   "l2": 2,
+   "u1": 1,
+   "u2": 2,
+   "qris": 0.0,
+   "promo": 0,
+   "rush": 0,
+   "retur": 0,
+   "mod": null,
+   "ajar": "pindai + tunai + kembalian"
+  },
+  {
+   "no": 2,
+   "hari": 2,
+   "judul": "Promo Pertama",
+   "n": 6,
+   "sabar": 46,
+   "l1": 1,
+   "l2": 3,
+   "u1": 1,
+   "u2": 2,
+   "qris": 0.0,
+   "promo": 1,
+   "rush": 0,
+   "retur": 0,
+   "mod": null,
+   "ajar": "promo 1 barang"
+  },
+  {
+   "no": 3,
+   "hari": 4,
+   "judul": "Uang di Layar",
+   "n": 7,
+   "sabar": 46,
+   "l1": 2,
+   "l2": 3,
+   "u1": 1,
+   "u2": 2,
+   "qris": 0.35,
+   "promo": 1,
+   "rush": 0,
+   "retur": 0,
+   "mod": null,
+   "ajar": "QRIS"
+  },
+  {
+   "no": 4,
+   "hari": 6,
+   "judul": "Keranjang Penuh",
+   "n": 8,
+   "sabar": 44,
+   "l1": 2,
+   "l2": 4,
+   "u1": 1,
+   "u2": 3,
+   "qris": 0.3,
+   "promo": 1,
+   "rush": 0,
+   "retur": 0,
+   "mod": null,
+   "ajar": "3-5 lini, uang pas"
+  },
+  {
+   "no": 5,
+   "hari": 8,
+   "judul": "Jam Sibuk",
+   "n": 9,
+   "sabar": 42,
+   "l1": 2,
+   "l2": 4,
+   "u1": 1,
+   "u2": 3,
+   "qris": 0.3,
+   "promo": 1,
+   "rush": 3,
+   "retur": 0,
+   "mod": null,
+   "ajar": "jam sibuk pertama"
+  },
+  {
+   "no": 6,
+   "hari": 10,
+   "judul": "Dua Promo",
+   "n": 9,
+   "sabar": 41,
+   "l1": 2,
+   "l2": 4,
+   "u1": 1,
+   "u2": 3,
+   "qris": 0.35,
+   "promo": 2,
+   "rush": 3,
+   "retur": 0,
+   "mod": null,
+   "ajar": "2 promo sekaligus"
+  },
+  {
+   "no": 7,
+   "hari": 12,
+   "judul": "Tukar Barang",
+   "n": 10,
+   "sabar": 40,
+   "l1": 2,
+   "l2": 4,
+   "u1": 1,
+   "u2": 3,
+   "qris": 0.3,
+   "promo": 2,
+   "rush": 0,
+   "retur": 1,
+   "mod": null,
+   "ajar": "retur (lini minus)"
+  },
+  {
+   "no": 8,
+   "hari": 14,
+   "judul": "Hujan Sore",
+   "n": 10,
+   "sabar": 39,
+   "l1": 2,
+   "l2": 4,
+   "u1": 1,
+   "u2": 3,
+   "qris": 0.45,
+   "promo": 2,
+   "rush": 3,
+   "retur": 0,
+   "mod": "hujan",
+   "ajar": "hujan + QRIS"
+  },
+  {
+   "no": 9,
+   "hari": 16,
+   "judul": "Pasar Ramai",
+   "n": 11,
+   "sabar": 38,
+   "l1": 2,
+   "l2": 4,
+   "u1": 1,
+   "u2": 3,
+   "qris": 0.35,
+   "promo": 2,
+   "rush": 3,
+   "retur": 1,
+   "mod": null,
+   "ajar": "pesanan panjang + retur"
+  },
+  {
+   "no": 10,
+   "hari": 18,
+   "judul": "Hari Gajian",
+   "n": 12,
+   "sabar": 37,
+   "l1": 2,
+   "l2": 4,
+   "u1": 1,
+   "u2": 3,
+   "qris": 0.0,
+   "promo": 2,
+   "rush": 3,
+   "retur": 0,
+   "mod": "gajian",
+   "ajar": "semua tunai, pecahan besar"
+  },
+  {
+   "no": 11,
+   "hari": 20,
+   "judul": "Semua Datang",
+   "n": 12,
+   "sabar": 37,
+   "l1": 2,
+   "l2": 4,
+   "u1": 1,
+   "u2": 3,
+   "qris": 0.4,
+   "promo": 2,
+   "rush": 3,
+   "retur": 1,
+   "mod": null,
+   "ajar": "gabungan"
+  },
+  {
+   "no": 12,
+   "hari": 21,
+   "judul": "Malam Puncak",
+   "n": 14,
+   "sabar": 37,
+   "l1": 2,
+   "l2": 4,
+   "u1": 1,
+   "u2": 3,
+   "qris": 0.4,
+   "promo": 2,
+   "rush": 4,
+   "retur": 1,
+   "mod": "puncak",
+   "ajar": "semua fitur, satu jam sibuk panjang"
+  }
+ ],
+ "hariBebas": [
+  3,
+  5,
+  7,
+  9,
+  11,
+  13,
+  15,
+  17,
+  19
+ ],
+ "rotasiHarian": [
+  "hujan",
+  "pasar",
+  "promo2",
+  "gajian",
+  "akhir_pekan",
+  "hujan",
+  "pasar",
+  "promo2",
+  "gajian"
+ ],
+ "modifierHarian": {
+  "hujan": {
+   "nama": "Hujan",
+   "n": 6,
+   "sabar": 0.95,
+   "qris": 0.35,
+   "promo": 1,
+   "lines": [
+    2,
+    4
+   ],
+   "units": [
+    1,
+    3
+   ],
+   "efek": "pesanan minuman hangat lebih sering; sabar -5%; QRIS 35%"
+  },
+  "pasar": {
+   "nama": "Hari Pasar",
+   "n": 7,
+   "sabar": 1.1,
+   "qris": 0.25,
+   "promo": 1,
+   "lines": [
+    2,
+    5
+   ],
+   "units": [
+    1,
+    3
+   ],
+   "efek": "pelanggan pinggiran lebih banyak; sabar +10%; 7 pelanggan; 2-5 lini"
+  },
+  "promo2": {
+   "nama": "Promo Ganda",
+   "n": 7,
+   "sabar": 1.0,
+   "qris": 0.35,
+   "promo": 2,
+   "lines": [
+    2,
+    4
+   ],
+   "units": [
+    1,
+    3
+   ],
+   "efek": "2 barang promo; 7 pelanggan"
+  },
+  "gajian": {
+   "nama": "Hari Gajian",
+   "n": 6,
+   "sabar": 1.05,
+   "qris": 0.1,
+   "promo": 1,
+   "lines": [
+    2,
+    4
+   ],
+   "units": [
+    1,
+    3
+   ],
+   "efek": "90% tunai pecahan besar (50rb/100rb); sabar +5%"
+  },
+  "akhir_pekan": {
+   "nama": "Akhir Pekan",
+   "n": 7,
+   "sabar": 0.95,
+   "qris": 0.65,
+   "promo": 2,
+   "lines": [
+    2,
+    4
+   ],
+   "units": [
+    1,
+    3
+   ],
+   "efek": "65% QRIS; 2 barang promo; 7 pelanggan; sabar -5%"
+  }
+ },
+ "sabarHarianDasar": 40,
+ "pelangganHarianDasar": 6,
+ "modeLembur": {
+  "bukaSetelahShift": 3,
+  "nyawa": 3,
+  "pelangganPerGelombang": 5,
+  "sabarDasar": 36,
+  "sabarTurunPerGelombang": 0.03,
+  "sabarBatasBawah": 0.55,
+  "modifierPutaran": [
+   "hujan",
+   "gajian",
+   "akhir_pekan"
+  ],
+  "skorPerTuntas": "100 x gelombang",
+  "skorTransaksiSempurna": 50,
+  "skorPerSisaNyawa": 200,
+  "milestone": [
+   {
+    "gelombang": 5,
+    "hadiah": 25000
+   },
+   {
+    "gelombang": 10,
+    "hadiah": 50000
+   },
+   {
+    "gelombang": 15,
+    "hadiah": 100000
+   }
+  ]
+ },
+ "upgrade": [
+  {
+   "id": "celemek",
+   "nama": "Celemek Kasir",
+   "harga": 120000,
+   "efek": "kesabaran x1,20"
+  },
+  {
+   "id": "sepeda",
+   "nama": "Sepeda Ontel",
+   "harga": 180000,
+   "efek": "kecepatan jalan x1,60"
+  },
+  {
+   "id": "radio",
+   "nama": "Radio Toko",
+   "harga": 200000,
+   "efek": "salah: flow jadi separuh, bukan nol"
+  }
+ ],
+ "renovasi": [
+  {
+   "level": 1,
+   "nama": "Lampu & Cat",
+   "harga": 250000,
+   "efek": "tip dasar +Rp100"
+  },
+  {
+   "level": 2,
+   "nama": "Rak & Etalase",
+   "harga": 400000,
+   "efek": "tip dasar +Rp100, etalase menu +2"
+  },
+  {
+   "level": 3,
+   "nama": "Neon Berkah 24",
+   "harga": 600000,
+   "efek": "tip dasar +Rp100, +1 pelanggan shift harian"
+  }
+ ],
+ "renovasi3TambahPelangganHarian": 1,
+ "items": {
+  "kopi": {
+   "nama": "Kopi Tubruk",
+   "rp": 3500
+  },
+  "roti": {
+   "nama": "Roti Cokelat",
+   "rp": 4000
+  },
+  "mie": {
+   "nama": "Mie Instan",
+   "rp": 3500
+  },
+  "susu": {
+   "nama": "Susu UHT",
+   "rp": 6500
+  },
+  "air": {
+   "nama": "Air Mineral",
+   "rp": 4000
+  },
+  "biskuit": {
+   "nama": "Biskuit Cokelat",
+   "rp": 8000
+  },
+  "keripik": {
+   "nama": "Keripik Singkong",
+   "rp": 7500
+  },
+  "kaleng": {
+   "nama": "Kopi Kaleng",
+   "rp": 9000
+  },
+  "teh": {
+   "nama": "Teh Melati",
+   "rp": 5000
+  },
+  "permen": {
+   "nama": "Permen Mint",
+   "rp": 2000
+  },
+  "baterai": {
+   "nama": "Baterai AA",
+   "rp": 12000
+  },
+  "tisu": {
+   "nama": "Tisu Wajah",
+   "rp": 6000
+  },
+  "cokelat": {
+   "nama": "Cokelat Batang",
+   "rp": 10000
+  }
+ },
+ "promoPool": [
+  {
+   "item": "teh",
+   "harga": 4000
+  },
+  {
+   "item": "keripik",
+   "harga": 6000
+  },
+  {
+   "item": "cokelat",
+   "harga": 8000
+  },
+  {
+   "item": "kaleng",
+   "harga": 7000
+  },
+  {
+   "item": "roti",
+   "harga": 3000
+  },
+  {
+   "item": "biskuit",
+   "harga": 6500
+  }
+ ],
+ "resep": [
+  {
+   "id": "kopi_panas",
+   "nama": "Kopi Tubruk Panas",
+   "bahan": "kopi",
+   "harga_bahan": 2800,
+   "jual": 7000,
+   "bonus_dapur": 4000,
+   "buka": "awal"
+  },
+  {
+   "id": "roti_bakar",
+   "nama": "Roti Bakar Cokelat",
+   "bahan": "roti",
+   "harga_bahan": 3200,
+   "jual": 9000,
+   "bonus_dapur": 4000,
+   "buka": "setelah Shift 1"
+  },
+  {
+   "id": "es_teh",
+   "nama": "Es Teh Jumbo",
+   "bahan": "teh",
+   "harga_bahan": 4000,
+   "jual": 8000,
+   "bonus_dapur": 4000,
+   "buka": "thread Bu Ratna"
+  }
+ ],
+ "dapur": {
+  "etalaseDasar": 4,
+  "etalasePerRenovasi2": 2,
+  "spesialPerPelanggan": 4,
+  "zonaMiniGame": [
+   [
+    0.45,
+    0.0
+   ],
+   [
+    0.28,
+    0.0
+   ]
+  ],
+  "sapuanDetik": 1.2,
+  "porsiSempurna": 2,
+  "porsiNormal": 1
+ },
+ "mancing": {
+  "ikan": [
+   {
+    "id": "teri",
+    "nama": "Teri Sungai",
+    "peluang": 0.4,
+    "harga": 1500
+   },
+   {
+    "id": "mas",
+    "nama": "Mas Sungai",
+    "peluang": 0.3,
+    "harga": 2500
+   },
+   {
+    "id": "lele",
+    "nama": "Lele Kampung",
+    "peluang": 0.18,
+    "harga": 4000
+   },
+   {
+    "id": "gurame",
+    "nama": "Gurame",
+    "peluang": 0.09,
+    "harga": 6000
+   },
+   {
+    "id": "gabus",
+    "nama": "Gabus",
+    "peluang": 0.03,
+    "harga": 12000
+   }
+  ],
+  "jumboPeluang": 0.08,
+  "jumboHargaMult": 1.5,
+  "siklusDetik": 14.0,
+  "jendelaHookDetik": 0.9,
+  "reel": {
+   "totalDetikTenang": 2.5,
+   "zonaMerahDetik": 0.45,
+   "lajuNaikPerDetik": 20.0,
+   "lajuTurunPerDetik": 25.0,
+   "lajuDiamPerDetik": 5.0
+  }
+ },
+ "kegiatan": {
+  "antar_pesanan": {
+   "maks_per_hari": 2,
+   "upah": 6000,
+   "bonus_cepat": 3000,
+   "batas_cepat_detik": 90,
+   "hati_poin": 1,
+   "durasi_detik": 75,
+   "jarak_maks_detik": 35
+  },
+  "papan_warga": {
+   "maks_per_hari": 2,
+   "upah_min": 5000,
+   "upah_maks": 8000,
+   "hati_poin": 1,
+   "durasi_detik": 60
+  },
+  "dapur": {
+   "maks_porsi": 4,
+   "durasi_detik": 8,
+   "bonus_dapur": 4000
+  },
+  "mancing": {
+   "durasi_detik": 14.0
+  },
+  "kartu_pos": {
+   "jumlah": 12,
+   "hadiah": 5000
+  },
+  "lembur_milestone": [
+   {
+    "gelombang": 5,
+    "hadiah": 25000
+   },
+   {
+    "gelombang": 10,
+    "hadiah": 50000
+   },
+   {
+    "gelombang": 15,
+    "hadiah": 100000
+   }
+  ]
+ },
+ "relasi": {
+  "warga_inti": 12,
+  "warga_kota": 6,
+  "warga_pinggiran": 6,
+  "poin_per_hati": 5,
+  "hati_maks": 5,
+  "maks_poin": 25,
+  "ngobrol_harian": 1,
+  "hadiah_favorit": 3,
+  "hadiah_suka": 2,
+  "hadiah_biasa": 1,
+  "batas_hadiah_per_hari": 1,
+  "poin_tugas_thread": 2,
+  "gerbang_babak": {
+   "1": 1,
+   "2": 5,
+   "3": 10,
+   "4": 15
+  },
+  "harga_hadiah_rata": 6500
+ },
+ "akhir": [
+  {
+   "id": "jembatan",
+   "nama": "Jembatan Dua Dunia",
+   "syarat": "bintang >= 30 DAN hati >= 36 DAN warga tuntas >= 8"
+  },
+  {
+   "id": "rumah",
+   "nama": "Toko yang Menjadi Rumah",
+   "syarat": "bintang >= 22 DAN (hati >= 20 ATAU warga tuntas >= 4)"
+  },
+  {
+   "id": "lampu",
+   "nama": "Lampu yang Tetap Menyala",
+   "syarat": "selain di atas"
+  }
+ ],
+ "targetBintangCerita": 36,
+ "targetHatiMaks": 60,
+ "waktu": {
+  "jamGamePerDetikNyata": 0.02778,
+  "detikNyataPerJamGame": 36,
+  "hariMenitNyata": 10.8,
+  "shiftMajuJamGame": 2,
+  "tokoBuka": "06.00-23.00",
+  "mulaiShift": "07.00-20.00"
+ },
+ "asumsiWaktuLayanan": {
+  "baca": 1.0,
+  "perUnit": 1.2,
+  "tunai": 6.0,
+  "qris": 1.8,
+  "transisi": 1.4,
+  "retur": 2.0,
+  "liniEkstra": 0.3,
+  "umpanBalik": 0.8,
+  "pemainSantai": 1.45,
+  "targetRasioStandar": 1.7,
+  "targetRasioSantai": 1.15
+ },
+ "ringkasanModel": {
+  "ekonomi": {
+   "story_3_total": 842600,
+   "story_2_total": 653000,
+   "story_0_total": 180000,
+   "daily_3_total": 524800,
+   "daily_2_total": 382600,
+   "story_daily_3_total": 1367400,
+   "story_daily_2_total": 1035600,
+   "side_max_per_day": 39000,
+   "side_21_hari_maks": 819000,
+   "kartu_pos_total": 60000,
+   "lembur_milestones": 175000,
+   "upgrade_total": 500000,
+   "renovasi_total": 1250000,
+   "gift_all_4hati": 390000,
+   "gift_all_5hati": 546000,
+   "bahan_2masak_21hari": 147000
+  },
+  "profil": [
+   {
+    "nama": "Santai",
+    "bintang": 24,
+    "penghasilan": 653000,
+    "rencana": "tanpa upgrade; hadiah untuk 12 warga 4 hati",
+    "biaya": 390000,
+    "sisa": 263000,
+    "hati": 48,
+    "warga_tuntas": 12,
+    "akhir": "rumah"
+   },
+   {
+    "nama": "Standar",
+    "bintang": 32,
+    "penghasilan": 1375800,
+    "rencana": "Celemek, Sepeda, Renovasi 1, 8 warga tuntas + 4 warga 3 hati",
+    "biaya": 914000,
+    "sisa": 461800,
+    "hati": 44,
+    "warga_tuntas": 8,
+    "akhir": "jembatan"
+   },
+   {
+    "nama": "Rajin",
+    "bintang": 36,
+    "penghasilan": 2187400,
+    "rencana": "semua upgrade, semua renovasi, 12 warga 4 hati, 6 warga 5 hati, bahan masak 2/hari",
+    "biaya": 2365000,
+    "sisa": -177600,
+    "hati": 48,
+    "warga_tuntas": 12,
+    "akhir": "jembatan"
+   }
+  ],
+  "ikan": {
+   "ev_tangkapan": 3088.8,
+   "pendapatan_per_menit": 13237.7,
+   "pendapatan_per_jam_game": 7943.0
+  },
+  "shiftCerita": [
+   {
+    "no": 1,
+    "hari": 1,
+    "judul": "Pelanggan Pertama",
+    "n": 6,
+    "sabar": 50,
+    "rush": 0,
+    "promo": 0,
+    "qris": 0.0,
+    "avg_units": 2.3,
+    "avg_t": 12.2,
+    "min_ratio_std": 3.79,
+    "min_ratio_santai": 2.61,
+    "dur_std_s": 72.0,
+    "dur_santai_s": 104.4,
+    "wage_3": 56200,
+    "wage_2": 40400,
+    "wage_1_min": 15000,
+    "tips_3": 3200,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 2,
+      "units": 3,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 12.0,
+      "sabar": 50.0
+     },
+     {
+      "i": 1,
+      "lines": 2,
+      "units": 3,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 12.0,
+      "sabar": 50.0
+     },
+     {
+      "i": 2,
+      "lines": 1,
+      "units": 2,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 10.8,
+      "sabar": 50.0
+     },
+     {
+      "i": 3,
+      "lines": 2,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 50.0
+     },
+     {
+      "i": 4,
+      "lines": 2,
+      "units": 3,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 12.0,
+      "sabar": 50.0
+     },
+     {
+      "i": 5,
+      "lines": 2,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 50.0
+     }
+    ]
+   },
+   {
+    "no": 2,
+    "hari": 2,
+    "judul": "Promo Pertama",
+    "n": 6,
+    "sabar": 46,
+    "rush": 0,
+    "promo": 1,
+    "qris": 0.0,
+    "avg_units": 3.0,
+    "avg_t": 10.7,
+    "min_ratio_std": 3.13,
+    "min_ratio_santai": 2.16,
+    "dur_std_s": 77.1,
+    "dur_santai_s": 111.8,
+    "wage_3": 56200,
+    "wage_2": 40400,
+    "wage_1_min": 15000,
+    "tips_3": 3200,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 1,
+      "units": 1,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 9.6,
+      "sabar": 46.0
+     },
+     {
+      "i": 1,
+      "lines": 2,
+      "units": 2,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 10.8,
+      "sabar": 46.0
+     },
+     {
+      "i": 2,
+      "lines": 1,
+      "units": 1,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 9.6,
+      "sabar": 46.0
+     },
+     {
+      "i": 3,
+      "lines": 1,
+      "units": 1,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 9.6,
+      "sabar": 46.0
+     },
+     {
+      "i": 4,
+      "lines": 3,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.700000000000001,
+      "sabar": 46.0
+     },
+     {
+      "i": 5,
+      "lines": 1,
+      "units": 1,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 9.6,
+      "sabar": 46.0
+     }
+    ]
+   },
+   {
+    "no": 3,
+    "hari": 4,
+    "judul": "Uang di Layar",
+    "n": 7,
+    "sabar": 46,
+    "rush": 0,
+    "promo": 1,
+    "qris": 0.35,
+    "avg_units": 3.7,
+    "avg_t": 11.0,
+    "min_ratio_std": 3.13,
+    "min_ratio_santai": 2.16,
+    "dur_std_s": 86.9,
+    "dur_santai_s": 126.0,
+    "wage_3": 60000,
+    "wage_2": 44200,
+    "wage_1_min": 15000,
+    "tips_3": 4000,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 2,
+      "units": 3,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 12.0,
+      "sabar": 46.0
+     },
+     {
+      "i": 1,
+      "lines": 2,
+      "units": 4,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 9.0,
+      "sabar": 46.0
+     },
+     {
+      "i": 2,
+      "lines": 3,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.500000000000002,
+      "sabar": 46.0
+     },
+     {
+      "i": 3,
+      "lines": 2,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 46.0
+     },
+     {
+      "i": 4,
+      "lines": 2,
+      "units": 3,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 12.0,
+      "sabar": 46.0
+     },
+     {
+      "i": 5,
+      "lines": 3,
+      "units": 4,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 9.3,
+      "sabar": 46.0
+     },
+     {
+      "i": 6,
+      "lines": 2,
+      "units": 3,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 7.799999999999999,
+      "sabar": 46.0
+     }
+    ]
+   },
+   {
+    "no": 4,
+    "hari": 6,
+    "judul": "Keranjang Penuh",
+    "n": 8,
+    "sabar": 44,
+    "rush": 0,
+    "promo": 1,
+    "qris": 0.3,
+    "avg_units": 6.0,
+    "avg_t": 14.9,
+    "min_ratio_std": 2.37,
+    "min_ratio_santai": 1.63,
+    "dur_std_s": 123.7,
+    "dur_santai_s": 179.4,
+    "wage_3": 63800,
+    "wage_2": 48000,
+    "wage_1_min": 15000,
+    "tips_3": 4800,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 3,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.700000000000001,
+      "sabar": 44.0
+     },
+     {
+      "i": 1,
+      "lines": 3,
+      "units": 8,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 18.3,
+      "sabar": 44.0
+     },
+     {
+      "i": 2,
+      "lines": 2,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.4,
+      "sabar": 44.0
+     },
+     {
+      "i": 3,
+      "lines": 3,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.500000000000002,
+      "sabar": 44.0
+     },
+     {
+      "i": 4,
+      "lines": 3,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.500000000000002,
+      "sabar": 44.0
+     },
+     {
+      "i": 5,
+      "lines": 2,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.6,
+      "sabar": 44.0
+     },
+     {
+      "i": 6,
+      "lines": 3,
+      "units": 7,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 17.1,
+      "sabar": 44.0
+     },
+     {
+      "i": 7,
+      "lines": 3,
+      "units": 6,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 11.700000000000001,
+      "sabar": 44.0
+     }
+    ]
+   },
+   {
+    "no": 5,
+    "hari": 8,
+    "judul": "Jam Sibuk",
+    "n": 9,
+    "sabar": 42,
+    "rush": 3,
+    "promo": 1,
+    "qris": 0.3,
+    "avg_units": 6.0,
+    "avg_t": 14.0,
+    "min_ratio_std": 2.05,
+    "min_ratio_santai": 1.41,
+    "dur_std_s": 139.2,
+    "dur_santai_s": 201.8,
+    "wage_3": 68700,
+    "wage_2": 52900,
+    "wage_1_min": 15000,
+    "tips_3": 6700,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 4,
+      "units": 12,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 23.4,
+      "sabar": 42.0
+     },
+     {
+      "i": 1,
+      "lines": 4,
+      "units": 7,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 17.400000000000002,
+      "sabar": 42.0
+     },
+     {
+      "i": 2,
+      "lines": 2,
+      "units": 2,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 6.6,
+      "sabar": 42.0
+     },
+     {
+      "i": 3,
+      "lines": 3,
+      "units": 7,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 12.900000000000002,
+      "sabar": 42.0
+     },
+     {
+      "i": 4,
+      "lines": 2,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 15.6,
+      "sabar": 35.699999999999996
+     },
+     {
+      "i": 5,
+      "lines": 2,
+      "units": 4,
+      "pay": "qris",
+      "retur": false,
+      "rush": true,
+      "t": 9.0,
+      "sabar": 35.699999999999996
+     },
+     {
+      "i": 6,
+      "lines": 4,
+      "units": 7,
+      "pay": "qris",
+      "retur": false,
+      "rush": true,
+      "t": 13.200000000000001,
+      "sabar": 35.699999999999996
+     },
+     {
+      "i": 7,
+      "lines": 4,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.0,
+      "sabar": 42.0
+     },
+     {
+      "i": 8,
+      "lines": 2,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 42.0
+     }
+    ]
+   },
+   {
+    "no": 6,
+    "hari": 10,
+    "judul": "Dua Promo",
+    "n": 9,
+    "sabar": 41,
+    "rush": 3,
+    "promo": 2,
+    "qris": 0.35,
+    "avg_units": 5.9,
+    "avg_t": 16.1,
+    "min_ratio_std": 2.04,
+    "min_ratio_santai": 1.41,
+    "dur_std_s": 136.2,
+    "dur_santai_s": 197.5,
+    "wage_3": 68700,
+    "wage_2": 52900,
+    "wage_1_min": 15000,
+    "tips_3": 6700,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 4,
+      "units": 9,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 19.799999999999997,
+      "sabar": 41.0
+     },
+     {
+      "i": 1,
+      "lines": 4,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 16.2,
+      "sabar": 41.0
+     },
+     {
+      "i": 2,
+      "lines": 3,
+      "units": 7,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 12.900000000000002,
+      "sabar": 41.0
+     },
+     {
+      "i": 3,
+      "lines": 4,
+      "units": 10,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 21.0,
+      "sabar": 41.0
+     },
+     {
+      "i": 4,
+      "lines": 2,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 14.4,
+      "sabar": 34.85
+     },
+     {
+      "i": 5,
+      "lines": 3,
+      "units": 7,
+      "pay": "qris",
+      "retur": false,
+      "rush": true,
+      "t": 12.900000000000002,
+      "sabar": 34.85
+     },
+     {
+      "i": 6,
+      "lines": 2,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 13.200000000000001,
+      "sabar": 34.85
+     },
+     {
+      "i": 7,
+      "lines": 4,
+      "units": 8,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 18.6,
+      "sabar": 41.0
+     },
+     {
+      "i": 8,
+      "lines": 3,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.9,
+      "sabar": 41.0
+     }
+    ]
+   },
+   {
+    "no": 7,
+    "hari": 12,
+    "judul": "Tukar Barang",
+    "n": 10,
+    "sabar": 40,
+    "rush": 0,
+    "promo": 2,
+    "qris": 0.3,
+    "avg_units": 6.1,
+    "avg_t": 14.0,
+    "min_ratio_std": 2.02,
+    "min_ratio_santai": 1.39,
+    "dur_std_s": 157.9,
+    "dur_santai_s": 229.0,
+    "wage_3": 71400,
+    "wage_2": 55600,
+    "wage_1_min": 15000,
+    "tips_3": 6400,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 2,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.6,
+      "sabar": 40.0
+     },
+     {
+      "i": 1,
+      "lines": 2,
+      "units": 3,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 7.799999999999999,
+      "sabar": 40.0
+     },
+     {
+      "i": 2,
+      "lines": 3,
+      "units": 7,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 12.900000000000002,
+      "sabar": 40.0
+     },
+     {
+      "i": 3,
+      "lines": 2,
+      "units": 3,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 12.0,
+      "sabar": 40.0
+     },
+     {
+      "i": 4,
+      "lines": 4,
+      "units": 8,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 18.6,
+      "sabar": 40.0
+     },
+     {
+      "i": 5,
+      "lines": 3,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.700000000000001,
+      "sabar": 40.0
+     },
+     {
+      "i": 6,
+      "lines": 4,
+      "units": 8,
+      "pay": "qris",
+      "retur": true,
+      "rush": false,
+      "t": 16.400000000000002,
+      "sabar": 40.0
+     },
+     {
+      "i": 7,
+      "lines": 3,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.9,
+      "sabar": 40.0
+     },
+     {
+      "i": 8,
+      "lines": 2,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 40.0
+     },
+     {
+      "i": 9,
+      "lines": 2,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 40.0
+     }
+    ]
+   },
+   {
+    "no": 8,
+    "hari": 14,
+    "judul": "Hujan Sore",
+    "n": 10,
+    "sabar": 39,
+    "rush": 3,
+    "promo": 2,
+    "qris": 0.45,
+    "avg_units": 6.0,
+    "avg_t": 11.9,
+    "min_ratio_std": 1.97,
+    "min_ratio_santai": 1.36,
+    "dur_std_s": 149.6,
+    "dur_santai_s": 216.9,
+    "wage_3": 72600,
+    "wage_2": 56800,
+    "wage_1_min": 15000,
+    "tips_3": 7600,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 2,
+      "units": 3,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 7.799999999999999,
+      "sabar": 39.0
+     },
+     {
+      "i": 1,
+      "lines": 3,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.700000000000001,
+      "sabar": 39.0
+     },
+     {
+      "i": 2,
+      "lines": 4,
+      "units": 7,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 39.0
+     },
+     {
+      "i": 3,
+      "lines": 4,
+      "units": 8,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 14.4,
+      "sabar": 39.0
+     },
+     {
+      "i": 4,
+      "lines": 3,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.9,
+      "sabar": 39.0
+     },
+     {
+      "i": 5,
+      "lines": 3,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 15.9,
+      "sabar": 33.15
+     },
+     {
+      "i": 6,
+      "lines": 2,
+      "units": 2,
+      "pay": "qris",
+      "retur": false,
+      "rush": true,
+      "t": 6.6,
+      "sabar": 33.15
+     },
+     {
+      "i": 7,
+      "lines": 4,
+      "units": 6,
+      "pay": "qris",
+      "retur": false,
+      "rush": true,
+      "t": 12.0,
+      "sabar": 33.15
+     },
+     {
+      "i": 8,
+      "lines": 3,
+      "units": 6,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 11.700000000000001,
+      "sabar": 39.0
+     },
+     {
+      "i": 9,
+      "lines": 2,
+      "units": 2,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 6.6,
+      "sabar": 39.0
+     }
+    ]
+   },
+   {
+    "no": 9,
+    "hari": 16,
+    "judul": "Pasar Ramai",
+    "n": 11,
+    "sabar": 38,
+    "rush": 3,
+    "promo": 2,
+    "qris": 0.35,
+    "avg_units": 6.0,
+    "avg_t": 17.0,
+    "min_ratio_std": 1.84,
+    "min_ratio_santai": 1.27,
+    "dur_std_s": 169.8,
+    "dur_santai_s": 246.2,
+    "wage_3": 76400,
+    "wage_2": 60600,
+    "wage_1_min": 15000,
+    "tips_3": 8400,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 2,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.4,
+      "sabar": 38.0
+     },
+     {
+      "i": 1,
+      "lines": 3,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.9,
+      "sabar": 38.0
+     },
+     {
+      "i": 2,
+      "lines": 4,
+      "units": 8,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 18.6,
+      "sabar": 38.0
+     },
+     {
+      "i": 3,
+      "lines": 3,
+      "units": 6,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 11.700000000000001,
+      "sabar": 38.0
+     },
+     {
+      "i": 4,
+      "lines": 3,
+      "units": 8,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 18.3,
+      "sabar": 38.0
+     },
+     {
+      "i": 5,
+      "lines": 4,
+      "units": 7,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 17.400000000000002,
+      "sabar": 32.3
+     },
+     {
+      "i": 6,
+      "lines": 3,
+      "units": 7,
+      "pay": "qris",
+      "retur": false,
+      "rush": true,
+      "t": 12.900000000000002,
+      "sabar": 32.3
+     },
+     {
+      "i": 7,
+      "lines": 4,
+      "units": 9,
+      "pay": "tunai",
+      "retur": true,
+      "rush": true,
+      "t": 21.799999999999997,
+      "sabar": 32.3
+     },
+     {
+      "i": 8,
+      "lines": 4,
+      "units": 9,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 19.799999999999997,
+      "sabar": 38.0
+     },
+     {
+      "i": 9,
+      "lines": 4,
+      "units": 8,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 18.6,
+      "sabar": 38.0
+     },
+     {
+      "i": 10,
+      "lines": 4,
+      "units": 7,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 17.400000000000002,
+      "sabar": 38.0
+     }
+    ]
+   },
+   {
+    "no": 10,
+    "hari": 18,
+    "judul": "Hari Gajian",
+    "n": 12,
+    "sabar": 37,
+    "rush": 3,
+    "promo": 2,
+    "qris": 0.0,
+    "avg_units": 6.0,
+    "avg_t": 16.1,
+    "min_ratio_std": 1.76,
+    "min_ratio_santai": 1.22,
+    "dur_std_s": 200.7,
+    "dur_santai_s": 291.0,
+    "wage_3": 80200,
+    "wage_2": 64400,
+    "wage_1_min": 15000,
+    "tips_3": 9200,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 2,
+      "units": 2,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 10.8,
+      "sabar": 37.0
+     },
+     {
+      "i": 1,
+      "lines": 2,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.4,
+      "sabar": 37.0
+     },
+     {
+      "i": 2,
+      "lines": 3,
+      "units": 7,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 17.1,
+      "sabar": 37.0
+     },
+     {
+      "i": 3,
+      "lines": 3,
+      "units": 8,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 18.3,
+      "sabar": 37.0
+     },
+     {
+      "i": 4,
+      "lines": 4,
+      "units": 10,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 21.0,
+      "sabar": 37.0
+     },
+     {
+      "i": 5,
+      "lines": 2,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 37.0
+     },
+     {
+      "i": 6,
+      "lines": 2,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 15.6,
+      "sabar": 31.45
+     },
+     {
+      "i": 7,
+      "lines": 4,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 16.2,
+      "sabar": 31.45
+     },
+     {
+      "i": 8,
+      "lines": 4,
+      "units": 9,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 19.799999999999997,
+      "sabar": 31.45
+     },
+     {
+      "i": 9,
+      "lines": 2,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.4,
+      "sabar": 37.0
+     },
+     {
+      "i": 10,
+      "lines": 3,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.9,
+      "sabar": 37.0
+     },
+     {
+      "i": 11,
+      "lines": 3,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.9,
+      "sabar": 37.0
+     }
+    ]
+   },
+   {
+    "no": 11,
+    "hari": 20,
+    "judul": "Semua Datang",
+    "n": 12,
+    "sabar": 37,
+    "rush": 3,
+    "promo": 2,
+    "qris": 0.4,
+    "avg_units": 6.1,
+    "avg_t": 14.8,
+    "min_ratio_std": 1.79,
+    "min_ratio_santai": 1.23,
+    "dur_std_s": 183.5,
+    "dur_santai_s": 266.1,
+    "wage_3": 80200,
+    "wage_2": 64400,
+    "wage_1_min": 15000,
+    "tips_3": 9200,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 4,
+      "units": 9,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 15.6,
+      "sabar": 37.0
+     },
+     {
+      "i": 1,
+      "lines": 2,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.4,
+      "sabar": 37.0
+     },
+     {
+      "i": 2,
+      "lines": 3,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.700000000000001,
+      "sabar": 37.0
+     },
+     {
+      "i": 3,
+      "lines": 2,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.6,
+      "sabar": 37.0
+     },
+     {
+      "i": 4,
+      "lines": 3,
+      "units": 5,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 14.700000000000001,
+      "sabar": 37.0
+     },
+     {
+      "i": 5,
+      "lines": 3,
+      "units": 3,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 8.1,
+      "sabar": 37.0
+     },
+     {
+      "i": 6,
+      "lines": 4,
+      "units": 11,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 22.2,
+      "sabar": 31.45
+     },
+     {
+      "i": 7,
+      "lines": 2,
+      "units": 5,
+      "pay": "tunai",
+      "retur": true,
+      "rush": true,
+      "t": 16.4,
+      "sabar": 31.45
+     },
+     {
+      "i": 8,
+      "lines": 3,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 13.500000000000002,
+      "sabar": 31.45
+     },
+     {
+      "i": 9,
+      "lines": 4,
+      "units": 7,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 37.0
+     },
+     {
+      "i": 10,
+      "lines": 2,
+      "units": 3,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 7.799999999999999,
+      "sabar": 37.0
+     },
+     {
+      "i": 11,
+      "lines": 4,
+      "units": 10,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 21.0,
+      "sabar": 37.0
+     }
+    ]
+   },
+   {
+    "no": 12,
+    "hari": 21,
+    "judul": "Malam Puncak",
+    "n": 14,
+    "sabar": 37,
+    "rush": 4,
+    "promo": 2,
+    "qris": 0.4,
+    "avg_units": 6.1,
+    "avg_t": 13.8,
+    "min_ratio_std": 1.76,
+    "min_ratio_santai": 1.21,
+    "dur_std_s": 226.5,
+    "dur_santai_s": 328.4,
+    "wage_3": 88200,
+    "wage_2": 72400,
+    "wage_1_min": 15000,
+    "tips_3": 11200,
+    "customers": [
+     {
+      "i": 0,
+      "lines": 3,
+      "units": 8,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 18.3,
+      "sabar": 37.0
+     },
+     {
+      "i": 1,
+      "lines": 2,
+      "units": 3,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 12.0,
+      "sabar": 37.0
+     },
+     {
+      "i": 2,
+      "lines": 3,
+      "units": 6,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 11.700000000000001,
+      "sabar": 37.0
+     },
+     {
+      "i": 3,
+      "lines": 4,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 16.2,
+      "sabar": 37.0
+     },
+     {
+      "i": 4,
+      "lines": 2,
+      "units": 2,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 10.8,
+      "sabar": 37.0
+     },
+     {
+      "i": 5,
+      "lines": 2,
+      "units": 5,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 10.200000000000001,
+      "sabar": 37.0
+     },
+     {
+      "i": 6,
+      "lines": 2,
+      "units": 4,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 13.200000000000001,
+      "sabar": 37.0
+     },
+     {
+      "i": 7,
+      "lines": 3,
+      "units": 7,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 17.1,
+      "sabar": 31.45
+     },
+     {
+      "i": 8,
+      "lines": 2,
+      "units": 3,
+      "pay": "qris",
+      "retur": true,
+      "rush": true,
+      "t": 9.799999999999999,
+      "sabar": 31.45
+     },
+     {
+      "i": 9,
+      "lines": 4,
+      "units": 7,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 17.400000000000002,
+      "sabar": 31.45
+     },
+     {
+      "i": 10,
+      "lines": 4,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": true,
+      "t": 16.2,
+      "sabar": 31.45
+     },
+     {
+      "i": 11,
+      "lines": 2,
+      "units": 2,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 10.8,
+      "sabar": 37.0
+     },
+     {
+      "i": 12,
+      "lines": 3,
+      "units": 7,
+      "pay": "qris",
+      "retur": false,
+      "rush": false,
+      "t": 12.900000000000002,
+      "sabar": 37.0
+     },
+     {
+      "i": 13,
+      "lines": 3,
+      "units": 6,
+      "pay": "tunai",
+      "retur": false,
+      "rush": false,
+      "t": 15.9,
+      "sabar": 37.0
+     }
+    ]
+   }
+  ],
+  "shiftHarian": [
+   {
+    "hari": 3,
+    "mod": "hujan",
+    "nama": "Hujan",
+    "n": 6,
+    "sabar": 38.0,
+    "avg_t": 12.4,
+    "min_ratio_std": 2.04,
+    "min_ratio_santai": 1.41,
+    "dur_std_s": 91.8,
+    "wage_3": 56200,
+    "wage_2": 40400,
+    "wage_0": 15000,
+    "efek": "pesanan minuman hangat lebih sering; sabar -5%; QRIS 35%"
+   },
+   {
+    "hari": 5,
+    "mod": "pasar",
+    "nama": "Hari Pasar",
+    "n": 7,
+    "sabar": 44.0,
+    "avg_t": 17.1,
+    "min_ratio_std": 2.07,
+    "min_ratio_santai": 1.42,
+    "dur_std_s": 119.0,
+    "wage_3": 60000,
+    "wage_2": 44200,
+    "wage_0": 15000,
+    "efek": "pelanggan pinggiran lebih banyak; sabar +10%; 7 pelanggan; 2-5 lini"
+   },
+   {
+    "hari": 7,
+    "mod": "promo2",
+    "nama": "Promo Ganda",
+    "n": 7,
+    "sabar": 40.0,
+    "avg_t": 15.3,
+    "min_ratio_std": 2.15,
+    "min_ratio_santai": 1.48,
+    "dur_std_s": 107.0,
+    "wage_3": 60000,
+    "wage_2": 44200,
+    "wage_0": 15000,
+    "efek": "2 barang promo; 7 pelanggan"
+   },
+   {
+    "hari": 9,
+    "mod": "gajian",
+    "nama": "Hari Gajian",
+    "n": 6,
+    "sabar": 42.0,
+    "avg_t": 15.8,
+    "min_ratio_std": 2.12,
+    "min_ratio_santai": 1.46,
+    "dur_std_s": 99.6,
+    "wage_3": 56200,
+    "wage_2": 40400,
+    "wage_0": 15000,
+    "efek": "90% tunai pecahan besar (50rb/100rb); sabar +5%"
+   },
+   {
+    "hari": 11,
+    "mod": "akhir_pekan",
+    "nama": "Akhir Pekan",
+    "n": 7,
+    "sabar": 38.0,
+    "avg_t": 14.2,
+    "min_ratio_std": 2.11,
+    "min_ratio_santai": 1.46,
+    "dur_std_s": 97.4,
+    "wage_3": 60000,
+    "wage_2": 44200,
+    "wage_0": 15000,
+    "efek": "65% QRIS; 2 barang promo; 7 pelanggan; sabar -5%"
+   },
+   {
+    "hari": 13,
+    "mod": "hujan",
+    "nama": "Hujan",
+    "n": 6,
+    "sabar": 38.0,
+    "avg_t": 12.9,
+    "min_ratio_std": 2.04,
+    "min_ratio_santai": 1.41,
+    "dur_std_s": 90.6,
+    "wage_3": 56200,
+    "wage_2": 40400,
+    "wage_0": 15000,
+    "efek": "pesanan minuman hangat lebih sering; sabar -5%; QRIS 35%"
+   },
+   {
+    "hari": 15,
+    "mod": "pasar",
+    "nama": "Hari Pasar",
+    "n": 7,
+    "sabar": 44.0,
+    "avg_t": 15.0,
+    "min_ratio_std": 2.07,
+    "min_ratio_santai": 1.42,
+    "dur_std_s": 120.2,
+    "wage_3": 60000,
+    "wage_2": 44200,
+    "wage_0": 15000,
+    "efek": "pelanggan pinggiran lebih banyak; sabar +10%; 7 pelanggan; 2-5 lini"
+   },
+   {
+    "hari": 17,
+    "mod": "promo2",
+    "nama": "Promo Ganda",
+    "n": 7,
+    "sabar": 40.0,
+    "avg_t": 15.3,
+    "min_ratio_std": 2.15,
+    "min_ratio_santai": 1.48,
+    "dur_std_s": 107.0,
+    "wage_3": 60000,
+    "wage_2": 44200,
+    "wage_0": 15000,
+    "efek": "2 barang promo; 7 pelanggan"
+   },
+   {
+    "hari": 19,
+    "mod": "gajian",
+    "nama": "Hari Gajian",
+    "n": 6,
+    "sabar": 42.0,
+    "avg_t": 14.6,
+    "min_ratio_std": 2.12,
+    "min_ratio_santai": 1.46,
+    "dur_std_s": 99.6,
+    "wage_3": 56200,
+    "wage_2": 40400,
+    "wage_0": 15000,
+    "efek": "90% tunai pecahan besar (50rb/100rb); sabar +5%"
+   }
+  ],
+  "lembur": [
+   {
+    "gelombang": 1,
+    "sabar": 36.0,
+    "sabar_celemek": 43.2,
+    "t_perkiraan": 11.0,
+    "rasio_standar": 3.27,
+    "rasio_celemek": 3.93,
+    "modifier": "",
+    "skor_gelombang_sempurna": 750,
+    "skor_kumulatif": 750,
+    "skor_akhir_dengan_3_nyawa": 1350
+   },
+   {
+    "gelombang": 2,
+    "sabar": 34.9,
+    "sabar_celemek": 41.9,
+    "t_perkiraan": 11.0,
+    "rasio_standar": 3.17,
+    "rasio_celemek": 3.81,
+    "modifier": "",
+    "skor_gelombang_sempurna": 1250,
+    "skor_kumulatif": 2000,
+    "skor_akhir_dengan_3_nyawa": 2600
+   },
+   {
+    "gelombang": 3,
+    "sabar": 33.8,
+    "sabar_celemek": 40.6,
+    "t_perkiraan": 12.0,
+    "rasio_standar": 2.82,
+    "rasio_celemek": 3.38,
+    "modifier": "hujan",
+    "skor_gelombang_sempurna": 1750,
+    "skor_kumulatif": 3750,
+    "skor_akhir_dengan_3_nyawa": 4350
+   },
+   {
+    "gelombang": 4,
+    "sabar": 32.8,
+    "sabar_celemek": 39.3,
+    "t_perkiraan": 12.0,
+    "rasio_standar": 2.73,
+    "rasio_celemek": 3.28,
+    "modifier": "",
+    "skor_gelombang_sempurna": 2250,
+    "skor_kumulatif": 6000,
+    "skor_akhir_dengan_3_nyawa": 6600
+   },
+   {
+    "gelombang": 5,
+    "sabar": 31.7,
+    "sabar_celemek": 38.0,
+    "t_perkiraan": 12.0,
+    "rasio_standar": 2.64,
+    "rasio_celemek": 3.17,
+    "modifier": "",
+    "skor_gelombang_sempurna": 2750,
+    "skor_kumulatif": 8750,
+    "skor_akhir_dengan_3_nyawa": 9350
+   },
+   {
+    "gelombang": 6,
+    "sabar": 30.6,
+    "sabar_celemek": 36.7,
+    "t_perkiraan": 13.0,
+    "rasio_standar": 2.35,
+    "rasio_celemek": 2.82,
+    "modifier": "gajian",
+    "skor_gelombang_sempurna": 3250,
+    "skor_kumulatif": 12000,
+    "skor_akhir_dengan_3_nyawa": 12600
+   },
+   {
+    "gelombang": 7,
+    "sabar": 29.5,
+    "sabar_celemek": 35.4,
+    "t_perkiraan": 13.0,
+    "rasio_standar": 2.27,
+    "rasio_celemek": 2.72,
+    "modifier": "",
+    "skor_gelombang_sempurna": 3750,
+    "skor_kumulatif": 15750,
+    "skor_akhir_dengan_3_nyawa": 16350
+   },
+   {
+    "gelombang": 8,
+    "sabar": 28.4,
+    "sabar_celemek": 34.1,
+    "t_perkiraan": 13.0,
+    "rasio_standar": 2.19,
+    "rasio_celemek": 2.63,
+    "modifier": "",
+    "skor_gelombang_sempurna": 4250,
+    "skor_kumulatif": 20000,
+    "skor_akhir_dengan_3_nyawa": 20600
+   },
+   {
+    "gelombang": 9,
+    "sabar": 27.4,
+    "sabar_celemek": 32.8,
+    "t_perkiraan": 13.0,
+    "rasio_standar": 2.1,
+    "rasio_celemek": 2.53,
+    "modifier": "akhir_pekan",
+    "skor_gelombang_sempurna": 4750,
+    "skor_kumulatif": 24750,
+    "skor_akhir_dengan_3_nyawa": 25350
+   },
+   {
+    "gelombang": 10,
+    "sabar": 26.3,
+    "sabar_celemek": 31.5,
+    "t_perkiraan": 14.0,
+    "rasio_standar": 1.88,
+    "rasio_celemek": 2.25,
+    "modifier": "",
+    "skor_gelombang_sempurna": 5250,
+    "skor_kumulatif": 30000,
+    "skor_akhir_dengan_3_nyawa": 30600
+   },
+   {
+    "gelombang": 11,
+    "sabar": 25.2,
+    "sabar_celemek": 30.2,
+    "t_perkiraan": 14.0,
+    "rasio_standar": 1.8,
+    "rasio_celemek": 2.16,
+    "modifier": "",
+    "skor_gelombang_sempurna": 5750,
+    "skor_kumulatif": 35750,
+    "skor_akhir_dengan_3_nyawa": 36350
+   },
+   {
+    "gelombang": 12,
+    "sabar": 24.1,
+    "sabar_celemek": 28.9,
+    "t_perkiraan": 14.0,
+    "rasio_standar": 1.72,
+    "rasio_celemek": 2.07,
+    "modifier": "hujan",
+    "skor_gelombang_sempurna": 6250,
+    "skor_kumulatif": 42000,
+    "skor_akhir_dengan_3_nyawa": 42600
+   },
+   {
+    "gelombang": 13,
+    "sabar": 23.0,
+    "sabar_celemek": 27.6,
+    "t_perkiraan": 14.0,
+    "rasio_standar": 1.65,
+    "rasio_celemek": 1.97,
+    "modifier": "",
+    "skor_gelombang_sempurna": 6750,
+    "skor_kumulatif": 48750,
+    "skor_akhir_dengan_3_nyawa": 49350
+   },
+   {
+    "gelombang": 14,
+    "sabar": 22.0,
+    "sabar_celemek": 26.4,
+    "t_perkiraan": 14.0,
+    "rasio_standar": 1.57,
+    "rasio_celemek": 1.88,
+    "modifier": "",
+    "skor_gelombang_sempurna": 7250,
+    "skor_kumulatif": 56000,
+    "skor_akhir_dengan_3_nyawa": 56600
+   },
+   {
+    "gelombang": 15,
+    "sabar": 20.9,
+    "sabar_celemek": 25.1,
+    "t_perkiraan": 14.0,
+    "rasio_standar": 1.49,
+    "rasio_celemek": 1.79,
+    "modifier": "gajian",
+    "skor_gelombang_sempurna": 7750,
+    "skor_kumulatif": 63750,
+    "skor_akhir_dengan_3_nyawa": 64350
+   },
+   {
+    "gelombang": 16,
+    "sabar": 19.8,
+    "sabar_celemek": 23.8,
+    "t_perkiraan": 14.0,
+    "rasio_standar": 1.41,
+    "rasio_celemek": 1.7,
+    "modifier": "",
+    "skor_gelombang_sempurna": 8250,
+    "skor_kumulatif": 72000,
+    "skor_akhir_dengan_3_nyawa": 72600
+   },
+   {
+    "gelombang": 17,
+    "sabar": 19.8,
+    "sabar_celemek": 23.8,
+    "t_perkiraan": 14.0,
+    "rasio_standar": 1.41,
+    "rasio_celemek": 1.7,
+    "modifier": "",
+    "skor_gelombang_sempurna": 8750,
+    "skor_kumulatif": 80750,
+    "skor_akhir_dengan_3_nyawa": 81350
+   },
+   {
+    "gelombang": 18,
+    "sabar": 19.8,
+    "sabar_celemek": 23.8,
+    "t_perkiraan": 14.0,
+    "rasio_standar": 1.41,
+    "rasio_celemek": 1.7,
+    "modifier": "akhir_pekan",
+    "skor_gelombang_sempurna": 9250,
+    "skor_kumulatif": 90000,
+    "skor_akhir_dengan_3_nyawa": 90600
+   }
+  ],
+  "relasi": [
+   {
+    "hari_ke": 1,
+    "poin": 4,
+    "hati": 0,
+    "biaya_hadiah": 6500
+   },
+   {
+    "hari_ke": 2,
+    "poin": 8,
+    "hati": 1,
+    "biaya_hadiah": 13000
+   },
+   {
+    "hari_ke": 3,
+    "poin": 12,
+    "hati": 2,
+    "biaya_hadiah": 19500
+   },
+   {
+    "hari_ke": 4,
+    "poin": 16,
+    "hati": 3,
+    "biaya_hadiah": 26000
+   },
+   {
+    "hari_ke": 5,
+    "poin": 20,
+    "hati": 4,
+    "biaya_hadiah": 32500
+   },
+   {
+    "hari_ke": 6,
+    "poin": 24,
+    "hati": 4,
+    "biaya_hadiah": 39000
+   },
+   {
+    "hari_ke": 7,
+    "poin": 25,
+    "hati": 5,
+    "biaya_hadiah": 45500
+   },
+   {
+    "hari_ke": 8,
+    "poin": 25,
+    "hati": 5,
+    "biaya_hadiah": 52000
+   },
+   {
+    "hari_ke": 9,
+    "poin": 25,
+    "hati": 5,
+    "biaya_hadiah": 58500
+   },
+   {
+    "hari_ke": 10,
+    "poin": 25,
+    "hati": 5,
+    "biaya_hadiah": 65000
+   },
+   {
+    "hari_ke": 11,
+    "poin": 25,
+    "hati": 5,
+    "biaya_hadiah": 71500
+   }
+  ],
+  "peringatan": []
+ }
+}
