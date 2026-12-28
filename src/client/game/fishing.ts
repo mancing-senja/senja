@@ -23,10 +23,14 @@ import {
 } from '../../shared/progression';
 import { view } from '../engine/view';
 import { C, col01 } from '../art/palette';
-import { textWidth } from '../art/font';
+import { textWidth, wrapText } from '../art/font';
 import type { Input } from '../engine/input';
 import type { Draw } from '../render/draw';
 import { Blend } from '../engine/batch';
+import {
+  clipText, cutFrame, cutRect, dockCard, dockTag, DOCK_BOTTOM, DOCK_MAX_W,
+  prefersReducedMotion, sparkle,
+} from './fishing-hud';
 import {
   drawAimBar, drawCatchCardBack, drawCatchCardFront, drawFishingAmbient,
   drawFishingCues, drawHeartPip, drawSweetRipple, HEART_PIP_STEP,
@@ -2771,61 +2775,95 @@ export class Fishing {
   /** Screen-space HUD. Drawn with the camera parked at the origin. */
   drawHud(d: Draw): void {
     const cx = view.w / 2;
+    const still = prefersReducedMotion();
+    const motion = still ? 0 : 1;
+    const maxW = Math.min(DOCK_MAX_W, view.w - 8);
+    const bottom = DOCK_BOTTOM;
 
     if (this.state === 'aim') {
-      // Glass power bar in render/fishing-life.ts. The golden Tepat Riak band
-      // comes from the same sweet band the rules use, so bar and result agree.
+      // Palet's glass power bar (render/fishing-life.ts): the golden Tepat
+      // Riak band comes from the same sweet band the rules use, so bar and
+      // result agree.
       const band = this.sweetActive ? sweetBand(this.sweetPower) : null;
       drawAimBar(d, cx, view.h - 44, this.power, band ? { center: this.sweetPower, tol: SWEET_POWER_TOL } : undefined);
+      return;
     }
 
     if (this.state === 'wait') {
-      // Anchor above the control-hint strip: at 320px wide the old lines sat
-      // on top of "wasd jalan ..." and the room pill.
-      d.textCentered('...', cx, view.h - 44, C.Pale, C.InkDeep, 0.7);
       const where = this.district ? `${this.district.label} · ${this.spot.label}` : this.spot.label;
-      if (this.spot.id !== 'kolam' || this.district) {
-        d.textCentered(where, cx, view.h - 34, C.Amber, C.InkDeep, 0.6);
-      }
-      let infoY = view.h - 54;
-      const info = (text: string, colour: C, alpha = 0.64): void => {
-        d.textCentered(text, cx, infoY, colour, C.InkDeep, alpha);
-        infoY -= 10;
-      };
-
-      if (this.sweetHit) info('tepat riak · ikan mendekat', C.Lemon, 0.85);
+      const rows: Array<{ text: string; dot: C; colour: C; alpha: number }> = [];
+      if (this.sweetHit) rows.push({ text: 'tepat riak · ikan mendekat', dot: C.Lemon, colour: C.Lemon, alpha: 0.95 });
       const hazard = spotHazardHint(this.spot);
-      if (hazard) info(hazard, C.Mist, 0.62);
-      if (this.castLane.id !== 'open') info(`lemparan: ${this.castLane.label}`, C.GrassLt);
+      if (hazard) rows.push({ text: hazard, dot: C.Mist, colour: C.Pale, alpha: 0.82 });
+      if (this.castLane.id !== 'open') rows.push({ text: `lemparan: ${this.castLane.label}`, dot: C.GrassLt, colour: C.GrassLt, alpha: 0.92 });
       if (this.feeding.id !== 'normal') {
         const baitMatch = this.feeding.preferredBait === this.baitedCast
           ? ' · umpan cocok'
           : '';
-        info(`${this.feeding.label}${baitMatch}`, C.GrassLt, 0.68);
+        rows.push({ text: `${this.feeding.label}${baitMatch}`, dot: C.GrassLt, colour: C.GrassLt, alpha: 0.9 });
       }
-
       if (this.rain >= 0.12) {
         const weather = this.rain >= 0.62
           ? (this.waterCurrent >= 0.55 ? 'hujan deras · arus naik & air keruh' : 'hujan deras · ikan lebih aktif')
           : (this.waterCurrent >= 0.50 ? 'hujan · arus mulai naik' : 'gerimis · permukaan lebih hidup');
-        info(weather, C.WaterBr);
+        rows.push({ text: weather, dot: C.WaterBr, colour: C.WaterBr, alpha: 0.92 });
       }
-
       const c = gearCondition();
       if (Math.min(c.rod, c.line, c.hook) < 45) {
-        info(
-          `kondisi alat J${Math.round(c.rod)} S${Math.round(c.line)} K${Math.round(c.hook)}`,
-          C.Amber, 0.68,
-        );
+        rows.push({
+          text: `kondisi alat J${Math.round(c.rod)} S${Math.round(c.line)} K${Math.round(c.hook)}`,
+          dot: C.Amber, colour: C.Amber, alpha: 0.9,
+        });
       }
+      let baitLines: string[] = [];
       if (this.baitedCast) {
         const bait = baitById(this.baitedCast);
-        info(`${bait.label.toLowerCase()} · ${bait.hint}`, C.Grass, 0.65);
+        baitLines = wrapText(`${bait.label.toLowerCase()} · ${bait.hint}`, DOCK_MAX_W - 26);
+        if (baitLines.length > 2) baitLines = baitLines.slice(0, 2);
       }
+
+      // One field-notes card: it grows only as far as its rows need, so a
+      // quiet cast stays a small pill and a rainy one still has room for the
+      // hazard, lane, bait match, weather and worn-gear notes. The card is
+      // centred in the gap between the phone's thumb clusters.
+      let widest = textWidth(where) + 26;
+      for (const row of rows) widest = Math.max(widest, textWidth(row.text) + 36);
+      for (const line of baitLines) widest = Math.max(widest, textWidth(line) + 24);
+      const w = Math.min(maxW, Math.max(104, widest));
+      const x = Math.round(cx - w / 2);
+      const bodyRows = Math.max(1, rows.length);
+      let h = 18 + bodyRows * 9 + 1;
+      if (baitLines.length) h += 5 + baitLines.length * 9;
+      const y = view.h - bottom - h;
+      dockCard(d, x, y, w, h, { accent: C.CyanSoft, alpha: 0.96 });
+
+      d.textCentered(clipText(where, w - 22), cx, y + 5, C.Cream, C.InkDeep, 0.96);
+      d.rect(x + 9, y + 15, w - 18, 1, C.CyanSoft, 0.32);
+      d.rect(x + 9, y + 15, Math.min(22, w - 18), 1, C.CyanSoft, 0.86);
+
+      let yy = y + 18;
+      if (rows.length === 0) {
+        d.textCentered('...', cx, yy, C.Pale, C.InkDeep, 0.72);
+        yy += 9;
+      } else {
+        for (const row of rows) {
+          d.rect(x + 10, yy + 2, 3, 3, row.dot, 0.95);
+          d.text(clipText(row.text, w - 32), x + 17, yy, row.colour, 0.94 * row.alpha);
+          yy += 9;
+        }
+      }
+      if (baitLines.length) {
+        d.rect(x + 9, yy + 1, w - 18, 1, C.Slate, 0.35);
+        yy += 5;
+        for (const line of baitLines) {
+          d.textCentered(line, cx, yy, C.Grass, C.InkDeep, 0.88);
+          yy += 9;
+        }
+      }
+      return;
     }
 
     if (this.state === 'nibble') {
-      d.textCentered(this.nibbleText, cx, view.h - 57, C.Mist, C.InkDeep, 0.85);
       const prompt = this.godaArmed
         ? 'pelampung turun! tekan pelan buat goda'
         : this.godaWaitT > 0
@@ -2833,154 +2871,244 @@ export class Fishing {
           : this.weatherCue
             ? `${this.weatherCue} · tunggu pelampung turun`
             : 'tunggu pelampung turun lagi';
-      const promptColour = this.godaArmed ? C.Lemon : this.godaWaitT > 0 ? C.Mist : C.Pale;
-      d.textCentered(prompt, cx, view.h - 46, promptColour, C.InkDeep, 0.92);
       const maxReplies = Math.max(1, this.nibbleNeed - 1);
       const full = this.godaCombo >= maxReplies;
+      const armed = this.godaArmed;
       const heartW = maxReplies * HEART_PIP_STEP - 1;
       const pillW = heartW + 8;
-      const pillX = Math.round(cx - pillW / 2);
-      // Sits above the bottom control-hint strip, clear of the room pill.
-      const pillY = view.h - 37;
-      d.rect(pillX, pillY, pillW, 12, C.InkDeep, 0.62);
-      d.rect(pillX, pillY, pillW, 1, full ? C.Lemon : C.CyanSoft, 0.34);
+      const accent = full ? C.Gold : armed ? C.Lemon : this.godaWaitT > 0 ? C.Slate : C.CyanSoft;
+      // Prompt on top, the small "gerakan pelan" status and the curiosity
+      // hearts below. The card widens with the prompt but stays inside the
+      // thumb-free centre gap on phones.
+      const contentW = Math.max(
+        textWidth(prompt),
+        10 + textWidth(this.nibbleText) + 8 + pillW + 4,
+        116,
+      );
+      const w = Math.min(maxW, contentW + 20);
+      const h = 28;
+      const x = Math.round(cx - w / 2);
+      const y = view.h - bottom - h;
+      const pulse = armed
+        ? 0.78 + 0.22 * Math.sin(this.t * 8) * motion
+        : full ? 0.34 + 0.16 * Math.sin(this.t * 5) * motion : 0.08;
+      dockCard(d, x, y, w, h, { accent, halo: pulse, alpha: 0.98 });
+      d.textCentered(
+        clipText(prompt, w - 14), cx, y + 5,
+        armed ? C.Lemon : this.godaWaitT > 0 ? C.Pale : C.Cream, C.InkDeep, 0.98,
+      );
+
+      const pillX = x + w - 9 - pillW;
+      const pillY = y + 12;
+      const nibMax = pillX - (x + 10) - 6;
+      d.text(
+        clipText(this.nibbleText, Math.max(16, nibMax)), x + 10, y + 16,
+        armed ? C.Cream : C.Mist, armed ? 0.95 : 0.85,
+      );
+      cutRect(d, pillX, pillY, pillW, 12, C.InkDeep, 0.78, 1);
+      cutFrame(d, pillX, pillY, pillW, 12, full ? C.Lemon : armed ? C.Lemon : C.Slate, full ? 0.92 : 0.55, 1);
       for (let i = 0; i < maxReplies; i++) {
         const filled = i < Math.min(maxReplies, this.godaCombo);
         drawHeartPip(d, pillX + 4 + i * HEART_PIP_STEP, pillY + 2, filled ? 2 : 0, 1, full);
       }
+      if (armed) {
+        const sp = 0.5 + 0.5 * Math.sin(this.t * 10) * motion;
+        sparkle(d, x - 4, y + 6, C.Lemon, 0.45 + 0.45 * sp);
+        sparkle(d, x + w + 3, y + 12, C.Lemon, 0.45 + 0.45 * (1 - sp));
+      } else if (full) {
+        const sp = 0.5 + 0.5 * Math.sin(this.t * 6) * motion;
+        sparkle(d, pillX - 5, pillY + 1, C.Lemon, 0.4 + 0.5 * sp);
+        sparkle(d, pillX + pillW + 4, pillY + 5, C.Lemon, 0.4 + 0.5 * (1 - sp));
+      }
+      return;
     }
 
     if (this.state === 'omen') {
       const msg = this.t < 0.65 ? 'air mendadak diam...' : 'sesuatu besar bergerak...';
-      d.textCentered(msg, cx, view.h - 44, this.pendingGrade.colour, C.InkDeep, 0.95);
-      d.textCentered('jangan tarik dulu', cx, view.h - 34, C.Pale, C.InkDeep, 0.7);
+      const accent = this.pendingGrade.tier > 0 ? this.pendingGrade.colour : C.VioletGlow;
+      const w = Math.min(maxW, Math.max(textWidth(msg), textWidth('jangan tarik dulu')) + 28);
+      const h = 26;
+      const x = Math.round(cx - w / 2);
+      const y = view.h - bottom - h;
+      const pulse = 0.35 + 0.25 * Math.sin(this.t * 2.5) * motion;
+      dockCard(d, x, y, w, h, { accent, halo: pulse, alpha: 0.98 });
+      d.textCentered(msg, cx, y + 5, this.pendingGrade.colour, C.InkDeep, 0.98);
+      d.textCentered('jangan tarik dulu', cx, y + 14, C.Pale, C.InkDeep, 0.84);
+      return;
     }
 
     if (this.state === 'bite') {
-      d.textCentered('TARIK!', cx, view.h - 44, C.Lantern, C.InkDeep);
+      const w = Math.min(112, maxW);
+      const h = 25;
+      const x = Math.round(cx - w / 2);
+      const y = view.h - bottom - h;
+      const pulse = 0.72 + 0.28 * Math.sin(this.t * 12) * motion;
+      dockCard(d, x, y, w, h, { accent: C.Lemon, halo: pulse * 1.15, alpha: 1 });
+      const sp = 0.5 + 0.5 * Math.sin(this.t * 10) * motion;
+      sparkle(d, x + 14, y + 8, C.Lemon, 0.55 + 0.4 * sp);
+      sparkle(d, x + w - 14, y + 17, C.Lemon, 0.55 + 0.4 * (1 - sp));
+      d.textCentered('TARIK!', cx, y + 8, C.White, C.InkDeep, 1);
+      d.rect(x + w - 26, y + 7, 1, 1, C.White, 0.85);
+      d.rect(x + 25, y + 17, 1, 1, C.White, 0.75);
+      return;
     }
 
     if (this.state === 'reel') {
-      const w = 96;
-      const x = cx - w / 2;
-      const y = view.h - 48;
-      d.rect(x - 2, y - 2, w + 4, 14, C.InkDeep, 0.6);
-      d.rect(x, y, w, 8, C.Slate, 0.95);
-
-      // The zone you are trying to sit in. Its width is the style's, narrowed
-      // by the grade, and it has to be drawn at the width the rules actually
-      // use — a bar that lies about where the edge is teaches nothing.
-      const tier = this.pendingGrade.tier;
-      const zone = Math.max(0.13, this.style.zone - tier * 0.026);
-      const zoneW = Math.round(w * zone * 2);
-      const zoneX = x + Math.round(this.target * w) - zoneW / 2;
-      if (this.fight.veil > 0) {
-        // Out of sight, top grades only. The zone is still there and still
-        // moving; you are holding the line on where you last saw it. Drawn as
-        // an outline rather than left blank — the player has to be able to
-        // tell "hidden" from "gone", or the bar looks broken.
-        d.frameRect(zoneX, y, zoneW, 8, C.Mist, 0.5);
-      } else {
-        d.rect(zoneX, y, zoneW, 8, C.Forest, 0.9);
-        d.rect(zoneX, y, zoneW, 1, C.Grass, 0.9);
-      }
-
-      // Your tension marker. It goes red at either stop, because at the stops
-      // it is holding nothing — slack at one end, about to part at the other —
-      // and a bar that looks the same when it has stopped working is a bar
-      // that teaches the player a lie.
-      const mx = x + Math.round(this.tension * w);
-      const stuck = this.tension <= 0.03 || this.tension >= 0.97;
-      d.rect(mx - 1, y - 2, 3, 12, stuck ? C.Red : C.White);
-      if (stuck) d.textCentered('senar lepas!', cx, y + 15, C.Red, C.InkDeep, 0.95);
-
-      // Tiny rod-action meter: amber fills while lifting, green drains while
-      // lowering/recovering. It teaches pump-and-reel visually without adding
-      // another full HUD row or another control.
-      const pumpValue = this.pumpRecovery > 0 ? this.pumpBonus : this.pumpCharge;
-      d.rect(x + w + 4, y, 3, 8, C.Slate, 0.8);
-      const pumpH = Math.max(0, Math.round(8 * clamp01(pumpValue)));
-      if (pumpH > 0) {
-        d.rect(
-          x + w + 4, y + 8 - pumpH, 3, pumpH,
-          this.pumpRecovery > 0 ? C.Grass : C.Amber, 0.95,
-        );
-      }
-
-      // Progress toward landing it, in the grade's colour.
-      //
-      // Knowing something good is on the line *while you are fighting it*
-      // is most of the tension. Finding out only from the card afterwards
-      // makes every fight identical and the rare ones a lottery result
-      // rather than a moment.
       const g = this.pendingGrade;
-      const pw = Math.max(0, Math.round(w * Math.min(1, this.progress)));
-      d.rect(x, y + 10, w, 2, C.Slate, 0.8);
-      d.rect(x, y + 10, pw, 2, g.tier > 0 ? g.colour : C.Lantern);
+      const tier = g.tier;
+      const accent = tier >= 2 ? g.colour : C.CyanSoft;
+      const pumpActive = this.pumpRecovery > 0;
+      const beat = 0.5 + 0.5 * Math.sin(this.t * 4.2) * motion;
+      const pulse = 0.5 + 0.5 * Math.sin(this.t * (2 + tier)) * motion;
+      const halo = tier >= 2 ? 0.38 + 0.3 * pulse : pumpActive ? 0.22 + 0.2 * beat : 0.08;
+      const w = maxW;
 
-      if (g.tier >= 2) {
-        // A pulsing frame around the whole bar. Faster the rarer it is.
-        const pulse = 0.45 + 0.55 * Math.abs(Math.sin(this.t * (2 + g.tier)));
-        d.frameRect(x - 3, y - 3, w + 6, 16, g.colour, pulse);
-        d.textCentered(
-          g.tier >= 4 ? 'berat sekali!' : 'ada yang besar',
-          cx, y - 21, g.colour, C.InkDeep, pulse,
-        );
-      }
-
-      // What this fish does, and what to do about it, on one line. Naming the
-      // pattern is what turns six behaviours into six things a player can
-      // learn rather than six kinds of bad luck — but it went on its own line
-      // under the bar at first, where the slack-line warning landed on top of
-      // it. Below the bar belongs to the warning.
+      // What this fish does and what to do about it, on one clipped line.
+      const hookActive = this.t < 0.9 && Boolean(this.hookText || this.hookBadge);
       const topLine = this.t < 0.9 && this.hookText
         ? (this.hookBadge ? `${this.hookText} · ${this.hookBadge}` : `${this.hookText} · ${mouthHint(this.mouth)}`)
         : `${this.style.label}: ${this.style.hint}`;
-      d.textCentered(
-        topLine,
-        cx, y - 11,
-        this.t < 0.9 && (this.hookText || this.hookBadge) ? C.Lantern : C.Pale,
-        C.InkDeep, 0.85,
-      );
 
-      if (this.tackleWarning) {
+      // One status area under the track, computed before the card so a long
+      // coaching line can wrap onto a second row and grow the card instead
+      // of being chopped into an ellipsis. Warnings own the slot before
+      // rhythm/condition notes, so "senar lepas!" never lands on another
+      // sentence the way two loose lines used to.
+      let status = '';
+      let statusColour: C = C.Mist;
+      let statusAlpha = 0.86;
+      const stuck = this.tension <= 0.03 || this.tension >= 0.97;
+      if (stuck) {
+        status = 'senar lepas!'; statusColour = C.Red; statusAlpha = 0.98;
+      } else if (this.tackleWarning) {
         const hard = this.gearLoad >= 1.15 || this.hookHold < 0.32 || this.snagged;
-        d.textCentered(
-          `${this.tackleWarning} · ${Math.round(this.gearLoad * 100)}%`,
-          cx, y + 15, hard ? C.Red : C.Amber, C.InkDeep, 0.88,
-        );
-      } else if (!stuck && this.momentum >= 0.45) {
+        status = `${this.tackleWarning} · ${Math.round(this.gearLoad * 100)}%`;
+        statusColour = hard ? C.Red : C.Amber; statusAlpha = 0.95;
+      } else if (this.momentum >= 0.45) {
         const mul = (1 + this.momentum * 0.35).toFixed(1);
-        d.textCentered(`ritme bagus ×${mul}`, cx, y + 15, C.Grass, C.InkDeep, 0.8);
+        status = `ritme bagus ×${mul}`; statusColour = C.Grass; statusAlpha = 0.92;
       } else if (this.dragSlip > 0.12) {
-        d.textCentered(
-          `drag slip ${Math.round(this.dragSlip * 100)}% · biarkan lari`,
-          cx, y + 15, C.Mist, C.InkDeep, 0.76,
-        );
+        status = `drag slip ${Math.round(this.dragSlip * 100)}% · biarkan lari`;
+        statusColour = C.Pale; statusAlpha = 0.88;
       } else if (this.lineStretch > 0.20) {
-        d.textCentered(
-          `senar meredam hentakan ${Math.round(this.lineStretch * 100)}%`,
-          cx, y + 15, C.Mist, C.InkDeep, 0.74,
-        );
+        status = `senar meredam hentakan ${Math.round(this.lineStretch * 100)}%`;
+        statusColour = C.Pale;
       } else if (this.lineOut / Math.max(0.1, lineStats().capacity) > 0.64) {
-        d.textCentered(
-          `senar keluar ${Math.round(this.lineOut / Math.max(0.1, lineStats().capacity) * 100)}%`,
-          cx, y + 15, C.Mist, C.InkDeep, 0.74,
-        );
+        status = `senar keluar ${Math.round(this.lineOut / Math.max(0.1, lineStats().capacity) * 100)}%`;
+        statusColour = C.Pale;
       } else if (this.energyPhase === 'spent') {
-        d.textCentered('ikan habis tenaga · bawa ke tepi', cx, y + 15, C.Grass, C.InkDeep, 0.82);
+        status = 'ikan habis tenaga · bawa ke tepi'; statusColour = C.Grass; statusAlpha = 0.95;
       } else if (this.energyPhase === 'tired') {
-        d.textCentered('ikan mulai berat · ambil line pelan', cx, y + 15, C.Grass, C.InkDeep, 0.78);
+        status = 'ikan mulai berat · ambil line pelan'; statusColour = C.Grass; statusAlpha = 0.9;
       } else if (this.gearLoad > 0.72) {
-        d.textCentered(
-          `beban alat ${Math.round(this.gearLoad * 100)}%`,
-          cx, y + 15, C.Mist, C.InkDeep, 0.72,
-        );
+        status = `beban alat ${Math.round(this.gearLoad * 100)}%`;
+        statusColour = C.Pale; statusAlpha = 0.86;
       }
+      const topLines = wrapText(topLine, w - 20).slice(0, 2);
+      const statusLines = status ? wrapText(status, w - 20).slice(0, 2) : [];
+      const extraTop = Math.max(0, topLines.length - 1);
+      const extraStatus = Math.max(0, statusLines.length - 1);
+      const h = 48 + extraTop * 9 + extraStatus * 9;
+      const x = Math.round(cx - w / 2);
+      const y = view.h - bottom - h;
+      dockCard(d, x, y, w, h, { accent, halo, alpha: 0.98 });
+
+      if (tier >= 2) {
+        // Rare-fish ribbon rides the top rim instead of floating over the
+        // water above the bar.
+        dockTag(d, cx, y - 5, tier >= 4 ? 'BERAT SEKALI!' : 'ADA YANG BESAR', {
+          fg: g.colour, accent: g.colour, h: 11, padX: 6, alpha: 0.78 + 0.22 * pulse,
+        });
+      }
+      const topY = tier >= 2 ? y + 9 : y + 5;
+      for (let i = 0; i < topLines.length; i++) {
+        d.textCentered(topLines[i], cx, topY + i * 9, hookActive ? C.Lantern : C.Pale, C.InkDeep, 0.9);
+      }
+
+      // Track. Same rules as before: the green zone is the target ± the
+      // style's half-width, narrowed by grade, and the white marker is the
+      // player's tension. It is simply wider and housed in the dock now.
+      const bw = Math.max(120, Math.min(154, w - 46));
+      const bx = Math.round(cx - (bw + 8) / 2);
+      const by = y + 18 + extraTop * 9;
+      cutRect(d, bx - 2, by - 2, bw + 4, 12, C.InkDeep, 0.92, 1);
+      d.rect(bx, by, bw, 8, C.Slate, 0.7);
+      d.rect(bx, by, bw, 1, C.White, 0.08);
+      d.rect(bx, by + 7, bw, 1, C.Void, 0.45);
+
+      const zone = Math.max(0.13, this.style.zone - tier * 0.026);
+      const zoneW = Math.max(3, Math.round(bw * zone * 2));
+      const zoneX = bx + Math.round(this.target * bw) - Math.floor(zoneW / 2);
+      const z0 = Math.max(bx, zoneX);
+      const z1 = Math.min(bx + bw, zoneX + zoneW);
+      if (z1 > z0) {
+        if (this.fight.veil > 0) {
+          // Hidden is drawn as a hatched outline, never as an empty track,
+          // so the player can tell "out of sight" from "gone".
+          cutFrame(d, z0, by, z1 - z0, 8, C.Mist, 0.58, 1);
+          for (let hx = z0 + 2; hx < z1 - 1; hx += 4) d.rect(hx, by + 2, 2, 4, C.Mist, 0.24);
+        } else {
+          cutRect(d, z0, by, z1 - z0, 8, C.Forest, 0.94, 1);
+          d.rect(z0 + 1, by, Math.max(0, z1 - z0 - 2), 1, C.GrassLt, 0.92);
+          d.rect(z0, by + 1, 1, 6, C.GrassLt, 0.72);
+          d.rect(z1 - 1, by + 1, 1, 6, C.GrassLt, 0.72);
+          // Recovery "breath": a soft mint wash with no rule attached.
+          if (pumpActive) d.rect(z0 + 2, by + 1, Math.max(0, z1 - z0 - 4), 6, C.GrassLt, 0.12 + 0.14 * beat);
+        }
+      }
+
+      const tx = bx + Math.round(bw * clamp01(this.tension));
+      if (!still) d.rect(tx - 3, by - 3, 7, 14, stuck ? C.Red : C.White, 0.16);
+      cutRect(d, tx - 1, by - 3, 3, 14, stuck ? C.Red : C.White, 1, 1);
+      d.rect(tx, by - 1, 1, 10, stuck ? C.PinkGlow : C.Lemon, 0.9);
+
+      // Rod-action gauge beside the track: amber while lifting, mint while
+      // recovering. A tiny halo credits the recovery breath visually only.
+      const gx = bx + bw + 5;
+      cutRect(d, gx - 1, by - 1, 6, 10, C.InkDeep, 0.9, 1);
+      d.rect(gx, by, 4, 8, C.Slate, 0.75);
+      const pumpValue = pumpActive ? this.pumpBonus : this.pumpCharge;
+      const pumpH = Math.max(0, Math.round(8 * clamp01(pumpValue)));
+      if (pumpH > 0) {
+        d.rect(gx, by + 8 - pumpH, 4, pumpH, pumpActive ? C.AcidMint : C.Amber, 0.96);
+        d.rect(gx, by + 8 - pumpH, 4, 1, C.White, 0.4);
+      }
+      if (pumpActive) {
+        d.rect(gx - 2, by - 2, 8, 12, C.AcidMint, 0.10 + 0.14 * beat);
+        sparkle(d, gx + 2, by - 4, C.AcidMint, 0.35 + 0.55 * beat);
+      }
+
+      // Progress toward landing it, with quiet quarter ticks.
+      const py = by + 13;
+      d.rect(bx, py, bw, 3, C.InkDeep, 0.88);
+      d.rect(bx, py, bw, 1, C.Slate, 0.36);
+      const pw = Math.max(0, Math.round(bw * Math.min(1, this.progress)));
+      if (pw > 0) {
+        cutRect(d, bx, py, pw, 3, tier > 0 ? g.colour : C.Lantern, 0.96, 1);
+        d.rect(bx + 1, py, Math.max(0, pw - 2), 1, C.White, 0.34);
+        if (pw >= 3) d.rect(bx + pw - 1, py, 1, 3, C.White, 0.9);
+      }
+      for (const mark of [0.25, 0.5, 0.75]) {
+        const mx = bx + Math.round(bw * mark);
+        d.rect(mx, py + 1, 1, 2, C.Mist, mx < bx + pw - 1 ? 0.25 : 0.42);
+      }
+
+      const statusY = y + 36 + extraTop * 9;
+      for (let i = 0; i < statusLines.length; i++) {
+        d.textCentered(statusLines[i], cx, statusY + i * 9, statusColour, C.InkDeep, statusAlpha);
+      }
+      return;
     }
 
     if (this.state === 'miss') {
-      d.textCentered(this.missText, cx, view.h - 44, C.Mist, C.InkDeep);
+      const w = Math.min(maxW, Math.max(78, textWidth(this.missText) + 38));
+      const h = 22;
+      const x = Math.round(cx - w / 2);
+      const y = view.h - bottom - h;
+      dockCard(d, x, y, w, h, { accent: C.Slate, alpha: 0.95 });
+      d.rect(x + 10, y + 10, 3, 3, C.Mist, 0.9);
+      d.text(this.missText, x + 18, y + 8, C.Pale, 0.9);
+      return;
     }
 
     if (this.state === 'card' && this.lastCatch) this.drawCard(d);
@@ -3037,10 +3165,16 @@ export class Fishing {
 
     const qualityAccent = c.quality === 'mulus' ? C.Grass
       : c.quality === 'rapi' ? C.WaterBr : C.Slate;
-    d.panel(x, y, w, h, a, g.tier > 0 ? g.colour : qualityAccent);
+    const still = prefersReducedMotion();
+    const accentCard = (g.tier > 0 ? g.colour : qualityAccent) as C;
+    dockCard(d, x, y, w, h, {
+      accent: accentCard,
+      alpha: a,
+      halo: g.tier >= 3 && !still ? 0.42 + 0.22 * Math.sin(t * 2.6) : 0,
+    });
     const art: CatchCardArt = {
       x, y, w, h, cx, cy, t, a,
-      accent: (g.tier > 0 ? g.colour : qualityAccent) as C,
+      accent: accentCard,
       styleId: styleFor(c.species).id,
       epithet: c.epithet,
     };
@@ -3141,13 +3275,14 @@ export class Fishing {
     }
 
     drawCatchCardFront(d, art);
-    // Hint on a small pill so it survives the bright dock, pier and water.
     const touchUi = typeof document !== 'undefined' && document.body.classList.contains('touch');
     const hint = touchUi ? 'ketuk LANJUT' : 'spasi';
-    const hw = textWidth(hint);
-    d.rect(view.w / 2 - hw / 2 - 5, y + h + 2, hw + 10, 11, C.InkDeep, 0.56 * a);
-    d.frameRect(view.w / 2 - hw / 2 - 5, y + h + 2, hw + 10, 11, C.SlateLt, 0.24 * a);
-    d.textCentered(hint, view.w / 2, y + h + 5, C.Cream, C.InkDeep, a * 0.9);
+    const hw = textWidth(hint) + 14;
+    const hx = Math.round(view.w / 2 - hw / 2);
+    const hy = y + h + 3;
+    cutRect(d, hx, hy, hw, 11, C.InkDeep, 0.8 * a, 1);
+    cutFrame(d, hx, hy, hw, 11, g.tier > 0 ? g.colour : qualityAccent, 0.65 * a, 1);
+    d.textCentered(hint, view.w / 2, hy + 2, C.Pale, undefined, a * 0.94);
   }
 }
 

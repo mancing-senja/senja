@@ -382,6 +382,7 @@ koin.
 - [docs/VISUAL-OVERHAUL.md](docs/VISUAL-OVERHAUL.md) — rombak visual Neo-Cozy Afterglow: palet, aktor, potret, tile, langit, UI
 - [docs/MANCING-HIDUP.md](docs/MANCING-HIDUP.md) — Tepat Riak, Goda Ikan, Kartu Hidup, dan angka rasanya
 - [docs/FISHING-ART.md](docs/FISHING-ART.md) — seni mancing "Air yang Hidup": riak, heart pip, pelampung, kartu, dan warna visual Mancing Hidup
+- [docs/MANCING-UI.md](docs/MANCING-UI.md) — dock HUD mancing, rasa UI, dan usulan Mode Santai
 - [docs/STATUS-RILIS.md](docs/STATUS-RILIS.md) — status rilis, tautan online, dan aturan penyimpanan GitHub
 - [AGENTS.md](AGENTS.md) — aturan kerja singkat: GitHub sebagai penyimpanan utama, memori lokal dibersihkan
 - [docs/ART-REFERENCE.md](docs/ART-REFERENCE.md) — pelajaran lembar referensi untuk aktor dan potret
