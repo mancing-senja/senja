@@ -15,7 +15,8 @@ Artefak: `exports/`. Screenshot: `screenshots/`.
 
 ## Playwright (48 cek)
 
-- **Dunia:** kanvas penuh, 36 warna dari 39 palet, 8 gerbang kualitas hidup
+- **Dunia:** kanvas penuh, 36 sampai 37 warna dari 39 palet (36 saat gate
+  diukur di desktop, 37 di cek live), 8 gerbang kualitas hidup
   semuanya lolos. Cahaya lentera terukur +89% luma dengan rasio hangat 1.55 di
   suasana Senja; mode Malam menurunkan ambient dan menaikkan gain lentera
   menjadi +132%.

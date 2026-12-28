@@ -26,7 +26,7 @@ https://senja-kolam-sore-game-mancing-santai-di-kampung-ey7r2pkar4.openbot.site/
   + prop pohon, lentera, papan, gerbang. Ambient + 3 lentera + riak + lampu
   pemain dihitung per 2 px dengan raycast pemblokir, dikali warna dasar, lalu
   di-snap ke palet. Toggle Senja/Malam menghitung ulang seluruh dunia. Kanvas
-  akhir memakai 36 warna dari 39 palet.
+  akhir memakai 36 sampai 37 warna dari 39 palet.
 - **VFX (pixel-vfx-forge):** 4 efek code-only (cast, rippleHit, catch, miss),
   8 frame 12 fps, buffer warna + cahaya, seed deterministik. Frame 2 adalah
   contact dengan energi luma tertinggi, frame 7 kosong. Hitstop 3 tick (50 ms)

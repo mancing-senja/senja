@@ -105,7 +105,7 @@ menambah validator, dataset trigger, dan audit untuk tiap jenis artefak.
 - **Cahaya:** ambient + 3 lentera + riak + lampu pemain; raycast visibilitas
   pada grid 2 px; warna dasar dikali cahaya lalu di-snap ke 39 warna. Rasio
   hangat lentera 1.55 di senja, luma lentera +89% di senja dan +132% di malam.
-  Kanvas dunia memakai 36 warna.
+  Kanvas dunia memakai 36 sampai 37 warna dari 39 palet, tergantung fase riak.
 - **VFX:** 4 efek (cast, rippleHit, catch, miss), 8 frame 12 fps, frame 2
   adalah contact dengan energi luma tertinggi, frame 7 kosong. Hitstop 3 tick
   (50 ms) saat Tepat Riak; simulasi berhenti, UI tetap jalan.
