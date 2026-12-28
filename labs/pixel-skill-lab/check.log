@@ -1,0 +1,31 @@
+
+> senja@0.1.0 check:skill-lab
+> node tools/skill-lab-check.mjs
+
+PASS  lab loads without page or console errors
+PASS  four character cards render non-empty pixel canvases
+PASS  eight SFX buttons are present
+PASS  locked palette has 16..48 colours
+PASS  world canvas is painted with a compact palette
+PASS  silhouette QA mode toggles on
+PASS  clicking a card selects the world character
+PASS  all 8 SFX measured offline
+PASS  SFX peaks stay under -1 dBFS
+PASS  SFX have no clipped samples
+PASS  every SFX keeps >=35% energy at 400 Hz+
+      SFX metrics: tick 0.09s peak -13.4dB rms -29.0dB >=400Hz 99.6% | confirm 0.28s peak -11.9dB rms -23.0dB >=400Hz 100% | cast 0.27s peak -12.1dB rms -32.1dB >=400Hz 81.4% | plop 0.2s peak -7.1dB rms -22.7dB >=400Hz 86.8% | goda 0.3s peak -13.6dB rms -25.0dB >=400Hz 76.9% | alert 0.39s peak -10.4dB rms -22.9dB >=400Hz 100% | reward 0.68s peak -9.7dB rms -22.5dB >=400Hz 100% | miss 0.3s peak -14.8dB rms -26.9dB >=400Hz 62.5%
+PASS  quality gate marks audio as passing
+PASS  clicking a sound plays and updates status
+PASS  primary button starts aiming
+PASS  releasing inside the golden band is a hit
+PASS  three hits complete the loop and offer replay
+PASS  a miss keeps progress and gives gentle feedback
+PASS  character sheet dialog opens
+PASS  mood toggle switches to night
+PASS  desktop run ends with no page errors
+PASS  phone layout has no horizontal overflow
+PASS  phone touch targets are at least 44 px
+PASS  phone tap starts aiming and a centred release hits
+PASS  phone run has no page errors
+
+Skill Lab check OK.
