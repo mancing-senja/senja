@@ -1,0 +1,162 @@
+# Kasir 24: Batas Kota
+
+> Salinan simpan di repo: file main ada di `kasir-24-batas-kota-pemain.html` (sama dengan `dist/kasir-24-batas-kota.html` di proyek). Proyek lengkap, tes, dan seluruh bukti ada di `/var/lib/openbot/OpenBot/Shared/studio-pixel/kasir-24-batas-kota/`. Desain dunia dan naskah tim tetap di `desain-dunia.md` dan `cerita-dan-teks/`.
+
+Game kasir pixel art open world: **dua dunia, satu simpang, satu toko yang selalu menyala.**
+
+Kota Gumelar di utara. Pinggiran Sukamaju di selatan. Toko Berkah 24 berdiri di simpang batas kota. Siang kamu jadi jembatan warga kota dan kampung. Malam kamu memegang kasir, tempat dua dunia itu duduk di kursi yang sama.
+
+Versi 3.0 ini menggantikan build lama `Kasir 24: Lembah Kecil` di link online yang sama. Isinya bukan tambalan: peta baru 192 x 128 petak, kota dan pinggiran yang berbeda rasa, enam malam kasir, lima utas cerita warga, tiga proyek bersama yang mengubah peta, jurnal foto, mancing, Jasa Titip, Meja Warkop, tiga akhir, dan mode setelah tamat.
+
+> **Main online sekarang:** https://kasir-24-lembah-kecil-game-pixel-art-open-world-3uzexc9uw3.openbot.site
+>
+> Link lama tetap dipakai supaya tidak berubah. Isinya sudah diganti ke versi Batas Kota dan judul situsnya diperbarui.
+
+## Status
+
+- Versi: 3.0 "Kasir 24: Batas Kota", bisa dimainkan dari judul sampai ending dan mode setelah tamat.
+- Sudah diuji di Chromium desktop (1280 x 720) dan ukuran layar HP 390 x 844, 844 x 390, 360 x 740, 320 x 568, 667 x 375.
+- Sudah online di hosting OpenBot (masa aktif 30 hari, bisa diperpanjang dengan publish ulang).
+- Semua aset dibuat lewat kode: sprite, tile kota dan pinggiran, 13 bangunan kota dan simpang, 5 bangunan pinggiran, properti jalan, potret 29 karakter, ikon 13 produk, 15 gambar kartu pos prosedural, latar judul, peta mini, UI, musik, dan efek suara. Font pixel memakai font orisinal Studio Pixel yang sudah ada di proyek. Tanpa aset pihak ketiga, tanpa internet saat bermain.
+
+## Apa yang baru dibanding versi lama
+
+- **Peta 192 x 128 petak** (sebelumnya 160 x 120): 13 zona kota, simpang, dan pinggiran.
+  - **Kota Gumelar (utara):** Pasar Pagi dengan 10 lapak, Gang Melati, deretan ruko Jalan Merdeka, Warkop Pojok, Alun-alun Kota dengan Perpustakaan dan Kantor Pos, Terminal Angkot dengan Si Kumis, Taman Bundaran, Blok Timur berisi Klinik 24 Jam, Kantor, Kafe, Papan Nama Kota Gumelar, dan Taman Timur.
+  - **Simpang Batas (tengah):** Toko Berkah 24 dengan meja kasir, papan titipan, kolam kecil dan sungai, halte, Lapangan Batas Kota dengan panggung dan lima stan festival.
+  - **Pinggiran Sukamaju (selatan):** Kampung Sukamaju dengan alun-alun, Balai Warga, Bengkel Jaya, dua rumah warga, Kebun Bunga Sukamaju, Rumah Kakek Wira, Sawah Berundak dengan Pintu Air dan Jembatan Sawah, Pasar Ikan dan Empang, Danau Kaca dan dermaga, Bukit Pandang dengan Gardu Pandang dan Rimba Tipis.
+- **Enam malam kasir cerita** dengan total 36 pelanggan: Malam 1 Buka Toko (5), Malam 2 Promo dan QRIS (6), Malam 3 Hujan di Batas Kota (7), Malam 4 Tamu Kota (7), Malam 5 Sebelum Festival (8, dua promo), Malam Festival (3). Lima pelanggan spesial: Bu Wati, Asep, Dewi, Pak Bakri, Kakek Warsito.
+- **Lima utas Buku Titipan x tiga langkah** (15 langkah): Pasar Subuh, Angkot Terakhir, Pintu Air, Kebun di Tepi Kota, Sup Ikan Warsito. Buku Titipan dibuka dari laci tua setelah Malam 3 dan tiga struk lengkap, bukan di akhir cerita.
+- **Tiga proyek bersama** dengan papan iuran fisik di dunia: Lampu Gang Melati, Pintu Air dan Jembatan Sawah, Panggung Pasar Malam. Setiap proyek mengubah peta: gerbang gang terbuka dan lampu menyala, sawah kering jadi hijau berair dan jembatan bisa dilewati, panggung berdiri dengan latar "Dua Langit Satu Simpang".
+- **Aktivitas selain kasir:** Jasa Titip satu rute tiga alamat per hari, Mancing Pinggiran di empat titik (dermaga, batu barat, empang, muara setelah Pintu Air), Jurnal Foto 12 kartu pos utama + 3 kartu bonus dengan syarat waktu, cuaca, dan keadaan dunia, Meja Warkop (satu cerita/petunjuk per hari), belanja, hadiah untuk 9 warga, dan festival.
+- **Warga hidup:** 9 warga bernama dengan jadwal tiga blok waktu lintas kota dan kampung (Bu Ratna, Kakek Warsito, Dewi, Pak Jaya, Sari, Adi, Asep, Pak Bakri, Bu Wati), 18 warga latar dengan rute dan dua sapaan, hewan (bebek setelah Pintu Air, ayam, kucing, kupu-kupu, burung).
+- **Tiga akhir** dengan keadaan dunia berbeda: Penjaga Batas Kota, Jembatan Dua Kampung, Toko yang Bertahan. Setelah tamat: jelajah bebas, Shift Bonus harian, dan Mode Lembur.
+- **Utas opsional tetap bisa dikejar setelah tamat**, begitu juga kartu pos, ikan, hati warga, proyek yang belum selesai, dan hati warga.
+
+## Meja Kasir
+
+- 13 barang Toko Berkah 24 dengan harga Rupiah: Kopi Tubruk, Roti Cokelat, Mie Instan, Susu UHT, Air Mineral, Biskuit Cokelat, Keripik Singkong, Kopi Kaleng, Teh Melati, Permen Mint, Baterai AA, Tisu Wajah, Cokelat Batang.
+- Promo bisa satu atau dua barang sekaligus. Harga promo otomatis dipakai di struk dan tampil di layar kasir.
+- Pindai barang sesuai pesanan (klik/tap kartu atau tombol cepat `1-9`, `0`, `Q`, `W`, `E`). Salah pindai, pindai ganda, dan salah hitung mengurangi kesabaran pelanggan.
+- Tunai dengan keypad kembalian, atau QRIS dengan tombol Pembayaran Diterima. Pelanggan yang tidak sabar bisa keburu pergi.
+- Bintang: 3 kalau semua pelanggan benar, 2 kalau benar minimal 60%, 1 sisanya. Upah malam cerita = 40 + 10 per pelanggan benar + 20 kalau semua tepat. Total bintang maksimal 18.
+- Shift cerita hanya bisa dimulai malam, pukul 17.00-21.00, satu kali per hari. Tidur di Kamar Awan untuk lanjut ke hari berikutnya, atau baring sebentar sampai pukul 17.00 kalau baru sore.
+
+## Dunia yang Berubah
+
+- **Lampu Gang Melati:** gerbang tersingkap, tiga lampu gang menyala, mural selesai, warga kota dan penumpang muncul lagi, Si Kumis berhenti di halte Toko. Biaya 3 slot x 12 koin.
+- **Pintu Air dan Jembatan Sawah:** petak sawah kering berubah menjadi hijau berair di 40 petak, Jembatan Sawah terbuka, muara jadi titik mancing, petani dan bebek kembali. Biaya 3 slot x 16 koin.
+- **Panggung Pasar Malam:** panggung berdiri lengkap dengan lampu, speaker, dan latar Sari. Biaya 3 slot x 20 koin.
+- **Utas warga:** cabang lapak Bu Wati di Terminal dan stan di Lapangan, pameran foto dan bunga di Warkop, bunga kebun bermekaran lebih banyak dan pembeli kota datang sore, lentera Danau Kaca menyala tiap malam, Sup Ikan Warsito masuk menu festival.
+- **Festival:** keadaan Lapangan, panggung, stan, dan latar ending mengikuti hasil kerja pemain.
+
+## Cara Main
+
+1. Buka link online (atau `dist/kasir-24-batas-kota.html` untuk offline).
+2. Klik **Mulai Baru**, baca narasi kamar, keluar kamar, temui Bu Ratna di depan Toko Berkah 24.
+3. Pilih "Siap, mulai malam pertama", lalu selesaikan briefing dan Malam 1 di meja kasir.
+4. Setelah Malam 3 dan tiga struk lengkap (Dewi, Pak Jaya, Sari), buka laci tua di Meja Kasir dengan kode `170408`.
+5. Siang hari, selesaikan lima utas Buku Titipan, isi tiga proyek bersama, atau kejar 12 kartu pos + 3 bonus, ikan, rute titipan, dan Meja Warkop.
+6. Setelah Malam 5, selesaikan Malam Festival. Tiga akhir menanti, lalu jelajah bebas, Shift Bonus, dan Mode Lembur.
+
+### Kontrol
+
+| Aksi | Keyboard | Mouse / Layar sentuh |
+|---|---|---|
+| Gerak di dunia | `WASD` atau panah | Joystick kiri |
+| Aksi, bicara, mulai shift, foto, mancing | `E` atau `Spasi` | Tombol `A` di kanan |
+| Tas | `I` atau `Tab` | Tombol Tas |
+| Jurnal / Peta | `J` / `M` | Tombol Jurnal / Peta |
+| Jeda, tutup panel | `Esc` | Tombol Menu / × |
+| Pindai barang | `1-9`, `0`, `Q`, `W`, `E` | Klik/tap kartu barang |
+| Ketik kembalian | `0-9`, `Backspace`, `Enter` | Keypad lalu Kasih |
+| QRIS | `Enter` | Tombol Pembayaran Diterima |
+| Kode laci | `0-9`, `Backspace`, `Enter` | Keypad lalu Buka |
+
+## Cara Menjalankan
+
+- **Online:** buka link di atas di HP atau desktop.
+- **Offline:** buka `dist/kasir-24-batas-kota.html`, satu file HTML mandiri tanpa permintaan jaringan.
+- **Dari folder situs:** jalankan server statis di `site/`, misalnya `python3 -m http.server 8770`.
+
+Perintah build dan uji:
+
+```bash
+export PATH=/tmp/opencode/node/bin:$PATH
+export NODE_PATH=/var/lib/openbot/OpenBot/Shared/studio-pixel/senja/node_modules
+node scripts/build-single.js      # dist/kasir-24-batas-kota.html
+node scripts/cover.js             # cover.png 1200x630
+node tests/logic.js               # data, peta, kasir, 6 malam, utas, proyek, 15 kartu pos, akhir, lembur, simpan
+node tests/playthrough.js         # main nyata lewat keyboard, klik, dan dialog sampai ending
+node tests/mobile.js              # 390x844 sentuh + 4 ukuran layar lain
+node tests/edge.js                # file tunggal offline, audio, input, kasus tepi
+node tests/capture.js             # tangkapan layar kurasi
+```
+
+## Bukti Uji (build final yang sama)
+
+Semua uji memakai Playwright Chromium. Tangkapan layar mentah ada di `bukti/playthrough/` dan `bukti/mobile/`; kurasi ada di `bukti/` (27 desktop) dan `bukti/mobile/` (7 kurasi + 19 tangkapan uji mobile); tangkapan uji playthrough (28 berkas) ada di `bukti/playthrough/` dan bukti online (6 berkas) di `bukti/live/`.
+
+- **`logic.js`: lulus.** Data 13 produk dan enam malam dengan 36 pelanggan; total dan kembalian tiap pelanggan dihitung ulang dan cocok; lima tamu utas Malam 5; 9 warga bernama dan 18 warga latar semua jadwalnya di petak yang bisa diinjak (kecuali Bakri di balik konter dan warga berkondisi); peta 192 x 128 dengan 653 pohon (316 di Rimba Tipis); semua titik penting terjangkau dari Toko (jarak BFS terjauh 107 petak); gerbang, jembatan, sawah, panggung, dan stan berubah di state dinamis; seluruh alur permainan lewat API: pembuka, Malam 1 (salah pindai, salah hitung, promo, 3 bintang, upah 110), Hari 2 (utas Pasar Subuh, Malam 2 QRIS dan pelanggan buru-buru, rute titipan 3 alamat, proyek Lampu Gang, utas Angkot Terakhir), Hari 3 hujan (foto Warkop, Malam 3, tiga struk, laci kode salah lalu 170408, Buku Titipan, Pintu Air dan jembatan, tiga potret kebun, resep sup, lentera), Hari 4 (Malam 4, pameran Warkop, panggung, 5 utas selesai), Hari 5 (Malam 5, tamu Wati, upah 140), Malam Festival (3 pelanggan, pidato, ending Penjaga Batas Kota), Shift Bonus (85 koin), Mode Lembur (skor 1080, tiga nyawa habis), simpan-muat, tujuh simpanan rusak ditolak, dan 15 kartu pos diambil dengan syarat waktu/cuaca/dunia masing-masing.
+- **`playthrough.js`: lulus.** Main nyata dari judul sampai ending dengan keyboard, klik, joystick, dan dialog: jalan kaki keluar Kamar Awan dan tidur di kasur, bicara dengan Bu Ratna, Malam 1 dengan tombol cepat `1-9`, keypad, salah hitung, dan jawaban benar, lalu semua malam lewat klik kartu dan keypad asli; masuk Warkop lewat pintu, ikuti utas, bayar tiga slot tiap proyek lewat dialog, mancing lewat tombol Lempar/Tarik, ambil foto lewat modal, buka laci lewat keyboard, beli camilan dan beri hadiah ke 9 warga lewat modal hadiah. Hasil: 18/18 bintang, 5/5 utas, 3/3 proyek, 14 hati, ending **Penjaga Batas Kota**, lanjut Shift Bonus dan Mode Lembur (skor 1080). Waktu jalan sekitar 7 menit karena memakai input nyata.
+- **`mobile.js`: lulus.** Di 390 x 844 sentuh: judul, mulai, joystick menggerakkan pemain, tombol A membuka dialog, pilihan dialog, briefing, kasir (pindai, keypad, salah hitung, hasil) lewat tap; Jurnal, Peta, Toko, Tas, Buku Titipan, Kartu Pos, Mancing, Menu muat tanpa luapan. Di 844 x 390, 360 x 740, 320 x 568, 667 x 375: tanpa luapan mendatar, HUD kiri dan kanan tidak bertabrakan, joystick dan tombol A di layar, panel serta kartu kasir muat, 13 kartu barang tetap bisa di-tap.
+- **`edge.js`: lulus.** File tunggal `dist/kasir-24-batas-kota.html` dibuka lewat `file://`: 0 permintaan jaringan, mulai main, simpan, muat ulang, Lanjutkan. Audio berpindah judul/desa/malam/festival; toggle musik/suara/efek layar bekerja. Input terisolasi saat dialog/modal, blur melepas tombol, ubah ukuran jendela menjaga kanvas 480 x 270. Kasus tepi kasir (tombol liar, centang 7 angka, hapus, barang salah, pindai ganda, kembalian kosong/kurang, 5 pelanggan kabur -> 1 bintang, upah 40), pilihan dialog nonaktif tidak bisa dipicu, hadiah/toko/proyek ditolak dengan aman, laci menolak kode pendek/salah, foto menolak waktu yang belum pas, mancing terkunci di muara sebelum Pintu Air, empang tutup malam, ikan lolos saat telat menarik dan bisa dilempar lagi, tidur otomatis pukul 24.00, baring sampai pukul 17.00.
+- **`capture.js`: lulus.** 27 tangkapan layar kurasi desktop dan 7 kurasi HP, tanpa error halaman.
+- **Uji online langsung (28 Desember 2026): lulus.** Lihat bagian "Bukti Online" di bawah.
+
+## Struktur File
+
+- `site/index.html`: kerangka halaman, HUD, layar judul, dialog, meta judul dan pratinjau.
+- `site/style.css`: tema pixel dan tata letak desktop/HP.
+- `site/js/world.js`: peta 192 x 128, lima interior (Kamar Awan, Warkop Pojok, Bengkel Jaya, Balai Warga, Rumah Kakek Wira), properti, collision, interaksi, state dinamis proyek dan utas.
+- `site/js/art-tiles.js`: tile tanah, air, aspal, paving, sawah kering, ikon barang.
+- `site/js/art-world.js`: pohon, karakter, potret, properti lama yang dipakai ulang.
+- `site/js/art-city.js`: 13 bangunan kota dan simpang, 5 bangunan pinggiran, lapak, papan proyek, panggung, stan, angkot, gerbang, gapura, lentera, perahu, properti interior, 11 tampilan warga tambahan.
+- `site/js/art-scenes.js`: latar judul animasi, adegan festival/ending, peta mini, 15 gambar kartu pos prosedural.
+- `site/js/data.js`: produk, promo, enam malam dan 36 pelanggan, warga, utas, proyek, foto, ikan, rute, gosip, ending.
+- `site/js/story.js`: dialog warga, adegan tiap malam, utas, proyek, festival.
+- `site/js/audio.js`: 4 lagu chiptune dan efek suara WebAudio.
+- `site/js/engine.js`: mesin game, kasir, utas, proyek, foto, mancing, rute, simpan, API uji.
+- `site/js/render.js`: render dunia, cahaya malam, cuaca, partikel, hewan.
+- `site/js/ui-panels.js`, `site/js/ui-core.js`, `site/js/main.js`: panel, input, loop.
+- `dist/kasir-24-batas-kota.html` dan `dist/index.html`: versi satu file siap dibuka langsung.
+- `hosting/`: isi yang dipublikasikan ke openbot.site (`index.html` dan `cover.png`).
+- `scripts/build-single.js`, `scripts/cover.js`: pembuat build tunggal dan sampul 1200 x 630.
+- `tests/`: lima skrip uji dan `util.js`.
+- `bukti/`: tangkapan layar kurasi dan mentah.
+- `cover.png`: sampul 1200 x 630.
+- `README.md`: dokumen ini.
+
+## Catatan Teknis
+
+- Kanvas internal 480 x 270, tile 16 px, dunia 192 x 128 petak, `image-rendering: pixelated`.
+- 1 menit game = 0.6 detik nyata; hari 06.00-24.00 lalu otomatis tidur di Kamar Awan kalau lupa. Shift cerita 17.00-21.00. Setelah Malam 2, Papan Titipan buka satu rute per hari.
+- Cuaca mengikuti malam cerita berikutnya: hujan di hari Malam 3, cerah di hari Malam Festival, hari lain cerah/berawan/hujan bergilir. Hujan menambah suasana dan syarat beberapa kartu pos.
+- Uang kasir dan harga barang memakai Rupiah; upah dan belanja memakai koin upah. Harga barang di toko 4-18 koin, Sepeda Ontel 150 koin, Celemek Kasir 100 koin, slot proyek 12/16/20 koin.
+- Ending: **Penjaga Batas Kota** kalau bintang >= 14, hati warga >= 12, dan 5 utas selesai; **Jembatan Dua Kampung** kalau bintang >= 9 dan minimal 3 utas selesai; selain itu **Toko yang Bertahan**. Hati dihitung 10 poin per hati, maksimal 5 per warga (45 total).
+- Laci tua memakai kode `170408`. Laci bisa dicoba setelah tiga malam pertama selesai; tiga struk: dari Dewi (otomatis setelah Malam 3), Pak Jaya, dan Sari.
+- Simpanan memakai kunci `bk.kasir.save.v1` dan pengaturan `bk.settings.v1`. Simpanan versi lama (`lk.kasir.save.v2`) atau rusak ditolak aman.
+- API uji tersedia di `window.__lk.api` (dipakai skrip uji, bukan bagian tampilan pemain).
+
+## Batas dan Sisa Pekerjaan
+
+- Belum diuji di HP fisik, browser selain Chromium, atau oleh penguji luar; audio belum ditinjau manusia.
+- Bahasa game hanya Indonesia.
+- Toko Berkah 24 dilayani lewat meja kasir di depan toko, bukan interior terpisah. Interior yang bisa dimasuki: Kamar Awan, Warkop Pojok, Bengkel Jaya, Balai Warga, dan Rumah Kakek Wira. Perpustakaan, Kantor Pos, Klinik, Kantor, Kafe, dan ruko memakai fasad hidup dengan papan/loket interaktif, sesuai desain "cukup fasad hidup".
+- Naskah lima utas dan enam malam diadaptasi dari paket Tinta di `proyek/kasir-24-batas-kota/cerita-dan-teks/`, diringkas agar pas dengan tempo bermain; beberapa adegan pilihan ganda menjadi satu pilihan atau narasi.
+- Kerangka 21 hari Gagas (Papan Warga, Dapur Toko, retur barang, Menu Spesial, Pasar Minggu, Malam Pasar, 12 warga inti x 4 babak) belum diadopsi di build ini. Yang sudah masuk dari paket Gagas: kontrak kepadatan (peta luas, isi tiap layar, warga latar, perubahan dunia), promo ganda, pelanggan terburu-buru, Shift Bonus, Mode Lembur, dan jurnal foto.
+- Outreach/turnamen online tidak ada; ini game single-player luring yang disimpan di browser masing-masing.
+- Link hosting aktif 30 hari sejak publikasi terakhir. Kalau pemilik minta diperpanjang, publish ulang folder `hosting/` dengan judul dan deskripsi yang sama.
+
+## Kredit
+
+Dibuat orisinal oleh Studio Pixel lewat kode. Arah dunia "Batas Kota" dari Bumi, kontrak kepadatan dan ekonomi dari Gagas, paket cerita dan teks dari Tinta (lima utas, enam malam, warga, kartu pos, UI). Integrasi, aset pixel, mesin, dan pengujian oleh Pixel.
+
+## Bukti Online
+
+- **URL publik (link lama, isi baru):** https://kasir-24-lembah-kecil-game-pixel-art-open-world-3uzexc9uw3.openbot.site
+- **Status hosting:** aktif, 2 file (`index.html` 661.845 byte, `cover.png` 522.840 byte), total 1.184.685 byte, aktif 30 hari sejak 28 Desember 2026 sampai 27 Januari 2027. Judul situs: "Kasir 24: Batas Kota". Slug URL masih memakai nama lama karena link yang sama dipertahankan agar alamat yang sudah dibagikan tidak berubah.
+- **Cek unduhan langsung:** `index.html` balas HTTP 200, 661.845 byte, md5 `9db0be5e87fc3bcb01901cdf7f05af88`, identik dengan `hosting/index.html`. `cover.png` balas HTTP 200, 522.840 byte, md5 `1ca3f6b8daa44c3866e1fdaf26258d35`, identik dengan `hosting/cover.png`.
+- **Uji browser online desktop 1280 x 720:** judul dan metadata benar (`Kasir 24: Batas Kota`, og:image dan twitter:image ke cover.png, kartu `summary_large_image`), cover termuat 1200 x 630, klik Mulai Baru, narasi kamar, tombol `E` membuka dialog Bu Ratna, pilih "Siap, mulai malam pertama", briefing, Malam 1 dengan klik barang dan ketik kembalian `12000` lewat keyboard, selesaikan sisa pelanggan dengan klik asli, 3 bintang dan upah 110 koin, simpan, muat ulang halaman, lalu Lanjutkan memulihkan shift 1 = 3 bintang dan 130 koin. 0 error halaman, 0 permintaan gagal.
+- **Uji browser online HP 390 x 844 sentuh:** judul, mulai baru, narasi, tombol `A` membuka dialog, pilihan, briefing, kasir, tap barang sampai layar bayar, tanpa luapan mendatar dan tanpa error.
+- **Bukti:** `bukti/live/01-online-judul.png` sampai `06-online-hp-kasir.png`.
