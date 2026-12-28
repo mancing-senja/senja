@@ -1,0 +1,15 @@
+== sheet
+PASS labs/pixel-skill-lab/screenshots/characters-sheet.png size=1040x560 colors=35 luma=[12.7, 242.5]
+== tiles
+PASS labs/pixel-skill-lab/screenshots/tiles/dock.png size=16x16 colors=5 luma=[22.5, 211.1]
+     seams={'x': 0.0, 'y': 0.99}
+PASS labs/pixel-skill-lab/screenshots/tiles/grass.png size=16x16 colors=3 luma=[82.0, 215.0]
+     seams={'x': 0.0, 'y': 0.0}
+PASS labs/pixel-skill-lab/screenshots/tiles/sand.png size=16x16 colors=4 luma=[150.0, 242.5]
+     seams={'x': 0.0, 'y': 0.0}
+PASS labs/pixel-skill-lab/screenshots/tiles/stone.png size=16x16 colors=3 luma=[38.2, 108.9]
+     seams={'x': 0.0, 'y': 0.0}
+PASS labs/pixel-skill-lab/screenshots/tiles/water.png size=16x16 colors=4 luma=[66.5, 210.9]
+     seams={'x': 0.0, 'y': 0.0}
+== sfx_audit sample
+PASS /tmp/sfx-test.wav dur=0.25s peak=-7.99dBFS rms=-17.07dBFS >=400Hz=100.0% clipped=0

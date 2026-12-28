@@ -20,6 +20,7 @@
     "check:gameplay": "tsx tools/gameplay-check.ts",
     "check:mancing": "tsx tools/mancing-check.ts",
     "check:mancing-audio": "tsx tools/mancing-audio-check.ts",
+    "check:skill-lab": "node tools/skill-lab-check.mjs",
     "check:ui": "node scripts/ui-ux-check.mjs",
     "smoke": "node scripts/smoke.mjs"
   },

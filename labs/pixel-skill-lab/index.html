@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Pixel Skill Lab — Senja</title>
+  <meta name="description" content="Lab interaktif Pixel Forge: 4 karakter pixel, dunia ubin, 8 SFX WebAudio, dan mini-loop Tepat Riak yang semuanya dibuat runtime." />
+  <link rel="stylesheet" href="./lab.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">PIXEL FORGE · VERTICAL SLICE 01</p>
+        <h1>Pixel Skill Lab</h1>
+        <p class="lede">Lima skill AI untuk game pixel, langsung dipakai bikin satu lab kecil: karakter, dunia ubin, suara, dan loop yang bisa dimainkan. Semua digambar dan disintesis runtime, tanpa file gambar atau audio.</p>
+        <div class="badges" aria-label="Ringkasan lab">
+          <span><b>5</b> skill</span>
+          <span><b>4</b> karakter</span>
+          <span><b>8</b> SFX</span>
+          <span><b>0</b> aset runtime</span>
+        </div>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="hero-mark">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p>“Satu layar, satu tombol, satu alasan buat balik.”</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" id="characters" aria-labelledby="char-title">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">01 · pixel-character-forge</p>
+            <h2 id="char-title">Empat siluet, satu dunia</h2>
+          </div>
+          <div class="toolbar" role="group" aria-label="Mode pemeriksaan karakter">
+            <button type="button" class="chip is-on" data-char-mode="normal">Warna</button>
+            <button type="button" class="chip" data-char-mode="silhouette">Siluet</button>
+            <button type="button" class="chip" data-char-mode="grayscale">Grayscale</button>
+            <button type="button" class="chip" data-char-mode="game">Skala game</button>
+          </div>
+        </div>
+        <div class="char-grid" id="char-grid"></div>
+        <p class="fineprint">Klik kartu buat mindahin karakter ke dunia. Ubin dan sprite memakai 39 warna terkunci; 1 px outline; kaki di baseline yang sama.</p>
+      </section>
+
+      <div class="split">
+        <section class="panel" id="world" aria-labelledby="world-title">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">02 · pixel-art-forge</p>
+              <h2 id="world-title">Dunia ubin 16 px</h2>
+            </div>
+            <button type="button" class="chip" id="mood-btn">Suasana: Senja</button>
+          </div>
+          <canvas id="world-canvas" width="448" height="320" aria-label="Dunia ubin Senja: dermaga, air berkilau, rumput, dan karakter aktif"></canvas>
+          <div class="stat-row">
+            <span>14 × 10 ubin</span><span>16 px / ubin</span><span id="world-colors">palet 39 warna</span><span>riak emas = target lempar</span>
+          </div>
+        </section>
+
+        <section class="panel" id="sound" aria-labelledby="sound-title">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">03 · pixel-sfx-forge</p>
+              <h2 id="sound-title">Delapan suara, nol file</h2>
+            </div>
+            <button type="button" class="chip" id="play-all-btn">Putar semua</button>
+          </div>
+          <div class="sfx-grid" id="sfx-grid"></div>
+          <div class="mixer">
+            <label for="vol">Volume <output id="vol-out">70%</output></label>
+            <input id="vol" type="range" min="0" max="100" value="70" />
+            <span id="audio-status" class="status">Klik salah satu suara buat membuka audio.</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel loop-panel" id="loop" aria-labelledby="loop-title">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">04 · pixel-design-forge</p>
+            <h2 id="loop-title">Tepat Riak: satu tombol, tanpa hukuman</h2>
+          </div>
+          <div class="pips" id="loop-pips" aria-label="Riak berhasil">
+            <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          </div>
+        </div>
+        <div class="loop-body">
+          <canvas id="loop-canvas" width="640" height="110" aria-label="Bar pita emas Tepat Riak"></canvas>
+          <div class="loop-side">
+            <p id="loop-msg" class="loop-msg">Tekan LEMPAR buat mulai mengayun. Lepas saat penanda putih ada di pita emas.</p>
+            <p id="loop-stats" class="loop-stats">Percobaan 0 · Berhasil 0/3 · pita emas 32%</p>
+            <div class="loop-actions">
+              <button type="button" class="primary" id="loop-btn">LEMPAR</button>
+              <button type="button" class="chip" id="loop-reset">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="rule-row">
+          <span><b>Pilih:</b> kapan melepas</span>
+          <span><b>Umpan balik:</b> bunyi + riak + karakter</span>
+          <span><b>Gagal:</b> cuma pesan lembut, nyawa tidak hilang</span>
+          <span><b>Ulang:</b> langsung, satu tombol</span>
+        </div>
+      </section>
+
+      <section class="panel gates" aria-labelledby="gates-title">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">05 · pixel-game-forge</p>
+            <h2 id="gates-title">Gerbang kualitas (diukur dari lab ini)</h2>
+          </div>
+          <button type="button" class="chip" id="sheet-btn">Lihat lembar karakter</button>
+        </div>
+        <div class="gate-grid" id="gate-grid">
+          <div class="gate"><span class="gate-dot"></span><b>Palet terkunci</b><small id="gate-palette">menunggu audit…</small></div>
+          <div class="gate"><span class="gate-dot"></span><b>Karakter</b><small id="gate-chars">4 siluet, baseline sama</small></div>
+          <div class="gate"><span class="gate-dot"></span><b>SFX</b><small id="gate-sfx">mengukur OfflineAudioContext…</small></div>
+          <div class="gate"><span class="gate-dot"></span><b>Loop</b><small id="gate-loop">1 tombol · pita 32% · tanpa hukuman</small></div>
+        </div>
+        <div class="links">
+          <span>Skill yang dipakai:</span>
+          <a href="https://github.com/mancing-senja/senja/blob/main/skills/pixel-game-forge/SKILL.md">game</a>
+          <a href="https://github.com/mancing-senja/senja/blob/main/skills/pixel-art-forge/SKILL.md">art</a>
+          <a href="https://github.com/mancing-senja/senja/blob/main/skills/pixel-character-forge/SKILL.md">character</a>
+          <a href="https://github.com/mancing-senja/senja/blob/main/skills/pixel-sfx-forge/SKILL.md">sfx</a>
+          <a href="https://github.com/mancing-senja/senja/blob/main/skills/pixel-design-forge/SKILL.md">design</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Pixel Forge · dibuat untuk Senja · tanpa dependency, tanpa jaringan saat main</span>
+      <span>Semua warna dari palet terkunci. Semua suara dari WebAudio.</span>
+    </footer>
+  </div>
+
+  <dialog id="sheet-dialog" aria-labelledby="sheet-title">
+    <div class="dialog-head">
+      <div>
+        <p class="kicker">pixel-character-forge · quality sheet</p>
+        <h2 id="sheet-title">Lembar karakter: warna, siluet, grayscale</h2>
+      </div>
+      <button type="button" class="chip" id="sheet-close">Tutup</button>
+    </div>
+    <div class="sheet-wrap"><canvas id="char-sheet" width="1040" height="560"></canvas></div>
+    <p class="fineprint">Tiga baris: warna asli, siluet hitam, grayscale. Kolom: Awan (kurir danau), Tomo (teknisi neon), Mira (penjaga senja), Kibo (penjelajah rimba).</p>
+  </dialog>
+
+  <script src="./lab.js"></script>
+</body>
+</html>

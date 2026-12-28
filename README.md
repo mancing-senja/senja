@@ -389,6 +389,9 @@ koin.
 - [desain-dunia/README.md](desain-dunia/README.md) — paket desain dunia dan distrik kelima
 - [manajemen/README.md](manajemen/README.md) — rencana induk, backlog, risiko, log keputusan 1.0
 - [docs/riset/README.md](docs/riset/README.md) — riset pasar, playtest, dan kit rilis
+- [docs/riset/skill-ai-game-pixel-2026-12.md](docs/riset/skill-ai-game-pixel-2026-12.md) — riset pembuatan 5 skill Pixel Forge
+- [skills/README.md](skills/README.md) — Pixel Forge: game, art, character, SFX, dan design skill untuk game pixel
+- [labs/pixel-skill-lab/README.md](labs/pixel-skill-lab/README.md) — lab playable: 4 karakter, dunia ubin, 8 SFX, dan Tepat Riak
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 Ga bisa ngoding tapi ngerti pixel art? Tetap kepake — buka issue label
