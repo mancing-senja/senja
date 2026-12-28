@@ -1,0 +1,56 @@
+# Risiko dan Keputusan: Mancing Rileks
+
+**Pemilik:** Rani · **Basis:** kode `main@0de6c58` (`origin/main` `aeb4612`, tambahan dokumen) · **Snapshot:** 27 Desember 2026, 20.35 WIB
+**Cakupan:** addendum khusus rasa mancing. Risiko proyek 1.0 yang lebih luas tetap di `../register-risiko.md`.
+
+## A. Register risiko
+
+| ID | Risiko | Peluang | Dampak | Tanda awal | Mitigasi | Pemilik | Status |
+|---|---|---|---|---|---|---|---|
+| RIS-MR-01 | Lapisan P1 ditumpuk sebelum P0 diuji ke manusia. Fitur baru terasa "seru" di dokumen, tetapi menambah beban dan kewajiban | Tinggi (gejala sudah terlihat) | Tinggi | PR P1 sudah dibuka sebelum uji internal: PR #72 Napas Ikan sudah siap dan draf Buku Kartu Dika berjalan 9 berkas; daftar fitur bertambah tiap jam | Bekukan P0 di G1; gate MR-17; tahan PR #72 dan draf Buku Kartu sampai G2, atau uji PR #72 sebagai arm ketiga; maksimal dua P1 aktif | Pixel, Rani | Terbuka |
+| RIS-MR-02 | Klaim "lebih hidup" atau "lebih santai" ditulis sebelum ada data pemain | Sedang | Tinggi | README, changelog, atau laporan menyebut "lebih santai" hanya karena cek teknis hijau | Aturan klaim di `ukur-rasa-mancing.md` bagian 10; label "hipotesis" atau "indikatif internal" sampai uji eksternal; Rani memeriksa kata-kata laporan | Rani, Pixel | Terbuka |
+| RIS-MR-03 | Lapisan opsional terasa wajib. Bonus Tepat Riak dan Goda mendorong pemain mengejar terus | Sedang sampai Tinggi | Tinggi | `wajib_mengejar` lebih dari 2,5; lebih dari 80% lemparan mencoba pita; peserta bilang "harus" atau "rugi kalau lewat" | Nol penalti; uji M4 dan M7; setelan Hemat (`waitMul 0,86`, luck +0,02) bila terpicu; pantau koin per menit | Gagas, Pixel | Terbuka |
+| RIS-MR-04 | Pemain baru bingung atau kewalahan di HP karena pita, hati, teks, dock, dan tombol muncul bersamaan | Sedang | Tinggi | `bingung_setelah_lempar2` lebih dari 0; pertanyaan berulang di lempar pertama; dock atau teks tertimpa tombol di 568x320 | Merge dock Rupa; uji lima menit pertama; teks Tinta; cek tiga ukuran layar; perbaiki keterbacaan sebelum fitur baru | Rupa, Tinta, Vera | Terbuka |
+| RIS-MR-05 | Rasa rileks turun di grade atas karena tarikan panjang dan zona sempit (simulasi Gagas: 12 sampai 19 detik, keberhasilan 63 sampai 73% pada grade Mitos) | Tinggi | Sedang sampai Tinggi | `santai` turun lebih dari 0,3; `usaha_mental` lebih dari 2,5; peserta menyebut tarikan atas melelahkan | Siapkan P1 Napas Ikan dan opsi Mode Santai; picu hanya bila sinyal muncul; uji `fight` dan QA | Gagas, Bima, Rupa | Terbuka |
+| RIS-MR-06 | Terlalu ramai secara visual atau audio. Riak, hati, sparkle, dock, dan suara menghilangkan ketenangan | Sedang | Sedang | `santai` turun; peserta bilang ramai atau berisik; animasi tetap jalan saat reduced motion | Patuhi `prefers-reduced-motion`; bus efek terpisah; level rendah; uji dengar manusia; P1 ambient hanya volume kecil | Nada, Palet, Rupa | Terbuka |
+| RIS-MR-07 | QA lama menghambat atau memberi rasa aman palsu. `qa-audit` masih mengharapkan hukuman "terlalu cepat"; `check:ui` belum selesai; suite mancing Vera belum di-commit | Tinggi | Sedang | Tes gagal karena ekspektasi lama; ada perilaku baru tanpa tes; klaim lulus tanpa log di build beku | MR-11: commit suite QA, perbarui `qa-audit`, selesaikan `check:ui`, jalankan semua cek di build beku; lampirkan log | Vera, Pixel | Terbuka |
+| RIS-MR-08 | Pekerjaan yang belum masuk GitHub tetap bisa hilang atau tertinggal: 6 berkas instrumen Sari dan 9 berkas Buku Kartu Dika masih di working tree; commit QA Vera dan simulasi Arka belum di-push | Sedang | Sedang | `git status` masih kotor di `wt-sari` dan `wt-dika`; branch `qa/mancing-hidup` dan `feat/mancing-teknis` belum ada di remote | Commit dan push segera setelah cek; Pixel merge satu per satu; jangan biarkan data kerja hanya di mesin lokal | Sari, Dika, Vera, Arka, Pixel | Terbuka |
+| RIS-MR-09 | Konflik merge di `fishing.ts`, `main.ts`, `ui.ts`, `docs/`: PR #71 dan PR #73 sama-sama mengubah HUD tunggu; PR #72 menyentuh `drawHud` yang sama dengan dock Rupa | Tinggi | Sedang | Konflik di `fishing.ts` saat merge #71/#73; bingkai napas atau Kabar Air hilang; cek lolos di branch tapi gagal di `main` | Rebase dan merge satu per satu: #73 dulu atau #71 dulu, pertahankan Kabar Air dan bingkai `breathing`/`const zone`; jalankan `check:mancing`, `check:mancing-audio`, cek teks, `check:ui`, `audio-check`, `smoke` setelah tiap merge | Pixel, Vera | Terbuka |
+| RIS-MR-10 | Dampak ekonomi melenceng dari target v2 | Sedang | Sedang | Koin per menit pemain aktif lebih dari 15% dari model; target beli gear maju lebih dari satu sesi; pemain merasa wajib mengejar pita | Ukur waktu tangkapan nyata dan koin per menit di build; kalibrasi setelan Hemat; perbarui model Gagas | Gagas, Vera | Terbuka |
+| RIS-MR-11 | Uji manusia bias atau tidak representatif: hanya penguji internal yang tahu mekanik, urutan build tidak seimbang, atau mesin pengembang yang terlalu cepat | Sedang | Sedang | Semua peserta internal; tidak ada urutan `baru_lama`; tidak ada peserta kondisi lelah; hanya laptop cepat | Protokol Sari: penguji internal non-penulis, urutan seimbang, perangkat sama, uji eksternal 6 sampai 8, uji pemain lelah; bekukan ambang sebelum uji eksternal | Sari, Vera | Terbuka |
+| RIS-MR-12 | Playtest eksternal tertahan tanpa izin pemilik, perangkat, atau peserta | Sedang | Sedang sampai Tinggi | Belum ada izin; tidak ada HP Android; rekrutmen ilegal bila izin belum ada | Jalankan uji internal dulu; minta izin lewat KEP-MR-05; siapkan perangkat; jangan menghubungi peserta sebelum izin | Pemilik, Pixel, Sari | Terbuka |
+| RIS-MR-13 | Ruang Mancing dan P1 visual mulai dikerjakan sebelum P0 terbukti, atau bentrok dengan arah visual Afterglow yang belum diputuskan | Sedang | Sedang | Dika atau Palet mulai pass P0-R1/R2 tanpa keputusan; PR baru bentrok dengan PR #65 | Semua P1 menunggu gate MR-17; Ruang Mancing tetap non-solid dan visual; keputusan visual besar diselesaikan dulu oleh Pixel dan pemilik | Bumi, Pixel, Rani | Terbuka |
+| RIS-MR-14 | Klaim aksesibilitas berlebihan karena reduced motion sudah ada, padahal kanvas belum terbaca pembaca layar | Sedang | Sedang | Laporan menyebut "aksesibel" tanpa audit; teks penting hanya di kanvas | Rupa mencatat batas; pakai "menghormati reduced motion", bukan "aksesibel"; uji keyboard dan fokus | Rupa, Rani | Terbuka |
+
+## B. Log keputusan
+
+Koreksi ditulis sebagai entri baru yang merujuk ID lama. Semua rekomendasi berstatus usulan sampai diputuskan Pixel atau pemilik.
+
+### Sudah ditetapkan
+
+| ID | Tanggal | Keputusan | Ditetapkan oleh | Dasar dan bukti | Dampak | Tindak lanjut |
+|---|---|---|---|---|---|---|
+| KEP-MR-01 | 27 Des 2026 | Mancing Hidup P0 menjadi dasar rasa mancing di `main`: Tepat Riak, Goda Ikan, Kartu Hidup, Lagu Danau, Air yang Hidup. Aturan inti, ekonomi, peluang, dan kontrol yang sudah ada tidak diubah | Pixel (merge PR #67 sampai #70 atas arahan pemilik) | `main@0de6c58`; `docs/MANCING-HIDUP.md`; `docs/AUDIO-MANCING.md`; `docs/FISHING-ART.md`; `desain/mancing-hidup/` | Semua usulan lanjutan dinilai terhadap P0 ini; P1 belum di-merge ke `main` | Semua divisi |
+
+### Menunggu keputusan
+
+| ID | Hal | Pilihan | Rekomendasi Rani | Pemutus | Menahan apa |
+|---|---|---|---|---|---|
+| KEP-MR-02 | Sikap terhadap P0 dan P1 selama pengukuran: tahan PR #72 Napas Ikan dan draf Buku Kartu, atau rakit sekarang | (a) Beku P0 (main + PR #71 + PR #73), tahan PR #72 sampai G2; (b) merge PR #72 sekarang dan uji P0+P1; (c) uji tiga arm: lama, P0, P0 + Napas Ikan | (a) untuk baseline bersih. Bila Pixel ingin mempercepat P1, pilih (c), jangan (b) tanpa pembanding karena efek P0 dan Napas Ikan jadi tidak bisa dipisahkan | Pixel, Gagas, pemilik | G1 dan G2; mencegah RIS-MR-01 |
+| KEP-MR-03 | Merge PR #73 dock HUD Rupa (`feat/mancing-ux-rupa` @ `4b48496`, sudah rebase ke `aeb4612`) | (a) Merge setelah `check:ui` bersih; (b) tunda | (a). Hanya UI, cek branch lolos, dan perbaikan keterbacaan dibutuhkan sebelum uji manusia | Pixel | MR-14 dan uji internal |
+| KEP-MR-04 | Sahkan instrumen Sari dan ambang M1 sampai M13 plus uji lima menit pertama, uji pemain lelah, dan kurva bosan sebagai gerbang G2 | (a) Sahkan; (b) ubah angka dulu | (a), revisi setelah uji internal, lalu bekukan sebelum uji eksternal | Pixel, Gagas, Sari | G2 dan MR-17 |
+| KEP-MR-05 | Izin playtest: internal 3 sampai 5 orang sekarang, eksternal 6 sampai 8 orang setelah izin pemilik | (a) Izinkan keduanya bertahap; (b) hanya internal | (a). Tanpa data eksternal, klaim "lebih hidup" dan "lebih santai" tidak boleh dibuat | Pemilik, Pixel | Uji internal dan eksternal (KEP-S-011 masih berlaku) |
+| KEP-MR-06 | Aturan pemilihan P1 dan perlakuan pekerjaan P1 yang sudah berjalan (PR #72, draf Buku Kartu) | (a) Ikuti tabel sinyal, maksimal dua item, semua yang tidak dipilih tetap di backlog; pekerjaan yang sudah jadi boleh disimpan sebagai PR siap pakai tetapi belum di-merge; (b) pilih P1 langsung tanpa menunggu data | (a). Data yang menentukan apakah perlu Napas Ikan, variasi, Kartu Terbaik, atau justru tidak perlu P1. PR #72 tetap aset, bukan kewajiban merge | Pixel, Gagas | MR-17 dan G3 |
+| KEP-MR-07 | Mode Santai P2: sakelar aksesibilitas di panel opsi DOM, kecepatan ikan x0,85 dan lebar zona x1,15, hadiah dan peluang tetap | (a) Siapkan spesifikasi dan rakit bila sinyal atau sebagai opsi aksesibilitas; (b) tunda | (a) untuk spesifikasi; perakitan diputuskan setelah data G2 atau bila disepakati sebagai opsi aksesibilitas | Pixel, Gagas, Rupa | MR-19 |
+| KEP-MR-08 | Lingkup Ruang Mancing: P0-R1 pijakan dan ruang tunggu, P0-R2 decal air, P1-R3 sampai P1-R5 | (a) Masukkan P0-R1/R2 setelah G2 bila sinyal bosan, P1-R3 sampai R5 setelah P0 visual; (b) kerjakan sekarang; (c) tunda semua | (a). Desain Bumi sudah siap; jangan menyalip bukti P0 rasa | Pixel, pemilik | MR-22 sampai MR-24 |
+| KEP-MR-09 | Perbarui `qa-audit` lama agar tidak mengharapkan hukuman "terlalu cepat" (sudah ada di commit lokal Vera `b218cac`), lalu jadikan `check:mancing`, `check:mancing-audio`, `qa-mancing-hidup`, simulasi Arka, dan `check:ui` bagian cek rilis/CI | (a) Ya; (b) pertahankan tes lama | (a). Tes lama bertentangan dengan janji tidak menghukum dan bisa menutupi regresi baru | Vera, Arka, Pixel | MR-11, MR-14 |
+| KEP-MR-10 | Aturan klaim publik: "lebih hidup", "lebih santai", "tidak wajib" hanya setelah uji eksternal; sebelumnya "hipotesis" atau "indikatif internal" | (a) Setujui; (b) bebas | (a). Melindungi kepercayaan pemilik dan pemain; sesuai aturan bukti Studio Pixel | Pixel, pemilik | Semua laporan ke pemilik |
+| KEP-MR-11 | Getar HP saat TARIK dan Goda Penuh, timbre plop per air, dan audio napas ikan | (a) Tunda ke P1/P2 setelah G2; (b) kerjakan sekarang | (a). Timbre per air dan riak lingkungan murah dan cocok dengan sinyal bosan; getar menunggu uji perangkat | Pixel, Nada, Rupa | MR-25, MR-26 |
+
+## C. Keputusan yang sudah tercatat di paket 1.0 dan masih relevan
+
+- **KEP-S-011:** izin playtest eksternal dan akses perangkat nyata masih menunggu pemilik.
+- **KEP-S-012:** kriteria rilis 1.0 masih menunggu pengesahan Pixel.
+- **KEP-S-007 dan KEP-S-008:** simpan progres room dan target deploy/NPC AI belum diputuskan; tidak menghalangi G1, tetapi relevan sebelum rilis 1.0.
+
+Rinci ada di `../log-keputusan.md`.

@@ -44,3 +44,14 @@ Ini paket manajemen proyek untuk membawa **Senja** dari baseline `main@6795e03` 
 - Rani tidak menulis kode atau aset. Tidak ada perubahan pada `src/`, `public/`, `tools/`, `scripts/`, atau `desain/`.
 - Paket ini tidak memberi izin push, merge, deploy, playtest eksternal, atau rilis publik. Itu keputusan Pixel dan pemilik.
 - Semua usulan urutan dan prioritas di sini berstatus usulan sampai dicatat sebagai keputusan di `log-keputusan.md`.
+
+## Addendum 27 Desember 2026: Rasa Mancing (Fun tapi Rileks)
+
+Arahan pemilik 27 Desember 2026 meminta cara membuat gameplay mancing terasa fun tapi rileks, dengan semua divisi ikut bekerja sesuai jobdesk. Paket khususnya ada di folder [`mancing-rileks/`](mancing-rileks/README.md):
+
+- Rencana produk dan gerbang G0 sampai G3: `mancing-rileks/rencana-rasa-mancing.md`
+- 27 item backlog `MR-01` sampai `MR-27`: `mancing-rileks/backlog-rasa-mancing.md`
+- Cara mengukur rasa dengan M1 sampai M13 dan uji tambahan: `mancing-rileks/ukur-rasa-mancing.md`
+- 14 risiko dan 11 keputusan (1 ditetapkan, 10 menunggu): `mancing-rileks/risiko-dan-keputusan.md`
+
+Snapshot addendum ini memakai `main@0de6c58` per 27 Desember 2026, 20.35 WIB, saat Mancing Hidup P0 (Tepat Riak, Goda Ikan, Kartu Hidup), Lagu Danau, dan Air yang Hidup sudah di `main`; PR #71 (teks), #72 (Napas Ikan), dan #73 (dock HUD) masih terbuka. Paket 1.0 di atas tetap berlaku untuk lingkup rilis; addendum ini hanya memperdalam rasa mancing.
