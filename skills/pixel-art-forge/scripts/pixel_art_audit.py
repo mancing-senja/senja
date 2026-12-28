@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Audit pixel-art PNGs for size, palette size, alpha, luma range, and tile seams.
+"""Audit pixel-art PNGs for size, palette, alpha, value structure, speckle and seams.
 
 Requires Pillow. Exits 1 when a requested constraint fails.
 
 Examples:
-  python pixel_art_audit.py sheet.png --max-colors 48 --expect-size 1024x512
+  python pixel_art_audit.py sheet.png --max-colors 48 --expect-size 1040x560
   python pixel_art_audit.py actor.png --require-alpha --max-colors 24 --json
-  python pixel_art_audit.py grass.png --seam
+  python pixel_art_audit.py grass.png --seam --max-seam 1.6
+  python pixel_art_audit.py scene.png --max-isolated-pct 8 --min-luma-range 24
 """
 from __future__ import annotations
 
@@ -27,6 +28,10 @@ def luma(r: int, g: int, b: int) -> float:
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
+def color_dist(a: tuple[int, int, int], b: tuple[int, int, int]) -> float:
+    return (abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) / 3.0
+
+
 def seam_ratio(im: Image.Image, axis: str) -> float | None:
     """Compare wrapped edge steps with interior neighbour steps.
 
@@ -39,7 +44,7 @@ def seam_ratio(im: Image.Image, axis: str) -> float | None:
     def diff(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> float:
         if a[3] < 128 or b[3] < 128:
             return 0.0
-        return (abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) / 3.0
+        return color_dist(a, b)
 
     if axis == "x":
         if w < 3:
@@ -60,10 +65,57 @@ def seam_ratio(im: Image.Image, axis: str) -> float | None:
     return edge / inner
 
 
+def structure_metrics(im: Image.Image) -> dict:
+    """Measure dark share, edge density and isolated speckle on the opaque mask."""
+    w, h = im.size
+    px = im.convert("RGBA").load()
+    opaque = [[px[x, y][3] >= 128 for x in range(w)] for y in range(h)]
+    total = sum(sum(row) for row in opaque)
+    if total == 0:
+        return {"dark_share_pct": 0.0, "edge_density_pct": 0.0, "isolated_pct": 0.0}
+
+    dark = 0
+    isolated = 0
+    for y in range(h):
+        for x in range(w):
+            if not opaque[y][x]:
+                continue
+            p = px[x, y]
+            if luma(p[0], p[1], p[2]) < 32:
+                dark += 1
+            neighbours = []
+            for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if 0 <= nx < w and 0 <= ny < h and opaque[ny][nx]:
+                    neighbours.append((px[nx, ny][0], px[nx, ny][1], px[nx, ny][2]))
+            if not neighbours:
+                isolated += 1
+            elif all(color_dist((p[0], p[1], p[2]), q) >= 24 for q in neighbours):
+                isolated += 1
+
+    edges = 0
+    pairs = 0
+    for y in range(h):
+        for x in range(w):
+            if not opaque[y][x]:
+                continue
+            p = (px[x, y][0], px[x, y][1], px[x, y][2])
+            for nx, ny in ((x + 1, y), (x, y + 1)):
+                if nx < w and ny < h and opaque[ny][nx]:
+                    pairs += 1
+                    q = (px[nx, ny][0], px[nx, ny][1], px[nx, ny][2])
+                    if color_dist(p, q) >= 24:
+                        edges += 1
+    return {
+        "dark_share_pct": round(100.0 * dark / total, 1),
+        "edge_density_pct": round(100.0 * edges / max(1, pairs), 1),
+        "isolated_pct": round(100.0 * isolated / total, 1),
+    }
+
+
 def audit_file(path: Path, args: argparse.Namespace) -> dict:
     im = Image.open(path).convert("RGBA")
     w, h = im.size
-    pixels = list(im.get_flattened_data()) if hasattr(im, 'get_flattened_data') else list(im.getdata())
+    pixels = list(im.get_flattened_data()) if hasattr(im, "get_flattened_data") else list(im.getdata())
     opaque = [(r, g, b) for r, g, b, a in pixels if a >= 128]
     colors = Counter(opaque)
     unique = len(colors)
@@ -94,6 +146,20 @@ def audit_file(path: Path, args: argparse.Namespace) -> dict:
             f"luma range {luma_range[1] - luma_range[0]:.1f} < {args.min_luma_range}"
         )
 
+    structure = structure_metrics(im)
+    if args.max_isolated_pct is not None and structure["isolated_pct"] > args.max_isolated_pct:
+        problems.append(
+            f"isolated speckle {structure['isolated_pct']}% > {args.max_isolated_pct}%"
+        )
+    if args.min_edge_density is not None and structure["edge_density_pct"] < args.min_edge_density:
+        problems.append(
+            f"edge density {structure['edge_density_pct']}% < {args.min_edge_density}%"
+        )
+    if args.max_dark_share is not None and structure["dark_share_pct"] > args.max_dark_share:
+        problems.append(
+            f"dark share {structure['dark_share_pct']}% > {args.max_dark_share}%"
+        )
+
     top = [
         {"hex": "#%02x%02x%02x" % c, "share": round(100.0 * n / len(opaque), 1)}
         for c, n in colors.most_common(8)
@@ -114,6 +180,7 @@ def audit_file(path: Path, args: argparse.Namespace) -> dict:
         "unique_colors": unique,
         "transparent_pct": transparent_pct,
         "luma_range": luma_range,
+        "structure": structure,
         "top_colors": top,
         "seams": seams,
         "problems": problems,
@@ -129,6 +196,9 @@ def main() -> int:
     parser.add_argument("--expect-size", default=None, help="WxH, e.g. 64x64")
     parser.add_argument("--require-alpha", action="store_true")
     parser.add_argument("--min-luma-range", type=float, default=18.0)
+    parser.add_argument("--max-isolated-pct", type=float, default=None)
+    parser.add_argument("--min-edge-density", type=float, default=None)
+    parser.add_argument("--max-dark-share", type=float, default=None)
     parser.add_argument("--seam", action="store_true", help="test wrapped edge continuity")
     parser.add_argument("--max-seam", type=float, default=1.6)
     parser.add_argument("--json", action="store_true")
@@ -151,7 +221,12 @@ def main() -> int:
     else:
         for r in reports:
             mark = "PASS" if r["ok"] else "FAIL"
-            print(f"{mark} {r['file']} size={r.get('size')} colors={r.get('unique_colors')} luma={r.get('luma_range')}")
+            st = r.get("structure", {})
+            print(
+                f"{mark} {r['file']} size={r.get('size')} colors={r.get('unique_colors')} "
+                f"luma={r.get('luma_range')} isolated={st.get('isolated_pct')}% "
+                f"edges={st.get('edge_density_pct')}%"
+            )
             if r.get("seams"):
                 print(f"     seams={r['seams']}")
             for problem in r.get("problems", []):

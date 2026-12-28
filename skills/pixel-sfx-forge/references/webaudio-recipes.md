@@ -6,8 +6,8 @@ Every gain uses a short attack and release ramp so there is no click.
 ```js
 const ctx = new AudioContext();
 const master = ctx.createDynamicsCompressor();
-master.threshold.value = -10; master.knee.value = 12;
-master.ratio.value = 6; master.attack.value = 0.003; master.release.value = 0.18;
+master.threshold.value = -14; master.knee.value = 18;
+master.ratio.value = 8; master.attack.value = 0.003; master.release.value = 0.16;
 master.connect(ctx.destination);
 const sfx = ctx.createGain(); sfx.gain.value = 0.8; sfx.connect(master);
 

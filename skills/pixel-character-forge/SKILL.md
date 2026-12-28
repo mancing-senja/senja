@@ -1,19 +1,20 @@
 ---
 name: pixel-character-forge
-description: "Design original pixel-art characters, cast rosters, chibi sprites, portraits, and animation frames that read in one second and never drift between frames. Use when creating or redesigning a player character, villagers/NPCs, enemies, portraits, actor sprite sheets, or checking that a cast is distinct at native game scale."
-example-prompt: "Rancang 4 karakter pixel asli untuk game desa danau: siluet beda, 3 arah, idle + jalan, portret 64x64, lalu cek di skala game dan grayscale."
+description: "Design original pixel-art casts, sprites, portraits, rigs, and sprite-sheet animation that read in one second and hold their anchor between frames. Use when creating a player character, NPC roster, enemy, 24x32 walk cycle, 64x64 portrait, layered outfit rig, or auditing foot baseline drift, duplicate poses, and palette jitter. Not for tilesets, maps, or VFX sheets. Triggers: karakter, 4 arah, animasi jalan, sprite sheet, walk cycle, portrait, baseline, cast."
+example-prompt: "Rancang 4 karakter pixel asli untuk desa danau: siluet beda, walk cycle 4 arah 4 frame, portret 64x64, lalu audit baseline, duplikat pose, dan palet."
+version: "2.0.0"
 ---
 
 # Pixel Character Forge
 
-Characters are the player's handhold in the world. A good cast is readable as
-black silhouettes, shares one visual system, and moves without the face, feet,
-or outfit sliding around.
+Characters are the player's handhold in the world. A good cast reads as black
+silhouettes, shares one visual system, and moves without the face, feet, or
+outfit sliding around.
 
 ## 1. Read the roster and pick a slot
 
-- Line up silhouettes of the existing cast. Note body sizes, shapes, color
-  families, and jobs that are missing.
+- Line up silhouettes of the existing cast. Note body sizes, shape families,
+  colour families, and jobs that are missing.
 - Write the new character's job in one word (fisher, guard, courier, healer,
   trickster) and three tone words, most important first.
 - One character = one silhouette family + one big readable trait + one
@@ -25,97 +26,99 @@ or outfit sliding around.
 Fill these in order, even for tiny sprites:
 
 1. **Proven archetype:** the quick fantasy the player buys in one sentence.
-2. **One twist:** source, cost, person, inversion, gap, or world. The twist must
-   change how the character looks or acts, not just the caption.
+2. **One twist:** source, cost, person, inversion, gap, or world. It changes how
+   the character looks or acts, not just the caption.
 3. **Appearance first:** posture, body size, hair/head shape, and the single
-   trait visible from two screens away (straw hat, round headphones, tower
-   shield, lantern staff).
-4. **Two or three colors with a job:** base outfit, contrast accent, and one
-   small signal color. Stay inside the art bible's palette.
-5. **Hidden life after the look:** one ordinary habit or worry that can show
-   up in dialogue or idle animation. It must not overwrite the silhouette.
+   trait visible from two screens away (wide straw hat, round headphones, tower
+   helm with scarf, leaf cap with lantern).
+4. **Two or three colours with a job:** base outfit, contrast accent, one small
+   signal colour. Stay inside the art bible palette.
+5. **Hidden life:** one ordinary habit or worry for dialogue or idle animation.
+   It must not overwrite the silhouette.
 6. **Originality check:** no copied costume, emblem, face, or name from a
    reference sheet. References are for proportions and feeling only.
 
-## 3. Lock the sprite contract
+## 3. Lock the sprite and sheet contract
 
-Record in the art/character doc:
+Record in the art/character doc before drawing sheets:
 
-- Native canvas: 24x32 or 32x48 chibi actors, 64x64 or 96x96 portraits, 16x16
-  icons/emotes.
-- Head is roughly 40 to 50% of actor height; eyes are 2 to 3 px with one
-  catchlight pixel; blush is 1 to 2 px, not a painted circle.
-- Feet share one bottom baseline across every frame; shadow and collision box
-  are separate from the visual body.
-- Directions: front, back, side; mirror the side view only when hair/costume
-  asymmetry allows it (or keep a dedicated opposite side).
-- Poses: enough to cover idle, blink, walk, hold/cast, work, and talk; do not
-  add a frame that cannot be distinguished at 1x.
-- Outline: one pixel, darkest material color, not pure black. Use 2 to 4
-  shades per material; keep hair shine as one broken band, not scattered dots.
+- **Cell:** 24x32 or 32x48 actor, 64x64 or 96x96 portrait, 16x16 icon. All
+  frames share the exact cell, grid, palette, and scale.
+- **Anchor:** feet rest on one bottom row in every frame (for example row 31 of
+  32). The bottom-foot horizontal centre stays inside a tolerance you record.
+  Mirror side views only when the costume is symmetric enough; otherwise draw
+  the opposite side.
+- **Proportions:** head roughly 40 to 50% of actor height; eyes 2 to 3 px with
+  one catchlight; blush 1 to 2 px; outline 1 px in darkest material colour.
+- **Layers and pivots:** back layer (hair/hood/cape/bag), legs/shoes, torso and
+  arms, head, front layer (bangs/hat/scarf/tool). Rotating limbs use pivots,
+  not a fresh guess each frame. Paper-doll outfits reuse the same body stack;
+  small 2-bone IK helpers are fine when a limb or pet has a clear joint.
+- **Whole-cycle sheet:** draw the whole walk cycle together so frames share one
+  grid, palette, and ground line. Four frames are contact A, passing A,
+  contact B, passing B, not four variations of one leg.
 
-## 4. Build from layered parts
+## 4. Poses, logical ticks, and hitstop
 
-Generate sprites from a small rig, not 500 unrelated grids:
-
-1. Back layer: back hair, hood, cape, backpack, tail.
-2. Legs and shoes: stable baseline, 1 px walk bob only.
-3. Torso and arms: one big clothing shape; arms attach under the silhouette.
-4. Head: skin oval, ears, eye whites/iris/catchlight, mouth, blush.
-5. Front layer: bangs, side locks, hat, glasses, headphones, scarf, tool.
-
-Reuse the same layer stack for every pose and every palette swap. Hair, hat,
-and tool must not jitter by one pixel between frames unless intended. If a
-pose rotates a limb, use a pivot point, not a fresh guess each frame.
+- Map each cell to a **pose plus duration in logical ticks**. Sheet FPS is not
+  simulation frequency; a contact pose can hold several ticks.
+- Keep hitboxes/hurtboxes on the gameplay timeline, independent from the drawn
+  sprite. Smears, flashes, and palette swaps never change gameplay volumes
+  unless they are authored as gameplay data.
+- For an action: windup pose before the active contact tick, bright contact
+  pose on the same tick as the hit, settle pose after. Hitstop holds the
+  current pose for the affected actor while UI and input buffering keep
+  moving; resuming must not skip to idle or duplicate a hit.
+- Idle: 2 frames plus an occasional blink is enough. Walk: 4 frames per
+  direction, 1 px torso bob only on passing poses, grounded foot never lifts
+  below the baseline. Do not add a frame that cannot be told apart at 1x.
+- Under reduced motion, swap bob/shake for a static pose while keeping state
+  clear through shape or highlight.
 
 ## 5. Portraits and expression
 
-- A portrait is for emotion, not extra costume trivia. Crop to face and
-  shoulders; keep eyes and mouth in the upper half.
+- A portrait is for emotion, not costume trivia. Crop to face and shoulders;
+  eyes and mouth sit in the upper half.
 - Give every character a distinct eye shape and brow rhythm. Three moods
-  (`neutral`, `warm`, `cold`) must change brows, eyelids, and mouth, not only
-  tint the background.
-- Strong hair shapes first, then one highlight band, then accessory. Avoid
-  five tiny ornaments fighting the face.
+  (neutral, warm, cold) must change brows, eyelids, and mouth, not just tint
+  the background.
+- Strong hair shapes first, one broken highlight band, then one accessory.
+  Avoid five tiny ornaments fighting the face.
 
-## 6. Animation checks
+## 6. Audit the sheet and the cast
 
-- Make a frame strip or GIF; inspect every frame at native size, not only the
-  hero frame. Confirm no popping outline, foot slide, eye jitter, or missing
-  accessory.
-- Idle: 2 frames + occasional blink is enough for a calm game.
-- Walk: two contact/passing poses with a 1 px body bob; feet alternate but
-  never sink below baseline.
-- Action: anticipation (1 to 2 frames), contact, settle. Keep collision and
-  timing outside the sprite so gameplay stays deterministic.
-- Alternative motion: switch to a static pose under reduced-motion rather than
-  removing state clarity.
+Export the sheet from the running generator, then run:
 
-## 7. Cast QA before showing anyone
+```bash
+python3 scripts/pixel_sheet_audit.py walk.png --cell 24x32 --cols 4 --rows 4 --directions 4 --max-anchor-drift 0 --require-motion
+python3 scripts/pixel_sheet_audit.py cast.png --cell 24x32 --cols 8 --rows 3 --allow-empty --max-anchor-drift 1
+```
 
-Run all six checks:
+The audit checks grid size, empty cells, adjacent duplicate poses, per-row
+baseline drift, bottom-foot centre, and palette count. Combine it with six
+human-viewable checks in `references/animation-contract.md`:
 
-- **One-second read:** at native game size on the real background, can a
-  stranger guess the job and point to the big trait?
-- **Black lineup:** fill every cast member black. No two should share the same
-  silhouette.
-- **Grayscale:** character still separates from ground and from each other.
-- **Palette audit:** run `pixel_art_audit.py sheet.png --max-colors 48
-  --require-alpha`.
-- **Motion strip:** inspect every frame side by side; check baseline, eyes,
-  accessories, outline.
-- **Roster originality:** no duplicate color family or copied named character.
+- **One-second read:** at native game size on the real background, a stranger
+  guesses the job and points to the big trait.
+- **Black lineup:** fill every cast member black; no two share a silhouette.
+- **Grayscale:** character separates from ground and from other cast.
+- **Palette:** run `pixel_art_audit.py sheet.png --max-colors 48 --require-alpha`.
+- **Motion strip:** inspect every frame at 1x for popping outline, foot slide,
+  eye jitter, or missing accessory.
+- **Roster originality:** no duplicate colour family or copied named character.
 
 ## Red flags
 
-- Drawing detailed faces/hair purely from imagination without iteration or a
-  reference; looking at the 8x zoom instead of the game scale.
-- Ten accessories on a 24x32 body; eyes vanish below 4x.
-- Every character uses the same neutral mouth and same eye shape.
-- Multiple palettes per outfit; outline color changes between frames.
-- Redesigning the body while moving, so collision and foot anchors drift.
+- Drawing detailed faces or hair purely from imagination without iteration.
+- Looking at an 8x zoom instead of game scale; ten accessories on a 24x32 body.
+- Every character uses the same eye shape and neutral mouth.
+- Adjacent walk frames identical, a floating foot, or baseline drifting by 2 px.
+- Redesigning the body while moving, so collision and anchors drift.
+- Hitbox active on a different tick than the visible contact pose.
 
 ## Reference files
 
-- `references/character-card-template.md` — per-character production card.
-- `references/sources.md` — design and pixel-sprite research notes.
+- `scripts/pixel_sheet_audit.py` - grid, baseline, duplicate-pose, and palette audit.
+- `references/character-card-template.md` - per-character production card.
+- `references/animation-contract.md` - walk table, logical tick table, hitstop rules.
+- `references/sources.md` - public design and sprite research notes.

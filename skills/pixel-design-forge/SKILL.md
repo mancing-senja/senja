@@ -1,124 +1,148 @@
 ---
 name: pixel-design-forge
-description: "Design and tune a small game loop that is fun, readable, and relaxing when appropriate: pillars, optional mastery, forgiving feedback, juice budgets, HUD hierarchy, first-five-minutes onboarding, balance simulation, and a lean human playtest. Use when designing core loops, cozy/relaxed play, game feel, UI/HUD flow, onboarding, or deciding whether a mechanic is fun or just busywork."
-example-prompt: "Rancang loop mancing santai 5 menit pertama: satu tombol, lapisan opsional tanpa hukuman, HUD satu baris, lalu ukur keberhasilan lewat simulasi dan 6 pertanyaan playtest."
+description: "Design and tune a small game loop that feels fun, readable, and relaxing when appropriate: pillars, optional mastery, 4-beat feedback chains, hysteresis, juice budgets, onboarding, balance simulation, and lean human playtest. Use when designing or fixing core loops, cozy pacing, game feel, HUD flow, first five minutes, or deciding whether a mechanic is fun or busywork. Not for map geometry or QA tooling. Triggers: loop game, game feel, cozy, santai, seru tapi rileks, lapisan opsional, tanpa hukuman, feedback, HUD, onboarding, juice, playtest."
+example-prompt: "Rancang loop mancing santai 5 menit pertama: satu tombol, lapisan opsional tanpa hukuman, feedback 4 beat, HUD satu pesan, lalu ukur lewat simulasi dan 8 pertanyaan playtest."
+version: "2.0.0"
 ---
 
 # Pixel Design Forge
 
 Design the feeling first, then the systems. A small loop that is clear,
 forgiving, and rewarding in the first minute beats a large feature list that
-nobody understands.
+nobody understands. Separate what is measured from what is still a hypothesis.
 
 ## 1. One-sentence fantasy and loop
 
 Write before building:
 
 - **Fantasy:** "I am a tired angler watching a living lake at dusk."
-- **Loop:** `notice cue → choose / act → immediate feedback → reward or twist →
-  next reason to act`. If any arrow is missing, fix that before art polish.
+- **Loop:** notice cue, choose or act, immediate feedback, reward or twist,
+  next reason to act. If any arrow is missing, fix that before art polish.
 - **First 5 minutes:** arrive, understand the one verb, get one clear success,
   meet one surprise, see one reason to return.
-- **20-minute shape:** repeat the loop with variation (new fish/spot/weather/
+- **20-minute shape:** repeat the loop with variation (new fish, spot, weather,
   visitor), not more buttons.
-- **Scope:** one loop for P0; list P1 ideas and park them until data exists.
+- **Scope:** one loop for the first slice; park P1 ideas until data exists.
 
 ## 2. Pillars and anti-pillars
 
-Pick at most three pillars (for example: calm, curious, generous) and one
-anti-pillar ("never punish a missed tap", "no timer"). Every feature must
-serve a pillar; if it only adds scope, cut it. When two features compete for
-the same button or HUD strip, the one serving the core verb wins.
+Pick at most three pillars (for example calm, curious, generous) and one
+anti-pillar ("never punish a missed tap", "no timer"). Every feature serves a
+pillar; if it only adds scope, cut it. When two features compete for the same
+button or HUD strip, the one serving the core verb wins.
 
-## 3. Optional mastery (fun without pressure)
+## 3. Optional mastery without pressure
 
 Make the core loop complete on its own. Optional layers may add texture,
-faster tempo, or a small head start, but must never:
+tempo, or a small head start, but must never:
 
 - be the only way to progress, unlock a region, or avoid a loss;
 - punish a miss with lost currency, lost bait, or a forced restart;
 - require faster reflexes as difficulty rises, or hide information behind
-  color alone;
+  colour alone;
 - shift rewards so much that skipping feels like a mistake.
 
-Useful pattern: **telegraph → response → modest bonus → forgive miss** (Tepat
-Riak, Goda Ikan). The player who ignores the layer gets the normal outcome. Test
-the "ignore everything" path explicitly and keep it within roughly 10% of the
-active player's reward rate when the layer is optional.
+Useful pattern: **telegraph, response, modest bonus, forgive miss** (Tepat
+Riak, Goda Ikan). Test the "ignore everything" path explicitly and keep it
+within roughly 10% of the active player's reward rate when the layer is
+optional. If players feel forced to chase the golden band, lower the bonus,
+not the difficulty.
 
-## 4. Feel and juice budget
+## 4. Feedback chains and juice budget
 
-- Every input gets visible feedback within 100 ms: motion, number, particle,
-  sound, or text. Redundant channels help, but keep them quiet.
-- Build impact in three beats: anticipation → contact (1 to 3 frames) →
-  dissipation (longer settle).
+Every satisfying action follows four beats (details in
+`references/feedback-and-state.md`):
+
+1. **Anticipation:** input acknowledged within 100 ms; windup 2 to 10 frames.
+2. **Action:** the shortest beat, 1 to 5 frames, distinct pose/motion.
+3. **Impact:** 3 to 8 frames: one bright core, audio, target reaction, optional
+   hitstop (light 0.04 to 0.05 s, heavy 0.075 to 0.09 s, never additive when
+   overlapping; take the longest).
+4. **Resolution:** 5 to 15 frames back to neutral, enough to breathe.
+
+Budget rules:
+
 - Spend the loudest flash, shake, or fanfare on the rarest moment. Common taps
-  stay tiny. Use trauma-based shake that decays, not constant vibration.
-- Squash/stretch and bob go on the visual child; gameplay position and
-  collision stay deterministic.
-- Respect `prefers-reduced-motion`: disable shake/rapid pulse, keep state
-  information visible.
+  stay tiny. Drive shake from trauma squared on smooth noise that decays; skip
+  shake when a menu is open or off screen.
+- Squash, bob, and lift go on the visual child; gameplay position and collision
+  stay deterministic on the logical tick.
+- Respect `prefers-reduced-motion`: disable shake/rapid pulse and keep state
+  information visible via shape, highlight, and text.
 - Reward sound rises; neutral miss falls gently. Never buzz shame at a tired
   player.
+- Avoid dead time: more than about 20 frames (0.33 s at 60 Hz) with no input and
+  no visible change is a candidate for a small anticipation cue or shorter
+  wait, unless the brief explicitly wants quiet watching.
 
-## 5. UI, HUD, and input rules
+## 5. State signals and hysteresis
+
+- For a warning that fires near a threshold, use two thresholds: enter at or
+  below danger, exit at or above recovery, retain state inside the band. Initial
+  load, max changes, death, and respawn need explicit behavior.
+- Fire the warning once on entry, not every tick inside the band. Align bar,
+  marker, sound, and optional haptics with one confirmed event.
+- Derive thresholds from real traces. If most hits remove a small share, a
+  warning at a fixed high percentage may only appear on the fatal blow.
+- Never use flashing as the only channel; cap flashes at 2 to 3 per second and
+  honour reduced motion.
+- Write the transition sequence down and turn it into a deterministic test
+  (for example values 26, 20, 22, 19, 25 give off, on, on, on, off).
+
+## 6. Onboarding, HUD, and input
 
 - One primary instruction at a time, in plain player language. First-time
   players should never wonder what the button does.
-- Three HUD zones maximum: state/clock, goal/status, current context. Hide
-  tutorial hints and room labels while a timing bar or card needs the strip.
-- Text on canvas needs a dark backing/shadow and should be code-native; body
-  text at least 7 px tall in game units, readable on a 844x390 phone.
-- State uses color + shape + text/icon, never color alone. Touch targets at
-  least 44 px; keep primary buttons away from the phone's bottom corners or
-  safe-area insets.
-- Let button captions follow state when the same key does different things
-  (LEMPAR → GODA → TARIK! → TAHAN → LANJUT), but keep IDs and key bindings.
-- Pause/panel layers must trap input; closing restores the world cleanly.
+- Three HUD zones maximum: state/clock, immediate prompt, reward/collection.
+  On small screens, hide secondary strips before shrinking text below its
+  minimum readable height.
+- Find the first moment a new player can fail; give enough lead time and a
+  forgiving retry. A forgiving miss keeps progress and returns to ready.
+- Touch targets at least 44 px, keyboard focus visible, essential marks at 3:1
+  contrast against their real background, no unintended overlap at supported
+  sizes.
+- Screen-edge or off-screen cues point toward unseen goals without revealing
+  intentional secrets.
 
-## 6. Onboarding and recovery
+## 7. Balance simulation and playtest
 
-- Teach by doing: a short non-blocking checklist, one prompt at a time, and a
-  first success that appears within a few minutes.
-- For the first run, shorten waits, pick safe spawn choices, and guarantee the
-  player sees the unique joy of the game before any complexity.
-- For mistakes, show why in one short line and let the player retry instantly
-  with no menu maze. Recovery is part of the feel.
-- Save progress locally/early; never lose a catch because of a reload.
+Before asking humans, simulate the loop with real constants:
 
-## 7. Prove the design
+- Run an "ignore optional" profile and an "active" profile; compare reward rate,
+  wait time, attempts per success, and time to first success.
+- Keep session length and scope honest: a 3-minute first run, a 20-minute
+  curve, and a clear stop point.
+- **Playtest protocol:** ask 3 to 5 people outside the implementer first. Use
+  the 8-question card in `references/playtest-card.md`. Ask them to complete a
+  goal without explaining the intended solution.
+- Separate quitting, crashing, completing, going idle, and returning later.
+  Record build, device, input scheme, settings, steps, and observed state.
+- Never write "fun", "relaxing", or "alive" as a public fact until players
+  confirm it. Label model judgments, internal tests, and hypotheses clearly.
 
-1. **Pure rules checks:** lock the numbers (timing windows, rewards, caps) in
-   data and run unit/simulation checks. Assert optional layers cannot reduce
-   the normal outcome and caps hold.
-2. **No-skill path:** simulate or play the loop while ignoring all optional
-   mechanics. Confirm it still reaches rewards and progresses.
-3. **First-minute path:** browser-test fresh start → first success → card/save
-   → reload, on desktop and phone viewport.
-4. **Balance table:** compare minimum, average, and maximum reward/time for
-   ignoring vs occasional vs active play; keep assumptions written down.
-5. **Human playtest (3 to 5 internal first):** 8 questions, 15 minutes:
-   1. What do you do here? (comprehension)
-   2. Did it feel alive or flat?
-   3. Did it feel relaxing or tense?
-   4. Did you want another turn?
-   5. Did anything feel forced or like a chore?
-   6. What was confusing?
-   7. When did you feel bored or lost?
-   8. Would you send this link to a friend? Why?
-   Record paraphrased answers, not just average scores. External participants
-   need the owner's permission. Until then label claims as hypotheses.
+## 8. Realistic decision cases
+
+Use cases like these to test judgment before trusting a design:
+
+| Situation | Weak answer | Strong answer |
+|---|---|---|
+| Turn-based poison flashes red every tick | Lower flash opacity | Replay the trace, show one transition plus a persistent marker, define reset |
+| Players skip the timing layer | Raise its bonus | Compute ignore vs active paths; keep skip viable, cap reward gap, lower pressure |
+| Testers quit at room 3 | Add checkpoints everywhere | Separate difficulty, confusion, and boredom; find the first failing readability beat |
+| Hint interrupts scenery watching | Make hint bigger | Distinguish sightseeing from repeated failed attempts; include a deliberate no-hint case |
+| A miss costs bait and currency | Add a "you can do it" toast | Remove the loss, keep a soft cue, return to ready; optional bonus stays optional |
 
 ## Red flags
 
-- Adding a new button, bar, currency, or penalty to create fun.
-- A first minute that is empty waiting, or one that breaks the player's gear.
-- Hidden rules, unclear "why did I fail", or failure without a retry path.
-- HUD clutter competing with the core object; text over bright water.
-- Balancing by vibes without a table or a run-away-free simulation.
-- Calling a game "relaxing/fun" after only bot tests.
+- First minute punishes, confuses, or hides the primary verb.
+- Optional layer becomes mandatory or moves more than about 10% of rewards.
+- Ten systems, no loop; a new currency or stamina bar to fake depth.
+- Constant shake, pulse, or flashing; reward cue reused for common taps.
+- Claiming "fun" from a simulation or a single author playthrough.
+- HUD covers play space; text shrinks instead of secondary info hiding.
 
 ## Reference files
 
-- `references/playtest-card.md` — printable 8-question card.
-- `references/sources.md` — research notes.
+- `references/feedback-and-state.md` - 4-beat chain, dead-time table, hysteresis, juice budget.
+- `references/playtest-card.md` - 8 questions and observation sheet.
+- `references/sources.md` - public research notes and links.

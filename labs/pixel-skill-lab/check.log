@@ -1,31 +1,66 @@
 
 > senja@0.1.0 check:skill-lab
-> node tools/skill-lab-check.mjs
+> node tools/skill-lab-check.mjs && node tools/forge-audit.mjs
 
-PASS  lab loads without page or console errors
+PASS  lab loads with zero page or console errors
 PASS  four character cards render non-empty pixel canvases
-PASS  eight SFX buttons are present
-PASS  locked palette has 16..48 colours
-PASS  world canvas is painted with a compact palette
+PASS  ten SFX buttons are present
+PASS  locked palette has 39 colours
+PASS  world canvas is full and palette-locked (<= 39 colours)
+PASS  all eight live gates pass
+PASS  computed lantern light is measurably brighter and warmer than ambient
+PASS  mood toggle recomputes night ambient and keeps lamp pools
 PASS  silhouette QA mode toggles on
 PASS  clicking a card selects the world character
-PASS  all 8 SFX measured offline
-PASS  SFX peaks stay under -1 dBFS
-PASS  SFX have no clipped samples
-PASS  every SFX keeps >=35% energy at 400 Hz+
-      SFX metrics: tick 0.09s peak -13.4dB rms -29.0dB >=400Hz 99.6% | confirm 0.28s peak -11.9dB rms -23.0dB >=400Hz 100% | cast 0.27s peak -12.1dB rms -32.1dB >=400Hz 81.4% | plop 0.2s peak -7.1dB rms -22.7dB >=400Hz 86.8% | goda 0.3s peak -13.6dB rms -25.0dB >=400Hz 76.9% | alert 0.39s peak -10.4dB rms -22.9dB >=400Hz 100% | reward 0.68s peak -9.7dB rms -22.5dB >=400Hz 100% | miss 0.3s peak -14.8dB rms -26.9dB >=400Hz 62.5%
-PASS  quality gate marks audio as passing
-PASS  clicking a sound plays and updates status
-PASS  primary button starts aiming
-PASS  releasing inside the golden band is a hit
-PASS  three hits complete the loop and offer replay
-PASS  a miss keeps progress and gives gentle feedback
-PASS  character sheet dialog opens
-PASS  mood toggle switches to night
-PASS  desktop run ends with no page errors
+PASS  all four actors hold 16-frame walk baseline with no duplicate poses
+PASS  character sheet dialog opens with a painted walk sheet
+PASS  keyboard ArrowRight walks the actor on the dock
+PASS  D-pad hold walks the actor left
+PASS  spawn/teleport near ripple starts ready to cast
+PASS  LEMPAR starts casting and plays the cast cue
+PASS  waiting ends in TARIK! aim state
+PASS  centred release is a TEPAT hit with hitstop triggered
+PASS  hitstop holds the simulation for exactly 3 logged ticks
+PASS  catch reveals a living card and adds it to the book
+PASS  taking the card hides it and advances to the next ripple
+PASS  LEMPAR from afar auto-walks toward the next ripple
+PASS  auto-walk reaches the next ripple and starts casting
+PASS  card book persists across reload
+PASS  miss is gentle and keeps cards/progress
+PASS  three centred catches fill the book (unique species) and cycle ripples
+PASS  all 10 SFX measured offline
+PASS  every SFX peak stays under -1 dBFS with zero clipped samples
+PASS  every SFX keeps >=35% energy above 400 Hz
+PASS  every SFX onset attack is <=60 ms and centroid in 200..6500 Hz
+PASS  repeated cues have 3 variants that differ audibly in waveform
+PASS  clicking a sound plays, updates status and round-robins variants
+PASS  volume slider and mute control update the mixer
+PASS  9-slice corners stay exact across 110/180/250 widths with uniform centre
+PASS  UI icon colours keep at least 3:1 contrast on panel field
+PASS  all four VFX sheets end empty and peak at contact frame 2
+PASS  level is fully connected with reachable goal and three fishing spots
+PASS  exported 10 WAV, 6 tiles, walk/VFX/UI sheets and level map from the live build
+PASS  desktop run ends with zero page errors
 PASS  phone layout has no horizontal overflow
-PASS  phone touch targets are at least 44 px
-PASS  phone tap starts aiming and a centred release hits
-PASS  phone run has no page errors
+PASS  phone button targets are at least 44 px
+PASS  phone D-pad tap nudges the actor
+PASS  phone tap starts casting and a centred tap catches a card
+PASS  phone run has zero page errors
+PASS  phone landscape has no horizontal overflow and 44 px cast target
+PASS  phone landscape has zero page errors
+PASS  reduced-motion keeps the loop readable without errors
+PASS  reduced-motion run has zero page errors
 
+48 PASS, 0 FAIL
 Skill Lab check OK.
+PASS  skill validator
+PASS  trigger evals (schema + heuristic sanity)
+PASS  character sheet audit
+PASS  walk sheet audit (4 directions x 4 frames)
+PASS  9-slice stretch audit + preview
+PASS  VFX sheet + metadata audit
+PASS  level reachability + landmark audit
+PASS  tile seam + palette audit
+PASS  WAV audit (10 exported cues)
+
+9 audit groups, 0 failed. Log: labs/pixel-skill-lab/audit.log

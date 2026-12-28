@@ -7,6 +7,17 @@ Changelog; versi mengikuti `package.json`.
 
 ### Ditambahkan
 
+- **Pixel Forge 2.0 (8 skill + Pixel Skill Lab 02)** - keluarga skill game pixel
+  diperluas dari 5 menjadi 8 (`pixel-game-forge`, `pixel-art-forge`,
+  `pixel-character-forge`, `pixel-sfx-forge`, `pixel-design-forge`,
+  `pixel-level-forge`, `pixel-vfx-forge`, `pixel-qa-forge`) dengan 6 skrip
+  audit Python, validator struktur, 64 prompt eval routing, dan riset repo
+  GitHub, repo cloud, serta direktori skill. Diterapkan ke lab playable
+  Dermaga Senja: karakter 4 arah dengan walk cycle, peta 18x12 yang diaudit BFS,
+  cahaya terhitung yang di-snap ke 39 warna, 4 VFX tiga beat, 9-slice UI, 10 SFX
+  dengan varian, kartu koleksi persisten, dan auto-walk satu tombol. Bukti:
+  48 cek Playwright dan 9 grup audit Python lolos; detail di
+  `labs/pixel-skill-lab/HASIL.md` dan `docs/riset/skill-ai-game-pixel-2026-12.md`.
 - **Mancing Hidup (Tepat Riak, Goda Ikan, Kartu Hidup)** - tiga momen kecil
   opsional di alur mancing yang memakai tombol yang sama: pita emas 32% dan
   riak bercahaya buat lemparan pas (bonus tunggu x0,82, luck +0,04, hook dan
