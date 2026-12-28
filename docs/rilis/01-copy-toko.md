@@ -1,7 +1,7 @@
 # 01. Copy Toko dan Portal
 
-**Status:** Draf siap tempel setelah R1 dan R2. Jangan publikasikan sebelum membaca `07-klaim-dan-verifikasi.md`.
-**Basis klaim:** `main@6795e03` ditambah fitur 1.0 yang sedang dirakit di branch. Kalimat yang bergantung pada branch dan keputusan pemilik dicatat di bagian 6.
+**Status:** Draf siap tempel setelah R1 dan R2. Jangan publikasikan sebelum membaca `07-klaim-dan-verifikasi.md`. Visual 1.0 sedang dirombak; deskripsi visual baru dan uji persepsi ada di `docs/riset/tren-visual-pixel-2026-12.md` serta `docs/playtest/08-uji-persepsi-visual.md`.
+**Basis klaim:** `main@6795e03` dan `main@cb8b71e` ditambah fitur 1.0 yang sedang dirakit di branch. Kalimat yang bergantung pada branch, visual final, dan keputusan pemilik dicatat di bagian 6.
 
 ---
 
@@ -137,7 +137,7 @@ Tulis sebagai daftar pendek, maksimal 8 poin:
 
 1. Judul, tagline, tombol utama **"Main sekarang"**, dan tautan sekunder "Pelajari dulu".
 2. Video 30 sampai 60 detik atau GIF 8 sampai 12 detik yang memperlihatkan lempar, strike, dan suasana senja.
-3. Tiga sampai empat tangkapan layar: dunia desa saat sore, layar pesanan atau jurnal, HP lanskap, dan momen dua pemain.
+3. Tiga sampai empat tangkapan layar dari build visual 1.0: dunia desa saat sore, layar pembuat karakter atau dialog, HP lanskap, dan momen dua pemain.
 4. Deskripsi sedang, lalu fitur utama.
 5. Blok "Cara main": Buka tautan, main sendiri atau kirim tautan room.
 6. Blok "Yang perlu diketahui": browser yang didukung, tanpa unduh, simpan lokal, belum ada PvP atau combat.
@@ -172,5 +172,6 @@ Periksa daftar ini sebelum copy ditempel ke halaman publik.
 | "Bisa dimainkan di HP" | Kontrol sentuh lolos emulasi di QA; belum diuji HP nyata | Tunggu uji perangkat di R2 |
 | "Browser modern" | Chromium headless lolos; Firefox dan Safari belum | Sebut Chromium lebih dulu; perluas setelah smoke |
 | "Rating 13+" | Belum diaudit | Isi setelah audit konten |
+| Deskripsi visual baru, misal "pixel modern bergaya anime cozy" | Masih usulan; belum diuji ke pemain | Jalankan `docs/playtest/08-uji-persepsi-visual.md` minimal putaran eksternal 6 peserta valid dan tunggu visual 1.0 dikunci |
 | "Tanpa AI" atau "dengan AI" | Dialog lokal selalu ada; AI hanya aktif bila server punya kunci API | Jangan menjual AI sebagai fitur wajib; fokus pada warga dan dialog |
 | Tautan main, tanggal, harga, kontak | Belum ada | Isi setelah keputusan pemilik dan deploy final |

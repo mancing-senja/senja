@@ -1,7 +1,7 @@
 # Kit Rilis Senja 1.0
 
 **Pemilik:** Sari (Riset & Komunitas) · **Status:** Draf siap dipakai setelah fakta final diverifikasi. **Belum ada yang dipublikasikan.**
-**Basis:** `main@6795e03` dan rencana integrasi R1 (`manajemen/peta-integrasi-1.0.md`). Branch yang belum di-merge diberi tanda di `07-klaim-dan-verifikasi.md`.
+**Basis:** `main@6795e03` dan `main@cb8b71e` (27 Desember 2026), brief visual `docs/riset/tren-visual-pixel-2026-12.md`, dan rencana integrasi R1. Branch yang belum di-merge atau klaim visual yang belum diuji diberi tanda di `07-klaim-dan-verifikasi.md`.
 
 ## Prinsip
 
@@ -26,9 +26,9 @@
 
 ## Tiga hal yang wajib ditunggu sebelum publikasi
 
-1. **Integrasi R1 dan QA R2.** Branch `feat/lembah-progresi`, `feat/dunia-simpan`, `feat/shore-autotile`, `content/cerita-1.0`, `feat/audio-v2`, `feat/ui-ux-completion`, dan `qa/v2-audit` belum masuk `main@6795e03`.
+1. **Integrasi R1, QA R2, dan visual 1.0.** Branch fitur dan rombak visual harus masuk `main`, lolos QA, dan screenshot final diambil dari commit yang sama.
 2. **Keputusan pemilik:** harga atau gratis, tanggal rilis, izin playtest eksternal, izin publikasi, nama kredit publik, kontak pers, dan kanal komunitas.
-3. **Uji yang belum ada:** HP Android nyata, laptop low-end, Firefox/Safari, audio lewat speaker nyata, room lintas jaringan, dan 8 pemain bersamaan.
+3. **Uji yang belum ada:** HP Android nyata, laptop low-end, Firefox/Safari, audio lewat speaker nyata, room lintas jaringan, 8 pemain bersamaan, dan uji persepsi visual (`docs/playtest/08-uji-persepsi-visual.md`).
 
 ## Langkah cek cepat
 

@@ -19,8 +19,8 @@
 
 | Gerbang | Syarat masuk | Kegiatan utama | Syarat keluar | Pemilik |
 |---|---|---|---|---|
-| **G0 Sekarang: persiapan internal** | Instrumen riset dan rilis siap | Merge R1, QA R2, uji perangkat, siapkan aset rilis | `main` hijau, QA 0 gagal, keputusan pemilik yang tertunda dijawab | Pixel, Vera, Arka |
-| **G1 Uji tertutup eksternal** | R1 dan R2 lolos; **izin pemilik** (KEP-S-011); perangkat tersedia | 6 sampai 8 pemain kasual mencoba build final, 20 sampai 30 menit, pakai instrumen `docs/playtest/` | Ambang `desain/04` terpenuhi atau temuan diperbaiki lalu diuji ulang | Sari, Vera |
+| **G0 Sekarang: persiapan internal** | Instrumen riset dan rilis siap | Merge R1, QA R2, uji perangkat, siapkan aset rilis, kunci visual 1.0 dan jalankan uji persepsi internal | `main` hijau, QA 0 gagal, keputusan pemilik yang tertunda dijawab | Pixel, Vera, Arka, Sari |
+| **G1 Uji tertutup eksternal** | R1 dan R2 lolos; kandidat visual 1.0 siap dengan screenshot final; **izin pemilik** (KEP-S-011); perangkat tersedia | 6 sampai 8 pemain kasual mencoba build final, 20 sampai 30 menit, pakai instrumen `docs/playtest/` dan uji persepsi visual | Ambang `desain/04` dan ambang visual V1 sampai V6 terpenuhi atau temuan diperbaiki lalu diuji ulang | Sari, Pixel, Vera |
 | **G2 Beta terbuka atau soft launch (opsional)** | G1 lulus; izin pemilik untuk tautan publik terbatas; FAQ dan kanal laporan siap | Tautan dibagikan ke lingkaran kecil, kumpulkan bug dan kesan | Tidak ada bug Blocker atau Kritis; 20 sampai 50 pemain awal mencoba (saran target, bukan janji) | Pixel, pemilik, Sari |
 | **G3 Rilis 1.0** | Semua kriteria rilis di rencana induk bagian 6; izin publik; aset dan kontak siap | Umumkan rilis, pantau 48 jam pertama, kumpulkan umpan balik | Rilis stabil; tidak ada insiden data; laporan pasca-rilis | Pixel, pemilik |
 | **G4 Pasca-rilis awal (2 minggu)** | 1.0 sudah tayang | Perbaiki bug prioritas, catatan patch, evaluasi umpan balik | Daftar perbaikan selesai; keputusan lanjut ke konten P1/P2 | Pixel, Rani, Vera |
@@ -58,8 +58,9 @@
 - [ ] Smoke URL publik desktop dan HP, termasuk satu room lintas jaringan (Vera, Sari).
 - [ ] Finalkan copy toko, FAQ, press kit, panduan pemain; hapus semua tanda `[...]`.
 - [ ] Isi harga, tanggal, kontak pers, tautan laporan bug, nama kredit (pemilik).
-- [ ] Pilih dan beri nama 6 sampai 10 tangkapan layar final; unggah ke halaman / press kit (Vera, Palet).
-- [ ] Trailer final lolos tonton tim; tidak ada teks salah atau fitur yang tidak ada.
+- [ ] Pilih dan beri nama 6 sampai 10 tangkapan layar final dari build visual 1.0; unggah ke halaman / press kit (Vera, Palet).
+- [ ] Hasil uji persepsi visual sudah dibaca; tidak ada temuan keterbacaan atau aksesibilitas yang terbuka.
+- [ ] Trailer final dari build visual 1.0 lolos tonton tim; tidak ada teks salah atau fitur yang tidak ada.
 
 ### H-1
 

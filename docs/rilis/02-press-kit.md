@@ -1,7 +1,7 @@
 # 02. Press Kit Senja
 
-**Status:** Kerangka siap. Aset final (logo, kapsul, tangkapan layar terpilih, trailer, kontak pers) belum dikumpulkan.
-**Basis fakta:** `main@6795e03` dan status branch per 26 Desember 2026. Setiap klaim wajib dicek dengan `07-klaim-dan-verifikasi.md`.
+**Status:** Kerangka siap. Aset final (logo, kapsul, tangkapan layar terpilih, trailer, kontak pers) belum dikumpulkan. Visual 1.0 sedang dirombak; jangan pakai tangkapan layar visual beta di materi publik.
+**Basis fakta:** `main@6795e03` dan `main@cb8b71e`, status branch per 26 Desember 2026, dan brief visual 27 Desember 2026 (`docs/riset/tren-visual-pixel-2026-12.md`). Setiap klaim wajib dicek dengan `07-klaim-dan-verifikasi.md`.
 
 ---
 
@@ -43,7 +43,7 @@ Catatan: jangan menambah klaim pendirian, jumlah anggota manusia, penghargaan, a
 
 1. **Game mancing browser yang serius soal ritualnya.** Mancing bukan sampingan: ada gigitan, hook timing, tarikan, drag, gerakan joran, ukuran kail, umpan, arus, cuaca, kondisi alat, dan kualitas pendaratan. Cocok untuk liputan desain sistem yang santai tapi dalam.
 2. **Satu danau, empat rasa.** Desa pastoral, benteng abad pertengahan, dermaga cyberpunk, dan rimbun fantasi hidup di satu peta dan satu jam. Bisa jadi sudut liputan seni dan dunia.
-3. **Semua aset lahir dari kode.** Sprite dihasilkan saat boot dari palet 78 warna, musik dan efek suara disintesis lewat WebAudio, tanpa CDN atau bahan berhak cipta di runtime. Bisa jadi sudut teknis atau behind the scenes.
+3. **Semua aset lahir dari kode.** Sprite dihasilkan saat boot dari palet terkurasi. Di `main@cb8b71e` paletnya 112 warna (78 inti + 34 aksen Afterglow); angka final menunggu keputusan visual 1.0. Musik dan efek suara disintesis lewat WebAudio, tanpa CDN atau bahan berhak cipta di runtime. Bisa jadi sudut teknis atau behind the scenes.
 4. **Warga yang mengingat.** 23 warga punya watak, suasana hati, dan ingatan; 24 catatan sejarah di `main` (28 setelah cerita 1.0) sebagian sengaja saling bertentangan. Cocok untuk sudut cerita dan penulisan.
 5. **Dibuat untuk main sore hari di HP.** Keputusan produk mengikuti kebiasaan pemain Indonesia: buka tautan, main di HP lanskap, satu sesi 20 menit, tanpa unduh.
 
@@ -66,15 +66,16 @@ Catatan: jangan menambah klaim pendirian, jumlah anggota manusia, penghargaan, a
 | 7 | Catatan sejarah | Menunjukkan cerita dan dunia | 1280x720 | `d18-catatan-sejarah.png` |
 | 8 | HP lanskap | Menunjukkan main di HP tanpa unduh | 844x390 atau 1688x780 | `m01-dunia-hp.png`, `m03-pesanan-lewat-menu.png` |
 | 9 | Dua pemain di room yang sama | Menunjukkan mabar lewat tautan | 1280x720 | `mp00-dua-pemain.png`, `mp01-chat-diterima.png` |
-| 10 | Distrik Benteng Lama atau Dermaga Neon sesudah art pass | Menunjukkan "empat rasa" | 1280x720 | `senja-kerja/bukti/palet/after-keep-yard.png`, `after-quay-night.png` |
+| 10 | Distrik Benteng Lama atau Dermaga Neon dengan visual 1.0 | Menunjukkan "empat rasa" | 1280x720 | Ambil ulang dari build final; kandidat internal sementara ada di `senja-kerja/bukti/palet/overhaul/` dan `senja-kerja/bukti/pixel-overhaul/after/` |
 
-Semua kandidat di atas diambil dari build sebelum R1 lengkap dan masih di folder bukti di luar repo. **Pixel atau Vera perlu mengambil ulang dari build final** setelah semua branch masuk, supaya tidak ada elemen UI lama atau bug yang terlihat. Jangan memakai tangkapan layar berisi pesan error atau data uji yang membingungkan.
+Semua kandidat di atas diambil dari build sebelum R1 lengkap atau sebelum visual final dan masih di folder bukti di luar repo. **Pixel atau Vera perlu mengambil ulang semua gambar dari build final** setelah semua branch masuk dan visual 1.0 dikunci, supaya tidak ada elemen UI lama, bug, atau gaya beta yang terlihat. Jangan memakai tangkapan layar berisi pesan error atau data uji yang membingungkan. Pilihan gambar final sebaiknya mengikuti hasil `docs/playtest/08-uji-persepsi-visual.md`, terutama layar desa, dialog, dan pembuat karakter.
 
 ### 4.2 Aturan memilih gambar
 
 - Utamakan gambar yang langsung memperlihatkan dunia, ikan, dan satu aksi jelas.
 - Pastikan HUD tidak terpotong, teks terbaca, dan tidak ada nama asli atau data pribadi.
 - Jangan memakai gambar dengan bug yang sudah diketahui (misal BUG-003 atau panel yang tumpang tindih).
+- Jangan memakai tangkapan layar visual beta atau build setengah jadi. Semua gambar akhir harus dari commit visual 1.0 yang sama.
 - Setiap gambar diberi nama: `senja-desa-sore.png`, `senja-hp-lanskap.png`, dan seterusnya.
 - Sertakan kredit "Tangkapan layar: Studio Pixel" bila media meminta.
 
@@ -109,12 +110,13 @@ Catatan produksi: semua rekaman dari build final yang lolos QA; teks tanpa em da
 
 | Aset | Status | Pemilik | Catatan |
 |---|---|---|---|
-| Logo atau wordmark | Belum ada di paket ini | Palet atau Pixel | Sertakan versi terang, gelap, dan ikon persegi |
-| Gambar kunci 1280x720 | Belum | Palet | Usulkan suasana danau saat senja dengan siluet desa dan satu kail |
-| Kapsul kecil 460x215 | Belum | Palet | Untuk kemungkinan halaman toko di masa depan |
+| Logo atau wordmark | Belum ada di paket ini | Palet atau Pixel | Sertakan versi terang, gelap, dan ikon persegi; kunci setelah arah visual final |
+| Gambar kunci 1280x720 | Belum | Palet | Usulan: satu karakter chibi pemancing di danau saat senja, satu elemen ikonik, wajah menghadap pemain. Uji pada 120x45 px sebelum dipoles besar |
+| Kapsul kecil 460x215 | Belum | Palet | Untuk kemungkinan halaman toko di masa depan; satu subjek fokus dan kontras nilai kuat |
 | Ikon 512x512 | Belum | Palet | Untuk halaman portal dan favicon sudah ada di build |
-| Trailer | Belum | Pixel dibantu Vera | Naskah di bagian 5 |
-| Tangkapan layar final | Belum | Vera atau Pixel | Daftar di bagian 4 |
+| Lembar karakter publik | Belum | Palet dibantu Sari | 4 arah, potret 3/4, close-up aksesori, palet, pose khas; cocok untuk press kit dan media sosial |
+| Trailer | Belum | Pixel dibantu Vera | Naskah di bagian 5; rekam dari build visual 1.0 |
+| Tangkapan layar final | Belum | Vera atau Pixel | Daftar di bagian 4; wajib dari build visual 1.0 |
 | Musik untuk press kit | Belum | Nada | Maksimal satu potongan 30 detik dengan izin pemilik |
 
 ---
@@ -144,9 +146,11 @@ Lihat `08-kredit-dan-lisensi.md` untuk pernyataan aset orisinal dan lisensi.
 ## 8. Aset pers yang harus dikumpulkan sebelum mengirim
 
 - [ ] Factsheet diisi lengkap (harga, tanggal, kontak, tautan).
-- [ ] Logo dan gambar kunci.
-- [ ] 6 sampai 10 tangkapan layar final dengan nama berkas rapi.
-- [ ] Trailer atau minimal dua klip pendek.
+- [ ] Logo dan gambar kunci final dari arah visual 1.0, sudah diuji pada ukuran kecil.
+- [ ] 6 sampai 10 tangkapan layar final dari build visual 1.0 dengan nama berkas rapi.
+- [ ] Lembar karakter publik untuk press kit dan media sosial.
+- [ ] Uji persepsi visual internal selesai; eksternal dijalankan bila pemilik mengizinkan.
+- [ ] Trailer atau minimal dua klip pendek dari build visual 1.0.
 - [ ] Ringkasan 50 kata, 150 kata, dan 300 kata (copy toko bisa dipakai).
 - [ ] Biodata tim yang disetujui.
 - [ ] Pertanyaan yang sering diajukan versi pers.

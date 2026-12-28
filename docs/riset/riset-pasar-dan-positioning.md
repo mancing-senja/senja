@@ -142,6 +142,16 @@ Persona utama di bawah meneruskan paket Gagas (`desain/02`, bagian 5) dengan tam
 - "Progres room selalu tersimpan": menunggu keputusan KEP-S-007 tentang penyimpanan progres room.
 - "Bahasa Inggris tersedia": belum ada i18n di build. Draf copy Inggris di `../rilis/01-copy-toko.md` adalah bahan siap-i18n.
 
+### 6.5 Implikasi visual dan karakter (27 Desember 2026)
+
+Rombak visual 1.0 diusulkan mengambil arah **cozy-anime pixel: hangat sehari-hari, neon saat malam**. Tiga alasannya:
+
+- **Referensi pemilik mengarah ke karakter.** Enam lembar referensi menekankan chibi anime modern: rambut bervolume, mata ekspresif, pakaian berlapis, aksesori, dan lembar karakter yang rapi.
+- **Pasar 2026 membuktikan lane ini.** Fields of Mistria 1.0 punya 29.494 ulasan bahasa Inggris dengan 97% positif per 27 Desember 2026, dengan tag Anime dan Pixel Graphics. Cast n Chill menunjukkan pixel tenang tanpa karakter kuat juga punya ruang, tetapi tidak sebesar itu.
+- **Positioning tidak berubah.** Visual baru harus memperkuat pesan "mancing santai, satu danau empat rasa", bukan mengubah Senja menjadi game aksi, horor, atau 2.5D.
+
+Syarat visualnya: karakter mudah dikenali dari siluet, dunia tidak ramai titik kecil, UI terasa cozy, dan gambar kunci berfokus pada satu karakter. Dasar, angka, dan uji V1 sampai V6 ada di `tren-visual-pixel-2026-12.md` serta `../playtest/08-uji-persepsi-visual.md`. Status: `[USULAN]`, belum diuji ke pemain.
+
 ---
 
 ## 7. Ekspektasi pemain dan uji hipotesis

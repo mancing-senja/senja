@@ -73,5 +73,66 @@ Nilai `item` yang dikenali: `joran_serat`, `senar_kepang`, `kail_tajam`, `joran_
 
 ## Folders
 
-- `template-kosong/`: berkas CSV berisi baris judul saja. Salin seluruh folder sebelum sesi.
-- `../contoh/`: data sintetis untuk menguji alat. **Bukan hasil playtest nyata.**
+- `template-kosong/`: berkas CSV berisi baris judul saja untuk playtest utama. Salin seluruh folder sebelum sesi.
+- `../contoh/`: data sintetis untuk menguji `hitung-skor.mjs`. **Bukan hasil playtest nyata.**
+- `template-persepsi-visual/`: empat berkas CSV berisi baris judul saja untuk uji persepsi visual.
+- `../contoh-visual/`: data sintetis untuk menguji `hitung-persepsi-visual.mjs`. **Bukan hasil playtest nyata.**
+
+---
+
+# Alat Uji Persepsi Visual
+
+`hitung-persepsi-visual.mjs` membaca CSV uji persepsi visual dan mencetak ringkasan Markdown. Tanpa dependensi, butuh Node 22 atau lebih baru. Protokol dan ambangnya ada di `../08-uji-persepsi-visual.md`.
+
+## Menjalankan
+
+```bash
+node docs/playtest/alat/hitung-persepsi-visual.mjs <folder-data>
+node docs/playtest/alat/hitung-persepsi-visual.mjs <folder-data> --out ringkasan-visual.md
+```
+
+Contoh uji dengan data sintetis:
+
+```bash
+node docs/playtest/alat/hitung-persepsi-visual.mjs docs/playtest/contoh-visual
+```
+
+## Berkas dan kolom
+
+Semua berkas CSV memakai baris judul. Kode peserta harus sama persis di semua berkas.
+
+### `peserta.csv` (wajib)
+
+`peserta_id,gelombang,perangkat,valid,catatan`
+
+- `gelombang`: `internal` atau `eksternal`.
+- `valid`: `1` atau `0` (boleh `ya` atau `tidak`). Peserta tidak valid tidak ikut dihitung.
+
+### `penilaian.csv` (wajib)
+
+`peserta_id,layer,versi,modern_1_7,pixel_1_7,cozy_1_7,premium_1_7,ingin_main_1_7`
+
+- `layer`: `01-desa`, `02-neon`, `03-rimbun`, `04-dialog`, `05-karakter`, `06-ui`.
+- `versi`: `lama` atau `baru`.
+- Skala 1 sampai 7. Nilai di luar rentang diabaikan dan dicatat sebagai peringatan.
+
+### `pilihan.csv` (wajib)
+
+`peserta_id,layer,pilihan,alasan`
+
+- `pilihan`: `baru`, `lama`, atau `seri`. Pilihan paksa "mana yang terlihat lebih baru dan menarik".
+
+### `kuesioner-visual.csv`
+
+`peserta_id,paham_genre_1_0,ketemu_karakter_1_0,pilihan_kustom_1_7,ingin_ganti_1_7,kesan_pertama,bagian_paling_lama,satu_perubahan`
+
+- `paham_genre_1_0` dan `ketemu_karakter_1_0`: 1 atau 0.
+- `pilihan_kustom_1_7` dan `ingin_ganti_1_7`: skala 1 sampai 7.
+- Teks bebas boleh memuat koma asal dibungkus tanda kutip.
+
+## Aturan hitung
+
+- Bila ada peserta eksternal valid, ringkasan dihitung hanya dari peserta eksternal valid. Bila belum ada, ringkasan memakai semua peserta valid dan menandai hasilnya indikatif internal.
+- Putusan resmi butuh minimal 6 peserta eksternal valid. Alat tetap menampilkan angka bila kurang dari 6, dengan peringatan.
+- Ambang V1a, V1b, V2, V3, V4, V5, dan V6 mengikuti `../08-uji-persepsi-visual.md`. Semua ambang adalah hipotesis awal, belum tervalidasi.
+- Alat tidak menilai kualitas seni, alasan pilihan, atau penghenti keras keterbacaan. Itu dibaca manual oleh Sari dan Pixel.

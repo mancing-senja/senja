@@ -1,0 +1,10 @@
+peserta_id,gelombang,perangkat,valid,catatan
+I01,internal,Laptop kerja,1,data sintetis
+I02,internal,Laptop kerja,1,data sintetis
+E01,eksternal,Laptop 1366x768,1,data sintetis
+E02,eksternal,Android 844x390,1,data sintetis
+E03,eksternal,Android 844x390,1,data sintetis
+E04,eksternal,Laptop 1280x720,1,data sintetis
+E05,eksternal,Android 667x375,1,data sintetis
+E06,eksternal,Laptop 1920x1080,1,data sintetis
+E07,eksternal,Android 844x390,0,"tidak selesai, data sintetis"
