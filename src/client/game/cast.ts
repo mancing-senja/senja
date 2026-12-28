@@ -13,7 +13,9 @@
  *
  *  `own.meet`, `own.self`, and `own.story` replace the register pools for
  *  that speaker. `own.order` joins the register's order pool and
- *  `own.gift` joins the gift-memory pool in `registers.ts`.
+ *  `own.gift` joins the gift-memory pool in `registers.ts`. `own.fish` and
+ *  `own.fishTalk` replace the register pools for the fishing small-talk
+ *  topics in `dialogue.ts`.
  *
  *  Style rules: short lines that fit the dialogue panel, district pronoun
  *  ("saya" in cozy/cyber, "aku" in medieval/fantasy), no em dashes, and
@@ -29,6 +31,11 @@ export interface VillagerOwnLines {
   order: string[];
   /** `{s}` is filled with the item the player handed in for an order. */
   gift: string[];
+  /** Reaction to the player's latest catch. `{f}` becomes
+   *  "<species> <cm> senti"; written to work for fish and lake oddities. */
+  fish: string[];
+  /** Fishing small talk when there is no fresh catch to react to. */
+  fishTalk: string[];
 }
 
 export interface VillagerCast {
@@ -75,6 +82,14 @@ export const CAST: Record<string, VillagerCast> = {
         '{s} yang kamu antar itu langsung saya masak. Wanginya sampai ke ujung kampung.',
         'Makasih ya. {s} yang segar begini tandanya masih ingat sama orang tua.',
       ],
+      fish: [
+      '{f}? Simpan yang segar buat dapur. Yang aneh cukup jadi cerita.',
+      'Kudengar kau dapat {f}. Dulu, tangkapan pertama cuma dimasak dengan garam.',
+      ],
+      fishTalk: [
+      'Ikan itu jujur. Enak atau tidak, ketahuan begitu kena wajan.',
+      'Dulu orang memancing bukan buat rekor. Cuma buat tahu siapa yang pulang bawa lauk.',
+      ],
     },
   },
   rini: {
@@ -109,6 +124,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         '{s}-nya sudah saya terima, makasih! Nanti kerupuknya saya selipin buat kamu.',
         'Nah, {s} begini ini yang bikin lapak saya masih bisa buka besok.',
+      ],
+      fish: [
+      '{f}? Lumayan buat dipamerkan di lapak. Saya bisa nitip harga, kalau kamu mau.',
+      'Dapat {f}? Bagus. Ingat, ikan paling mahal itu yang dijual sebelum bau.',
+      ],
+      fishTalk: [
+      'Saya ga sabar mancing. Tapi saya sabar nunggu dagangan laku, itu bedanya.',
+      'Saya ikut senang tiap dengar ada yang dapat ikan. Besok lapak pasti lebih ramai.',
       ],
     },
   },
@@ -145,6 +168,14 @@ export const CAST: Record<string, VillagerCast> = {
         'Makasih, {s}-nya sudah saya masak. Enak. Tulisan saya tidak bisa bohong.',
         '{s} dari kamu saya simpan di dapur. Kata ibu saya, siapa tahu besok ada tamu.',
       ],
+      fish: [
+      'Kudengar kau dapat {f}. Itu layak ditulis di papan, hurufnya kecil.',
+      'Dapat {f}? Saya belum sempat bikin pengumumannya. Nanti saya pikirkan rimenya.',
+      ],
+      fishTalk: [
+      'Orang yang dapat ikan selalu punya satu cerita. Yang lepas selalu punya lebih banyak.',
+      'Judul buku catatan mancing yang bagus itu yang jujur, misalnya: Hari Ini Kosong Lagi.',
+      ],
     },
   },
   joko: {
@@ -179,6 +210,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         '{s} sudah saya terima. Pas. Makasih.',
         'Lumayan, {s} ini. Nanti kalau ada yang rusak, kabari saya.',
+      ],
+      fish: [
+      '{f}? Bagus. Jangan dipaku.',
+      'Dapat {f}? Bagus. Keranjang bocor? Bawa ke saya.',
+      ],
+      fishTalk: [
+      'Kalau dermaga mulai goyang, bukan ikannya yang besar. Papannya yang minta diganti.',
+      'Mancing itu seperti menyerut kayu. Pelan, sabar, jangan ditekan. Bedanya, kayu ga bisa lepas.',
       ],
     },
   },
@@ -215,6 +254,15 @@ export const CAST: Record<string, VillagerCast> = {
         '{s}? Lumayan. Kail saya sudah lama ga nyium bau segar.',
         'Taruh situ. Makasih. Jangan harap saya senyum.',
       ],
+      fish: [
+      '{f}? Lumayan. Jangan dipuji, nanti kepalanya besar.',
+      'Kudengar kau dapat {f}. Bagus. Sekarang istirahat, besok belum tentu dapat lagi.',
+      ],
+      fishTalk: [
+      'Pelampung turun itu ajakan ngobrol. Balas pelan. Kalau disambar, dia diam.',
+      'Kalau air di depanmu beriak sendiri, lempar ke situ. Pelan. Ikan juga tidak suka diburu.',
+      'Tiap ikan yang saya dapat dulu saya kasih nama. Yang lepas belum sempat diberi nama.',
+      ],
     },
   },
   ika: {
@@ -249,6 +297,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         'Makasih, {s}-nya sudah sampai. Manis juga kamu, ya.',
         'Nah, {s} ini bakal enak dimakan sambil ngeliatin teluk.',
+      ],
+      fish: [
+      '{f}? Lucu juga. Saya sering lihat yang begitu dari tepi teluk.',
+      'Dapat {f}? Bagus. Teluk lagi ramah hari ini, ya.',
+      ],
+      fishTalk: [
+      'Kalau mau mancing di teluk, pelan-pelan saja. Air dangkal itu gampang kaget.',
+      'Saya hafal tingkah ikan lebih dulu daripada hafal harga di lapak.',
       ],
     },
   },
@@ -285,6 +341,14 @@ export const CAST: Record<string, VillagerCast> = {
         'Makasih ya, {s}-nya. Nanti saya balas pakai sayur kalau sudah panen.',
         '{s} ini pas banget buat bekal kerja. Makasih, sudah ingat saya.',
       ],
+      fish: [
+      '{f}? Bagus, tangkapannya sehat. Itu tandanya sabarmu sudah berbuah.',
+      'Kudengar kau dapat {f}. Tiap yang tumbuh perlu waktu, termasuk ikan.',
+      ],
+      fishTalk: [
+      'Mancing itu seperti menyiram. Tidak bisa dipaksa cepat, cuma harus rutin.',
+      'Kalau capek di kebun, saya duduk dekat air. Tidak usah bawa kail pun tidak apa-apa.',
+      ],
     },
   },
   nur: {
@@ -319,6 +383,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         '{s} dari kamu sudah saya taruh di dekat sumur. Biar sumurnya juga ikut senang.',
         'Makasih, ya. {s} ini bikin cerita saya hari ini jadi lebih enak didengar.',
+      ],
+      fish: [
+      'Kata orang, {f} itu tanda air sedang baik hati. Saya percaya.',
+      'Kudengar kau dapat {f}. Nanti ceritanya jangan lupa dibawa ke sumur.',
+      ],
+      fishTalk: [
+      'Kata orang, ikan yang membalas pelampung turun itu sedang pengin ditemani. Saya percaya. Apa salahnya.',
+      'Kata orang, dulu tidak boleh berisik di tepi air. Bukan karena ikannya pergi, tapi penjaganya suka menguping.',
       ],
     },
   },
@@ -355,6 +427,14 @@ export const CAST: Record<string, VillagerCast> = {
         '{s}-nya sudah saya terima. Hitungannya masuk! Makasih ya.',
         'Nih, karena kamu sudah bawa {s}, nanti kalau saya untung saya traktir. Jangan diingat-ingat amat.',
       ],
+      fish: [
+      'Dapat {f}? Lumayan, itu untung kecil yang jujur.',
+      '{f}? Saya catat: langkah awal jadi pedagang ikan.',
+      ],
+      fishTalk: [
+      'Saya bukan pemancing sabar. Saya tipe yang menghitung berapa lama ikan mau menunggu saya.',
+      'Kata teman-teman, saya ini cepat. Tapi waktu nunggu ikan, saya juga bisa diam.',
+      ],
     },
   },
   lastri: {
@@ -389,6 +469,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         'Terima kasih, {s}-nya. Sudah saya simpan, nanti dibagi adil.',
         '{s} ini akan jadi bahan cerita saya besok di kelas. Makasih, ya.',
+      ],
+      fish: [
+      '{f}? Tulisan tentang itu belum ada. Mungkin sebaiknya kamu yang menulis.',
+      'Kudengar kau dapat {f}. Bagus. Setiap tangkapan layak dicatat dengan huruf rapi.',
+      ],
+      fishTalk: [
+      'Anak-anak sering bertanya bagaimana cara membaca air. Saya bilang, mulailah dari duduk diam.',
+      'Buku catatan yang bagus itu yang ditemani kesabaran. Seperti mancing.',
       ],
     },
   },
@@ -427,6 +515,14 @@ export const CAST: Record<string, VillagerCast> = {
         'Makasih banyak, {s}-nya! Nanti saya ceritain ke yang lewat kalau kamu orangnya baik.',
         'Nah, {s} begini ini yang bikin pos terasa ramai walau cuma ada dua orang.',
       ],
+      fish: [
+      'Dapat {f}? Asik! Nanti ceritanya saya teruskan ke orang yang lewat Pos Timur, ya.',
+      'Wah, {f}! Itu pasti cerita bagus buat perjalanan pulang.',
+      ],
+      fishTalk: [
+      'Dari Pos Timur saya sering lihat orang mancing di muara. Duduknya lama, pulangnya tersenyum.',
+      'Saya belum sabar mancing. Tapi saya sabar mendengar cerita orang yang dapat.',
+      ],
     },
   },
   darto: {
@@ -461,6 +557,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         '{s}-nya diterima. Makasih. Sudah saya catat.',
         'Kalau ada yang nanya siapa yang antar {s}, saya bilang: orang baik. Itu masuk buku.',
+      ],
+      fish: [
+      '{f}? Tercatat.',
+      'Dapat {f}? Boleh juga. Tidak saya catat, biar jadi milikmu.',
+      ],
+      fishTalk: [
+      'Jalur timur bolak-balik orang. Yang mancing paling jarang lewat.',
+      'Kalau mau tenang, duduk di air. Saya jaganya dari sini.',
       ],
     },
   },
@@ -499,6 +603,14 @@ export const CAST: Record<string, VillagerCast> = {
         'Makasih ya, {s}-nya. Nanti saya doain lewat lampion. Jangan bilang siapa-siapa.',
         'Makasih, {s}-nya. Rasanya jadi kayak ada yang bantu nelipat lampion.',
       ],
+      fish: [
+      'Dapat {f}? Bagus. Nanti malam, di tepi air, itu jadi cerita.',
+      'Kudengar kau dapat {f}. Simpan ceritanya sampai malam ketujuh.',
+      ],
+      fishTalk: [
+      'Nenek saya bilang, dulu orang memasang lampion kecil di pelampung. Biar ikannya tidak takut gelap.',
+      'Saya lebih suka membuat lampion daripada memancing. Tapi saya suka melihat air saat lampion menyala.',
+      ],
     },
   },
   raka: {
@@ -533,6 +645,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         '{s} sudah diterima. Makasih.',
         '{s}-nya pas. Nanti kalau ada sisa kayu bagus, saya sisihin buat kamu.',
+      ],
+      fish: [
+      '{f}? Bagus. Keranjangmu masih kuat?',
+      'Dapat {f}? Lumayan. Besok jangan lupa periksa senarnya.',
+      ],
+      fishTalk: [
+      'Saya pernah buatkan papan untuk perahu Ika. Ikan tidak protes, berarti kayunya benar.',
+      'Saya ga sabar nunggu. Makanya saya bikin rangka, bukan mancing.',
       ],
     },
   },
@@ -571,6 +691,14 @@ export const CAST: Record<string, VillagerCast> = {
         '{s} yang kau bawa akan kucatat sebagai tanda terima kasih. Sudah lama tak ada yang mengantar.',
         'Terima kasih. {s} ini akan kusimpan di ruang jaga, bukan di gudang.',
       ],
+      fish: [
+      '{f}? Tidak buruk. Kail yang sabar lebih berguna daripada pedang.',
+      'Kudengar kau menarik {f} dari air. Air lama menyimpan banyak hal.',
+      ],
+      fishTalk: [
+      'Aku menjaga benteng bertahun-tahun. Yang paling sabar di sini bukan aku, tapi paritnya.',
+      'Kata orang, Koi Pusaka akan muncul bagi yang menunggu tanpa keluh. Aku belum membuktikannya.',
+      ],
     },
   },
   maret: {
@@ -606,6 +734,14 @@ export const CAST: Record<string, VillagerCast> = {
         '{s} ini akan kumasak untuk malam ini. Terima kasih, kau baik sekali.',
         'Kau mengantar {s} tepat waktu. Kebetulan sekali, dapurnya sedang hangat.',
       ],
+      fish: [
+      '{f}? Bagus. Kalau segar, bawa ke dapur; kalau tidak, cukup jadi cerita.',
+      'Kudengar kau dapat {f}. Aku ikut senang, sungguh.',
+      ],
+      fishTalk: [
+      'Dulu penghuni benteng menunggu ikan dengan tenang. Kata mereka, air yang diam lebih jujur daripada orang.',
+      'Aku lebih mengerti tungku daripada pelampung. Tapi keduanya butuh sabar, itu pasti.',
+      ],
     },
   },
   darun: {
@@ -640,6 +776,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         '{s} itu... kuterima. Terima kasih.',
         'Kau bawa {s}. Baik. Akan kusimpan di menara.',
+      ],
+      fish: [
+      '{f}? Tercatat dari menara.',
+      'Dapat {f}. Bagus.',
+      ],
+      fishTalk: [
+      'Air dari atas terlihat diam. Di bawah belum tentu.',
+      'Burung tidak mancing. Mereka cuma menunggu.',
       ],
     },
   },
@@ -678,6 +822,14 @@ export const CAST: Record<string, VillagerCast> = {
         '{s}-nya sampai. Makasih. Nanti saya benerin sesuatu buat kamu.',
         '{s} ini pas. Kebetulan aja? Atau memang paham. Makasih.',
       ],
+      fish: [
+      '{f}? Cek dulu, kadang yang begitu belum masuk daftar.',
+      'Kudengar kau dapat {f}. Saya dapat lembur. Kita sama-sama beruntung.',
+      ],
+      fishTalk: [
+      'Kata orang mancing bikin tenang. Saya lebih tenang kalau gensetnya diam.',
+      'Saya tidak sabar mancing. Tapi saya sabar nunggu mesin mati sendiri. Bedanya tipis.',
+      ],
     },
   },
   noor: {
@@ -713,6 +865,15 @@ export const CAST: Record<string, VillagerCast> = {
         'Makasih, {s}-nya. Saya catat: dapat kiriman dari orang baik.',
         '{s} ini saya terima. Kalau boleh, saya mau tanya itu belinya di mana. Bercanda.',
       ],
+      fish: [
+      '{f}? Boleh juga. Ia belum ada di buku catatan saya, tapi sekarang ada di ceritamu.',
+      'Dapat {f}? Saya catat: satu lagi yang lolos dari daftar resmi.',
+      ],
+      fishTalk: [
+      'Saya suka memberi nama sama ikan yang aneh. Kata teman-teman, itu kebiasaan yang susah sembuh.',
+      'Kalau pelampung turun dan kamu balas pelan, ikan jadi penasaran. Atau curiga. Dua-duanya lucu.',
+      'Buku catatan saya penuh nama ikan yang belum diakui siapa pun. Mungkin nanti kamu punya buku sendiri.',
+      ],
     },
   },
   kiran: {
@@ -747,6 +908,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         '{s}-nya saya terima. Kamu orang baik. Kalau mau beli sesuatu, ada diskon... lima persen.',
         'Makasih, {s}-nya. Jarang ada yang antar barang gratis ke sini. Saya catat di hati, bukan di buku.',
+      ],
+      fish: [
+      '{f}? Lumayan. Saya punya kotak pendingin bekas kalau mau, stok terbatas.',
+      'Kudengar kau dapat {f}. Bagus! Jangan dibongkar, nanti tidak bisa dipasang lagi.',
+      ],
+      fishTalk: [
+      'Saya jual senar, kail, apa saja yang ada di gudang. Caranya mancing belum saya jual.',
+      'Kata orang, pemancing itu pelanggan paling setia. Belum tentu, kalau umpan di kios sebelah lebih murah.',
       ],
     },
   },
@@ -785,6 +954,15 @@ export const CAST: Record<string, VillagerCast> = {
         '{s} yang kau titipkan sudah menemukan tempatnya. Kolam tidak bilang apa-apa, dan itu tanda baik.',
         'Terima kasih. {s} ini akan kutaruh di dekat batu, biar ia belajar tenang.',
       ],
+      fish: [
+      '{f}? Kolam membiarkannya datang. Kau pasti sudah duduk cukup lama.',
+      'Kudengar kau menarik {f} dari air. Ia tidak keberatan, atau ia hanya sedang penasaran.',
+      ],
+      fishTalk: [
+      'Ikan yang membalas pelampung turun... tidak selalu lapar. Kadang ia cuma ingin tahu siapa yang menunggu.',
+      'Kata batu di sini, kolam menyala sebelum ada yang menulis. Ia juga ditemani sebelum ada yang memancing.',
+      'Legenda Naga Nila tidak berakhir dengan ditangkap. Ia berakhir dengan yang menunggu pulang membawa cerita.',
+      ],
     },
   },
   siul: {
@@ -820,6 +998,14 @@ export const CAST: Record<string, VillagerCast> = {
         '{s} ini... terima kasih. Aku akan menaruhnya di tempat yang kelihatan dari kolam.',
         'Kau bawa {s}. Malam ini kunang-kunang mungkin bakal lebih ramah. Ga ada hubungannya, tapi biar saja.',
       ],
+      fish: [
+      '{f}? Wah, itu namanya sudah seperti bintang tamu.',
+      'Dapat {f}? Aku baru menghitung dua puluh embun, kamu sudah dapat satu ikan.',
+      ],
+      fishTalk: [
+      'Kalau kailmu tidak disentuh, coba bersiul pelan. Tidak menjamin, tapi setidaknya kunang-kunang jadi penasaran.',
+      'Aku pernah menghitung ikan melompat di kolam. Angkanya selalu beda, jadi ada yang belum lahir.',
+      ],
     },
   },
   lengan: {
@@ -854,6 +1040,14 @@ export const CAST: Record<string, VillagerCast> = {
       gift: [
         '{s} yang kau bawa tidak perlu kubalas. Tapi akan kutanam sesuatu untuk mengingatnya.',
         'Terima kasih. {s} ini cukup. Lebih dari cukup.',
+      ],
+      fish: [
+      '{f}? Wajar. Kau menunggunya dengan benar.',
+      'Kudengar kau dapat {f}. Kolam memberi, lalu diam lagi. Itu wajar.',
+      ],
+      fishTalk: [
+      'Mancing itu seperti menanam. Yang dituai bukan cuma yang di ujung kail.',
+      'Kail yang diam... kadang lebih didengar daripada kail yang ramai.',
       ],
     },
   },

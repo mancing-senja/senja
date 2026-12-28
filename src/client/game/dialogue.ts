@@ -251,6 +251,10 @@ function topicLine(mind: Mind, ctx: TalkCtx, rng: Rng): string {
     ['weather', 1 + ctx.rain * 2.5],
     ['time', 1.2],
     ['fish', 1 + (ctx.lastCatch ? 1.4 : 0)],
+    // Fishing is the valley's shared hobby, so there is always a small chance
+    // a villager brings it up; rain makes them a little more talkative about
+    // it. Their own pools live in cast.ts.
+    ['mancing', 1.0 + (ctx.rain > 0.25 ? 0.6 : 0)],
     ['place', ctx.place ? 1.8 : 0],
     ['money', p.greed * 2],
     ['story', p.superstition * 2.4],
@@ -283,8 +287,27 @@ function topicLine(mind: Mind, ctx: TalkCtx, rng: Rng): string {
         default: return say('t-malam', R.malam);
       }
 
-    case 'fish':
-      return ctx.lastCatch ? say('f-recent', R.fishRecent) : say('f-general', R.fishGeneral);
+    case 'fish': {
+      // A named villager reacts in their own words. With a catch fresh in
+      // the basket they answer that; without one they fall through to their
+      // fishing small talk. The register pools remain for cast-less NPCs.
+      const own = castFor(mind.id)?.own;
+      if (ctx.lastCatch) {
+        return own?.fish.length
+          ? fill(pick(mind, `${mind.register}-own-fish`, own.fish, rng), ctx.playerName, fish)
+          : say('f-recent', R.fishRecent);
+      }
+      return own?.fishTalk.length
+        ? fill(pick(mind, `${mind.register}-own-fish-talk`, own.fishTalk, rng), ctx.playerName, fish)
+        : say('f-general', R.fishGeneral);
+    }
+
+    case 'mancing': {
+      const own = castFor(mind.id)?.own.fishTalk;
+      return own?.length
+        ? fill(pick(mind, `${mind.register}-own-fish-talk`, own, rng), ctx.playerName, fish)
+        : say('f-general', R.fishGeneral);
+    }
 
     case 'place':
       return pick(mind, `p-${ctx.place}`, placeLines(ctx.place), rng);
