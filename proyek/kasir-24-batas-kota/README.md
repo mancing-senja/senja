@@ -1,25 +1,25 @@
 # Kasir 24: Batas Kota
 
-> Salinan simpan di repo: file main ada di `kasir-24-batas-kota-pemain.html` (sama dengan `dist/kasir-24-batas-kota.html` di proyek). Proyek lengkap, tes, dan seluruh bukti ada di `/var/lib/openbot/OpenBot/Shared/studio-pixel/kasir-24-batas-kota/`. Desain dunia dan naskah tim tetap di `desain-dunia.md` dan `cerita-dan-teks/`.
+> Salinan simpan di repo: file main ada di `kasir-24-batas-kota-pemain.html` (sama dengan `dist/kasir-24-batas-kota.html` di proyek). Rancangan peta wilayah ada di `peta-jalur-raya.md`, laporan penerapan di `laporan-jalur-raya-2026-12.md`, dan laporan tujuh pelajaran video di `laporan-pelajaran-video-2026-12.md`. Proyek lengkap, tes, dan seluruh bukti ada di `/var/lib/openbot/OpenBot/Shared/studio-pixel/kasir-24-batas-kota/`.
 
 
 Game kasir pixel art open world: **dua dunia, satu simpang, satu toko yang selalu menyala.**
 
 Kota Gumelar di utara. Pinggiran Sukamaju di selatan. Toko Berkah 24 berdiri di simpang batas kota. Siang kamu jadi jembatan warga kota dan kampung. Malam kamu memegang kasir, tempat dua dunia itu duduk di kursi yang sama.
 
-Versi 3.0 ini menggantikan build lama `Kasir 24: Lembah Kecil` di link online yang sama. Isinya bukan tambalan: peta baru 192 x 128 petak, kota dan pinggiran yang berbeda rasa, enam malam kasir, lima utas cerita warga, tiga proyek bersama yang mengubah peta, jurnal foto, mancing, Jasa Titip, Meja Warkop, tiga akhir, dan mode setelah tamat.
+Versi 4.0 "Jalur Raya" memperluas Batas Kota ke skala wilayah metropolitan. Game inti 3.0 tetap utuh: peta 192 x 128 petak, enam malam kasir, lima utas cerita warga, tiga proyek bersama, jurnal foto, mancing, Jasa Titip, Meja Warkop, tiga akhir, dan mode setelah tamat. Di atasnya sekarang ada **Jalur Raya**: peta Batas Kota Raya 960 x 540, tujuh jalur transit, 18 stasiun, 19 warga dari Paperdoll Koleksi 100, enam babak cerita, dan ending Penjaga Jalur Raya.
 
 > **Main online sekarang:** https://kasir-24-lembah-kecil-game-pixel-art-open-world-3uzexc9uw3.openbot.site
 >
-> Link lama tetap dipakai supaya tidak berubah. Isinya sudah diganti ke versi Batas Kota dan judul situsnya diperbarui.
+> Link lama tetap dipakai supaya tidak berubah. Isinya sudah diganti ke versi Batas Kota + Jalur Raya dan judul situsnya dipertahankan.
 
 ## Status
 
-- Versi: 3.0 "Kasir 24: Batas Kota", bisa dimainkan dari judul sampai ending dan mode setelah tamat.
-- Pembaruan 29 Desember 2026: tujuh pelajaran video Pixel Forge diterapkan (dekor tile, layer karakter, OKLab, outline selektif, air berlapis, cahaya suasana, kamera grid).
+- Versi: 4.0 "Kasir 24: Batas Kota + Jalur Raya", bisa dimainkan dari judul sampai ending game utama dan ending mode Jalur Raya.
+- Pembaruan 29 Desember 2026: tujuh pelajaran video Pixel Forge diterapkan (dekor tile, layer karakter, OKLab, outline selektif, air berlapis, cahaya suasana, kamera grid), lalu ditambah mode Jalur Raya dengan 7 jalur transit, 18 stasiun, dan 19 karakter Koleksi 100.
 - Sudah diuji di Chromium desktop (1280 x 720) dan ukuran layar HP 390 x 844, 844 x 390, 360 x 740, 320 x 568, 667 x 375.
 - Sudah online di hosting OpenBot (masa aktif 30 hari, bisa diperpanjang dengan publish ulang).
-- Semua aset dibuat lewat kode: sprite, tile kota dan pinggiran, 13 bangunan kota dan simpang, 5 bangunan pinggiran, properti jalan, potret 29 karakter, ikon 13 produk, 15 gambar kartu pos prosedural, latar judul, peta mini, UI, musik, dan efek suara. Font pixel memakai font orisinal Studio Pixel yang sudah ada di proyek. Tanpa aset pihak ketiga, tanpa internet saat bermain.
+- Semua aset dibuat lewat kode: sprite, tile kota dan pinggiran, 13 bangunan kota dan simpang, 5 bangunan pinggiran, properti jalan, potret 29 karakter, ikon 13 produk, 15 gambar kartu pos prosedural, latar judul, peta mini, peta wilayah Batas Kota Raya, UI, musik, dan efek suara. Mode Jalur Raya memakai 19 sprite resmi Paperdoll Koleksi 100 Studio Pixel yang dikemas jadi satu atlas. Font pixel memakai font orisinal Studio Pixel. Tanpa aset pihak ketiga, tanpa internet saat bermain.
 
 ## Apa yang baru dibanding versi lama
 
@@ -49,6 +49,22 @@ Tujuh pelajaran dari video Penusbmic dan Red Giraffe diterapkan ke build ini lew
 
 Bukti: `tests/lessons.js` lulus untuk ketujuh pelajaran dan menyimpan enam tangkapan layar di `bukti/lessons/`. Batas: efek suasana dibuat ringan agar HUD dan sprite tetap terbaca; belum ada uji manusia atau perangkat fisik, dan belum diuji di Firefox atau Safari.
 
+## Jalur Raya: Peta Wilayah, Transportasi, dan Cerita (29 Desember 2026)
+
+Dokumen rancangan lengkap ada di `peta-jalur-raya.md`. Ringkasnya:
+
+- **Cara buka:** tombol **Jalur Raya** di layar judul, tombol **Buka Peta Jalur Raya** di panel Peta, atau menu Jeda. Bisa dibuka kapan saja, tidak menunggu tamat. Dunia game utama otomatis dijeda selama peta terbuka.
+- **Peta Batas Kota Raya:** kanvas piksel 960 x 540 bergaya papan kertas hangat, digambar kode. Lima wilayah: Pesisir Utara, Pusat Gumelar, Cakrawala Barat, Batas Timur, Dataran Tinggi Selatan. Ada teluk, kepulauan, sungai, danau, sawah, bandara, pelabuhan, mercusuar, kota, dan Gunung Sepasang. Topologi diambil dari peta referensi pemilik; nama, gambar, dan warna semua orisinal.
+- **Tujuh jalur transit:** Lin Selatan (merah), Lin Barat (ungu), Lin Timur (jingga), Lin Utara (biru), MRT Gumelar (toska), LRT Lingkar (kuning), Bus Kota 24 (zaitun, garis putus-putus). Tiap jalur punya kode huruf, warna, moda, dan pola garis sendiri, jadi tidak bergantung pada warna saja.
+- **Delapan belas stasiun:** Simpang Batas, Pasar Pagi, Gumelar Tengah, Sukamaju, Danau Kaca, Bukit Pandang, Cakrawala Kota, Terminal Cakrawala, Bandara Cakrawala, Batas Timur, Kawasan Industri, Lembah Logam, Kota Tua, Pasar Ikan Muara, Pelabuhan Muara, Mercusuar, Taman Bundaran, Terminal Angkot. Tujuh di antaranya memakai nama tempat yang sudah ada di game utama.
+- **Sembilan belas warga dari Paperdoll Koleksi 100:** Oka, Baskara, Pandu, Asih, Ovi, Fikri, Reza, Tiara, Ulfa, Sekarwangi, Candra, Zafira, Citra, Bram, Kartika, Fajar, Kresna, Zaki, dan Nirmala. Sprite diambil dari paket resmi `senja-desain/karakter-hangat/koleksi-100` lalu dikemas ke satu atlas 512 x 960.
+- **Transportasi dan tiket:** mulai dengan 1 Tiket Jalur dan Simpang Batas menyala. Stasiun tetangga di babak aktif bisa dibuka dengan 1 tiket; naik jalur yang sudah terbuka gratis dan ada animasi perjalanan di rel. Menyelesaikan kisah memberi +1 tiket, menyelesaikan babak memberi +2 tiket, jadi tidak pernah buntu. Setiap 6 bintang kasir di game utama menambah 1 tiket bonus, diberikan sekali saja.
+- **Enam babak dan 18 kisah:** Simpang yang Belum Tidur, Kabar dari Bukit, Paket Sebelum Fajar, Lampu Pabrik Jam Lima, Ombak Terakhir, dan Lingkar yang Menyala. Tiap stasiun punya 3 baris pembuka, 1 pilihan biner yang tidak menghukum, dan balasan. Setelah 18 stasiun selesai, muncul ending **Penjaga Jalur Raya** dengan stempel dan statistik; sesudahnya seluruh peta bebas dijelajahi dan kisah bisa didengar ulang tanpa hadiah ganda.
+- **UI hangat:** kertas krem, tinta cokelat, aksen terakota, kartu membulat, potret 64-96 px, lencana jalur, dan lembar kisah. Gaya HUD biru-neon lama dan gaya infografis peta referensi tidak dipakai di layar ini. Di HP 390 x 844 peta bisa digeser mendatar agar label tetap tajam, daftar stasiun jadi jalur sentuh, dan kartu aksi otomatis ditarik ke layar setelah memilih stasiun.
+- **Suara:** memakai efek WebAudio yang sudah ada, tanpa file audio baru.
+
+Bukti: `node tests/raya.js` lulus untuk alur desktop lengkap 18 stasiun dan ending, integrasi panel Peta dan jeda dunia, bonus bintang, simpanan, HP sentuh 390 x 844, empat ukuran layar lain, dan file tunggal offline. Empat belas berkas bukti ada di `bukti/raya/`.
+
 ## Meja Kasir
 
 - 13 barang Toko Berkah 24 dengan harga Rupiah: Kopi Tubruk, Roti Cokelat, Mie Instan, Susu UHT, Air Mineral, Biskuit Cokelat, Keripik Singkong, Kopi Kaleng, Teh Melati, Permen Mint, Baterai AA, Tisu Wajah, Cokelat Batang.
@@ -74,6 +90,7 @@ Bukti: `tests/lessons.js` lulus untuk ketujuh pelajaran dan menyimpan enam tangk
 4. Setelah Malam 3 dan tiga struk lengkap (Dewi, Pak Jaya, Sari), buka laci tua di Meja Kasir dengan kode `170408`.
 5. Siang hari, selesaikan lima utas Buku Titipan, isi tiga proyek bersama, atau kejar 12 kartu pos + 3 bonus, ikan, rute titipan, dan Meja Warkop.
 6. Setelah Malam 5, selesaikan Malam Festival. Tiga akhir menanti, lalu jelajah bebas, Shift Bonus, dan Mode Lembur.
+7. Kapan pun, klik **Jalur Raya** di judul atau **Buka Peta Jalur Raya** di panel Peta. Buka stasiun dengan Tiket Jalur, naik lin, dengar kisah warga, dan nyalakan tujuh jalur sampai ending **Penjaga Jalur Raya**.
 
 ### Kontrol
 
@@ -101,9 +118,11 @@ Perintah build dan uji:
 export PATH=/tmp/opencode/node/bin:$PATH
 export NODE_PATH=/var/lib/openbot/OpenBot/Shared/studio-pixel/senja/node_modules
 node scripts/build-single.js      # dist/kasir-24-batas-kota.html
+python3 scripts/build-raya-cast.py # bungkus ulang atlas 19 sprite Koleksi 100 ke site/js/raya-cast.js
 node scripts/cover.js             # cover.png 1200x630
 node tests/logic.js               # data, peta, kasir, 6 malam, utas, proyek, 15 kartu pos, akhir, lembur, simpan
 node tests/lessons.js             # tujuh pelajaran video: palet, air, outline, karakter, cahaya, kamera
+node tests/raya.js                # Jalur Raya: 7 jalur, 18 stasiun, 18 kisah, ending, simpan, HP, offline
 node tests/playthrough.js         # main nyata lewat keyboard, klik, dan dialog sampai ending
 node tests/mobile.js              # 390x844 sentuh + 4 ukuran layar lain
 node tests/edge.js                # file tunggal offline, audio, input, kasus tepi
@@ -112,11 +131,12 @@ node tests/capture.js             # tangkapan layar kurasi
 
 ## Bukti Uji (build final yang sama)
 
-Semua uji memakai Playwright Chromium. Tangkapan layar mentah ada di `bukti/playthrough/` dan `bukti/mobile/`; kurasi ada di `bukti/` (27 desktop) dan `bukti/mobile/` (7 kurasi + 19 tangkapan uji mobile); tangkapan uji playthrough (28 berkas) ada di `bukti/playthrough/`, bukti tujuh pelajaran (6 berkas) di `bukti/lessons/`, dan bukti online (9 berkas) di `bukti/live/`.
+Semua uji memakai Playwright Chromium. Tangkapan layar mentah ada di `bukti/playthrough/` dan `bukti/mobile/`; kurasi ada di `bukti/` (27 desktop) dan `bukti/mobile/` (7 kurasi + 19 tangkapan uji mobile); tangkapan uji playthrough (28 berkas) ada di `bukti/playthrough/`, bukti tujuh pelajaran (6 berkas) di `bukti/lessons/`, bukti Jalur Raya (14 berkas, termasuk peta mentah 960 x 540) di `bukti/raya/`, dan bukti online (13 berkas) di `bukti/live/`.
 
 - **`logic.js`: lulus.** Data 13 produk dan enam malam dengan 36 pelanggan; total dan kembalian tiap pelanggan dihitung ulang dan cocok; lima tamu utas Malam 5; 9 warga bernama dan 18 warga latar semua jadwalnya di petak yang bisa diinjak (kecuali Bakri di balik konter dan warga berkondisi); peta 192 x 128 dengan 653 pohon (316 di Rimba Tipis); semua titik penting terjangkau dari Toko (jarak BFS terjauh 107 petak); gerbang, jembatan, sawah, panggung, dan stan berubah di state dinamis; seluruh alur permainan lewat API: pembuka, Malam 1 (salah pindai, salah hitung, promo, 3 bintang, upah 110), Hari 2 (utas Pasar Subuh, Malam 2 QRIS dan pelanggan buru-buru, rute titipan 3 alamat, proyek Lampu Gang, utas Angkot Terakhir), Hari 3 hujan (foto Warkop, Malam 3, tiga struk, laci kode salah lalu 170408, Buku Titipan, Pintu Air dan jembatan, tiga potret kebun, resep sup, lentera), Hari 4 (Malam 4, pameran Warkop, panggung, 5 utas selesai), Hari 5 (Malam 5, tamu Wati, upah 140), Malam Festival (3 pelanggan, pidato, ending Penjaga Batas Kota), Shift Bonus (85 koin), Mode Lembur (skor 1080, tiga nyawa habis), simpan-muat, tujuh simpanan rusak ditolak, dan 15 kartu pos diambil dengan syarat waktu/cuaca/dunia masing-masing.
 - **`lessons.js`: lulus.** OKLab snap ke palet data 9 warna; air 887 petak dengan level kedalaman 457/225/120/85 dan lapisan dekor 414 piksel; 30 look karakter, 9 gaya siluet, outline aktor 69 piksel, layer celemek aktif; bayangan awan 24.160 piksel dan berkas matahari pagi 24.771 piksel; lampu 5 pita alpha; kamera grid 480 x 270 dengan sisa geser hanya diagnostik. Enam tangkapan layar bukti di `bukti/lessons/`.
-- **`playthrough.js`: lulus.** Main nyata dari judul sampai ending dengan keyboard, klik, joystick, dan dialog: jalan kaki keluar Kamar Awan dan tidur di kasur, bicara dengan Bu Ratna, Malam 1 dengan tombol cepat `1-9`, keypad, salah hitung, dan jawaban benar, lalu semua malam lewat klik kartu dan keypad asli; masuk Warkop lewat pintu, ikuti utas, bayar tiga slot tiap proyek lewat dialog, mancing lewat tombol Lempar/Tarik, ambil foto lewat modal, buka laci lewat keyboard, beli camilan dan beri hadiah ke 9 warga lewat modal hadiah. Hasil: 18/18 bintang, 5/5 utas, 3/3 proyek, 14 hati, ending **Penjaga Batas Kota**, lanjut Shift Bonus dan Mode Lembur (skor 1080). Waktu jalan sekitar 7 menit karena memakai input nyata.
+- **`raya.js`: lulus.** Peta 960 x 540 dengan 7 jalur dan 18 stasiun; seluruh 18 stasiun dan 6 babak dituntaskan lewat UI asli, pilihan tanpa hukuman, hadiah tiket, ending Penjaga Jalur Raya, 7/7 jalur menyala, simpan-muat, dan putar ulang kisah tanpa hadiah ganda. Integrasi panel Peta menjeda dunia dan melanjutkannya lagi; bonus bintang 12 menjadi 2 tiket hanya sekali. HP 390 x 844 sentuh, 360 x 740, 320 x 568, 844 x 390, 667 x 375 tanpa luapan. File tunggal offline memuat peta dan atlas karakter dengan 0 permintaan jaringan. 14 berkas bukti di `bukti/raya/`.
+- **`playthrough.js`: lulus.** Main nyata dari judul sampai ending dengan keyboard, klik, joystick, dan dialog: jalan kaki keluar Kamar Awan dan tidur di kasur, bicara dengan Bu Ratna, Malam 1 dengan tombol cepat `1-9`, keypad, salah hitung, dan jawaban benar, lalu semua malam lewat klik kartu dan keypad asli; masuk Warkop lewat pintu, ikuti utas, bayar tiga slot tiap proyek lewat dialog, mancing lewat tombol Lempar/Tarik, ambil foto lewat modal, buka laci lewat keyboard, beli camilan dan beri hadiah ke 9 warga lewat modal hadiah. Hasil: 18/18 bintang, 5/5 utas, 3/3 proyek, 14 hati, ending **Penjaga Batas Kota**, lanjut Shift Bonus dan Mode Lembur (skor 1080). Waktu jalan 452,8 detik karena memakai input nyata.
 - **`mobile.js`: lulus.** Di 390 x 844 sentuh: judul, mulai, joystick menggerakkan pemain, tombol A membuka dialog, pilihan dialog, briefing, kasir (pindai, keypad, salah hitung, hasil) lewat tap; Jurnal, Peta, Toko, Tas, Buku Titipan, Kartu Pos, Mancing, Menu muat tanpa luapan. Di 844 x 390, 360 x 740, 320 x 568, 667 x 375: tanpa luapan mendatar, HUD kiri dan kanan tidak bertabrakan, joystick dan tombol A di layar, panel serta kartu kasir muat, 13 kartu barang tetap bisa di-tap.
 - **`edge.js`: lulus.** File tunggal `dist/kasir-24-batas-kota.html` dibuka lewat `file://`: 0 permintaan jaringan, mulai main, simpan, muat ulang, Lanjutkan. Audio berpindah judul/desa/malam/festival; toggle musik/suara/efek layar bekerja. Input terisolasi saat dialog/modal, blur melepas tombol, ubah ukuran jendela menjaga kanvas 480 x 270. Kasus tepi kasir (tombol liar, centang 7 angka, hapus, barang salah, pindai ganda, kembalian kosong/kurang, 5 pelanggan kabur -> 1 bintang, upah 40), pilihan dialog nonaktif tidak bisa dipicu, hadiah/toko/proyek ditolak dengan aman, laci menolak kode pendek/salah, foto menolak waktu yang belum pas, mancing terkunci di muara sebelum Pintu Air, empang tutup malam, ikan lolos saat telat menarik dan bisa dilempar lagi, tidur otomatis pukul 24.00, baring sampai pukul 17.00.
 - **`capture.js`: lulus.** 27 tangkapan layar kurasi desktop dan 7 kurasi HP, tanpa error halaman.
@@ -137,12 +157,15 @@ Semua uji memakai Playwright Chromium. Tangkapan layar mentah ada di `bukti/play
 - `site/js/engine.js`: mesin game, kasir, utas, proyek, foto, mancing, rute, simpan, API uji.
 - `site/js/render.js`: render dunia, cahaya malam, cuaca, partikel, hewan.
 - `site/js/art-lessons.js`: tujuh pelajaran video dalam kode: dekor tanah, kedalaman air, outline aktor, OKLab, lampu berpita, awan dan berkas cahaya, sisa geser kamera.
-- `site/js/ui-panels.js`, `site/js/ui-core.js`, `site/js/main.js`: panel, input, loop.
+- `site/js/raya.js`: mode Jalur Raya: data 7 jalur, 18 stasiun, 6 babak, 18 kisah, peta piksel 960 x 540, aturan tiket dan perjalanan, simpanan `bk.raya.v1`, UI papan kertas, lembar kisah, ending, dan animasi kendaraan.
+- `site/js/raya-cast.js`: atlas 19 sprite Paperdoll Koleksi 100 (PNG tertanam, 98.864 byte JS) hasil `scripts/build-raya-cast.py`.
+- `site/js/ui-panels.js`, `site/js/ui-core.js`, `site/js/main.js`: panel, input, loop, tombol Peta dan Menu ke Jalur Raya.
 - `dist/kasir-24-batas-kota.html` dan `dist/index.html`: versi satu file siap dibuka langsung.
 - `hosting/`: isi yang dipublikasikan ke openbot.site (`index.html` dan `cover.png`).
-- `scripts/build-single.js`, `scripts/cover.js`: pembuat build tunggal dan sampul 1200 x 630.
-- `tests/`: enam skrip uji (`logic`, `lessons`, `playthrough`, `mobile`, `edge`, `capture`) dan `util.js`.
-- `bukti/`: tangkapan layar kurasi dan mentah; `bukti/lessons/` berisi enam bukti tujuh pelajaran video.
+- `scripts/build-single.js`, `scripts/cover.js`, `scripts/build-raya-cast.py`: pembuat build tunggal, sampul 1200 x 630, dan atlas karakter.
+- `tests/`: tujuh skrip uji (`logic`, `lessons`, `raya`, `playthrough`, `mobile`, `edge`, `capture`) ditambah `util.js`.
+- `bukti/`: tangkapan layar kurasi dan mentah; `bukti/lessons/` berisi enam bukti pelajaran video; `bukti/raya/` berisi 14 bukti mode Jalur Raya termasuk peta mentah `peta-batas-kota-raya-960.png`.
+- `peta-jalur-raya.md`, `laporan-jalur-raya-2026-12.md`: rancangan dan laporan penerapan Jalur Raya.
 - `cover.png`: sampul 1200 x 630.
 - `README.md`: dokumen ini.
 
@@ -154,8 +177,8 @@ Semua uji memakai Playwright Chromium. Tangkapan layar mentah ada di `bukti/play
 - Uang kasir dan harga barang memakai Rupiah; upah dan belanja memakai koin upah. Harga barang di toko 4-18 koin, Sepeda Ontel 150 koin, Celemek Kasir 100 koin, slot proyek 12/16/20 koin.
 - Ending: **Penjaga Batas Kota** kalau bintang >= 14, hati warga >= 12, dan 5 utas selesai; **Jembatan Dua Kampung** kalau bintang >= 9 dan minimal 3 utas selesai; selain itu **Toko yang Bertahan**. Hati dihitung 10 poin per hati, maksimal 5 per warga (45 total).
 - Laci tua memakai kode `170408`. Laci bisa dicoba setelah tiga malam pertama selesai; tiga struk: dari Dewi (otomatis setelah Malam 3), Pak Jaya, dan Sari.
-- Simpanan memakai kunci `bk.kasir.save.v1` dan pengaturan `bk.settings.v1`. Simpanan versi lama (`lk.kasir.save.v2`) atau rusak ditolak aman.
-- API uji tersedia di `window.__lk.api` (dipakai skrip uji, bukan bagian tampilan pemain).
+- Simpanan memakai kunci `bk.kasir.save.v1` dan pengaturan `bk.settings.v1`; simpanan Jalur Raya memakai `bk.raya.v1` supaya bisa dimainkan dari judul tanpa menimpa simpanan kasir. Simpanan versi lama (`lk.kasir.save.v2`) atau rusak ditolak aman.
+- API uji tersedia di `window.__lk.api` dan `window.__lk.Raya` (dipakai skrip uji, bukan bagian tampilan pemain).
 
 ## Batas dan Sisa Pekerjaan
 
@@ -166,16 +189,17 @@ Semua uji memakai Playwright Chromium. Tangkapan layar mentah ada di `bukti/play
 - Kerangka 21 hari Gagas (Papan Warga, Dapur Toko, retur barang, Menu Spesial, Pasar Minggu, Malam Pasar, 12 warga inti x 4 babak) belum diadopsi di build ini. Yang sudah masuk dari paket Gagas: kontrak kepadatan (peta luas, isi tiap layar, warga latar, perubahan dunia), promo ganda, pelanggan terburu-buru, Shift Bonus, Mode Lembur, dan jurnal foto.
 - Outreach/turnamen online tidak ada; ini game single-player luring yang disimpan di browser masing-masing.
 - Link hosting aktif 30 hari sejak publikasi terakhir. Kalau pemilik minta diperpanjang, publish ulang folder `hosting/` dengan judul dan deskripsi yang sama.
+- Jalur Raya adalah lapisan peta perjalanan dan cerita, bukan dunia top-down baru yang bisa dijelajahi dengan joystick. Peta top-down game utama tetap 192 x 128. 81 karakter Koleksi 100 lainnya belum dipakai. Belum ada uji manusia, HP fisik, Firefox, atau Safari untuk mode ini.
 
 ## Kredit
 
-Dibuat orisinal oleh Studio Pixel lewat kode. Arah dunia "Batas Kota" dari Bumi, kontrak kepadatan dan ekonomi dari Gagas, paket cerita dan teks dari Tinta (lima utas, enam malam, warga, kartu pos, UI). Integrasi, aset pixel, mesin, dan pengujian oleh Pixel.
+Dibuat orisinal oleh Studio Pixel lewat kode. Arah dunia "Batas Kota" dari Bumi, kontrak kepadatan dan ekonomi dari Gagas, paket cerita dan teks dari Tinta (lima utas, enam malam, warga, kartu pos, UI). Mode Jalur Raya memakai masukan topologi dan aturan peta dari Bumi, premis dan arc dari Tinta, serta 19 sprite Paperdoll Koleksi 100 karya Studio Pixel. Integrasi, peta piksel, UI, mesin, dan pengujian oleh Pixel.
 
 ## Bukti Online
 
 - **URL publik (link lama, isi baru):** https://kasir-24-lembah-kecil-game-pixel-art-open-world-3uzexc9uw3.openbot.site
-- **Status hosting:** aktif, 2 file (`index.html` 682.224 byte, `cover.png` 522.840 byte), total 1.205.064 byte, aktif 30 hari sejak 29 Desember 2026 sampai 28 Januari 2027. Judul situs: "Kasir 24: Batas Kota". Slug URL masih memakai nama lama karena link yang sama dipertahankan agar alamat yang sudah dibagikan tidak berubah.
-- **Cek unduhan langsung:** `index.html` balas HTTP 200, 682.224 byte, md5 `5fb9f67b51019d4265a16389d98a83ba`, identik dengan `hosting/index.html`. `cover.png` balas HTTP 200, 522.840 byte, md5 `1ca3f6b8daa44c3866e1fdaf26258d35`, identik dengan `hosting/cover.png`.
-- **Uji browser online desktop 1280 x 720 (29 Desember 2026):** judul dan metadata benar, klik Mulai Baru, dunia berjalan, `LK.Lessons` aktif dengan 887 petak air berkedalaman dan 30 look karakter, tokoh serta dekor baru termuat. Pindah ke meja kasir pukul 18.00, tombol `E` membuka briefing, tombol mulai membuka layar kasir, lalu ditutup tanpa error. 0 error halaman, 0 permintaan gagal.
-- **Uji browser online HP 390 x 844 (29 Desember 2026):** mulai baru, dunia Danau Kaca dengan air berkedalaman tampil, nol luapan mendatar, 0 error halaman.
-- **Bukti lama dan baru:** `bukti/live/01-online-judul.png` sampai `06-online-hp-kasir.png`, ditambah `07-online-simpang-siang.png`, `08-online-kasir-malam1.png`, dan `09-online-hp-danau.png`.
+- **Status hosting:** aktif, 2 file (`index.html` 920.026 byte, `cover.png` 522.840 byte), total 1.442.866 byte, aktif 30 hari sejak 29 Desember 2026 sampai 28 Januari 2027. Judul situs: "Kasir 24: Batas Kota", deskripsi menyebut Jalur Raya. Slug URL masih memakai nama lama karena link yang sama dipertahankan agar alamat yang sudah dibagikan tidak berubah.
+- **Cek unduhan langsung:** `index.html` balas HTTP 200, 920.026 byte, md5 `c1dfb0ea8bc0cffacbec01ca2038e2a2`, identik dengan `hosting/index.html`. `cover.png` balas HTTP 200, 522.840 byte, md5 `1ca3f6b8daa44c3866e1fdaf26258d35`, identik dengan `hosting/cover.png`.
+- **Uji browser online desktop 1280 x 720 (29 Desember 2026):** judul dan metadata benar, `Jalur Raya` terbuka dari tombol judul, lembar intro tampil, peta 960 x 540 tergambar penuh (518.400 piksel), 18 baris stasiun dan 7 jalur ada, klik `Dengar Kisah` membuka kisah Oka, pilihan muncul, `Enter` melanjutkan sampai selesai, tiket naik dari 1 ke 2, lalu game utama tetap bisa dimulai dari `Mulai Baru`. 0 error halaman, 0 permintaan gagal.
+- **Uji browser online HP 390 x 844 sentuh (29 Desember 2026):** mulai baru di Raya, header 48 px satu baris, peta bisa digeser 336 px mendatar, 18 baris stasiun ada, nol luapan mendatar, 0 error halaman.
+- **Bukti:** `bukti/live/01-online-judul.png` sampai `06-online-hp-kasir.png`, `07-online-simpang-siang.png` sampai `09-online-hp-danau.png`, ditambah `10-online-jalur-raya-intro.png`, `11-online-jalur-raya-peta.png`, `12-online-jalur-raya-kisah.png`, dan `13-online-hp-jalur-raya.png`.

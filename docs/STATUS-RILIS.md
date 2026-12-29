@@ -120,6 +120,32 @@ menumpuk data kerja di memori OpenBot atau berkas lokal.
 - Status: laporan pemahaman. Belum diterapkan ke lab atau kode produksi; skill
   hanya mendapat tautan dan ringkasan pelajaran di pack tersebut.
 
+## Kasir 24: Batas Kota dan Jalur Raya (29 Desember 2026)
+
+- Proyek permainan kasir pixel ada di `proyek/kasir-24-batas-kota/`.
+  Berkas main tunggal: `proyek/kasir-24-batas-kota/kasir-24-batas-kota-pemain.html`.
+  Sumber dan uji lengkap ada di folder kerja
+  `/var/lib/openbot/OpenBot/Shared/studio-pixel/kasir-24-batas-kota/`.
+- Tujuh pelajaran video sudah diterapkan ke build 3.0 "Batas Kota" lewat modul
+  dekor tanah, outline aktor, OKLab, air berlapis, bayangan awan, berkas cahaya,
+  lampu berpita, dan kebijakan kamera grid. Laporan:
+  `proyek/kasir-24-batas-kota/laporan-pelajaran-video-2026-12.md`.
+- Versi 4.0 menambah mode **Jalur Raya** di atas game inti: peta wilayah
+  Batas Kota Raya 960 x 540, 7 jalur transit, 18 stasiun, 19 karakter
+  Paperdoll Koleksi 100, 6 babak, 18 kisah warga, tiket dan perjalanan, bonus
+  bintang kasir, ending Penjaga Jalur Raya, UI kertas hangat, serta dukungan
+  desktop, HP, dan file tunggal offline. Rancangan:
+  `proyek/kasir-24-batas-kota/peta-jalur-raya.md`; laporan:
+  `proyek/kasir-24-batas-kota/laporan-jalur-raya-2026-12.md`.
+- Online di URL lama yang sama:
+  https://kasir-24-lembah-kecil-game-pixel-art-open-world-3uzexc9uw3.openbot.site
+  (30 hari sejak 29 Desember 2026, bisa diperpanjang dengan publish ulang).
+- Bukti: `tests/raya.js` lulus untuk desktop, integrasi game utama, HP
+  390 x 844, empat ukuran layar lain, dan offline; uji `lessons`, `logic`,
+  `edge`, `mobile`, `capture`, dan `playthrough` juga lulus di kode final.
+- Batas: belum ada uji manusia, HP fisik, Firefox, atau Safari; Jalur Raya
+  adalah lapisan peta perjalanan dan cerita, bukan dunia top-down baru.
+
 ## Rujukan
 
 - [README.md](../README.md)
