@@ -1425,6 +1425,398 @@ body.raya-open #crt { display: none; }
   .raya-progress i { transition: none; }
 }
 
+/* ==========================================================================
+   JALUR RAYA - ATLAS TRANSIT SKIN (adapted from owner-supplied Atlas HTML)
+   Dark glass HUD, cyan/purple live accents, illustrated map, pixel fleet.
+   ========================================================================== */
+.raya-overlay {
+  --ry-bg: #09090b; --ry-panel: rgba(9, 15, 27, 0.9); --ry-border: rgba(34, 211, 238, 0.28);
+  --ry-cyan: #22d3ee; --ry-cyan2: #67e8f9; --ry-purple: #a855f7; --ry-amber: #fbbf24; --ry-green: #10b981;
+  --ry-text: #f1f5f9; --ry-muted: #94a3b8; color: var(--ry-text);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.45;
+}
+.raya-overlay .raya-backdrop {
+  background: radial-gradient(900px 520px at 24% 18%, rgba(34, 211, 238, 0.13), transparent 62%),
+    radial-gradient(820px 520px at 82% 86%, rgba(168, 85, 247, 0.15), transparent 62%), #05070d;
+}
+.raya-overlay .raya-shell {
+  width: min(1180px, 100%); height: min(716px, calc(100vh - 20px)); max-height: calc(100vh - 20px);
+  border-radius: 15px; border: 1px solid rgba(34, 211, 238, 0.26);
+  background: linear-gradient(180deg, #0c1422 0%, #080d18 100%);
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.03), inset 0 1px 0 rgba(103, 232, 249, 0.1);
+  background-image: none;
+}
+.raya-overlay .raya-head {
+  padding: 8px 14px; gap: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  background: linear-gradient(180deg, rgba(17, 28, 48, 0.96), rgba(10, 16, 29, 0.78));
+}
+.raya-overlay .raya-brand { gap: 10px; }
+.raya-overlay .raya-mark {
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(34, 211, 238, 0.45);
+  background: radial-gradient(circle at 30% 20%, rgba(34, 211, 238, 0.32), transparent 55%), linear-gradient(145deg, #0b2b3d, #1a103b);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+}
+.raya-overlay .raya-mark span {
+  width: 22px; height: 15px; border: 1.5px solid #06101b; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #eef3fa 0 38%, #8b9ab0 38% 55%, #22d3ee 55% 72%, #c8d2df 72% 100%);
+  box-shadow: 0 2px 0 #06101b, inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.raya-overlay .raya-mark span::before {
+  left: 2px; top: 3px; width: 4px; height: 3px; background: #67e8f9; box-shadow: 6px 0 0 #67e8f9, 12px 0 0 #67e8f9; border-radius: 1px;
+}
+.raya-overlay .raya-mark span::after {
+  left: 2px; bottom: 1px; width: 3px; height: 2px; border-radius: 1px; background: #0b1728; box-shadow: 12px 0 0 #0b1728;
+}
+.raya-brand-txt { min-width: 0; }
+.raya-brand-line { display: flex; align-items: center; gap: 5px; margin-bottom: 2px; white-space: nowrap; }
+.raya-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; flex: 0 0 auto; }
+.raya-brand-name { font-size: 9.5px; font-weight: 800; letter-spacing: 0.09em; color: #dbe7f5; }
+.raya-pill-badge {
+  font-size: 7.5px; font-weight: 800; letter-spacing: 0.07em; padding: 1px 5px; border-radius: 4px;
+  background: linear-gradient(135deg, #0284c7, #7c3aed); color: #fff; line-height: 1.35;
+}
+.raya-overlay .raya-brand h1 {
+  margin: 0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 21px; font-weight: 800;
+  line-height: 1.05; letter-spacing: 0.01em; color: #f8fafc; text-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
+}
+.raya-overlay .raya-kicker { display: none; }
+.raya-sheet-card .raya-kicker { display: block; color: #67e8f9; }
+.raya-overlay .raya-head-right { gap: 6px; }
+.raya-overlay .raya-stat {
+  display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border-radius: 8px;
+  background: rgba(8, 15, 27, 0.82); border: 1px solid rgba(148, 163, 184, 0.22); box-shadow: none;
+}
+.raya-overlay .raya-stat-ico {
+  width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(145deg, rgba(34, 211, 238, 0.18), rgba(168, 85, 247, 0.18));
+  border: 1px solid rgba(34, 211, 238, 0.3); color: #67e8f9; font-size: 12px;
+}
+.raya-overlay .raya-stat small { color: #8fa3bc; font-size: 8px; letter-spacing: 0.08em; }
+.raya-overlay .raya-stat b { color: #e0f2fe; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; }
+.raya-overlay .raya-close, .raya-overlay .raya-sheet-x {
+  width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.86); color: #e2e8f0; box-shadow: none;
+}
+.raya-overlay .raya-close:hover, .raya-overlay .raya-sheet-x:hover { background: #334155; border-color: #22d3ee; color: #fff; }
+.raya-overlay .raya-body {
+  grid-template-columns: minmax(0, 1fr) 318px; gap: 10px; padding: 8px 12px 10px; overflow: hidden;
+}
+.raya-overlay .raya-map-col {
+  padding: 0 2px 0 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #334155 transparent;
+}
+.raya-overlay .raya-map-wrap {
+  border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 10px; background: #081220;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+.raya-overlay #rayaMap { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; background: #0b253a; cursor: grab; }
+.raya-atlas-bar {
+  display: flex; align-items: center; gap: 5px; margin: 0 0 6px; padding: 4px 5px;
+  background: rgba(8, 15, 27, 0.86); border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 9px;
+  overflow-x: auto; scrollbar-width: none; flex: 0 0 auto;
+}
+.raya-atlas-bar::-webkit-scrollbar { display: none; }
+.ratlas-chip {
+  flex: 0 0 auto; min-height: 27px; padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.85); color: #e2e8f0; font: 600 10.5px "Segoe UI", system-ui, sans-serif;
+  cursor: pointer; white-space: nowrap; transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.ratlas-chip:hover { border-color: rgba(34, 211, 238, 0.7); background: rgba(15, 39, 56, 0.95); color: #fff; }
+.ratlas-chip.clock { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: #fde68a; border-color: rgba(245, 158, 11, 0.42); background: rgba(30, 27, 42, 0.92); }
+.ratlas-chip.sq { min-width: 28px; padding: 3px 6px; text-align: center; font-weight: 800; }
+.ratlas-spacer { flex: 1 1 auto; min-width: 2px; }
+.raya-overlay .raya-map-hint { margin: 5px 2px 4px; font-size: 10px; color: #8fa3bc; text-align: center; }
+.raya-overlay .raya-map-hint span { color: #67e8f9; font-family: ui-monospace, monospace; }
+.raya-overlay .raya-ride-pill {
+  top: 8px; background: rgba(5, 12, 24, 0.94); border: 1px solid rgba(34, 211, 238, 0.55); color: #e0f2fe;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+.raya-overlay .raya-dot { border-color: #e0f2fe; }
+.raya-overlay .raya-spark { background: #67e8f9; border-color: #04131f; }
+.raya-overlay .raya-chapters { gap: 5px; padding: 2px 0 4px; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+.raya-overlay .raya-chap {
+  flex: 1 1 0; min-width: 86px; max-width: 160px; padding: 4px 6px 4px 4px; border-radius: 8px; gap: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.22); background: rgba(15, 23, 42, 0.72); color: #cbd5e1;
+  font-family: inherit; font-size: 10px; font-weight: 600;
+}
+.raya-overlay .raya-chap:hover { background: rgba(21, 35, 58, 0.92); border-color: rgba(34, 211, 238, 0.6); }
+.raya-overlay .raya-chap-n { width: 18px; height: 18px; border-radius: 5px; background: rgba(51, 65, 85, 0.8); color: #e2e8f0; font-size: 9px; }
+.raya-overlay .raya-chap i { font-size: 8.5px; color: #8fa3bc; }
+.raya-overlay .raya-chap.current { border-color: rgba(34, 211, 238, 0.75); background: linear-gradient(180deg, rgba(14, 42, 60, 0.95), rgba(11, 27, 46, 0.92)); box-shadow: 0 0 14px rgba(34, 211, 238, 0.14); color: #f8fafc; }
+.raya-overlay .raya-chap.current .raya-chap-n { background: linear-gradient(135deg, #0891b2, #22d3ee); color: #04131f; }
+.raya-overlay .raya-chap.done .raya-chap-n { background: #10b981; color: #03251a; }
+.raya-overlay .raya-chap.locked { opacity: 0.55; }
+.raya-overlay .raya-lines { display: flex; flex-wrap: nowrap; gap: 4px; padding: 1px 0 0; overflow-x: auto; scrollbar-width: none; }
+.raya-overlay .raya-lines::-webkit-scrollbar { display: none; }
+.raya-overlay .raya-lin {
+  padding: 2px 6px 2px 2px; gap: 4px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.74); color: #e2e8f0; font-family: inherit;
+}
+.raya-overlay .raya-lin:hover { background: rgba(21, 35, 58, 0.96); border-color: rgba(34, 211, 238, 0.55); }
+.raya-overlay .raya-lin-mark {
+  width: 17px; height: 17px; border: 1px solid rgba(255, 255, 255, 0.34); color: #fff;
+  font-family: "Segoe UI", system-ui, sans-serif; font-size: 9px; box-shadow: 0 0 8px rgba(148, 163, 184, 0.25);
+}
+.raya-overlay .raya-lin-txt b { font-size: 9px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+.raya-overlay .raya-lin-txt small { font-size: 8px; color: #8fa3bc; }
+.raya-overlay .raya-lin-spark { color: #fbbf24; font-size: 10px; }
+.raya-overlay .raya-lin.off { opacity: 0.58; }
+.raya-overlay .raya-lin.lit { background: rgba(51, 39, 10, 0.55); border-color: rgba(251, 191, 36, 0.65); box-shadow: 0 0 12px rgba(251, 191, 36, 0.16); }
+.raya-overlay .raya-side { gap: 7px; padding-right: 2px; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+.raya-overlay .raya-card {
+  background: linear-gradient(180deg, rgba(12, 19, 34, 0.94), rgba(9, 15, 28, 0.9));
+  border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 11px; padding: 9px 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04); color: #e2e8f0;
+}
+.raya-overlay .raya-station-card { border-color: rgba(34, 211, 238, 0.38); }
+.raya-overlay .raya-portrait { border: 1px solid rgba(34, 211, 238, 0.48); border-radius: 9px; background: #0f2135; box-shadow: 0 0 14px rgba(34, 211, 238, 0.16); }
+.raya-overlay .raya-code { background: rgba(34, 211, 238, 0.16); color: #9beef8; border: 1px solid rgba(34, 211, 238, 0.36); border-radius: 4px; font-family: ui-monospace, monospace; font-size: 9.5px; padding: 0 4px; }
+.raya-overlay .raya-region { color: #fbbf24; font-size: 9px; }
+.raya-overlay .raya-goalchip { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1c1302; }
+.raya-overlay .raya-station-title h2 { color: #f8fafc; font-size: 18px; font-weight: 800; }
+.raya-overlay .raya-castline { color: #9fb1c8; font-size: 10.5px; }
+.raya-overlay .raya-castline b { color: #e0f2fe; }
+.raya-overlay .raya-linechips { margin: 6px 0 5px; }
+.raya-overlay .raya-linechip { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.24); color: #cbd5e1; }
+.raya-overlay .raya-linechip i { border-color: rgba(255, 255, 255, 0.35); }
+.raya-overlay .raya-linechip.lit { background: rgba(51, 39, 10, 0.55); border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+.raya-overlay .raya-storytitle { margin: 1px 0 4px; }
+.raya-overlay .raya-storytitle small { color: #67e8f9; font-size: 8.5px; }
+.raya-overlay .raya-storytitle strong { color: #f1f5f9; font-size: 13.5px; }
+.raya-overlay .raya-statusrow { color: #9fb1c8; font-size: 10px; margin-bottom: 7px; }
+.raya-overlay .stamp { border-radius: 4px; font-size: 8.5px; padding: 1px 5px; }
+.raya-overlay .stamp.done { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.14); }
+.raya-overlay .stamp.open { color: #fcd34d; border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.12); }
+.raya-overlay .stamp.lock { color: #94a3b8; border-color: rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.1); }
+.raya-overlay .raya-btn {
+  border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(30, 41, 59, 0.9); color: #e2e8f0;
+  box-shadow: none; font-family: inherit; min-height: 38px; padding: 7px 12px;
+}
+.raya-overlay .raya-btn:hover:not(:disabled) { background: rgba(15, 39, 56, 0.95); border-color: rgba(34, 211, 238, 0.65); color: #fff; }
+.raya-overlay .raya-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.raya-overlay .raya-btn.primary { background: linear-gradient(135deg, #0284c7, #0891b2); border-color: rgba(56, 189, 248, 0.7); color: #fff; box-shadow: 0 4px 14px rgba(8, 145, 178, 0.28); }
+.raya-overlay .raya-btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, #0ea5e9, #06b6d4); border-color: #7dd3fc; }
+.raya-overlay .raya-tiny { color: #8fa3bc; font-size: 9.5px; margin-top: 5px; line-height: 1.4; }
+.raya-overlay .raya-card-head h3 { color: #67e8f9; font-size: 10px; letter-spacing: 0.08em; }
+.raya-overlay .raya-pill { background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.3); color: #a5f3fc; font-family: ui-monospace, monospace; font-size: 9.5px; padding: 1px 7px; }
+.raya-overlay .raya-goal { color: #dbe7f5; font-size: 11.5px; margin: 4px 0 5px; }
+.raya-overlay .raya-blurb { color: #9fb1c8; font-size: 10px; margin: 5px 0 4px; }
+.raya-overlay .raya-progress { height: 6px; background: rgba(30, 41, 59, 0.9); box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.35); }
+.raya-overlay .raya-progress i { background: linear-gradient(90deg, #0891b2, #22d3ee); }
+.raya-overlay .raya-chap-lines { gap: 4px; }
+.raya-overlay .raya-list-card { padding-bottom: 7px; }
+.raya-overlay .raya-station-list { margin-top: 3px; max-height: 212px; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+.raya-overlay .raya-list-group h4 { color: #8fa3bc; font-size: 8.5px; margin: 6px 0 2px; }
+.raya-overlay .raya-srow { color: #dbe7f5; border-radius: 6px; border: 1px solid transparent; padding: 3px 5px; }
+.raya-overlay .raya-srow:hover:not(:disabled) { background: rgba(34, 211, 238, 0.1); }
+.raya-overlay .raya-srow.sel { background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.65); }
+.raya-overlay .raya-srow.locked { color: #64748b; opacity: 0.88; }
+.raya-overlay .raya-srow.done .raya-srow-ico { color: #34d399; }
+.raya-overlay .raya-srow-ico { color: #67e8f9; }
+.raya-overlay .raya-srow-name em { background: rgba(251, 191, 36, 0.18); color: #fcd34d; }
+.raya-overlay .raya-srow-code { color: #8fa3bc; }
+.raya-overlay .raya-pop {
+  position: absolute; z-index: 6; min-width: 168px; padding: 9px 10px; color: #e2e8f0;
+  background: rgba(8, 14, 26, 0.96); border: 1px solid rgba(34, 211, 238, 0.34); border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.raya-overlay .raya-pop.hidden { display: none !important; }
+.raya-overlay .raya-layers { top: 8px; left: 8px; width: 206px; }
+.raya-overlay .raya-clockpop { top: 8px; right: 8px; width: 214px; }
+.raya-pop-title { font-size: 8.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #67e8f9; margin-bottom: 6px; }
+.raya-layer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 5px; }
+.ratlas-layer {
+  display: flex; align-items: center; gap: 5px; padding: 3px 4px; border: 1px solid transparent; border-radius: 5px;
+  background: transparent; color: #8fa3bc; font: 600 9.5px "Segoe UI", system-ui, sans-serif; text-align: left; cursor: pointer;
+}
+.ratlas-layer:hover { background: rgba(34, 211, 238, 0.1); }
+.ratlas-layer.active { color: #e2e8f0; background: rgba(30, 41, 59, 0.7); border-color: rgba(148, 163, 184, 0.2); }
+.ratlas-swatch { width: 10px; height: 4px; border-radius: 2px; flex: 0 0 auto; opacity: 0.35; }
+.ratlas-layer.active .ratlas-swatch { opacity: 1; }
+.raya-pop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.ratlas-mini {
+  min-height: 28px; padding: 4px 7px; border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 6px;
+  background: rgba(30, 41, 59, 0.85); color: #e2e8f0; font: 600 10px "Segoe UI", system-ui, sans-serif; cursor: pointer;
+}
+.ratlas-mini:hover { border-color: rgba(34, 211, 238, 0.65); background: rgba(15, 39, 56, 0.95); }
+.ratlas-mini.active { background: rgba(8, 145, 178, 0.85); border-color: #38bdf8; color: #fff; }
+.ratlas-mini.wide { width: 100%; margin-top: 4px; }
+
+/* sheets, armada, toast */
+.raya-overlay .raya-sheet {
+  background: rgba(3, 7, 15, 0.8); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+}
+.raya-overlay .raya-sheet-card {
+  color: #e2e8f0; border: 1px solid rgba(34, 211, 238, 0.34); border-radius: 14px;
+  background: radial-gradient(600px 280px at 18% 0%, rgba(34, 211, 238, 0.11), transparent 65%), linear-gradient(180deg, #0d1729, #080e1a);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05); background-image: radial-gradient(600px 280px at 18% 0%, rgba(34, 211, 238, 0.11), transparent 65%), linear-gradient(180deg, #0d1729, #080e1a);
+}
+.raya-overlay .raya-sheet-card h2 { color: #f8fafc; }
+.raya-overlay .raya-sheet-card .raya-kicker { display: block; color: #67e8f9; }
+.raya-overlay .raya-lead { color: #b6c6da; }
+.raya-overlay .raya-intro-card h2 { text-shadow: 0 0 24px rgba(34, 211, 238, 0.2); }
+.raya-overlay .raya-intro-stats > div { background: rgba(8, 15, 28, 0.8); border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 9px; }
+.raya-overlay .raya-intro-stats b { color: #22d3ee; font-family: ui-monospace, Consolas, monospace; }
+.raya-overlay .raya-intro-stats span { color: #e2e8f0; }
+.raya-overlay .raya-intro-stats small { color: #8fa3bc; }
+.raya-overlay .raya-intro-face { background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(148, 163, 184, 0.25); }
+.raya-overlay .raya-intro-face canvas { border-color: rgba(34, 211, 238, 0.55); background: #102235; }
+.raya-overlay .raya-intro-face b { color: #f1f5f9; }
+.raya-overlay .raya-intro-face small { color: #94a3b8; }
+.raya-overlay .raya-intro-list { color: #b6c6da; }
+.raya-overlay .raya-intro-list b { color: #f1f5f9; }
+.raya-overlay .raya-story-head { border-bottom: 1px dashed rgba(148, 163, 184, 0.24); }
+.raya-overlay .raya-story-region { color: #67e8f9; }
+.raya-overlay .raya-speaker b { color: #f8fafc; }
+.raya-overlay .raya-speaker span { color: #94a3b8; }
+.raya-overlay .raya-bubble {
+  background: rgba(15, 25, 44, 0.92); border: 1px solid rgba(34, 211, 238, 0.28); color: #e6eefb;
+  border-radius: 4px 14px 14px 14px; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+}
+.raya-overlay .raya-dots i { background: #334155; }
+.raya-overlay .raya-dots i.on { background: #22d3ee; }
+.raya-overlay .raya-dots span { color: #94a3b8; }
+.raya-overlay .raya-choice-prompt { background: rgba(10, 20, 36, 0.9); border: 1px solid rgba(34, 211, 238, 0.24); border-radius: 9px; }
+.raya-overlay .raya-choice-prompt p { color: #e2e8f0; }
+.raya-overlay .raya-choice {
+  background: rgba(15, 25, 44, 0.9); border: 1px solid rgba(148, 163, 184, 0.28); color: #e6eefb;
+  border-radius: 9px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+.raya-overlay .raya-choice:hover { background: rgba(17, 39, 58, 0.96); border-color: #22d3ee; }
+.raya-overlay .raya-choice b { background: linear-gradient(135deg, #0891b2, #7c3aed); color: #fff; border-radius: 7px; }
+.raya-overlay .raya-done-line { color: #b6c6da; }
+.raya-overlay .raya-done-line b { color: #f8fafc; }
+.raya-overlay .raya-rewards span { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+.raya-overlay .raya-chapterdone { background: rgba(251, 191, 36, 0.1); border-left-color: #fbbf24; color: #fde68a; }
+.raya-overlay .raya-story-nextline { background: rgba(15, 25, 44, 0.85); border: 1px dashed rgba(148, 163, 184, 0.3); color: #a9bdd4; }
+.raya-overlay .raya-ending-stamp {
+  color: #67e8f9; border-color: #22d3ee; box-shadow: 0 0 0 3px #0a1424, 0 0 0 5px rgba(34, 211, 238, 0.7);
+  font-family: "Segoe UI", system-ui, sans-serif; text-shadow: 0 0 16px rgba(34, 211, 238, 0.4);
+}
+.raya-overlay .raya-ending-copy blockquote { color: #f8fafc; }
+.raya-overlay .raya-ending-lines { color: #b6c6da; }
+.raya-overlay .raya-ending-stats > div { background: rgba(8, 15, 28, 0.82); border: 1px solid rgba(34, 211, 238, 0.22); }
+.raya-overlay .raya-ending-stats b { color: #22d3ee; font-family: ui-monospace, Consolas, monospace; }
+.raya-overlay .raya-ending-stats span { color: #94a3b8; }
+.raya-overlay .raya-ending-foot { color: #8fa3bc; }
+.raya-overlay .raya-toast {
+  background: rgba(8, 47, 73, 0.96); border: 1px solid rgba(34, 211, 238, 0.55); color: #e0f2fe;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); border-radius: 999px;
+}
+.raya-overlay .raya-armada {
+  position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: 14px;
+  background: rgba(3, 7, 15, 0.8); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+}
+.raya-overlay .raya-armada.hidden { display: none !important; }
+.raya-armada-box {
+  width: min(900px, 100%); max-height: calc(100vh - 36px); display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid rgba(34, 211, 238, 0.32); border-radius: 13px;
+  background: radial-gradient(520px 220px at 15% 0%, rgba(34, 211, 238, 0.12), transparent 65%), linear-gradient(180deg, #0d1729, #080e1a);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.65); color: #e2e8f0;
+}
+.raya-armada-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 13px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); }
+.raya-armada-head h3 { margin: 0; font-size: 14px; color: #f8fafc; }
+.raya-armada-head p { margin: 2px 0 0; font-size: 10px; color: #8fa3bc; }
+.raya-amb-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.raya-armada-grid { padding: 10px 12px 12px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.raya-armada-card { background: rgba(15, 25, 44, 0.85); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 9px; overflow: hidden; }
+.raya-armada-card canvas { display: block; width: 100%; height: 92px; image-rendering: pixelated; image-rendering: crisp-edges; border-bottom: 1px solid rgba(148, 163, 184, 0.16); }
+.raya-armada-card b { display: block; padding: 6px 9px 0; font-size: 11px; color: #f1f5f9; }
+.raya-armada-card span { display: block; padding: 2px 9px 7px; font-size: 9.5px; color: #8fa3bc; line-height: 1.35; }
+
+@media (max-width: 1020px) {
+  .raya-overlay .raya-body { grid-template-columns: minmax(0, 1fr) 292px; gap: 8px; padding: 8px 9px 9px; }
+  .raya-overlay .raya-head { padding: 7px 10px; }
+  .raya-overlay .raya-stat { padding: 3px 7px 3px 4px; }
+}
+@media (max-width: 860px) {
+  .raya-overlay { padding: 5px; }
+  .raya-overlay .raya-shell { height: calc(100vh - 10px); max-height: calc(100vh - 10px); border-radius: 13px; }
+  .raya-overlay .raya-head { padding: 6px 8px; gap: 6px; }
+  .raya-overlay .raya-mark { width: 30px; height: 30px; border-radius: 8px; }
+  .raya-overlay .raya-mark span { width: 19px; height: 13px; }
+  .raya-overlay .raya-brand { gap: 6px; }
+  .raya-brand-line { gap: 4px; margin-bottom: 1px; }
+  .raya-brand-name { font-size: 8.5px; }
+  .raya-pill-badge { font-size: 7px; padding: 1px 4px; }
+  .raya-overlay .raya-brand h1 { font-size: 20px; line-height: 1; }
+  .raya-overlay .raya-head-right { gap: 4px; }
+  .raya-overlay .raya-stat { padding: 3px 6px 3px 3px; gap: 4px; }
+  .raya-overlay .raya-stat-ico { width: 19px; height: 19px; font-size: 10px; }
+  .raya-overlay .raya-stat small { display: none; }
+  .raya-overlay .raya-stat b { font-size: 12px; }
+  .raya-overlay .raya-close { width: 30px; height: 30px; }
+  .raya-overlay .raya-body { display: block; overflow-y: auto; padding: 7px 8px 12px; }
+  .raya-atlas-bar { margin-bottom: 5px; }
+  .ratlas-chip { min-height: 27px; padding: 3px 8px; font-size: 10px; }
+  .raya-overlay .raya-map-wrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+  .raya-overlay #rayaMap { width: 720px; max-width: none; height: auto; }
+  .raya-overlay .raya-pop { position: fixed; top: 82px; left: 12px; right: 12px; width: auto; max-width: 340px; }
+  .raya-overlay .raya-clockpop { left: 12px; right: auto; }
+  .raya-overlay .raya-ride-pill { top: 7px; }
+  .raya-overlay .raya-map-hint { font-size: 9.5px; margin: 4px 2px 5px; }
+  .raya-overlay .raya-side { overflow: visible; padding-right: 0; margin-top: 6px; gap: 7px; }
+  .raya-overlay .raya-station-card { padding: 9px 10px; }
+  .raya-overlay .raya-station-title h2 { font-size: 20px; }
+  .raya-overlay .raya-portrait { width: 60px; height: 60px; }
+  .raya-overlay .raya-lines { flex-wrap: nowrap; }
+  .raya-overlay .raya-chap { flex: 1 0 auto; min-width: 94px; max-width: 150px; }
+  .raya-overlay .raya-btn { min-height: 46px; font-size: 14px; }
+  .raya-overlay .raya-srow { min-height: 38px; font-size: 12px; padding: 5px 7px; }
+  .raya-overlay .raya-sheet { padding: 6px; align-items: flex-start; }
+  .raya-overlay .raya-sheet-card { width: 100%; max-height: calc(100vh - 12px); padding: 16px 13px 14px; border-radius: 13px; margin: auto 0; }
+  .raya-overlay .raya-sheet-card h2, .raya-overlay .raya-story-head h2 { font-size: 20px; }
+  .raya-overlay .raya-intro-card h2 { font-size: 25px; line-height: 1.14; }
+  .raya-overlay .raya-lead { font-size: 13.5px; line-height: 1.5; }
+  .raya-overlay .raya-intro-stats { gap: 5px; }
+  .raya-overlay .raya-intro-stats > div { padding: 6px 7px; }
+  .raya-overlay .raya-intro-stats b { font-size: 21px; }
+  .raya-overlay .raya-intro-stats span { font-size: 11px; }
+  .raya-overlay .raya-intro-stats small { font-size: 9px; }
+  .raya-overlay .raya-intro-face { padding-right: 8px; }
+  .raya-overlay .raya-intro-face small { display: none; }
+  .raya-overlay .raya-intro-list { font-size: 12px; }
+  .raya-overlay .raya-sheet-actions { flex-direction: column-reverse; }
+  .raya-overlay .raya-sheet-actions.two { flex-direction: column-reverse; }
+  .raya-overlay .raya-sheet-actions .raya-btn { width: 100%; }
+  .raya-overlay .raya-dialogue { gap: 9px; align-items: flex-start; }
+  .raya-overlay .raya-portrait.big { width: 78px; height: 78px; border-radius: 11px; }
+  .raya-overlay .raya-bubble { padding: 10px 11px; font-size: 15px; line-height: 1.5; min-height: 92px; border-radius: 4px 13px 13px 13px; }
+  .raya-overlay .raya-choice-prompt { align-items: flex-start; padding: 8px 9px; }
+  .raya-overlay .raya-choice-prompt p { font-size: 13.5px; }
+  .raya-overlay .raya-choice { font-size: 13px; min-height: 50px; padding: 8px 9px; }
+  .raya-overlay .raya-story-done { flex-direction: column; align-items: flex-start; gap: 9px; }
+  .raya-overlay .raya-ending-flex { flex-direction: column; align-items: flex-start; gap: 9px; }
+  .raya-overlay .raya-portrait.huge { width: 92px; height: 92px; border-radius: 13px; }
+  .raya-overlay .raya-ending-stamp { font-size: 20px; margin-bottom: 13px; }
+  .raya-overlay .raya-ending-copy blockquote { font-size: 15px; }
+  .raya-overlay .raya-ending-stats { grid-template-columns: 1fr 1fr; }
+  .raya-overlay .raya-toast { bottom: 10px; width: max-content; max-width: calc(100vw - 24px); font-size: 11.5px; }
+  .raya-overlay .raya-armada { padding: 6px; }
+  .raya-armada-box { max-height: calc(100vh - 12px); }
+  .raya-armada-grid { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 6px; padding: 8px; }
+  .raya-armada-head { padding: 8px 9px; }
+}
+@media (max-width: 420px) {
+  .raya-overlay .raya-mark { display: none; }
+  .raya-overlay .raya-brand h1 { font-size: 20px; }
+  .raya-brand-name { font-size: 8px; }
+  .raya-overlay .raya-stat-ico { display: none; }
+  .raya-overlay .raya-stat { padding: 3px 6px; }
+  .raya-overlay .raya-head-right .raya-stat:nth-child(2) { display: none; }
+  .raya-overlay #rayaMap { width: 690px; }
+  .raya-overlay .raya-station-title h2 { font-size: 19px; }
+}
+@media (max-height: 520px) and (min-width: 861px) {
+  .raya-overlay { padding: 3px; }
+  .raya-overlay .raya-shell { height: calc(100vh - 6px); max-height: calc(100vh - 6px); }
+  .raya-overlay .raya-head { padding: 5px 9px; }
+  .raya-overlay .raya-mark { width: 30px; height: 30px; }
+  .raya-overlay .raya-brand h1 { font-size: 19px; }
+  .raya-overlay .raya-body { padding: 6px 8px; }
+  .raya-overlay .raya-map-hint { display: none; }
+  .raya-overlay .raya-map-wrap { max-height: calc(100vh - 136px); display: flex; justify-content: center; }
+  .raya-overlay #rayaMap { width: auto; height: 100%; max-width: 100%; }
+}
+
 </style>
 </head>
 <body data-screen="title">
@@ -8255,6 +8647,1530 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
 
 </script>
 <script>
+/* ---- raya-atlas.js ---- */
+/* Kasir 24: Batas Kota - Raya Atlas Transit visual engine.
+ *
+ * Original Batas Kota Raya geography and cast, redrawn in code as an
+ * illustrated transit atlas. The dark-glass HUD language, animated pixel
+ * fleet, layer bar, clock and armada preview follow the owner-supplied
+ * "Atlas Transit" reference HTML; all routes and stations stay Batas Kota
+ * Raya (no Jabodetabek names or bitmap map file). Offline-friendly: every
+ * pixel and every train is generated from code on this page. */
+(function () {
+  'use strict';
+  const LK = globalThis.LK = globalThis.LK || {};
+  const W = 960, H = 540, TAU = Math.PI * 2;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Same coastline and landmarks as the original Batas Kota Raya map, so all
+     18 stations, story pins, and chapter coordinates keep their homes. */
+  const COAST = [[0, 166], [64, 154], [120, 160], [178, 148], [242, 140], [300, 148], [356, 138], [410, 146], [442, 134], [454, 112], [488, 104], [516, 112], [528, 136], [570, 132], [604, 142], [664, 130], [724, 124], [782, 132], [842, 116], [902, 124], [960, 118]];
+  function coastYAt(x) {
+    for (let i = 1; i < COAST.length; i++) if (x <= COAST[i][0]) {
+      const a = COAST[i - 1], b = COAST[i], k = (x - a[0]) / (b[0] - a[0] || 1);
+      return a[1] + (b[1] - a[1]) * k;
+    }
+    return COAST[COAST.length - 1][1];
+  }
+  const REGIONS = [
+    { name: 'PESISIR UTARA', x: 722, y: 110, size: 13 },
+    { name: 'KOTA GUMELAR', x: 486, y: 196, size: 15 },
+    { name: 'CAKRAWALA BARAT', x: 144, y: 336, size: 13 },
+    { name: 'BATAS TIMUR', x: 752, y: 408, size: 13 },
+    { name: 'DATARAN TINGGI SELATAN', x: 206, y: 432, size: 12 },
+    { name: 'GUNUNG SEPASANG', x: 838, y: 508, size: 12 }
+  ];
+  const ROAD_NET = [
+    [[34, 190], [180, 232], [318, 352], [466, 402], [630, 360], [790, 334], [936, 298]],
+    [[332, 146], [380, 236], [438, 320], [470, 406]],
+    [[246, 456], [342, 506], [520, 500], [640, 438], [740, 372]],
+    [[96, 252], [150, 288], [226, 300], [318, 336], [390, 344]],
+    [[566, 206], [640, 240], [720, 266], [804, 288], [910, 322]],
+    [[426, 172], [470, 214], [520, 250], [566, 292], [620, 320]],
+    [[560, 396], [646, 424], [748, 438], [838, 486]],
+    [[318, 174], [332, 224], [362, 268], [350, 316], [330, 356]],
+    [[712, 390], [790, 372], [862, 390], [932, 368]]
+  ];
+  const ROAD_TRAFFIC = [
+    { pts: ROAD_NET[0], n: 5, speed: 0.028, cars: ['car', 'bus', 'car', 'truck', 'car'] },
+    { pts: ROAD_NET[1], n: 3, speed: 0.032, cars: ['car', 'truck', 'car'] },
+    { pts: ROAD_NET[2], n: 4, speed: 0.030, cars: ['car', 'bus', 'car', 'truck'] },
+    { pts: ROAD_NET[3], n: 3, speed: 0.034, cars: ['car', 'truck', 'car'] },
+    { pts: ROAD_NET[4], n: 4, speed: 0.031, cars: ['truck', 'car', 'bus', 'car'] },
+    { pts: ROAD_NET[5], n: 3, speed: 0.035, cars: ['car', 'car', 'truck'] },
+    { pts: ROAD_NET[6], n: 3, speed: 0.029, cars: ['car', 'bus', 'car'] }
+  ];
+  const SEA_ROUTES = [
+    { pts: [[70, 78], [240, 52], [430, 62], [640, 48], [828, 72]], kind: 'cargo', speed: 0.021, off: 0.12 },
+    { pts: [[276, 108], [372, 94], [484, 92], [598, 104]], kind: 'ferry', speed: 0.026, off: 0.42 },
+    { pts: [[640, 72], [744, 88], [868, 82]], kind: 'ferry', speed: 0.024, off: 0.78 }
+  ];
+  const AIR_ROUTES = [
+    { pts: [[112, 176], [200, 150], [306, 120], [420, 86], [534, 56]], speed: 0.050, off: 0.2 },
+    { pts: [[602, 152], [690, 172], [786, 192], [864, 220]], speed: 0.044, off: 0.66 }
+  ];
+  const CITY_BLOCKS = [
+    [480, 294, 146, 88, 1.0], [292, 326, 78, 54, 0.84], [764, 322, 116, 62, 0.90],
+    [488, 220, 72, 34, 0.72], [466, 410, 38, 28, 0.62], [188, 250, 34, 24, 0.48],
+    [640, 238, 58, 26, 0.52]
+  ];
+  function inCityBlock(x, y) {
+    let best = 0;
+    for (const [cx, cy, rx, ry, dens] of CITY_BLOCKS) {
+      const d = Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2);
+      if (d < 1) best = Math.max(best, dens * (1 - d * 0.42));
+    }
+    return best;
+  }
+  function insideLake(x, y) { return Math.pow((x - 340) / 45, 2) + Math.pow((y - 474) / 23, 2) < 1; }
+  function onLandNoUrban(x, y) {
+    if (y < coastYAt(x) + 8) return false;
+    if (insideLake(x, y)) return false;
+    if (x > 70 && x < 190 && y > 150 && y < 204) return false;
+    return true;
+  }
+  function distToPolyline(x, y, pts) {
+    let best = 1e9;
+    for (let i = 1; i < pts.length; i++) {
+      const ax = pts[i - 1][0], ay = pts[i - 1][1], bx = pts[i][0], by = pts[i][1];
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+      const k = clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1);
+      const d = Math.hypot(x - (ax + dx * k), y - (ay + dy * k));
+      if (d < best) best = d;
+    }
+    return best;
+  }
+  function nearRoad(x, y, margin) {
+    for (const road of ROAD_NET) if (distToPolyline(x, y, road) < margin) return true;
+    return false;
+  }
+
+  /* ---------------------------------------------------------------- canvas helpers */
+  function rrect(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function tracePoly(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); }
+  function fillPoly(c, pts, col) { tracePoly(c, pts); c.closePath(); c.fillStyle = col; c.fill(); }
+  function smoothTrace(c, pts, closed) {
+    c.beginPath();
+    if (closed) {
+      const n = pts.length, mx = (pts[n - 1][0] + pts[0][0]) / 2, my = (pts[n - 1][1] + pts[0][1]) / 2;
+      c.moveTo(mx, my);
+      for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+      c.closePath();
+    } else {
+      c.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1]; c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+      const last = pts[pts.length - 1]; c.lineTo(last[0], last[1]);
+    }
+  }
+  function spacedText(c, text, x, y, spacing, align, halo, haloW) {
+    const chars = String(text).split(''); let total = 0;
+    const ws = chars.map(ch => { const w = c.measureText(ch).width; total += w + spacing; return w; });
+    total -= spacing;
+    let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+    const start = cx; c.textAlign = 'left';
+    if (halo) {
+      c.save(); c.strokeStyle = halo; c.lineWidth = haloW || 3.4; c.lineJoin = 'round';
+      for (let i = 0; i < chars.length; i++) { c.strokeText(chars[i], cx, y); cx += ws[i] + spacing; }
+      c.restore(); cx = start;
+    }
+    for (let i = 0; i < chars.length; i++) { c.fillText(chars[i], cx, y); cx += ws[i] + spacing; }
+    return total;
+  }
+  function rgba(hex, a) {
+    const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  function mixHex(a, b, k) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const r = Math.round(((pa >> 16) & 255) * (1 - k) + ((pb >> 16) & 255) * k);
+    const g = Math.round(((pa >> 8) & 255) * (1 - k) + ((pb >> 8) & 255) * k);
+    const bl = Math.round((pa & 255) * (1 - k) + (pb & 255) * k);
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  /* ---- pixel fleet sprites (KRL, ARS, MRT, LRT, Whoosh, cars, ships, plane) ---- */
+  const BASE_PAL = {
+    o: '#1e1824', // warm dark charcoal outline
+    s: '#b6ad9e', // cool-warm shaded silver
+    b: '#dbd3c5', // stainless ivory base
+    h: '#f6f0e2', // soft ivory highlight
+    d: '#463f4d', // shadow / bogie / pantograph dark
+    g: '#3b4f62', // tinted cabin glass (day)
+    G: '#6792ab', // glass reflection
+    y: '#e8b84b', // golden-amber cab mask / warm trim
+    Y: '#fce08a', // bright headlight / glow window
+    r: '#c8343a', // taillight / crimson trim
+    R: '#f2787e', // bright red tail glow
+    w: '#ede6d8', // warm cream fuselage
+    c: '#00adc5', // MRT cyan
+    a: '#ec840f', // LRT tangerine
+    p: '#9849ad', // ARS royal purple
+    k: '#d7233c', // Whoosh crimson
+    t: '#2c699a', // navy / bus blue
+    m: '#3f7d58', // sage green
+    n: '#a35d42', // terracotta / rust
+    e: '#64748b'  // steel deck
+  };
+
+  function bakeMatrix(rows, pal) {
+    const h = rows.length, w = rows[0].length;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const ch = rows[y][x];
+        if (ch === '.' || !pal[ch]) continue;
+        g.fillStyle = pal[ch];
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+    return c;
+  }
+
+  function makeSpritePair(rows, glowRows, palOverride = {}) {
+    const pal = { ...BASE_PAL, ...palOverride };
+    const glowPal = { Y: '#ffe69a', R: '#ff6f7d', C: '#7aefff', G: '#ffd77d', E: '#4ade80' };
+    return {
+      base: bakeMatrix(rows, pal),
+      glow: glowRows ? bakeMatrix(glowRows, glowPal) : null
+    };
+  }
+
+  // KRL Commuter Line (20x9) — authentic stainless body, colored belt, AC pods, pantograph & golden cab
+  const KRL_HEAD = [
+    '..oooooooooooooooo..',
+    '.ohbbbbhbbbhhbbbbbo.',
+    '.oLbbbbbbbbbbbbLLyo.',
+    '.oLggbggbggbggbLgyo.',
+    '.oLbbbbbbbbbbbbLlyo.',
+    '.oLggbggbggbggbLgyo.',
+    '.oLbbbbbbbbbbbbLLyo.',
+    '.ossshhsssshhssssso.',
+    '..oooooooooooooooo..'
+  ];
+  const KRL_HEAD_GLOW = [
+    '....................',
+    '..................Y.',
+    '....................',
+    '...GG.GG.GG.GG..G.Y.',
+    '....................',
+    '...GG.GG.GG.GG..G.Y.',
+    '....................',
+    '..................Y.',
+    '....................'
+  ];
+  const KRL_MID = [
+    '.oooooooooooooooooo.',
+    '.ohbbshhbbbbhhbbsbo.',
+    '.oLbbbbbbbbbbbbbbLo.',
+    '.oLggbggbggbggbggLo.',
+    '.oLbbbddobboddobbLo.',
+    '.oLggbggbggbggbggLo.',
+    '.oLbbbbbbbbbbbbbbLo.',
+    '.osssshhbbbbhhsssso.',
+    '.oooooooooooooooooo.'
+  ];
+  const KRL_MID_GLOW = [
+    '....................',
+    '....................',
+    '....................',
+    '...GG.GG.GG.GG.GG...',
+    '....................',
+    '...GG.GG.GG.GG.GG...',
+    '....................',
+    '....................',
+    '....................'
+  ];
+  const KRL_TAIL = KRL_HEAD.map(r => r.split('').reverse().join(''));
+  const KRL_TAIL_GLOW = KRL_HEAD_GLOW.map(r => r.split('').reverse().join('').replace(/Y/g, 'R'));
+
+  const krlCache = new Map();
+  function getKrlSet(hex) {
+    if (krlCache.has(hex)) return krlCache.get(hex);
+    const set = {
+      head: makeSpritePair(KRL_HEAD, KRL_HEAD_GLOW, { L: hex, l: '#d49d2a' }),
+      mid:  makeSpritePair(KRL_MID,  KRL_MID_GLOW,  { L: hex }),
+      tail: makeSpritePair(KRL_TAIL, KRL_TAIL_GLOW, { L: hex, l: '#d49d2a' })
+    };
+    krlCache.set(hex, set);
+    return set;
+  }
+
+  // KA Bandara Soetta (20x9) — pearl silver + royal purple nose & cheatline
+  const ARS_HEAD = makeSpritePair([
+    '..oooooooooooooooo..',
+    '.ohhhhhhbbbhhhhhpho.',
+    '.oppppppppppppppppo.',
+    '.opggpggpggpggpggpo.',
+    '.ohhhhhhhhhhhhhggpo.',
+    '.opggpggpggpggpggpo.',
+    '.oppppppppppppppppo.',
+    '.ossssssssssssppppo.',
+    '..oooooooooooooooo..'
+  ], [
+    '....................',
+    '..................Y.',
+    '....................',
+    '...GG.GG.GG.GG.GG...',
+    '....................',
+    '...GG.GG.GG.GG.GG...',
+    '....................',
+    '..................Y.',
+    '....................'
+  ]);
+  const ARS_MID = makeSpritePair([
+    '.oooooooooooooooooo.',
+    '.ohhhhhhbbbhhhhhhho.',
+    '.oppppppppppppppppo.',
+    '.opggpggpggpggpggpo.',
+    '.ohhhhhhhhhhhhhhhho.',
+    '.opggpggpggpggpggpo.',
+    '.oppppppppppppppppo.',
+    '.ossssssbbbssssssso.',
+    '.oooooooooooooooooo.'
+  ], KRL_MID_GLOW);
+  const ARS_TAIL = makeSpritePair(
+    ['..oooooooooooooooo..','.ohhhhhhbbbhhhhhpho.','.oppppppppppppppppo.','.opggpggpggpggpggpo.','.ohhhhhhhhhhhhhggpo.','.opggpggpggpggpggpo.','.oppppppppppppppppo.','.ossssssssssssppppo.','..oooooooooooooooo..'].map(r => r.split('').reverse().join('')),
+    ['....................','..................Y.','....................','...GG.GG.GG.GG.GG...','....................','...GG.GG.GG.GG.GG...','....................','..................Y.','....................'].map(r => r.split('').reverse().join('').replace(/Y/g, 'R'))
+  );
+
+  // MRT Jakarta Ratangga (20x9) — curved aerodynamic nose & cyan waist stripe
+  const MRT_HEAD_ROWS = [
+    '..ooooooooooooooo...',
+    '.ohhhhbbhhhbbbbhho..',
+    '.occccccccccccbbcco.',
+    '.ocggcggcggcggcgcco.',
+    '.ohhhhhhhhhhhhcggco.',
+    '.ocggcggcggcggcgcco.',
+    '.occccccccccccbbcco.',
+    '.osssshhsssshhssso..',
+    '..ooooooooooooooo...'
+  ];
+  const MRT_MID_ROWS = [
+    '.oooooooooooooooooo.',
+    '.ohhhbbhhhhhhbbhhho.',
+    '.occcccccccccccccco.',
+    '.ocggcggcggcggcggco.',
+    '.ohhhhhhhhhhhhhhhho.',
+    '.ocggcggcggcggcggco.',
+    '.occcccccccccccccco.',
+    '.osssshhsssshhsssso.',
+    '.oooooooooooooooooo.'
+  ];
+  const MRT_SET = {
+    head: makeSpritePair(MRT_HEAD_ROWS, KRL_HEAD_GLOW),
+    mid:  makeSpritePair(MRT_MID_ROWS,  KRL_MID_GLOW),
+    tail: makeSpritePair(MRT_HEAD_ROWS.map(r => r.split('').reverse().join('')), KRL_TAIL_GLOW)
+  };
+
+  // LRT Jabodebek (19x9) — pearl body + tangerine nose sweep
+  const LRT_HEAD_ROWS = [
+    '..oooooooooooooo...',
+    '.ohhhhbbhhhbbbhao..',
+    '.oaaaaaaaaaaaaaaaao',
+    '.oaggaggaggaggagggo',
+    '.ohhhhhhhhhhhhaaggo',
+    '.oaggaggaggaggagggo',
+    '.oaaaaaaaaaaaaaaaao',
+    '.ossshhsssshhssao..',
+    '..oooooooooooooo...'
+  ];
+  const LRT_MID_ROWS = [
+    '.ooooooooooooooooo.',
+    '.ohhhbbhhhhhbbhhho.',
+    '.oaaaaaaaaaaaaaaaao'.slice(0,19),
+    '.oaggaggaggaggaggo.',
+    '.ohhhhhhhhhhhhhhho.',
+    '.oaggaggaggaggaggo.',
+    '.oaaaaaaaaaaaaaaaao'.slice(0,19),
+    '.ossshhsssshhsssso.',
+    '.ooooooooooooooooo.'
+  ];
+  const LRT_HEAD_GLOW = [
+    '...................',
+    '.................Y.',
+    '...................',
+    '...GG.GG.GG.GG.GG..',
+    '...................',
+    '...GG.GG.GG.GG.GG..',
+    '...................',
+    '.................Y.',
+    '...................'
+  ];
+  const LRT_SET = {
+    head: makeSpritePair(LRT_HEAD_ROWS, LRT_HEAD_GLOW),
+    mid:  makeSpritePair(LRT_MID_ROWS,  LRT_HEAD_GLOW.map(r => r.replace(/Y/g, '.'))),
+    tail: makeSpritePair(LRT_HEAD_ROWS.map(r => r.split('').reverse().join('')), LRT_HEAD_GLOW.map(r => r.split('').reverse().join('').replace(/Y/g, 'R')))
+  };
+
+  // Whoosh Kereta Cepat (24x10 bullet-nose HSR head/tail, 20x10 coach)
+  const WH_HEAD_ROWS = [
+    '..oooooooooooooooooo....',
+    '.ohhhhhhhhhhhhhhhhhhko..',
+    '.ohwwkkkkkkkkkkkkkkkwho.',
+    '.ohwggwggwggwggwggwkggo.',
+    '.ohhhhhhhhhhhhhhhhhhhsho',
+    '.ohhhhhhhhhhhhhhhhhhhsho',
+    '.ohwggwggwggwggwggwkggo.',
+    '.ohwwkkkkkkkkkkkkkkkwho.',
+    '.ossssssssssssssssssko..',
+    '..oooooooooooooooooo....'
+  ];
+  const WH_HEAD_GLOW = [
+    '........................',
+    '........................',
+    '....................Y...',
+    '....GG.GG.GG.GG.GG..G...',
+    '.......................Y',
+    '.......................Y',
+    '....GG.GG.GG.GG.GG..G...',
+    '....................Y...',
+    '........................',
+    '........................'
+  ];
+  const WH_MID_ROWS = [
+    '.oooooooooooooooooo.',
+    '.ohhhhhhhhhhhhhhhho.',
+    '.ohkkkkkkkkkkkkkkho.',
+    '.ohggwggwggwggwggwo.',
+    '.ohhhhhhhhhhhhhhhho.',
+    '.ohhhhhhhhhhhhhhhho.',
+    '.ohggwggwggwggwggwo.',
+    '.ohkkkkkkkkkkkkkkho.',
+    '.osssssssssssssssso.',
+    '.oooooooooooooooooo.'
+  ];
+  const WH_MID_GLOW = [
+    '....................',
+    '....................',
+    '....................',
+    '...GG.GG.GG.GG.GG...',
+    '....................',
+    '....................',
+    '...GG.GG.GG.GG.GG...',
+    '....................',
+    '....................',
+    '....................'
+  ];
+  const WHOOSH_SET = {
+    head: makeSpritePair(WH_HEAD_ROWS, WH_HEAD_GLOW),
+    mid:  makeSpritePair(WH_MID_ROWS,  WH_MID_GLOW),
+    tail: makeSpritePair(WH_HEAD_ROWS.map(r => r.split('').reverse().join('')), WH_HEAD_GLOW.map(r => r.split('').reverse().join('').replace(/Y/g, 'R')))
+  };
+
+  // Ekspres Misi (Dijkstra) — cyan-gold glowing bullet consist
+  const EXP_SET = {
+    head: makeSpritePair(WH_HEAD_ROWS, WH_HEAD_GLOW, { k: '#0891b2', h: '#e0f2fe', w: '#bae6fd' }),
+    mid:  makeSpritePair(WH_MID_ROWS,  WH_MID_GLOW,  { k: '#0891b2', h: '#e0f2fe', w: '#bae6fd' }),
+    tail: makeSpritePair(WH_HEAD_ROWS.map(r => r.split('').reverse().join('')), WH_HEAD_GLOW.map(r => r.split('').reverse().join('').replace(/Y/g, 'R')), { k: '#0891b2', h: '#e0f2fe', w: '#bae6fd' })
+  };
+
+  // Road Vehicles (Cars 12x7, Bus 18x8, Truck 19x8)
+  const CAR_ROWS = [
+    '.oooooooooo.',
+    'oRuuuuuhhuYo',
+    'ouugGGhguuuo',
+    'ouuhhhhhhhuo',
+    'ouugGGhguuuo',
+    'oRuuuuuhhuYo',
+    '.oooooooooo.'
+  ];
+  const CAR_GLOW = [
+    '............',
+    '.R........Y.',
+    '............',
+    '............',
+    '............',
+    '.R........Y.',
+    '............'
+  ];
+  const CAR_COLORS = ['#f0e6d2', '#2a9d8f', '#e9a838', '#d95d4c', '#6b9464', '#6d72a3'];
+  const CAR_SPRITES = CAR_COLORS.map(u => makeSpritePair(CAR_ROWS, CAR_GLOW, { u }));
+
+  const BUS_SPRITE = makeSpritePair([
+    '.oooooooooooooooo.',
+    'oRttthhhbbhhhtttYo',
+    'otggttGGttGGttgGto',
+    'ohhhhhhbbhhhhhhgto',
+    'ohhhhhhbbhhhhhhgto',
+    'otggttGGttGGttgGto',
+    'oRttthhhbbhhhtttYo',
+    '.oooooooooooooooo.'
+  ], [
+    '..................',
+    '.R..............Y.',
+    '..GG..GG..GG..GG..',
+    '..................',
+    '..................',
+    '..GG..GG..GG..GG..',
+    '.R..............Y.',
+    '..................',
+  ]);
+
+  const TRUCK_COLORS = ['#3d5a80', '#9e473f', '#b88b3d', '#3a7d7c'];
+  const TRUCK_SPRITES = TRUCK_COLORS.map(cargo => makeSpritePair([
+    '.oooooooooo.oooooo.',
+    'oRsssssssssoouuuhYo',
+    'osCCCCCCCCsoouugGoo',
+    'oRsssssssssoouuhhuo',
+    'oRsssssssssoouuhhuo',
+    'osCCCCCCCCsoouugGoo',
+    'oRsssssssssoouuuhYo',
+    '.oooooooooo.oooooo.'
+  ], [
+    '...................',
+    '.R...............Y.',
+    '...................',
+    '...................',
+    '...................',
+    '...................',
+    '.R...............Y.',
+    '...................'
+  ], { C: cargo, s: '#c8c2b8', u: '#e0d6c3' }));
+
+  // Cargo Ship (34x14) & Passenger Ferry (26x11)
+  const CARGO_SHIP = makeSpritePair([
+    '...oooooooooooooooooooooooooo.....',
+    '..oeennnnneeeeeeeeeeeeeeeeeeeno...',
+    '.oeehhhhhheerrrrbbttttyyyyeeehno..',
+    '.oeehGGhhheerrrrbbttttyyyyeeehhno.',
+    '.oeehGGhhheebbbbrrggttnnnnreeehhno',
+    '.oeehhhhhheebbbbrrggttnnnnreeehhno',
+    '.oeehwwhhheennnnbbttyyrrrreeehhhno',
+    '.oeehwwhhheennnnbbttyyrrrreeehhhno',
+    '.oeehhhhhheebbbbttnnrryyyyeeehhno.',
+    '.oeehGGhhheerrrrbbttttyyyyeeehhno.',
+    '.oeehGGhhheerrrrbbttttyyyyeeehno..',
+    '..oeennnnneeeeeeeeeeeeeeeeeeeno...',
+    '...oooooooooooooooooooooooooo.....',
+    '..................................'
+  ], [
+    '..................................',
+    '..................................',
+    '..................................',
+    '.....GG...........................',
+    '.....GG...........................',
+    '..................................',
+    '..................................',
+    '..................................',
+    '..................................',
+    '.....GG...........................',
+    '.....GG...........................',
+    '..................................',
+    '..................................',
+    '..................................'
+  ]);
+
+  const FERRY_SHIP = makeSpritePair([
+    '..oooooooooooooooooooo....',
+    '.otttttttttttttttttthto...',
+    '.othhhhhhhhhhhhhhhhhhhto..',
+    '.othGGhhGGhhGGhhGGhhhgto..',
+    '.othhhhhhhhhhyyhhhhhhgto..',
+    '.othhhhhhhhhhyyhhhhhhgto..',
+    '.othGGhhGGhhGGhhGGhhhgto..',
+    '.othhhhhhhhhhhhhhhhhhhto..',
+    '.otttttttttttttttttthto...',
+    '..oooooooooooooooooooo....',
+    '..........................'
+  ], [
+    '..........................',
+    '..........................',
+    '..........................',
+    '....GG..GG..GG..GG..G.....',
+    '..........................',
+    '..........................',
+    '....GG..GG..GG..GG..G.....',
+    '..........................',
+    '..........................',
+    '..........................',
+    '..........................'
+  ]);
+
+  // Top-down Jetliner (28x28)
+  const PLANE_BASE = makeSpritePair([
+    '............................',
+    '............oo..............',
+    '...........osho.............',
+    '..........otsho.............',
+    '..........otsho.............',
+    '..........ossho.............',
+    '...........ohho.............',
+    '..........ohhhho............',
+    '.........ohhhhhho...........',
+    '........oohhhhhhoo..........',
+    '.......osshhhhhhsso.........',
+    '.....oossshhhhhhsssoo.......',
+    '...oossssshhhhhhsssssoo.....',
+    '..oRsssssshhhhhhssssssEo....',
+    '..osssddsshhhhhhssddssso....',
+    '....ooooooohhhhhoooooo......',
+    '...........ohho.............',
+    '...........ohho.............',
+    '...........ohho.............',
+    '..........otggho............',
+    '.........oohggsho...........',
+    '........ooshhhhsoo..........',
+    '.......ooshhhhhhsoo.........',
+    '..........ohggsho...........',
+    '...........oYYo.............',
+    '............................',
+    '............................',
+    '............................'
+  ], [
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '..R....................E....',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............................',
+    '............YY..............',
+    '............................',
+    '............................',
+    '............................'
+  ]);
+
+  function getTrainSpriteSet(kind, color) {
+    if (kind === 'mrt') return MRT_SET;
+    if (kind === 'lrt') return LRT_SET;
+    if (kind === 'whoosh') return WHOOSH_SET;
+    if (kind === 'ars') return { head: ARS_HEAD, mid: ARS_MID, tail: ARS_TAIL };
+    if (kind === 'express') return EXP_SET;
+    return getKrlSet(color);
+  }
+
+  /* ---------------------------------------------------------------- pixel atlas base */
+  const BASE_SEED = 20261229;
+  let baseCache = null;
+  function drawTree(c, x, y, s, shade) {
+    s = s || 1;
+    c.fillStyle = 'rgba(8, 28, 24, 0.26)'; c.fillRect(x + 1, y + 5 * s, 5 * s, 2 * s);
+    c.fillStyle = '#5a3e2e'; c.fillRect(x + 2 * s, y + 4 * s, 1 * s, 2 * s);
+    const dark = shade ? '#174e40' : '#1d5a44', mid = shade ? '#226551' : '#2f7a55', lit = shade ? '#3d8a64' : '#54a069';
+    c.fillStyle = dark; c.fillRect(x, y + 2 * s, 5 * s, 3 * s); c.fillRect(x + 1 * s, y + 1 * s, 4 * s, 4 * s);
+    c.fillStyle = mid; c.fillRect(x + 1 * s, y, 3 * s, 4 * s); c.fillRect(x, y + 2 * s, 4 * s, 2 * s);
+    c.fillStyle = lit; c.fillRect(x + 1 * s, y + 1 * s, 2 * s, 2 * s);
+    c.fillStyle = 'rgba(190, 236, 156, 0.5)'; c.fillRect(x + 1 * s, y + 1 * s, 1 * s, 1 * s);
+  }
+  function drawRock(c, x, y, s) {
+    c.fillStyle = 'rgba(10,20,30,0.25)'; c.fillRect(x + 1, y + s + 1, 5 * s, 2);
+    c.fillStyle = '#73808d'; c.fillRect(x, y + 1, 5 * s, s + 1); c.fillStyle = '#a7b3ba'; c.fillRect(x + 1, y, 3 * s, s); c.fillStyle = '#d3dadd'; c.fillRect(x + 1, y, 2 * s, 1);
+  }
+  function isFieldZone(x, y) { return x < 250 && y > 332 && y < 514; }
+  function inMountainZone(x, y) { return x > 660 && y > 410; }
+
+  function buildBase() {
+    if (baseCache) return baseCache;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+    const R = rng(BASE_SEED);
+    c.fillStyle = '#155f7a'; c.fillRect(0, 0, W, H);
+
+    /* sea */
+    c.save();
+    const sea = c.createLinearGradient(0, 0, 0, 190);
+    sea.addColorStop(0, '#0c3d59'); sea.addColorStop(0.38, '#12627c'); sea.addColorStop(0.78, '#1f8ba1'); sea.addColorStop(1, '#56bcc4');
+    c.fillStyle = sea; c.fillRect(0, 0, W, 185);
+    // long current bands
+    for (let i = 0; i < 9; i++) {
+      const y = 14 + i * 17;
+      c.strokeStyle = `rgba(180, 238, 244, ${0.035 + (i % 3) * 0.018})`; c.lineWidth = 2 + (i % 2);
+      smoothTrace(c, [[-20, y + 6], [180, y - 4], [380, y + 8], [620, y - 5], [980, y + 4]], false); c.stroke();
+    }
+    // sea ripples
+    for (let i = 0; i < 150; i++) {
+      const x = Math.floor(R() * 930) + 8, y = Math.floor(R() * 128) + 5;
+      if (y > coastYAt(x) - 15) continue;
+      c.fillStyle = R() < 0.6 ? 'rgba(198, 243, 247, 0.26)' : 'rgba(8, 51, 76, 0.35)';
+      c.fillRect(x, y, 3 + Math.floor(R() * 8), 1); if (R() < 0.35) c.fillRect(x + 5, y + 2, 3, 1);
+    }
+    // reef flecks
+    for (let i = 0; i < 32; i++) {
+      const x = 30 + R() * 900, y = 40 + R() * 100;
+      if (y > coastYAt(x) - 30) continue;
+      c.fillStyle = 'rgba(84, 190, 196, 0.22)'; c.fillRect(x, y, 10 + R() * 18, 2); c.fillRect(x + 4, y + 2, 8, 1);
+    }
+    // islands: sandy lip, green crown, tree dots
+    function island(cx, cy, rx, ry, name, buildings) {
+      c.fillStyle = 'rgba(150, 229, 232, 0.34)'; c.beginPath(); c.ellipse(cx, cy + 1, rx + 9, ry + 4, 0, 0, TAU); c.fill();
+      c.fillStyle = '#2b8b9e'; c.beginPath(); c.ellipse(cx, cy, rx + 5, ry + 2.5, 0, 0, TAU); c.fill();
+      c.fillStyle = '#f1dfae'; c.beginPath(); c.ellipse(cx, cy, rx + 1.5, ry + 1, 0, 0, TAU); c.fill();
+      c.fillStyle = '#7fbf6a'; c.beginPath(); c.ellipse(cx - 1, cy - 1, rx - 0.5, ry - 0.5, 0, 0, TAU); c.fill();
+      c.fillStyle = '#4f9c5e'; c.beginPath(); c.ellipse(cx - 2, cy - 2, rx * 0.62, ry * 0.62, 0, 0, TAU); c.fill();
+      c.fillStyle = '#2d7452'; for (let k = 0; k < 5; k++) { const tx = cx - rx * 0.5 + k * rx * 0.26, ty = cy - 2 + (k % 2); c.fillRect(tx, ty, 3, 4); c.fillRect(tx + 1, ty - 2, 2, 2); }
+      c.fillStyle = '#d4a578'; c.fillRect(cx + rx * 0.36, cy + 1, 3 + (rx > 18 ? 2 : 0), 3); c.fillStyle = '#e6d1a8'; c.fillRect(cx + rx * 0.36, cy + 1, 3, 1);
+      if (buildings) { c.fillStyle = '#e8e0cf'; c.fillRect(cx + 2, cy - 4, 3, 4); c.fillStyle = '#c96a4e'; c.fillRect(cx + 1, cy - 5, 5, 2); c.fillStyle = '#f8e08d'; c.fillRect(cx + 3, cy - 2, 1, 1); }
+      if (name) {
+        c.font = '700 7px "Segoe UI", system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(225, 250, 253, 0.72)';
+        c.textAlign = 'left'; c.fillText(name, cx + rx + 6, cy);
+      }
+    }
+    island(470, 35, 21, 9, 'Pulau Lentera', true); island(523, 52, 13, 6, '', false); island(414, 49, 11, 5, '', false);
+    island(559, 29, 8, 4, '', false); island(364, 28, 8, 4, '', false); island(610, 58, 7, 3.5, '', false);
+    // fixed boats on sea
+    for (const [bx, by, col, w] of [[282, 64, '#d46b4d', 12], [628, 42, '#e2b457', 10], [704, 82, '#4aa3ba', 13], [782, 52, '#e8dcc1', 11], [164, 118, '#d36954', 9]]) {
+      c.fillStyle = 'rgba(8, 38, 58, 0.35)'; c.fillRect(bx - 1, by + 3, w + 2, 2);
+      c.fillStyle = '#203848'; c.fillRect(bx, by, w, 3); c.fillRect(bx + 2, by - 2, w - 5, 2);
+      c.fillStyle = col; c.fillRect(bx + 4, by - 8, 2, 7); c.fillStyle = '#f5ead4'; c.fillRect(bx + 6, by - 7, 4, 4);
+      c.fillStyle = 'rgba(205, 244, 247, 0.4)'; c.fillRect(bx - 3, by + 4, 6, 1);
+    }
+    // coast shallows: nested glowing bands following the coastline
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    for (let k = 3; k >= 0; k--) {
+      const pts = COAST.map(p => [p[0], p[1] - (k * 4.5 + 2)]);
+      smoothTrace(c, pts, false); c.strokeStyle = k === 0 ? 'rgba(183, 242, 241, 0.58)' : `rgba(121, 222, 226, ${0.10 + k * 0.055})`; c.lineWidth = k === 0 ? 5 : 7; c.stroke();
+    }
+    // compass dark-glass rose
+    c.save(); c.translate(902, 53);
+    c.fillStyle = 'rgba(6, 15, 28, 0.78)'; c.strokeStyle = 'rgba(34, 211, 238, 0.55)'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(0, 0, 27, 0, TAU); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(148, 163, 184, 0.45)'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 21, 0, TAU); c.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4, r1 = 18, r2 = 5;
+      c.strokeStyle = 'rgba(203, 226, 240, 0.4)'; c.beginPath(); c.moveTo(Math.cos(a) * 5, Math.sin(a) * 5); c.lineTo(Math.cos(a) * 18, Math.sin(a) * 18); c.stroke();
+    }
+    c.fillStyle = '#22d3ee'; tracePoly(c, [[0, -20], [5, 3], [0, -1]]); c.closePath(); c.fill();
+    c.fillStyle = '#f8fafc'; tracePoly(c, [[0, 18], [4, -1], [0, 3]]); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.5)'; tracePoly(c, [[-4, -1], [0, -20], [-1, 2]]); c.closePath(); c.fill();
+    c.fillStyle = '#fbbf24'; c.font = '800 9px "Segoe UI", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('U', 0, -33);
+    c.restore();
+    c.restore();
+
+    /* land */
+    const landPoly = [...COAST, [W, H], [0, H]];
+    c.save(); tracePoly(c, landPoly); c.closePath(); c.clip();
+    c.fillStyle = '#a8ca7c'; c.fillRect(0, 0, W, H);
+    // broad terrain washes
+    const gr = c.createLinearGradient(0, 110, 0, H);
+    gr.addColorStop(0, '#c5d694'); gr.addColorStop(0.42, '#b2cc80'); gr.addColorStop(1, '#8ab16e');
+    c.fillStyle = gr; c.fillRect(0, 110, W, 440);
+    c.fillStyle = 'rgba(224, 204, 146, 0.68)'; c.beginPath(); c.ellipse(500, 308, 190, 114, -0.08, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(208, 192, 150, 0.64)'; c.beginPath(); c.ellipse(778, 330, 142, 72, 0.12, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(126, 172, 112, 0.48)'; c.beginPath(); c.ellipse(500, 476, 200, 72, 0, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(148, 188, 105, 0.6)'; c.beginPath(); c.ellipse(118, 300, 110, 80, -0.2, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(232, 213, 154, 0.62)'; c.fillRect(0, 118, W, 34);
+    // soft contour lines across hills
+    c.strokeStyle = 'rgba(64, 118, 76, 0.16)'; c.lineWidth = 1;
+    for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(500, 487, 90 + i * 36, 20 + i * 10, -0.04, 0, Math.PI); c.stroke(); }
+    for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(126, 356, 58 + i * 26, 26 + i * 13, -0.25, 0, TAU); c.stroke(); }
+
+    // western field patchwork
+    for (let gy = 0; gy < 6; gy++) for (let gx = 0; gx < 7; gx++) {
+      const x = 40 + gx * 29 + (gy % 2) * 8, y = 354 + gy * 22;
+      if (y > 452 && x > 205) continue;
+      if (nearRoad(x + 13, y + 10, 4)) continue;
+      const cols = ['#d8cf91', '#9fc77f', '#e3d28f', '#7ebb70', '#c6d790', '#e6d69f', '#a9c986', '#d1c77e'];
+      const col = cols[(gx * 3 + gy * 5) % cols.length];
+      c.fillStyle = 'rgba(40, 62, 38, 0.3)'; c.fillRect(x + 1, y + 1, 27, 18);
+      c.fillStyle = col; c.fillRect(x, y, 27, 17);
+      c.strokeStyle = 'rgba(42, 78, 54, 0.55)'; c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, 26, 16);
+      // crop rows
+      c.fillStyle = 'rgba(47, 87, 56, 0.28)'; for (let k = 4; k < 25; k += 4) c.fillRect(x + k, y + 3, 1, 11);
+      c.fillStyle = 'rgba(250, 246, 204, 0.3)'; for (let k = 4; k < 25; k += 8) c.fillRect(x + 1, y + 3 + (k % 7), 23, 1);
+    }
+    // greenhouse / farm sheds in the west
+    for (const [gx, gy, gw, gh] of [[60, 358, 22, 9], [67, 398, 28, 10], [54, 470, 20, 8], [110, 452, 26, 9]]) {
+      c.fillStyle = 'rgba(28, 58, 40, 0.28)'; c.fillRect(gx + 1, gy + 2, gw, gh);
+      c.fillStyle = '#d6e4d4'; c.fillRect(gx, gy, gw, gh); c.fillStyle = '#7fb4b9'; c.fillRect(gx + 1, gy + 1, gw - 2, gh - 2);
+      c.fillStyle = 'rgba(240, 252, 247, 0.55)'; c.fillRect(gx + 2, gy + 2, gw - 4, 1); for (let k = gx + 5; k < gx + gw - 2; k += 5) c.fillRect(k, gy + 2, 1, gh - 4);
+    }
+    // southern tea terraces
+    for (let i = 0; i < 9; i++) {
+      const x = 476 + i * 3, y = 430 + i * 7;
+      c.strokeStyle = i % 2 ? 'rgba(39, 102, 70, 0.58)' : 'rgba(107, 166, 92, 0.65)'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(x - 16 + i * 5, y); c.quadraticCurveTo(x + 20, y - 7, x + 38, y + 1); c.stroke();
+      c.strokeStyle = 'rgba(214, 234, 160, 0.28)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 10 + i * 5, y - 2); c.quadraticCurveTo(x + 20, y - 9, x + 34, y - 1); c.stroke();
+    }
+    // rivers (drawn before city blocks / roads)
+    function river(pts, w) {
+      smoothTrace(c, pts, false); c.strokeStyle = 'rgba(26, 73, 84, 0.55)'; c.lineWidth = w + 4.5; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
+      smoothTrace(c, pts, false); c.strokeStyle = '#1f7f96'; c.lineWidth = w + 1.6; c.stroke();
+      smoothTrace(c, pts, false); c.strokeStyle = '#4cb5c2'; c.lineWidth = w; c.stroke();
+      smoothTrace(c, pts, false); c.strokeStyle = 'rgba(206, 246, 244, 0.68)'; c.lineWidth = 1; c.stroke();
+    }
+    river([[626, 140], [614, 200], [630, 250], [606, 305], [618, 360], [590, 410], [572, 456]], 4.5);
+    river([[384, 150], [378, 200], [366, 252], [374, 302], [356, 350], [368, 404], [344, 452]], 4.2);
+    river([[168, 520], [146, 470], [156, 426], [132, 388], [146, 340], [118, 292], [132, 230], [116, 174]], 3.6);
+    river([[716, 132], [704, 210], [728, 286], [712, 370], [724, 448]], 3.2);
+    // lake Danau Kaca
+    c.save();
+    c.fillStyle = 'rgba(36, 72, 56, 0.32)'; c.beginPath(); c.ellipse(342, 478, 61, 34, -0.08, 0, TAU); c.fill();
+    c.fillStyle = '#d8ca9b'; c.beginPath(); c.ellipse(340, 474, 58, 31, -0.08, 0, TAU); c.fill();
+    c.fillStyle = '#e9ddb2'; c.beginPath(); c.ellipse(340, 473, 54, 28, -0.08, 0, TAU); c.fill();
+    c.fillStyle = '#166f83'; c.beginPath(); c.ellipse(340, 474, 50, 25, -0.08, 0, TAU); c.fill();
+    c.fillStyle = '#2b98a7'; c.beginPath(); c.ellipse(340, 474, 44, 21, -0.08, 0, TAU); c.fill();
+    c.fillStyle = '#5bc2c4'; c.beginPath(); c.ellipse(332, 468, 30, 11, -0.08, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(229, 251, 246, 0.72)'; c.lineWidth = 1; for (const [lx, ly, lw] of [[314, 468, 17], [346, 480, 19], [326, 486, 8], [356, 462, 8]]) { c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + lw, ly); c.stroke(); }
+    c.fillStyle = '#5b9d68'; c.fillRect(308, 470, 4, 2); c.fillRect(314, 475, 3, 2); c.fillStyle = '#d6b25a'; c.fillRect(313, 470, 1, 1);
+    // pier and tiny boats
+    c.fillStyle = '#8d6b4d'; c.fillRect(366, 475, 17, 3); c.fillStyle = '#c7a478'; c.fillRect(367, 475, 15, 1);
+    c.fillStyle = '#f2e3c7'; c.fillRect(332, 479, 8, 2); c.fillStyle = '#bd5d48'; c.fillRect(333, 478, 5, 1);
+    c.restore();
+    // airport runway, apron, terminal, tower
+    c.save(); c.translate(130, 178); c.rotate(-0.3);
+    c.fillStyle = 'rgba(28, 38, 40, 0.25)'; c.fillRect(-68, -12, 138, 29);
+    c.fillStyle = '#c2c7b7'; c.fillRect(-70, -16, 140, 30);
+    c.fillStyle = '#4a5964'; c.fillRect(-66, -10, 132, 18);
+    c.fillStyle = '#313f4a'; c.fillRect(-64, -8, 128, 14);
+    c.fillStyle = '#f5f2e3'; c.fillRect(-61, -7, 2, 12); c.fillRect(59, -7, 2, 12);
+    for (let x = -50; x <= 48; x += 14) c.fillRect(x, -1.5, 7, 2);
+    c.fillStyle = '#f0bf4f'; c.fillRect(-70, -16, 140, 2);
+    c.fillStyle = '#a55843'; c.fillRect(-28, -16, 36, 3); c.fillRect(16, -16, 20, 3);
+    // taxiway
+    c.strokeStyle = '#5c6b72'; c.lineWidth = 3; c.beginPath(); c.moveTo(-52, -11); c.quadraticCurveTo(-18, -25, 26, -12); c.stroke();
+    c.restore();
+    // terminal + tower
+    c.fillStyle = 'rgba(28, 42, 44, 0.28)'; c.fillRect(160, 208, 36, 17);
+    c.fillStyle = '#ded5bd'; c.fillRect(158, 200, 36, 13); c.fillStyle = '#f1e9d4'; c.fillRect(158, 200, 36, 3);
+    c.fillStyle = '#3f8f9b'; c.fillRect(162, 205, 28, 4); c.fillStyle = '#f2d584'; c.fillRect(166, 209, 3, 2); c.fillRect(182, 209, 3, 2);
+    c.fillStyle = '#7a664f'; c.fillRect(196, 193, 6, 22); c.fillStyle = '#ece4cf'; c.fillRect(197, 195, 4, 12);
+    c.fillStyle = '#263f4a'; c.fillRect(194, 187, 10, 7); c.fillStyle = '#7dd3e0'; c.fillRect(195, 188, 8, 4); c.fillStyle = '#ffd56e'; c.fillRect(197, 190, 2, 1);
+    c.fillStyle = '#e8dfc9'; c.fillRect(132, 167, 19, 3); c.fillRect(138, 162, 3, 8); c.fillRect(134, 171, 6, 2);
+    // plane on apron
+    c.fillStyle = '#f4f1e5'; c.fillRect(96, 206, 15, 3); c.fillRect(102, 202, 3, 11); c.fillRect(99, 211, 6, 2); c.fillStyle = '#c9463d'; c.fillRect(96, 208, 4, 1);
+    // harbor: piers, cranes, containers
+    c.fillStyle = 'rgba(28, 50, 58, 0.3)'; c.fillRect(456, 108, 58, 24);
+    c.fillStyle = '#c7bda6'; c.fillRect(454, 104, 58, 20); c.fillStyle = '#e3dac2'; c.fillRect(454, 104, 58, 3);
+    for (const px of [462, 478, 494]) {
+      c.fillStyle = '#b5a88c'; c.fillRect(px, 124, 7, 20); c.fillStyle = '#8f7d62'; c.fillRect(px, 141, 7, 3); c.fillStyle = '#e1d6ba'; c.fillRect(px, 125, 7, 2);
+    }
+    for (let i = 0; i < 7; i++) {
+      c.fillStyle = ['#d16a4c', '#407f9b', '#d8ae4b', '#5f9464'][i % 4]; c.fillRect(460 + (i % 4) * 11, 111 - Math.floor(i / 4) * 3, 8, 3);
+    }
+    // gantry cranes
+    for (const cx of [470, 492]) {
+      c.fillStyle = '#f0b341'; c.fillRect(cx, 92, 3, 17); c.fillRect(cx - 5, 91, 15, 2); c.fillRect(cx + 8, 93, 2, 9); c.fillStyle = '#334652'; c.fillRect(cx, 108, 3, 3);
+    }
+    // cape + lighthouse
+    c.fillStyle = '#cbbf9f'; tracePoly(c, [[556, 112], [566, 90], [578, 72], [594, 67], [606, 82], [612, 106], [588, 114]]); c.closePath(); c.fill();
+    c.strokeStyle = '#6d5a45'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#e6dcc4'; tracePoly(c, [[566, 93], [578, 76], [594, 71], [600, 84], [584, 88]]); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(36, 74, 62, 0.55)'; c.beginPath(); c.ellipse(590, 78, 13, 6, -0.2, 0, TAU); c.fill();
+    c.fillStyle = '#f4ecdc'; c.fillRect(582, 62, 7, 19); c.fillStyle = '#d15a43'; c.fillRect(582, 67, 7, 4); c.fillRect(582, 75, 7, 2);
+    c.fillStyle = '#263f4a'; c.fillRect(580, 58, 11, 5); c.fillStyle = '#ffd56e'; c.fillRect(583, 59, 5, 3);
+    c.fillStyle = 'rgba(255, 214, 110, 0.28)'; c.fillRect(592, 55, 20, 3); c.fillRect(592, 61, 15, 2);
+    // small dock below lighthouse
+    c.fillStyle = '#bda989'; c.fillRect(548, 102, 22, 4); c.fillStyle = '#806a51'; c.fillRect(548, 105, 22, 2);
+
+    // forests: clustered, denser south and edges
+    function treeSpotOk(x, y) {
+      if (x < 8 || x > W - 8 || y < coastYAt(x) + 11 || y > H - 8) return false;
+      if (!onLandNoUrban(x, y) || insideLake(x, y)) return false;
+      if (nearRoad(x, y, 6)) return false;
+      if (isFieldZone(x, y)) return false;
+      if (inMountainZone(x, y)) return false;
+      if (inCityBlock(x, y) > 0.28) return false;
+      for (const s of ATLAS_STATIONS) if (Math.hypot(x - s.x, y - s.y) < 25) return false;
+      return true;
+    }
+    let trees = 0;
+    for (let cl = 0; cl < 250 && trees < 520; cl++) {
+      const cx = 12 + Math.floor(R() * (W - 24)), cy = 86 + Math.floor(R() * (H - 100));
+      const dense = cy > 392 || cx < 268 || cx > 834;
+      if (R() > (dense ? 0.82 : 0.22)) continue;
+      if (!treeSpotOk(cx, cy)) continue;
+      const n = 3 + Math.floor(R() * 5);
+      for (let k = 0; k < n && trees < 520; k++) {
+        const tx = cx + Math.floor((R() - 0.5) * 24), ty = cy + Math.floor((R() - 0.5) * 15);
+        if (!treeSpotOk(tx, ty)) continue;
+        drawTree(c, tx, ty, R() < 0.28 ? 2 : 1, R() < 0.45); trees++;
+      }
+    }
+    // scattered lone trees and rocks at edges
+    for (let i = 0; i < 90; i++) {
+      const x = 10 + Math.floor(R() * 932), y = 130 + Math.floor(R() * 392);
+      if (!treeSpotOk(x, y)) continue;
+      if (x > 250 && x < 840 && y < 390 && R() < 0.72) continue;
+      if (R() < 0.24) drawRock(c, x, y, 1); else drawTree(c, x, y, 1, true);
+    }
+
+    // mountains south-east
+    function mountain(cx, baseY, w, h, cap, shade) {
+      c.fillStyle = 'rgba(14, 36, 32, 0.25)'; c.beginPath(); c.ellipse(cx + 4, baseY + 5, w * 0.6, 8, 0, 0, TAU); c.fill();
+      const mid = [[cx - w / 2, baseY], [cx - w * 0.2, baseY - h * 0.5], [cx - w * 0.04, baseY - h * 0.55], [cx, baseY - h], [cx + w * 0.1, baseY - h * 0.58], [cx + w * 0.22, baseY - h * 0.62], [cx + w / 2, baseY]];
+      c.fillStyle = shade ? '#6f7d6f' : '#7d8c77'; tracePoly(c, mid); c.closePath(); c.fill();
+      c.fillStyle = '#b2a684'; tracePoly(c, [[cx, baseY - h], [cx + w * 0.1, baseY - h * 0.58], [cx + w * 0.22, baseY - h * 0.62], [cx + w / 2, baseY], [cx + w * 0.1, baseY]]); c.closePath(); c.fill();
+      c.fillStyle = '#4d655d'; tracePoly(c, [[cx, baseY - h], [cx - w * 0.04, baseY - h * 0.55], [cx - w * 0.2, baseY - h * 0.5], [cx - w / 2, baseY], [cx - w * 0.06, baseY]]); c.closePath(); c.fill();
+      c.fillStyle = '#ece5d3'; tracePoly(c, [[cx, baseY - h], [cx + w * 0.07, baseY - h * 0.76], [cx + w * 0.02, baseY - h * 0.8], [cx - w * 0.045, baseY - h * 0.7], [cx - w * 0.02, baseY - h * 0.64]]); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(28, 46, 40, 0.55)'; c.lineWidth = 1; tracePoly(c, [[cx, baseY - h], [cx - w * 0.26, baseY - 4], [cx + w * 0.28, baseY - 3]]); c.stroke();
+      c.strokeStyle = 'rgba(235, 240, 210, 0.18)'; c.beginPath(); c.moveTo(cx, baseY - h + 5); c.lineTo(cx + w * 0.16, baseY - 8); c.stroke();
+      if (cap) { c.fillStyle = 'rgba(230, 245, 236, 0.34)'; c.fillRect(cx - w * 0.28, baseY - h * 0.22, w * 0.25, 2); c.fillRect(cx - w * 0.12, baseY - h * 0.14, w * 0.3, 2); }
+    }
+    mountain(754, 506, 112, 68, true, false); mountain(842, 486, 128, 86, true, false); mountain(916, 512, 92, 54, true, true);
+
+    // road ribbons (draw before city blocks? after blocks reads as road cutting; blocks avoid roads)
+    // first reserve occupancy via helper
+    const occ = new Uint8Array(W * H);
+    function freeRect(x, y, w, h) {
+      if (x < 8 || y < 8 || x + w >= W - 8 || y + h >= H - 8) return false;
+      for (let yy = y - 1; yy <= y + h; yy++) for (let xx = x - 1; xx <= x + w; xx++) if (occ[yy * W + xx]) return false;
+      return true;
+    }
+    function markRect(x, y, w, h) { for (let yy = y; yy <= y + h; yy++) for (let xx = x; xx <= x + w; xx++) occ[yy * W + xx] = 1; }
+    // reserve stations, labels, roads, lake, airport, mountains, coastal strip
+    for (const s of ATLAS_STATIONS) {
+      for (let yy = -17; yy <= 17; yy++) for (let xx = -17; xx <= 17; xx++) if (xx * xx + yy * yy <= 289) { const px = s.x + xx, py = s.y + yy; if (px >= 0 && py >= 0 && px < W && py < H) occ[py * W + px] = 1; }
+      const lx = s.x + s.label.dx, ly = s.y + s.label.dy;
+      for (let yy = -11; yy <= 8; yy++) for (let xx = -52; xx <= 52; xx++) { const px = lx + xx, py = ly + yy; if (px >= 0 && py >= 0 && px < W && py < H) occ[py * W + px] = 1; }
+    }
+    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
+      if (!onLandNoUrban(xx, yy) || insideLake(xx, yy)) occ[yy * W + xx] = 1;
+      else if (xx > 250 && xx < 670 && yy > 370) occ[yy * W + xx] = 1; // keep ridgeline clear
+    }
+    for (const z of [[340, 474, 60, 36], [130, 180, 86, 44], [588, 86, 42, 90], [472, 112, 38, 28]]) {
+      for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (Math.pow((xx - z[0]) / z[2], 2) + Math.pow((yy - z[1]) / z[3], 2) < 1) occ[yy * W + xx] = 1;
+    }
+    // avoid mountain footprint
+    for (let yy = 420; yy < H; yy++) for (let xx = 690; xx < W; xx++) {
+      if (Math.pow((xx - 760) / 110, 2) + Math.pow((yy - 470) / 70, 2) < 0.62 || Math.pow((xx - 860) / 96, 2) + Math.pow((yy - 476) / 74, 2) < 0.62) occ[yy * W + xx] = 1;
+    }
+    const roofCols = ['#cf7653', '#b85a43', '#e2a15c', '#e8d3a5', '#c08363', '#d78f6d', '#5b8e99', '#c26a4d', '#e0b97c', '#9d6a55', '#d7c3a1'];
+    const roofDark = ['#9c4f3c', '#8e4435', '#b5773b', '#bda77b', '#8f5c47', '#a4654c', '#3e6f79', '#964b38', '#b18d57', '#765041', '#ae9b7c'];
+    let placed = 0;
+    for (let tries = 0; tries < 7600 && placed < 430; tries++) {
+      const x = 16 + Math.floor(R() * (W - 44)), y = 86 + Math.floor(R() * (H - 108));
+      const dens = inCityBlock(x, y);
+      if (dens <= 0.22 || R() > dens + 0.18) continue;
+      if (!onLandNoUrban(x, y) || insideLake(x, y)) continue;
+      if (y < coastYAt(x) + 16) continue;
+      if (nearRoad(x + 4, y + 3, 6.2)) continue;
+      const east = x > 640 && x < 850 && y > 270 && y < 372;
+      const core = x > 420 && x < 610 && y > 240 && y < 350;
+      const w = east ? 8 + Math.floor(R() * 8) : core ? 4 + Math.floor(R() * 5) : 4 + Math.floor(R() * 4);
+      const h = east ? 5 + Math.floor(R() * 5) : core ? 4 + Math.floor(R() * 4) : 4 + Math.floor(R() * 3);
+      if (!freeRect(x, y, w, h)) continue;
+      markRect(x, y, w, h); placed++;
+      const paletteIdx = east && R() < 0.58 ? 3 + Math.floor(R() * 2) + (R() < 0.5 ? 0 : 0) : Math.floor(R() * roofCols.length);
+      const isShed = east && R() < 0.55;
+      // ground pad
+      c.fillStyle = 'rgba(62, 74, 66, 0.20)'; c.fillRect(x - 1, y + h, w + 3, 2);
+      // cast shadow
+      c.fillStyle = 'rgba(18, 34, 38, 0.34)'; c.fillRect(x + 2, y + 2, w, h);
+      // walls facing south (2px)
+      c.fillStyle = isShed ? '#7f8c8c' : '#8f6d59'; c.fillRect(x, y + h, w, 2);
+      c.fillStyle = isShed ? '#a9b3ad' : '#c5a382'; c.fillRect(x + 1, y + h - 1, Math.max(1, w - 3), 1);
+      // roof base + highlight + ridge
+      const roof = isShed ? ['#aab6b4', '#96a4a5', '#bfc9c2', '#d3c7a3'][paletteIdx % 4] : roofCols[paletteIdx];
+      const dark = isShed ? '#738385' : roofDark[paletteIdx];
+      c.fillStyle = dark; c.fillRect(x - 1, y + 1, w + 2, h);
+      c.fillStyle = roof; c.fillRect(x, y, w, h);
+      c.fillStyle = 'rgba(255, 242, 210, 0.34)'; c.fillRect(x, y, w, 1); c.fillRect(x, y, 1, h);
+      c.fillStyle = 'rgba(24, 34, 38, 0.28)'; c.fillRect(x + w - 1, y + 1, 1, h - 1); c.fillRect(x + 1, y + h - 1, w - 1, 1);
+      if (w >= 6 && h >= 4) {
+        c.strokeStyle = 'rgba(50, 34, 28, 0.28)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x + 2, y + Math.floor(h / 2) + 0.5); c.lineTo(x + w - 2, y + Math.floor(h / 2) + 0.5); c.stroke();
+        c.fillStyle = 'rgba(255, 245, 220, 0.28)'; c.fillRect(x + 2, y + 2, Math.max(1, w - 4), 1);
+      }
+      if (!isShed && w >= 5 && h >= 4) {
+        c.fillStyle = '#ffd978'; const win = R() < 0.5 ? 1 : 2; for (let k = 0; k < win; k++) c.fillRect(x + 1 + Math.floor(R() * (w - 2)), y + h - 1, 1, 1);
+      }
+      if (east && w > 10) { c.fillStyle = 'rgba(40, 54, 58, 0.3)'; for (let k = x + 2; k < x + w - 1; k += 4) c.fillRect(k, y + 1, 1, h - 2); }
+    }
+    // open plazas / plazas under hubs
+    for (const [hx, hy, r, col] of [[486, 356, 28, '#d7c8a0'], [462, 268, 22, '#d7c8a0'], [525, 308, 24, '#b9d39b'], [560, 250, 22, '#cdbf9e']]) {
+      c.fillStyle = col; c.beginPath(); c.arc(hx, hy, r, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(70, 90, 66, 0.34)'; c.lineWidth = 1.5; c.stroke();
+      c.strokeStyle = 'rgba(255, 248, 224, 0.38)'; c.lineWidth = 1; c.beginPath(); c.arc(hx, hy, r - 4, 0, TAU); c.stroke();
+    }
+    // roads: dark casing + warm ribbon + soft center
+    for (const road of ROAD_NET) {
+      smoothTrace(c, road, false); c.strokeStyle = 'rgba(38, 48, 40, 0.58)'; c.lineWidth = 5.6; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
+      smoothTrace(c, road, false); c.strokeStyle = '#e7c778'; c.lineWidth = 3.8; c.stroke();
+      smoothTrace(c, road, false); c.strokeStyle = '#f7e4a9'; c.lineWidth = 1.9; c.stroke();
+      smoothTrace(c, road, false); c.strokeStyle = 'rgba(255, 252, 232, 0.5)'; c.lineWidth = 0.8; c.setLineDash([6, 7]); c.stroke(); c.setLineDash([]);
+    }
+    // tiny road number shields
+    for (const [sx, sy, txt] of [[250, 326, '24'], [642, 334, '24'], [452, 400, 'S']]) {
+      c.fillStyle = 'rgba(9, 20, 34, 0.82)'; rrect(c, sx - 10, sy - 7, 20, 12, 3); c.fill(); c.strokeStyle = 'rgba(251, 191, 36, 0.65)'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = '#f7e6ac'; c.font = '800 7px "Segoe UI", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, sx, sy - 1);
+    }
+
+    // region names + landmark labels
+    c.save(); c.textBaseline = 'alphabetic';
+    for (const r of REGIONS) {
+      c.font = `800 ${r.size}px "Segoe UI", system-ui, sans-serif`;
+      c.fillStyle = r.name === 'KOTA GUMELAR' ? 'rgba(240, 248, 249, 0.55)' : 'rgba(238, 249, 248, 0.78)';
+      spacedText(c, r.name, r.x, r.y, 1.8, 'center', 'rgba(12, 34, 43, 0.48)', 3.6);
+    }
+    c.font = '800 15px "Segoe UI", system-ui, sans-serif'; c.fillStyle = 'rgba(211, 245, 251, 0.72)';
+    spacedText(c, 'TELUK GUMELAR', 132, 86, 3.0, 'center', 'rgba(6, 34, 52, 0.42)', 3.2);
+    c.font = '700 9px "Segoe UI", system-ui, sans-serif'; c.fillStyle = 'rgba(220, 246, 252, 0.62)';
+    spacedText(c, 'KEPULAUAN KECIL', 494, 17, 1.7, 'center', 'rgba(6, 34, 52, 0.38)', 2.6);
+    c.font = '800 9px "Segoe UI", sans-serif'; c.fillStyle = 'rgba(240, 250, 247, 0.88)';
+    c.textAlign = 'center';
+    function landmark(text, x, y, align) {
+      c.textAlign = align || 'center'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(8, 28, 38, 0.62)'; c.lineWidth = 3; c.strokeText(text, x, y); c.fillStyle = 'rgba(238, 251, 248, 0.86)'; c.fillText(text, x, y);
+    }
+    c.font = '800 8px "Segoe UI", sans-serif';
+    landmark('BANDARA CAKRAWALA', 132, 148); landmark('DANAU KACA', 340, 508); landmark('PELABUHAN MUARA', 522, 94); landmark('MERCUSUAR', 594, 54);
+    c.restore();
+
+    // fine grain / repair speckles (subtle, atlas paper feel without paper colours)
+    for (let i = 0; i < 900; i++) {
+      c.fillStyle = R() < 0.5 ? 'rgba(8, 26, 34, 0.055)' : 'rgba(255, 250, 226, 0.06)';
+      c.fillRect(Math.floor(R() * W), Math.floor(R() * H), 1, 1);
+    }
+    // coastal outline crisp
+    c.restore(); // land clip
+    c.save(); tracePoly(c, COAST); c.strokeStyle = 'rgba(6, 34, 48, 0.62)'; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke();
+    tracePoly(c, COAST); c.strokeStyle = 'rgba(226, 250, 244, 0.72)'; c.lineWidth = 1.1; c.stroke(); c.restore();
+
+    // scale bar dark glass (bottom left)
+    c.save(); c.translate(24, 508);
+    c.fillStyle = 'rgba(7, 15, 28, 0.8)'; rrect(c, -8, -17, 142, 35, 7); c.fill(); c.strokeStyle = 'rgba(34, 211, 238, 0.35)'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = '#67e8f9'; c.font = '800 8px "Segoe UI", sans-serif'; c.textAlign = 'left'; c.fillText('SKALA WILAYAH', 2, -5);
+    c.fillStyle = '#f8fafc'; c.fillRect(2, 3, 58, 3); c.fillStyle = '#475569'; c.fillRect(31, 3, 29, 3); c.strokeStyle = 'rgba(226,232,240,.7)'; c.lineWidth = 1; c.strokeRect(2.5, 2.5, 57, 4);
+    c.fillStyle = '#cbd5e1'; c.font = '600 7px "Segoe UI", sans-serif'; c.fillText('0', 2, 14); c.fillText('5', 33, 14); c.fillText('10 km', 62, 14);
+    c.restore();
+
+    baseCache = cv;
+    return cv;
+  }
+
+  /* ---------------------------------------------------------------- time & atmosphere */
+  const DAYS = ['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'];
+  function timeInfo(minutes) {
+    const m = ((minutes % 1440) + 1440) % 1440;
+    let label = 'Siang', phase = 'siang';
+    if (m >= 270 && m < 390) { label = 'Subuh'; phase = 'subuh'; }
+    else if (m >= 390 && m < 570) { label = 'Pagi'; phase = 'pagi'; }
+    else if (m >= 570 && m < 900) { label = 'Siang'; phase = 'siang'; }
+    else if (m >= 900 && m < 1020) { label = 'Sore'; phase = 'sore'; }
+    else if (m >= 1020 && m < 1140) { label = 'Senja'; phase = 'senja'; }
+    else { label = 'Malam'; phase = 'malam'; }
+    let dawn = 0, dusk = 0, night = 0, glow = 0;
+    if (m >= 270 && m < 390) dawn = Math.sin(((m - 270) / 120) * Math.PI) * 0.28;
+    if (m >= 990 && m < 1160) dusk = Math.sin(((m - 990) / 170) * Math.PI) * 0.56;
+    if (m >= 1080) night = 0.42 * clamp((m - 1080) / 70, 0, 1);
+    else if (m < 300) night = 0.42;
+    else if (m < 390) night = 0.42 * (1 - clamp((m - 300) / 90, 0, 1));
+    if (m >= 1035 && m < 1110) glow = clamp((m - 1035) / 75, 0, 1);
+    else if (m >= 1110 || m < 300) glow = 1;
+    else if (m < 390) glow = 1 - clamp((m - 300) / 90, 0, 1);
+    return { m, label, phase, dawn, dusk, night, glow };
+  }
+  function formatClock(minutes, day) {
+    const t = timeInfo(minutes), m = Math.floor(t.m);
+    const hh = String(Math.floor(m / 60)).padStart(2, '0'), mm = String(m % 60).padStart(2, '0');
+    return `${DAYS[((day | 0) % 7 + 7) % 7]} · H${(day | 0) + 1} · ${hh}:${mm} · ${t.label}`;
+  }
+
+  /* ---------------------------------------------------------------- dynamic map draw helpers */
+  function samplePoly(pts, t) {
+    let total = 0; const lens = [];
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(l); total += l; }
+    const d = clamp(t, 0, 1) * total; let rem = d;
+    for (let i = 1; i < pts.length; i++) {
+      const l = lens[i - 1] || 0.0001;
+      if (rem <= l || i === pts.length - 1) {
+        const k = clamp(rem / l, 0, 1), ax = pts[i - 1][0], ay = pts[i - 1][1], bx = pts[i][0], by = pts[i][1];
+        return { x: ax + (bx - ax) * k, y: ay + (by - ay) * k, ang: Math.atan2(by - ay, bx - ax) };
+      }
+      rem -= l;
+    }
+    return { x: pts[0][0], y: pts[0][1], ang: 0 };
+  }
+  function strokePts(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); }
+
+  function drawRibbon(c, pts, color, active, lit) {
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (!active) {
+      // Planned line: still in its route colour so the atlas reads like a
+      // transit map, just dimmer and slimmer than a lit, running line.
+      strokePts(c, pts); c.strokeStyle = 'rgba(3, 10, 20, 0.80)'; c.lineWidth = 8.2; c.stroke();
+      c.globalAlpha *= 0.72;
+      strokePts(c, pts); c.strokeStyle = color; c.lineWidth = 4.2; c.stroke();
+      strokePts(c, pts); c.strokeStyle = 'rgba(255, 255, 255, 0.24)'; c.lineWidth = 1; c.stroke();
+      c.restore(); return;
+    }
+    strokePts(c, pts); c.strokeStyle = 'rgba(3, 10, 20, 0.92)'; c.lineWidth = 11.5; c.stroke();
+    if (lit) { c.shadowColor = color; c.shadowBlur = 13; }
+    strokePts(c, pts); c.strokeStyle = color; c.lineWidth = 7.2; c.stroke();
+    c.shadowBlur = 0;
+    strokePts(c, pts); c.strokeStyle = 'rgba(255, 255, 255, 0.32)'; c.lineWidth = 2.4; c.stroke();
+    strokePts(c, pts); c.strokeStyle = 'rgba(255, 255, 255, 0.82)'; c.lineWidth = 1; c.stroke();
+    c.restore();
+  }
+
+  function drawBusPath(c, pts, color, active) {
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (!active) {
+      strokePts(c, pts); c.strokeStyle = 'rgba(3, 10, 20, 0.78)'; c.lineWidth = 7.2; c.stroke();
+      c.globalAlpha *= 0.76; strokePts(c, pts); c.strokeStyle = color; c.lineWidth = 3.3; c.setLineDash([5, 4]); c.stroke(); c.setLineDash([]); c.restore(); return;
+    }
+    strokePts(c, pts); c.strokeStyle = 'rgba(3, 10, 20, 0.9)'; c.lineWidth = 10.5; c.stroke();
+    strokePts(c, pts); c.strokeStyle = color; c.lineWidth = 6.2; c.stroke();
+    strokePts(c, pts); c.strokeStyle = 'rgba(255, 255, 255, 0.78)'; c.lineWidth = 1.4; c.setLineDash([6, 7]); c.stroke(); c.setLineDash([]);
+    c.restore();
+  }
+
+  function lineVehiclePath(line, geom, t, seed) {
+    const n = line.order.length, gaps = line.loop ? n : n - 1, openGaps = [];
+    for (let i = 0; i < gaps; i++) {
+      const a = line.order[i], b = line.order[(i + 1) % n];
+      if (geom.isUnlocked(a) && geom.isUnlocked(b)) openGaps.push(i);
+    }
+    if (!openGaps.length) return null;
+    if (line.loop && openGaps.length === gaps) {
+      const pts = geom.fullLinePath(line), prog = (t * 0.045 + seed * 0.13) % 1;
+      return { pts, prog, forward: true, loop: true, open: openGaps.length, all: true };
+    }
+    if (openGaps.length > 1) {
+      let best = [openGaps[0], 1], curStart = openGaps[0], curLen = 1;
+      for (let k = 1; k < openGaps.length; k++) {
+        if (openGaps[k] === openGaps[k - 1] + 1) curLen++;
+        else { if (curLen > best[1]) best = [curStart, curLen]; curStart = openGaps[k]; curLen = 1; }
+      }
+      if (curLen > best[1]) best = [curStart, curLen];
+      const parts = [geom.edgePoints(line, best[0], false)[0]];
+      for (let k = 0; k < best[1]; k++) { const seg = geom.edgePoints(line, best[0] + k, false); seg.shift(); parts.push(...seg); }
+      const raw = (t * 0.052 + seed * 0.17) % 2, prog = raw < 1 ? raw : 2 - raw;
+      return { pts: parts, prog, forward: raw < 1, loop: false, open: openGaps.length, all: openGaps.length === gaps };
+    }
+    const seg = geom.edgePoints(line, openGaps[0], false);
+    const raw = (t * 0.155 + seed * 0.21) % 2, prog = raw < 1 ? raw : 2 - raw;
+    return { pts: seg, prog, forward: raw < 1, loop: false, open: 1, all: false };
+  }
+
+  function lineKind(line) {
+    if (line.id === 'B') return 'ars';
+    if (line.id === 'M') return 'mrt';
+    if (line.id === 'L') return 'lrt';
+    if (line.id === 'F') return 'bus';
+    return 'krl';
+  }
+  function trainSet(kind, color) {
+    if (kind === 'ars') return { head: ARS_HEAD, mid: ARS_MID, tail: ARS_TAIL };
+    if (kind === 'mrt') return MRT_SET;
+    if (kind === 'lrt') return LRT_SET;
+    if (kind === 'whoosh') return WHOOSH_SET;
+    if (kind === 'express') return EXP_SET;
+    return getKrlSet(color);
+  }
+  function blitSprite(c, pair, x, y, ang, scale, glow, alpha) {
+    if (!pair) return;
+    const w = pair.base.width * scale, h = pair.base.height * scale;
+    c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(ang);
+    c.globalAlpha = alpha === undefined ? 1 : clamp(alpha, 0, 1);
+    c.imageSmoothingEnabled = false;
+    // shadow
+    c.fillStyle = 'rgba(5, 12, 22, 0.38)'; c.beginPath(); c.ellipse(0, h * 0.28, w * 0.46, h * 0.3, 0, 0, TAU); c.fill();
+    c.drawImage(pair.base, -w / 2, -h / 2, w, h);
+    if (pair.glow && glow > 0.02) { c.globalAlpha *= glow; c.globalCompositeOperation = 'lighter'; c.drawImage(pair.glow, -w / 2, -h / 2, w, h); }
+    c.restore();
+  }
+
+  function drawTrains(c, line, geom, t, atm, color) {
+    const kind = lineKind(line);
+    const seed = (line.id.charCodeAt(0) % 7) + 1;
+    if (kind === 'bus') {
+      for (let bi = 0; bi < (line.loop ? 2 : 1); bi++) {
+        const st = lineVehiclePath(line, geom, t + bi * 4.2, seed + bi * 2);
+        if (!st) continue;
+        const p = samplePoly(st.pts, st.prog);
+        const ang = p.ang + (st.forward ? 0 : Math.PI);
+        const fade = st.loop ? 1 : Math.min(1, Math.min(st.prog, 1 - st.prog) / 0.04);
+        if (fade <= 0.02) continue;
+        blitSprite(c, { base: BUS_SPRITE.base, glow: BUS_SPRITE.glow }, p.x, p.y, ang, 1.15, atm.glow, fade);
+      }
+      return;
+    }
+    const set = trainSet(kind, color);
+    const cars = kind === 'lrt' ? 2 : 3;
+    const scale = kind === 'lrt' ? 1.22 : 1.3;
+    const st0 = lineVehiclePath(line, geom, t, seed);
+    if (!st0) return;
+    const plen = Math.max(60, geom.polyLen(st0.pts));
+    const stepT = clamp((21 * scale + 2.4) / plen, 0.012, 0.3);
+    const trains = st0.all && st0.open > 1 ? 2 : 1;
+    for (let tr = 0; tr < trains; tr++) {
+      const st = tr === 0 ? st0 : lineVehiclePath(line, geom, t + 11.5, seed + 3);
+      if (!st) continue;
+      const dir = st.forward ? 1 : -1;
+      // draw tail to head so the front overlaps on tight curves
+      for (let ci = cars - 1; ci >= 0; ci--) {
+        let ct = st.prog - dir * ci * stepT;
+        if (st.loop) ct = ((ct % 1) + 1) % 1; else { if (ct < 0.018 || ct > 0.982) continue; }
+        const p = samplePoly(st.pts, ct);
+        const ang = p.ang + (st.forward ? 0 : Math.PI) + (ci === 0 ? 0 : 0);
+        const pair = ci === 0 ? set.head : (ci === cars - 1 ? set.tail : set.mid);
+        const fade = st.loop ? 1 : Math.min(1, Math.min(ct, 1 - ct) / 0.055);
+        blitSprite(c, pair, p.x, p.y, ang, scale, atm.glow, fade);
+      }
+    }
+  }
+
+  function drawTraffic(c, t, atm) {
+    const scale = 0.96;
+    for (let ri = 0; ri < ROAD_TRAFFIC.length; ri++) {
+      const route = ROAD_TRAFFIC[ri];
+      for (let i = 0; i < route.n; i++) {
+        const dir = i % 2 === 0 ? 1 : -1;
+        let prog = (t * route.speed * (1 + (i % 3) * 0.07) * (0.9 + ri * 0.03) + i / route.n + dir * 0.05 + 0.17 * ri) % 1;
+        if (prog < 0) prog += 1;
+        const p = samplePoly(route.pts, dir > 0 ? prog : 1 - prog);
+        const kind = route.cars[i % route.cars.length];
+        const pair = kind === 'bus' ? BUS_SPRITE : kind === 'truck' ? TRUCK_SPRITES[(i + ri) % TRUCK_SPRITES.length] : CAR_SPRITES[(i * 3 + ri) % CAR_SPRITES.length];
+        const ori = dir > 0 ? p.ang : p.ang + Math.PI;
+        // left-hand lane offset
+        const ox = -Math.sin(p.ang) * 2.4, oy = Math.cos(p.ang) * 2.4;
+        const fade = Math.min(1, Math.min(prog, 1 - prog) / 0.02);
+        blitSprite(c, pair, p.x + ox * dir, p.y + oy * dir, ori, scale, atm.glow, fade);
+      }
+    }
+  }
+  function drawSeaAndAir(c, t, atm, layers) {
+    if (layers.ships) {
+      for (let i = 0; i < SEA_ROUTES.length; i++) {
+        const r = SEA_ROUTES[i], raw = (t * r.speed + r.off) % 2, prog = raw < 1 ? raw : 2 - raw;
+        const p = samplePoly(r.pts, prog), ang = p.ang + (raw < 1 ? 0 : Math.PI);
+        const pair = r.kind === 'ferry' ? FERRY_SHIP : CARGO_SHIP;
+        const fade = Math.min(1, Math.min(prog, 1 - prog) / 0.04);
+        // wake
+        c.save(); c.translate(p.x, p.y); c.rotate(ang); c.globalAlpha = 0.55 * fade;
+        c.fillStyle = 'rgba(210, 248, 250, 0.5)';
+        const wob = Math.sin(t * 2.8 + i) * 1.6;
+        c.fillRect(-pair.base.width * 0.62 - wob, -3, 7, 1.4); c.fillRect(-pair.base.width * 0.66 - wob, 2, 6, 1.2);
+        c.restore();
+        blitSprite(c, pair, p.x, p.y, ang, 1.05, atm.glow, fade);
+      }
+    }
+    if (layers.planes) {
+      for (let i = 0; i < AIR_ROUTES.length; i++) {
+        const r = AIR_ROUTES[i], raw = (t * r.speed + r.off) % 2, prog = raw < 1 ? raw : 2 - raw;
+        const p = samplePoly(r.pts, prog), ang = p.ang + (raw < 1 ? 0 : Math.PI);
+        const fade = Math.min(1, Math.min(prog, 1 - prog) / 0.04);
+        const elev = 10 + Math.sin(prog * Math.PI) * 6;
+        c.save(); c.globalAlpha = 0.26 * fade; c.fillStyle = '#06121c';
+        c.beginPath(); c.ellipse(p.x + elev * 0.6, p.y + elev * 0.8, 9, 4, ang, 0, TAU); c.fill(); c.restore();
+        const tw = 0.65 + 0.35 * Math.sin(t * 7 + i);
+        blitSprite(c, PLANE_BASE, p.x, p.y - elev * 0.4, ang, 1.12, Math.max(atm.glow * 0.85, tw * 0.5), fade);
+      }
+    }
+  }
+
+  function drawWaterGlints(c, t, atm) {
+    c.save();
+    for (let i = 0; i < 24; i++) {
+      const x = 18 + ((i * 127) % 920), cy = coastYAt(x);
+      const y = 12 + ((i * 53) % Math.max(16, cy - 28));
+      const a = 0.16 + 0.16 * Math.sin(t * 1.7 + i * 1.3);
+      if (a <= 0.02) continue;
+      c.fillStyle = `rgba(205, 247, 250, ${a.toFixed(3)})`;
+      c.fillRect(x, y, 6 + (i % 4) * 2, 1); if (i % 3 === 0) c.fillRect(x + 3, y + 2, 4, 1);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = 0.18 + 0.15 * Math.sin(t * 2.1 + i);
+      c.strokeStyle = `rgba(220, 250, 250, ${a.toFixed(3)})`; c.lineWidth = 1;
+      c.beginPath(); c.ellipse(340 + Math.sin(t * 0.5 + i) * 5, 474 + Math.cos(t * 0.4 + i) * 2, 18 + i * 3, 4 + i, -0.08, 0, Math.PI); c.stroke();
+    }
+    c.restore();
+  }
+  function drawClouds(c, t) {
+    c.save();
+    for (let i = 0; i < 4; i++) {
+      const x = ((i * 0.29 + t * 0.006) % 1.3 - 0.15) * W, y = 128 + i * 78 + Math.sin(t * 0.1 + i) * 8;
+      c.fillStyle = 'rgba(7, 20, 30, 0.055)';
+      c.beginPath(); c.ellipse(x, y, 120, 28, -0.08, 0, TAU); c.fill();
+      c.beginPath(); c.ellipse(x + 70, y + 12, 76, 20, 0.05, 0, TAU); c.fill();
+    }
+    c.restore();
+  }
+  function drawAtmosphere(c, atm) {
+    if (atm.dawn > 0.01) { c.fillStyle = `rgba(72, 82, 164, ${atm.dawn.toFixed(3)})`; c.fillRect(0, 0, W, H); }
+    if (atm.dusk > 0.01) { c.fillStyle = `rgba(226, 102, 48, ${(atm.dusk * 0.64).toFixed(3)})`; c.fillRect(0, 0, W, H); }
+    if (atm.night > 0.01) { c.fillStyle = `rgba(9, 17, 42, ${atm.night.toFixed(3)})`; c.fillRect(0, 0, W, H); }
+  }
+  const NIGHT_LIGHTS = (function () {
+    const R = rng(77123), pts = [];
+    for (let i = 0; i < 130; i++) {
+      const x = 250 + R() * 690, y = 140 + R() * 290;
+      if (coastYAt(x) + 20 > y) continue;
+      if (!onLandNoUrban(x, y)) continue;
+      pts.push([Math.round(x), Math.round(y), R()]);
+    }
+    return pts;
+  })();
+  function drawCityLights(c, t, atm) {
+    if (atm.glow <= 0.02) return;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < NIGHT_LIGHTS.length; i++) {
+      const [x, y, r] = NIGHT_LIGHTS[i]; const a = atm.glow * (0.4 + 0.36 * Math.sin(t * 1.4 + i * 2.3));
+      if (a <= 0.05) continue;
+      c.fillStyle = `rgba(255, 205, 112, ${(a * 0.85).toFixed(3)})`; c.fillRect(x, y, r > 0.55 ? 2 : 1, 1);
+      if (r > 0.82) { c.fillStyle = `rgba(255, 205, 112, ${(a * 0.22).toFixed(3)})`; c.fillRect(x - 2, y - 2, 5, 5); }
+    }
+    c.restore();
+  }
+
+  function drawLabel(c, s, active, goal, unlocked, done, lineCol, small) {
+    const raw = String(s.mapName || s.name), lines = raw.split(' ');
+    let l1 = raw, l2 = '';
+    if (raw.length > 13 && lines.length > 1) { const mid = Math.ceil(lines.length / 2); l1 = lines.slice(0, mid).join(' '); l2 = lines.slice(mid).join(' '); }
+    const fs = small ? 10 : 11;
+    c.font = `700 ${fs}px "Segoe UI", system-ui, sans-serif`; c.textBaseline = 'middle';
+    const w1 = c.measureText(l1).width, w2 = l2 ? c.measureText(l2).width : 0, tw = Math.max(w1, w2);
+    const x = s.x + s.label.dx, y = s.y + s.label.dy;
+    let left = s.label.align === 'center' ? x - tw / 2 : s.label.align === 'right' ? x - tw : x;
+    left = clamp(left, 5, W - tw - 5);
+    c.save();
+    if (active) {
+      const padX = 6, codeW = 0, top = y - (l2 ? 12 : 10), h = l2 ? 31 : 20;
+      const wBox = tw + padX * 2 + 8;
+      c.fillStyle = 'rgba(5, 13, 27, 0.92)'; rrect(c, left - padX - 2, top, wBox + 2, h, 6); c.fill();
+      c.strokeStyle = 'rgba(34, 211, 238, 0.88)'; c.lineWidth = 1.4; c.stroke();
+      c.fillStyle = lineCol; rrect(c, left - padX - 2, top, 4, h, 3); c.fill();
+      c.fillStyle = '#f8fafc'; c.textAlign = 'left';
+      c.fillText(l1, left + 3, y + (l2 ? -5 : 0));
+      if (l2) c.fillText(l2, left + 3, y + 7);
+    } else {
+      c.textAlign = 'left'; c.lineJoin = 'round';
+      c.strokeStyle = 'rgba(4, 14, 26, 0.92)'; c.lineWidth = 4.2;
+      c.strokeText(l1, left, y + (l2 ? -6 : 0)); if (l2) c.strokeText(l2, left, y + 6);
+      c.fillStyle = done ? '#d9fbe9' : unlocked ? '#f1f7ff' : '#a7b6ca';
+      if (goal) c.fillStyle = '#ffe08a';
+      c.fillText(l1, left, y + (l2 ? -6 : 0)); if (l2) c.fillText(l2, left, y + 6);
+    }
+    c.restore();
+  }
+
+  function drawStation(c, s, t, st) {
+    const { unlocked, done, sel, goal, color, atm } = st;
+    const x = s.x, y = s.y;
+    c.save();
+    if (sel) {
+      const rr = 18 + Math.sin(t * 3.2) * 1.6;
+      c.strokeStyle = 'rgba(34, 211, 238, 0.38)'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.stroke();
+      c.strokeStyle = '#67e8f9'; c.lineWidth = 1.7; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.stroke();
+      // pointer flag
+      c.fillStyle = '#22d3ee'; tracePoly(c, [[x + 15, y - 23], [x + 26, y - 18], [x + 15, y - 13]]); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(5, 13, 27, 0.9)'; c.beginPath(); c.arc(x + 14, y - 18, 2.3, 0, TAU); c.fill();
+    } else if (goal) {
+      const rr = 14.5 + Math.sin(t * 3.8) * 1.5;
+      c.strokeStyle = 'rgba(251, 191, 36, 0.34)'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.stroke();
+      c.strokeStyle = '#fbbf24'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.stroke();
+    }
+    if (unlocked && atm.glow > 0.15) {
+      c.fillStyle = rgba(done ? '#34d399' : color, 0.18 * atm.glow); c.beginPath(); c.arc(x, y, 14, 0, TAU); c.fill();
+    }
+    // outer marker disc
+    c.fillStyle = 'rgba(3, 10, 22, 0.95)'; c.beginPath(); c.arc(x, y, 9.8, 0, TAU); c.fill();
+    c.strokeStyle = done ? '#34d399' : unlocked ? '#dceeff' : 'rgba(139, 158, 181, 0.9)'; c.lineWidth = sel ? 2.4 : 1.7; c.beginPath(); c.arc(x, y, 8.3, 0, TAU); c.stroke();
+    if (done) {
+      c.fillStyle = '#10b981'; c.beginPath(); c.arc(x, y, 6.6, 0, TAU); c.fill();
+      c.strokeStyle = '#052e23'; c.lineWidth = 2.1; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(x - 3.2, y); c.lineTo(x - 0.7, y + 2.5); c.lineTo(x + 3.4, y - 2.5); c.stroke();
+    } else if (unlocked) {
+      c.fillStyle = '#0b1a2d'; c.beginPath(); c.arc(x, y, 6.2, 0, TAU); c.fill();
+      c.fillStyle = color; c.beginPath(); c.arc(x, y, 3.9, 0, TAU); c.fill();
+      c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(x - 1.1, y - 1.2, 1.15, 0, TAU); c.fill();
+    } else {
+      c.fillStyle = 'rgba(71, 85, 105, 0.95)'; c.fillRect(x - 2.4, y - 0.4, 4.8, 3.7); c.fillRect(x - 1.7, y - 3.1, 3.4, 3.3);
+      c.fillStyle = '#94a3b8'; c.fillRect(x - 0.8, y - 4.2, 1.6, 1.6);
+    }
+    c.restore();
+  }
+
+  function drawPlayerPin(c, s, t) {
+    const x = s.x, y0 = s.y, bob = Math.round(Math.sin(t * 3.1) * 1.8), py = y0 - 20 + bob;
+    c.save();
+    c.fillStyle = 'rgba(2, 8, 18, 0.4)'; c.beginPath(); c.ellipse(x, y0 + 11, 8, 3, 0, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(34, 211, 238, 0.25)'; c.beginPath(); c.arc(x, py - 2, 13, 0, TAU); c.fill();
+    c.fillStyle = '#06111f'; tracePoly(c, [[x, py + 12], [x - 9, py - 2], [x - 7, py - 9], [x, py - 12], [x + 7, py - 9], [x + 9, py - 2]]); c.closePath(); c.fill();
+    c.fillStyle = '#22d3ee'; tracePoly(c, [[x, py + 8], [x - 6, py - 2], [x - 4.5, py - 7], [x, py - 9], [x + 4.5, py - 7], [x + 6, py - 2]]); c.closePath(); c.fill();
+    c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(x, py - 2, 2.7, 0, TAU); c.fill();
+    c.restore();
+  }
+
+  function drawMap(ctx, S) {
+    if (!ctx) return;
+    const base = buildBase();
+    const atm = timeInfo(S.time);
+    const layers = S.layers || {};
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(base, 0, 0);
+    if (layers.glow !== false) { drawWeatherbacks(ctx, S.t); drawWaterGlints(ctx, S.t, atm); }
+    if (layers.traffic !== false) drawTraffic(ctx, S.t, atm);
+    // lines
+    if (layers.tracks !== false) {
+      const order = (S.hoverLine ? [S.hoverLine] : ['F', 'L', 'B', 'T', 'U', 'M', 'S']);
+      const rest = ['F', 'L', 'B', 'T', 'U', 'M', 'S'].filter(id => id !== S.hoverLine);
+      for (const id of [...order, ...rest]) {
+        const line = S.lineById[id]; if (!line) continue;
+        const dim = S.hoverLine && S.hoverLine !== id;
+        const n = line.order.length, gaps = line.loop ? n : n - 1;
+        ctx.save(); if (dim) ctx.globalAlpha = 0.22;
+        for (let i = 0; i < gaps; i++) {
+          const a = line.order[i], b = line.order[(i + 1) % n];
+          const pts = S.edgePoints(line, i, false);
+          const active = S.isUnlocked(a) && S.isUnlocked(b);
+          if (line.id === 'F') drawBusPath(ctx, pts, line.color, active);
+          else drawRibbon(ctx, pts, line.color, active, S.lineLit(line));
+        }
+        // little direction chevrons on lit lines
+        if (S.lineLit(line)) {
+          const pts = S.fullLinePath(line), len = S.polyLen(pts);
+          if (len > 80) {
+            ctx.fillStyle = 'rgba(255,255,255,0.78)';
+            for (let k = 0.2; k < 1; k += 0.38) {
+              const p = S.polyPoint(pts, k); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(p[2] + Math.PI / 2);
+              ctx.beginPath(); ctx.moveTo(0, -3.4); ctx.lineTo(2.7, 2.2); ctx.lineTo(-2.7, 2.2); ctx.closePath(); ctx.fill(); ctx.restore();
+            }
+          }
+        }
+        ctx.restore();
+      }
+    }
+    // vehicles
+    const trainLines = S.lines.filter(l => l.id !== 'F');
+    if (layers.trains !== false) for (const line of trainLines) drawTrains(ctx, line, S, S.t, atm, line.color);
+    if (layers.trains !== false) { const busLine = S.lineById.F; if (busLine) drawTrains(ctx, busLine, S, S.t, atm, busLine.color); }
+    if (S.ride) {
+      const r = S.ride, line = S.lineById[r.hops[0].line] || S.lineById.F;
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      strokePts(ctx, r.pts); ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)'; ctx.lineWidth = 14; ctx.stroke();
+      strokePts(ctx, r.pts); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 4.4; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12; ctx.stroke(); ctx.shadowBlur = 0;
+      strokePts(ctx, r.pts); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2; ctx.setLineDash([7, 7]); ctx.lineDashOffset = -S.t * 22; ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+      const p = samplePoly(r.pts, clamp(r.progress, 0, 1));
+      if (line && lineKind(line) === 'bus') blitSprite(ctx, { base: BUS_SPRITE.base, glow: BUS_SPRITE.glow }, p.x, p.y, p.ang, 1.15, atm.glow, 1);
+      else { const set = trainSet(line ? lineKind(line) : 'krl', line ? line.color : '#22d3ee'); const ang = p.ang; blitSprite(ctx, set.head, p.x, p.y, ang, 1.35, Math.max(atm.glow, 0.55), 1); blitSprite(ctx, set.mid, p.x - Math.cos(ang) * 22, p.y - Math.sin(ang) * 22, ang, 1.3, atm.glow, 0.95); }
+    }
+    if (layers.ships !== false || layers.planes !== false) drawSeaAndAir(ctx, S.t, atm, layers);
+    if (layers.glow !== false) drawClouds(ctx, S.t);
+    drawAtmosphere(ctx, atm);
+    if (layers.glow !== false) drawCityLights(ctx, S.t, atm);
+    // stations + labels
+    if (layers.labels !== false) {
+      for (const s of S.stations) {
+        const col = S.lineById[s.lines[0]].color;
+        drawLabel(ctx, s, S.selectedId === s.id, S.goalId === s.id, S.isUnlocked(s.id), S.isDone(s.id), col, false);
+      }
+    }
+    if (layers.stations !== false) {
+      for (const s of S.stations) {
+        drawStation(ctx, s, S.t, { unlocked: S.isUnlocked(s.id), done: S.isDone(s.id), sel: S.selectedId === s.id, goal: S.goalId === s.id, color: S.lineById[s.lines[0]].color, atm });
+      }
+    }
+    if (S.ride) {
+      const target = S.stationById[S.ride.to]; if (target) {
+        const rr = 17 + Math.sin(S.t * 5) * 2;
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(target.x, target.y, rr, 0, TAU); ctx.stroke();
+      }
+    } else {
+      const cur = S.stationById[S.currentId]; if (cur) drawPlayerPin(ctx, cur, S.t);
+    }
+    ctx.restore();
+  }
+  function drawWeatherbacks(c, t) {
+    // subtle aerial shimmer over the bay
+    c.save();
+    const g = c.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(clamp((Math.max(0, t) * 0.02) % 1, 0, 1), 'rgba(255,255,255,0.045)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, 160); c.restore();
+  }
+  function buildBaseForStations(stations) {
+    ATLAS_STATIONS = stations || [];
+    baseCache = null;
+    return buildBase();
+  }
+  let ATLAS_STATIONS = [];
+  /* Station metadata is needed while painting the base map to reserve clean
+     labels. Raya calls setStations() before the first draw, then buildBase(). */
+  function setStations(stations) { ATLAS_STATIONS = stations || []; baseCache = null; }
+
+  /* ---------------------------------------------------------------- armada preview */
+  const ARMADA_ITEMS = [
+    { title: 'KRL Komuter', desc: 'Stainless ivory, sabuk warna jalur, kabin emas, lampu sorot', bg: 'rail', draw(g, gl, W2) {
+      const set = getKrlSet('#ff5d5c');
+      blitSprite(g, set.tail, 64, 49, 0, 3.6, gl, 1); blitSprite(g, set.mid, 144, 49, 0, 3.6, gl, 1); blitSprite(g, set.head, 224, 49, 0, 3.6, gl, 1);
+    } },
+    { title: 'KA Bandara Cakrawala', desc: 'Perak mutiara + hidung ungu, layanan ekspres bandara', bg: 'rail', draw(g, gl) {
+      blitSprite(g, ARS_TAIL, 68, 49, 0, 3.8, gl, 1); blitSprite(g, ARS_HEAD, 204, 49, 0, 3.8, gl, 1);
+    } },
+    { title: 'MRT Gumelar', desc: 'Hidung aerodinamis, garis toska, jendela lebar', bg: 'rail', draw(g, gl) {
+      blitSprite(g, MRT_SET.tail, 68, 49, 0, 3.8, gl, 1); blitSprite(g, MRT_SET.head, 204, 49, 0, 3.8, gl, 1);
+    } },
+    { title: 'LRT Lingkar', desc: 'Rangka ringan, sapuan kuning, sambungan pendek', bg: 'rail', draw(g, gl) {
+      blitSprite(g, LRT_SET.tail, 74, 49, 0, 3.8, gl, 1); blitSprite(g, LRT_SET.head, 198, 49, 0, 3.8, gl, 1);
+    } },
+    { title: 'Whoosh · Kereta Cepat', desc: 'Profil bullet-nose 24x10 px, tamu atlas', bg: 'rail', draw(g, gl) {
+      blitSprite(g, WHOOSH_SET.tail, 76, 49, 0, 3.7, gl, 1); blitSprite(g, WHOOSH_SET.head, 204, 49, 0, 3.7, gl, 1);
+    } },
+    { title: 'Mobil, Bus & Truk', desc: 'Lalu lintas jalan raya dan pengangkut barang', bg: 'road', draw(g, gl) {
+      blitSprite(g, CAR_SPRITES[1], 44, 49, 0, 4.0, gl, 1); blitSprite(g, BUS_SPRITE, 128, 49, 0, 3.9, gl, 1); blitSprite(g, TRUCK_SPRITES[0], 226, 49, 0, 3.7, gl, 1);
+    } },
+    { title: 'Kapal Kargo & Feri', desc: 'Kontainer Teluk Gumelar dan feri penyeberangan', bg: 'sea', draw(g, gl) {
+      blitSprite(g, CARGO_SHIP, 90, 49, 0, 3.4, gl, 1); blitSprite(g, FERRY_SHIP, 222, 49, 0, 3.4, gl, 1);
+    } },
+    { title: 'Pesawat Jetliner', desc: 'Lintasan udara Bandara Cakrawala, lampu navigasi', bg: 'sky', draw(g, gl) {
+      blitSprite(g, PLANE_BASE, 144, 49, -0.35, 2.7, Math.max(0.55, gl), 1);
+    } }
+  ];
+  function drawArmadaCard(canvas, idx, amb) {
+    const item = ARMADA_ITEMS[idx]; if (!item) return;
+    const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
+    const gl = amb === 'siang' ? 0 : amb === 'senja' ? 0.7 : 1.0;
+    const sky = amb === 'siang' ? '#16334e' : amb === 'senja' ? '#422538' : '#091326';
+    const sea = amb === 'siang' ? '#0c4764' : amb === 'senja' ? '#192b47' : '#071526';
+    const gnd = amb === 'siang' ? '#182535' : amb === 'senja' ? '#211b28' : '#0c111d';
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = item.bg === 'sea' ? sea : item.bg === 'sky' ? sky : gnd; g.fillRect(0, 0, canvas.width, canvas.height);
+    // vignette glow
+    const gr = g.createRadialGradient(canvas.width * 0.5, 40, 6, canvas.width * 0.5, 40, 180);
+    gr.addColorStop(0, amb === 'siang' ? 'rgba(80,170,210,0.26)' : amb === 'senja' ? 'rgba(230,120,60,0.24)' : 'rgba(34,211,238,0.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, canvas.width, canvas.height);
+    if (item.bg === 'rail') {
+      g.fillStyle = '#283849'; g.fillRect(0, 46, canvas.width, 11); g.fillStyle = '#475569'; g.fillRect(0, 46, canvas.width, 1);
+      g.fillStyle = '#64748b'; for (let x = 2; x < canvas.width; x += 12) g.fillRect(x, 43, 4, 16);
+      g.fillStyle = '#94a3b8'; for (let x = 4; x < canvas.width; x += 12) g.fillRect(x, 45, 2, 1);
+    } else if (item.bg === 'road') {
+      g.fillStyle = '#252f3d'; g.fillRect(0, 27, canvas.width, 46); g.fillStyle = '#f2d694'; for (let x = 6; x < canvas.width; x += 22) g.fillRect(x, 49, 10, 2);
+      g.fillStyle = '#3b4757'; g.fillRect(0, 28, canvas.width, 2); g.fillRect(0, 70, canvas.width, 2);
+    } else if (item.bg === 'sea') {
+      g.fillStyle = 'rgba(200,245,250,0.15)'; for (let x = 8; x < canvas.width; x += 34) { g.fillRect(x, 22, 16, 2); g.fillRect(x + 22, 67, 14, 2); }
+    } else if (item.bg === 'sky') {
+      g.fillStyle = 'rgba(255,255,255,0.22)'; for (const [sx, sy] of [[30, 18], [90, 30], [210, 14], [258, 36], [60, 74], [238, 76]]) g.fillRect(sx, sy, 1, 1);
+      g.fillStyle = 'rgba(120, 190, 230, 0.28)'; g.beginPath(); g.ellipse(80, 70, 54, 12, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(218, 22, 48, 10, 0, 0, TAU); g.fill();
+    }
+    g.save(); item.draw(g, gl); g.restore();
+  }
+
+  LK.RayaAtlas = { W, H, buildBase, setStations, draw: drawMap, timeInfo, formatClock, ARMADA_ITEMS, drawArmadaCard, samplePoly };
+})();
+
+</script>
+<script>
 /* ---- raya.js ---- */
 /* Kasir 24: Batas Kota - Jalur Raya: peta wilayah, 7 jalur transit, 18 stasiun, dan kisah warga.
    Original transit topology and pixel map by Studio Pixel. Cast sprites from Paperdoll Koleksi-100. */
@@ -8293,37 +10209,37 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
   /* ================================================================ LINES ================================================================ */
   const LINES = [
     {
-      id: 'S', name: 'Lin Selatan', short: 'Selatan', mode: 'KRL Komuter', color: '#c04a3e',
+      id: 'S', name: 'Lin Selatan', short: 'Selatan', mode: 'KRL Komuter', color: '#ff5d6c',
       order: ['simpang', 'sukamaju', 'danau', 'bukit'],
       via: [ [[476, 390]], [[424, 452]], [[332, 470], [300, 477]] ]
     },
     {
-      id: 'B', name: 'Lin Barat', short: 'Barat', mode: 'KRL Bandara', color: '#7656a3',
+      id: 'B', name: 'Lin Barat', short: 'Barat', mode: 'KRL Bandara', color: '#b58cff',
       order: ['simpang', 'cakrawala', 'terminal_barat', 'bandara'],
       via: [ [[438, 356], [392, 332], [344, 328]], [[270, 304]], [[200, 262], [170, 240]] ]
     },
     {
-      id: 'T', name: 'Lin Timur', short: 'Timur', mode: 'KRL Industri', color: '#d27a39',
+      id: 'T', name: 'Lin Timur', short: 'Timur', mode: 'KRL Industri', color: '#ffa63d',
       order: ['simpang', 'batas_timur', 'pabrik', 'lembah'],
       via: [ [[556, 364], [604, 348]], [[710, 312]], [[826, 316]] ]
     },
     {
-      id: 'U', name: 'Lin Utara', short: 'Utara', mode: 'KRL Pelabuhan', color: '#3e78b3',
+      id: 'U', name: 'Lin Utara', short: 'Utara', mode: 'KRL Pelabuhan', color: '#4ea8ff',
       order: ['pusat', 'kota_tua', 'pasar_ikan', 'pelabuhan', 'mercusuar'],
       via: [ [[438, 258]], [[396, 210], [398, 186]], [[434, 150], [456, 134]], [[538, 100], [566, 88]] ]
     },
     {
-      id: 'M', name: 'MRT Gumelar', short: 'MRT', mode: 'MRT', color: '#2e9587',
+      id: 'M', name: 'MRT Gumelar', short: 'MRT', mode: 'MRT', color: '#22d3c5',
       order: ['pusat', 'bundaran', 'simpang', 'sukamaju'],
       via: [ [[496, 280]], [[506, 334]], [[490, 386], [476, 410]] ]
     },
     {
-      id: 'L', name: 'LRT Lingkar', short: 'LRT', mode: 'LRT Lingkar', color: '#c9a035',
+      id: 'L', name: 'LRT Lingkar', short: 'LRT', mode: 'LRT Lingkar', color: '#ffd24a',
       order: ['bandara', 'danau', 'sukamaju', 'batas_timur', 'pabrik'],
       via: [ [[128, 290], [160, 370], [228, 430], [300, 452]], [[416, 448]], [[542, 414], [606, 382]], [[704, 292], [740, 286]] ]
     },
     {
-      id: 'F', name: 'Bus Kota 24', short: 'Bus 24', mode: 'Bus kota', color: '#6f8b45', loop: true,
+      id: 'F', name: 'Bus Kota 24', short: 'Bus 24', mode: 'Bus kota', color: '#9fcf5a', loop: true,
       order: ['pasar', 'pusat', 'terminal', 'bundaran', 'simpang'],
       via: [ [[414, 272]], [[512, 246], [536, 244]], [[568, 278]], [[514, 336], [500, 348]], [[450, 362], [402, 350], [362, 330], [358, 300]] ]
     }
@@ -8804,6 +10720,91 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
   let ui = null, open = false, busy = false, selectedId = 'simpang', story = null, endingOpen = false;
   let atlasImg = null, atlasReady = false, baseCv = null, ctx = null, raf = 0, lastT = 0, ride = null, toastTimer = 0;
   let fastRide = false;
+
+  /* ---- Atlas Transit interaction state: camera, layers, clock, armada ---- */
+  let cam = { zoom: 1, x: 0, y: 0 };
+  let camDrag = null, camSuppressClick = false, hoverLine = null;
+  const atlasLayers = { tracks: true, trains: true, traffic: true, ships: true, planes: true, stations: true, labels: true, glow: true };
+  const LAYER_DEFS = [
+    ['tracks', 'Garis rel & jalur', '#22d3ee'], ['trains', 'Kereta & bus', '#ff5d6c'],
+    ['traffic', 'Lalu lintas jalan', '#f2d694'], ['ships', 'Kapal laut', '#4ea8ff'],
+    ['planes', 'Pesawat', '#b58cff'], ['stations', 'Titik stasiun', '#f8fafc'],
+    ['labels', 'Label stasiun', '#fbbf24'], ['glow', 'Cahaya & awan', '#a855f7']
+  ];
+  const TIME_MODES = [null, 'siang', 'senja', 'malam'];
+  const TIME_MODE_NAMES = { auto: 'Auto', siang: 'Siang', senja: 'Senja', malam: 'Malam' };
+  let atlasMinutes = 8 * 60 + 15, atlasDay = 0, atlasAuto = true, atlasOverride = null, atlasAmb = 'siang';
+  let armadaOpen = false;
+  function clampNum(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function atlasEffectiveMinutes() {
+    if (atlasOverride === 'siang') return 12 * 60;
+    if (atlasOverride === 'senja') return 17 * 60 + 40;
+    if (atlasOverride === 'malam') return 21 * 60 + 30;
+    return atlasMinutes;
+  }
+  function clampCam() {
+    cam.zoom = clampNum(cam.zoom, 1, 2.4);
+    cam.x = clampNum(cam.x, MAP_W - MAP_W * cam.zoom, 0);
+    cam.y = clampNum(cam.y, MAP_H - MAP_H * cam.zoom, 0);
+  }
+  function resetCam() { cam = { zoom: 1, x: 0, y: 0 }; }
+  function zoomAt(px, py, z) {
+    const nz = clampNum(z, 1, 2.4), wx = (px - cam.x) / cam.zoom, wy = (py - cam.y) / cam.zoom;
+    cam.zoom = nz; cam.x = px - wx * nz; cam.y = py - wy * nz; clampCam();
+  }
+  function mapPoint(e) {
+    const r = ui.map.getBoundingClientRect();
+    const cx = (e.clientX - r.left) / r.width * MAP_W, cy = (e.clientY - r.top) / r.height * MAP_H;
+    return { x: (cx - cam.x) / cam.zoom, y: (cy - cam.y) / cam.zoom, cx, cy };
+  }
+  function closePops() {
+    if (!ui) return;
+    if (ui.layersPop) ui.layersPop.classList.add('hidden');
+    if (ui.clockPop) ui.clockPop.classList.add('hidden');
+    if (ui.layersBtn) ui.layersBtn.setAttribute('aria-expanded', 'false');
+  }
+  function syncAtlasControls() {
+    if (!ui) return;
+    if (ui.clock) ui.clock.textContent = LK.RayaAtlas ? LK.RayaAtlas.formatClock(atlasEffectiveMinutes(), atlasDay) : '';
+    if (ui.timeAuto) {
+      ui.timeAuto.textContent = `Auto waktu: ${atlasAuto ? 'ON' : 'OFF'}`;
+      ui.timeAuto.classList.toggle('active', atlasAuto);
+    }
+    if (ui.timeMode) ui.timeMode.textContent = `Mode: ${TIME_MODE_NAMES[atlasOverride || 'auto']}`;
+    if (ui.layersPop) ui.layersPop.querySelectorAll('[data-raya-layer]').forEach(b => {
+      const on = !!atlasLayers[b.dataset.rayaLayer]; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+    if (ui.armada) ui.armada.querySelectorAll('[data-raya-amb]').forEach(b => b.classList.toggle('active', b.dataset.rayaAmb === atlasAmb));
+  }
+  function updateClockText() {
+    if (!ui || !ui.clock || !LK.RayaAtlas) return;
+    const txt = LK.RayaAtlas.formatClock(atlasEffectiveMinutes(), atlasDay);
+    if (ui.clock.textContent !== txt) ui.clock.textContent = txt;
+  }
+  function popsOpen() {
+    return !!(ui && ((ui.clockPop && !ui.clockPop.classList.contains('hidden')) || (ui.layersPop && !ui.layersPop.classList.contains('hidden'))));
+  }
+  function drawArmadaCards() {
+    if (!ui || !ui.armadaGrid || !LK.RayaAtlas) return;
+    ui.armadaGrid.querySelectorAll('canvas[data-armada]').forEach(cv => LK.RayaAtlas.drawArmadaCard(cv, +cv.dataset.armada, atlasAmb));
+  }
+  function openArmada() {
+    if (!ui) return; armadaOpen = true; ui.armada.classList.remove('hidden');
+    closePops(); syncAtlasControls(); drawArmadaCards();
+  }
+  function closeArmada() { armadaOpen = false; if (ui && ui.armada) ui.armada.classList.add('hidden'); }
+  function setTimeJump(mins) {
+    atlasMinutes = mins; atlasOverride = null; syncAtlasControls(); closePops();
+    toast(`Waktu atlas → ${LK.RayaAtlas ? LK.RayaAtlas.formatClock(atlasEffectiveMinutes(), atlasDay) : ''}`);
+  }
+  function cycleTimeMode() {
+    atlasOverride = TIME_MODES[(TIME_MODES.indexOf(atlasOverride) + 1) % TIME_MODES.length]; syncAtlasControls();
+  }
+  function exportRayaPng() {
+    try {
+      const a = document.createElement('a'); a.download = 'jalur-raya-batas-kota-raya.png'; a.href = ui.map.toDataURL('image/png'); a.click(); toast('Peta atlas disimpan sebagai PNG.');
+    } catch (e) { toast('Peta belum siap diekspor.'); }
+  }
   const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function loadState() {
@@ -9403,43 +11404,27 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
   }
 
   function drawMap(t) {
-    if (!ctx) return;
-    if (!baseCv) baseCv = buildBase();
-    ctx.imageSmoothingEnabled = false; ctx.drawImage(baseCv, 0, 0);
-    // transit lines, quiet lines first so hubs and active lines read on top
-    for (const id of ['F', 'L', 'B', 'T', 'U', 'M', 'S']) drawLine(ctx, LINE_BY_ID[id], t);
-    // vehicles
-    for (const line of LINES) drawVehicle(ctx, line, t);
-    // ride route highlight
-    if (ride) {
-      ctx.save(); strokePts(ctx, ride.pts); ctx.strokeStyle = 'rgba(255,247,224,0.85)'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
-      strokePts(ctx, ride.pts); ctx.strokeStyle = '#3d2d22'; ctx.lineWidth = 6; ctx.stroke();
-      strokePts(ctx, ride.pts); ctx.strokeStyle = ACCENT; ctx.lineWidth = 3.4; ctx.stroke(); ctx.restore();
-    }
-    // stations + labels
-    for (const s of STATIONS) drawStation(ctx, s, t);
-    for (const s of STATIONS) drawLabel(ctx, s, selectedId === s.id);
-    // current player marker or ride marker
-    if (ride) {
-      const p = polyPoint(ride.pts, ride.progress);
-      const bob = Math.sin(t * 10) * 1;
-      ctx.save(); ctx.translate(Math.round(p[0]), Math.round(p[1] - 6 + bob));
-      ctx.fillStyle = 'rgba(61,45,34,0.22)'; ctx.beginPath(); ctx.ellipse(0, 10, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#3d2d22'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff5df'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = ACCENT; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff5df'; ctx.fillRect(-3, -1.5, 6, 3); ctx.restore();
-      return;
-    }
-    const cur = STATION_BY_ID[state.current]; if (!cur) return;
-    const bob = Math.round(Math.sin(t * 3) * 2);
-    const px = cur.x, py = cur.y - 19 + bob;
+    if (!ctx || !LK.RayaAtlas) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, MAP_W, MAP_H);
     ctx.save();
-    ctx.fillStyle = 'rgba(61,45,34,0.25)'; ctx.beginPath(); ctx.ellipse(cur.x, cur.y + 11, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#3d2d22'; tracePoly(ctx, [[px, py + 11], [px - 9, py - 2], [px - 7, py - 9], [px, py - 12], [px + 7, py - 9], [px + 9, py - 2]]); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = ACCENT; tracePoly(ctx, [[px, py + 7], [px - 6, py - 2], [px - 4.5, py - 7], [px, py - 9], [px + 4.5, py - 7], [px + 6, py - 2]]); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fff5df'; ctx.beginPath(); ctx.arc(px, py - 2, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(Math.round(cam.x), Math.round(cam.y));
+    ctx.scale(cam.zoom, cam.zoom);
+    LK.RayaAtlas.draw(ctx, {
+      t, time: atlasEffectiveMinutes(),
+      stations: STATIONS, stationById: STATION_BY_ID, lineById: LINE_BY_ID, lines: LINES,
+      edgePoints, fullLinePath, polyLen, polyPoint,
+      isUnlocked, isDone, lineLit,
+      selectedId, goalId: nextGoal(), currentId: state.current,
+      ride: ride ? { from: ride.from, to: ride.to, hops: ride.hops, pts: ride.pts, progress: ride.progress } : null,
+      layers: atlasLayers, hoverLine
+    });
     ctx.restore();
+    if (ui && ui.zoomLabel) {
+      const z = cam.zoom.toFixed(1) + 'x';
+      if (ui.zoomLabel.textContent !== z) ui.zoomLabel.textContent = z;
+    }
   }
 
   /* ================================================================ DOM ================================================================ */
@@ -9458,14 +11443,16 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
   function buildDom() {
     if (ui) return;
     const root = document.createElement('div'); root.id = 'rayaOverlay'; root.className = 'raya-overlay hidden'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Jalur Raya');
+    const layerButtons = LAYER_DEFS.map(([key, label, col]) => `<button type="button" class="ratlas-layer active" data-raya-layer="${key}" aria-pressed="true"><span class="ratlas-swatch" style="background:${col}"></span>${label}</button>`).join('');
+    const armadaCards = (LK.RayaAtlas ? LK.RayaAtlas.ARMADA_ITEMS : []).map((it, i) => `<article class="raya-armada-card"><canvas width="288" height="92" data-armada="${i}"></canvas><b>${it.title}</b><span>${it.desc}</span></article>`).join('');
     root.innerHTML = `
       <div class="raya-backdrop"></div>
       <div class="raya-shell">
         <header class="raya-head">
           <div class="raya-brand">
             <div class="raya-mark" aria-hidden="true"><span></span></div>
-            <div>
-              <p class="raya-kicker">Kasir 24: Batas Kota · Ekspansi Wilayah</p>
+            <div class="raya-brand-txt">
+              <div class="raya-brand-line"><span class="raya-live-dot"></span><span class="raya-brand-name">BATAS KOTA RAYA</span><span class="raya-pill-badge">ATLAS</span></div>
               <h1>Jalur Raya</h1>
             </div>
           </div>
@@ -9478,12 +11465,40 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
         </header>
         <div class="raya-body">
           <section class="raya-map-col">
+            <div class="raya-atlas-bar" id="rayaAtlasBar" role="toolbar" aria-label="Kontrol atlas peta">
+              <button type="button" class="ratlas-chip clock" id="rayaClock" title="Atur waktu peta">SEN · H1 · 08:15 · Pagi</button>
+              <button type="button" class="ratlas-chip" id="rayaLayersBtn" aria-expanded="false">Layer</button>
+              <button type="button" class="ratlas-chip" id="rayaArmadaBtn">Armada</button>
+              <button type="button" class="ratlas-chip" id="rayaPng">PNG</button>
+              <span class="ratlas-spacer"></span>
+              <button type="button" class="ratlas-chip sq" id="rayaZoomOut" aria-label="Perkecil peta">−</button>
+              <button type="button" class="ratlas-chip sq" id="rayaZoomIn" aria-label="Perbesar peta">+</button>
+              <button type="button" class="ratlas-chip sq" id="rayaZoomReset" aria-label="Reset zoom peta">1:1</button>
+            </div>
             <div class="raya-map-wrap" id="rayaMapWrap">
               <canvas id="rayaMap" width="960" height="540" aria-label="Peta Batas Kota Raya dengan tujuh jalur transit dan delapan belas stasiun"></canvas>
               <div id="rayaRidePill" class="raya-ride-pill hidden"></div>
               <div class="raya-sparks" id="rayaPopLayer" aria-hidden="true"></div>
+              <div id="rayaLayers" class="raya-pop raya-layers hidden" role="group" aria-label="Layer peta">
+                <div class="raya-pop-title">Layer Peta</div>
+                <div class="raya-layer-grid">${layerButtons}</div>
+              </div>
+              <div id="rayaClockPop" class="raya-pop raya-clockpop hidden" role="group" aria-label="Waktu peta">
+                <div class="raya-pop-title">Waktu Atlas</div>
+                <div class="raya-pop-grid">
+                  <button type="button" class="ratlas-mini" data-raya-time="330">05:30 Subuh</button>
+                  <button type="button" class="ratlas-mini" data-raya-time="480">08:00 Pagi</button>
+                  <button type="button" class="ratlas-mini" data-raya-time="780">13:00 Siang</button>
+                  <button type="button" class="ratlas-mini" data-raya-time="1050">17:30 Senja</button>
+                </div>
+                <button type="button" class="ratlas-mini wide" data-raya-time="1290">21:30 Malam</button>
+                <div class="raya-pop-grid" style="margin-top:5px">
+                  <button type="button" class="ratlas-mini" id="rayaTimeAuto">Auto waktu: ON</button>
+                  <button type="button" class="ratlas-mini" id="rayaTimeMode">Mode: Auto</button>
+                </div>
+              </div>
             </div>
-            <p class="raya-map-hint">Ketuk stasiun di peta atau pilih dari daftar. Geser peta di layar kecil.</p>
+            <p class="raya-map-hint">Klik stasiun di peta atau pilih dari daftar. Seret untuk geser, roda untuk zoom · <span id="rayaZoomLabel">1.0x</span></p>
             <div class="raya-chapters" id="rayaChapters" aria-label="Babak perjalanan"></div>
             <div class="raya-lines" id="rayaLines" aria-label="Tujuh jalur transit"></div>
           </section>
@@ -9500,6 +11515,20 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
       <div class="raya-sheet hidden" id="rayaIntro"></div>
       <div class="raya-sheet hidden" id="rayaStory"></div>
       <div class="raya-sheet hidden" id="rayaEnding"></div>
+      <div class="raya-armada hidden" id="rayaArmada" role="dialog" aria-modal="true" aria-label="Armada Jalur Raya">
+        <div class="raya-armada-box">
+          <div class="raya-armada-head">
+            <div><h3>Armada Jalur Raya</h3><p>Sprite piksel 4× dari atlas: kereta, bus, truk, kapal, pesawat</p></div>
+            <div class="raya-amb-tabs">
+              <button type="button" class="ratlas-mini active" data-raya-amb="siang">Siang</button>
+              <button type="button" class="ratlas-mini" data-raya-amb="senja">Senja</button>
+              <button type="button" class="ratlas-mini" data-raya-amb="malam">Malam</button>
+              <button type="button" class="ratlas-mini" id="rayaArmadaClose">Tutup</button>
+            </div>
+          </div>
+          <div class="raya-armada-grid" id="rayaArmadaGrid">${armadaCards}</div>
+        </div>
+      </div>
       <div class="raya-toast hidden" id="rayaToast" role="status" aria-live="polite"></div>
     `;
     (document.getElementById('app') || document.body).appendChild(root);
@@ -9509,20 +11538,78 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
       chapters: root.querySelector('#rayaChapters'), lines: root.querySelector('#rayaLines'), stationCard: root.querySelector('#rayaStationCard'), chapterCard: root.querySelector('#rayaChapterCard'),
       stationList: root.querySelector('#rayaStationList'), listCount: root.querySelector('#rayaListCount'), ridePill: root.querySelector('#rayaRidePill'),
       intro: root.querySelector('#rayaIntro'), story: root.querySelector('#rayaStory'), ending: root.querySelector('#rayaEnding'), toast: root.querySelector('#rayaToast'),
-      map: root.querySelector('#rayaMap'), mapWrap: root.querySelector('#rayaMapWrap'), popLayer: root.querySelector('#rayaPopLayer'), close: root.querySelector('#rayaClose')
+      map: root.querySelector('#rayaMap'), mapWrap: root.querySelector('#rayaMapWrap'), popLayer: root.querySelector('#rayaPopLayer'), close: root.querySelector('#rayaClose'),
+      clock: root.querySelector('#rayaClock'), layersBtn: root.querySelector('#rayaLayersBtn'), layersPop: root.querySelector('#rayaLayers'), clockPop: root.querySelector('#rayaClockPop'),
+      armada: root.querySelector('#rayaArmada'), armadaGrid: root.querySelector('#rayaArmadaGrid'), zoomLabel: root.querySelector('#rayaZoomLabel'),
+      timeAuto: root.querySelector('#rayaTimeAuto'), timeMode: root.querySelector('#rayaTimeMode')
     };
     ctx = ui.map.getContext('2d'); ctx.imageSmoothingEnabled = false;
 
     root.addEventListener('click', onRootClick);
     ui.map.addEventListener('click', onMapClick);
     ui.map.addEventListener('mousemove', onMapMove);
-    if (ui.mapWrap) {
-      ui.mapWrap.addEventListener('scroll', () => { ui.mapHintDismissed = true; });
-    }
+    ui.lines.addEventListener('mouseover', e => { const b = e.target.closest('[data-raya-line]'); if (b) hoverLine = b.dataset.rayaLine; });
+    ui.lines.addEventListener('mouseout', e => { const b = e.target.closest('[data-raya-line]'); if (b && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-raya-line]'))) hoverLine = null; });
+    ui.lines.addEventListener('mouseleave', () => { hoverLine = null; });
+    ui.map.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || busy || story || endingOpen || introVisible()) return;
+      camDrag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, id: e.pointerId };
+      try { ui.map.setPointerCapture(e.pointerId); } catch (err) { }
+    });
+    window.addEventListener('pointermove', e => {
+      if (!camDrag || e.pointerId !== camDrag.id) return;
+      const r = ui.map.getBoundingClientRect();
+      if (Math.hypot(e.clientX - camDrag.x, e.clientY - camDrag.y) > 4) camDrag.moved = true;
+      if (!camDrag.moved) return;
+      cam.x = camDrag.cx + (e.clientX - camDrag.x) / r.width * MAP_W;
+      cam.y = camDrag.cy + (e.clientY - camDrag.y) / r.height * MAP_H;
+      clampCam(); ui.map.style.cursor = 'grabbing';
+    });
+    const endDrag = e => {
+      if (!camDrag || (e.pointerId !== undefined && e.pointerId !== camDrag.id)) return;
+      if (camDrag.moved) { camSuppressClick = true; setTimeout(() => { camSuppressClick = false; }, 80); }
+      camDrag = null; ui.map.style.cursor = 'grab';
+    };
+    window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
+    ui.map.addEventListener('wheel', e => {
+      if (busy || story || endingOpen) return;
+      e.preventDefault(); const pt = mapPoint(e); zoomAt(pt.cx, pt.cy, cam.zoom * (e.deltaY < 0 ? 1.14 : 0.88));
+    }, { passive: false });
+    document.addEventListener('pointerdown', e => {
+      if (!open || !ui) return;
+      if (!(e.target.closest && (e.target.closest('.raya-pop') || e.target.closest('#rayaClock') || e.target.closest('#rayaLayersBtn')))) closePops();
+    });
+    if (ui.mapWrap) ui.mapWrap.addEventListener('scroll', () => { ui.mapHintDismissed = true; });
     if (ui.close) ui.close.addEventListener('click', () => close());
+    syncAtlasControls();
   }
 
   function onRootClick(e) {
+    if (e.target.closest('#rayaClock')) {
+      const wasHidden = ui.clockPop.classList.contains('hidden'); closePops();
+      if (wasHidden) ui.clockPop.classList.remove('hidden');
+      return;
+    }
+    if (e.target.closest('#rayaLayersBtn')) {
+      const wasHidden = ui.layersPop.classList.contains('hidden'); closePops();
+      if (wasHidden) { ui.layersPop.classList.remove('hidden'); ui.layersBtn.setAttribute('aria-expanded', 'true'); }
+      return;
+    }
+    if (e.target.closest('#rayaArmadaBtn')) { openArmada(); return; }
+    if (e.target.closest('#rayaArmadaClose') || e.target === ui.armada) { closeArmada(); return; }
+    if (e.target.closest('[data-raya-amb]')) { atlasAmb = e.target.closest('[data-raya-amb]').dataset.rayaAmb; syncAtlasControls(); drawArmadaCards(); return; }
+    if (e.target.closest('[data-raya-layer]')) {
+      const key = e.target.closest('[data-raya-layer]').dataset.rayaLayer;
+      if (key in atlasLayers) atlasLayers[key] = !atlasLayers[key];
+      syncAtlasControls(); return;
+    }
+    if (e.target.closest('[data-raya-time]')) { setTimeJump(+e.target.closest('[data-raya-time]').dataset.rayaTime); return; }
+    if (e.target.closest('#rayaTimeAuto')) { atlasAuto = !atlasAuto; syncAtlasControls(); return; }
+    if (e.target.closest('#rayaTimeMode')) { cycleTimeMode(); return; }
+    if (e.target.closest('#rayaPng')) { exportRayaPng(); return; }
+    if (e.target.closest('#rayaZoomIn')) { zoomAt(MAP_W / 2, MAP_H / 2, cam.zoom * 1.2); return; }
+    if (e.target.closest('#rayaZoomOut')) { zoomAt(MAP_W / 2, MAP_H / 2, cam.zoom / 1.2); return; }
+    if (e.target.closest('#rayaZoomReset')) { resetCam(); return; }
     const actEl = e.target.closest('[data-raya-act]');
     if (actEl) {
       const act = actEl.dataset.rayaAct;
@@ -9562,17 +11649,17 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
   }
 
   function onMapClick(e) {
-    if (busy || story || endingOpen) return;
-    const r = ui.map.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * MAP_W, y = (e.clientY - r.top) / r.height * MAP_H;
-    let best = null, bd = 28;
+    if (busy || story || endingOpen || introVisible() || camSuppressClick) return;
+    const pt = mapPoint(e), x = pt.x, y = pt.y;
+    let best = null, bd = 28 / Math.sqrt(cam.zoom);
     for (const s of STATIONS) { const d = Math.hypot(x - s.x, y - s.y); if (d < bd) { bd = d; best = s; } }
     if (best) selectStation(best.id, true);
   }
   function onMapMove(e) {
-    if (busy || story || endingOpen) return;
-    const r = ui.map.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * MAP_W, y = (e.clientY - r.top) / r.height * MAP_H;
-    let hit = false; for (const s of STATIONS) if (Math.hypot(x - s.x, y - s.y) < 26) { hit = true; break; }
-    ui.map.style.cursor = hit ? 'pointer' : 'default';
+    if (busy || story || endingOpen || camDrag) return;
+    const pt = mapPoint(e), x = pt.x, y = pt.y;
+    let hit = false; for (const s of STATIONS) if (Math.hypot(x - s.x, y - s.y) < 26 / Math.sqrt(cam.zoom)) { hit = true; break; }
+    ui.map.style.cursor = camDrag && camDrag.moved ? 'grabbing' : hit ? 'pointer' : 'grab';
   }
 
   function scrollMapToStation(id) {
@@ -9936,10 +12023,17 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
 
   /* ================================================================ OPEN / CLOSE / LOOP ================================================================ */
   function startLoop() {
-    cancelAnimationFrame(raf); lastT = performance.now();
+    cancelAnimationFrame(raf); lastT = performance.now(); let prevNow = lastT;
     const frame = (now) => {
       if (!open) return;
-      const t = (now - lastT) / 1000;
+      const t = Math.max(0, (now - lastT) / 1000);
+      const dt = Math.min(0.05, Math.max(0, (now - prevNow) / 1000)); prevNow = now;
+      // Atlas clock flows like the reference atlas: 4 game minutes per second.
+      if (!reducedMotion() && atlasAuto && !atlasOverride) {
+        atlasMinutes += dt * 4;
+        if (atlasMinutes >= 1440) { atlasMinutes -= 1440; atlasDay++; }
+      }
+      updateClockText();
       if (ride) {
         const k = Math.min(1, (now - ride.t0) / ride.dur);
         ride.progress = reducedMotion() ? 1 : (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -9954,6 +12048,8 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
   function openRaya(opts) {
     opts = opts || {};
     buildDom(); initAtlas(); state = loadState(); syncBonusTickets();
+    if (LK.RayaAtlas) LK.RayaAtlas.setStations(STATIONS);
+    resetCam(); camDrag = null; camSuppressClick = false; hoverLine = null; closePops(); closeArmada();
     if (opts.reset) { state = freshState(); saveState(); }
     if (state.finished) selectedId = nextGoal() || state.current; else selectedId = opts.station || nextGoal() || state.current;
     if (!STATION_BY_ID[selectedId]) selectedId = 'simpang';
@@ -9962,7 +12058,7 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
     if (ui.root) ui.root.classList.remove('sheet-open', 'intro-open');
     ui.intro.classList.add('hidden'); ui.story.classList.add('hidden'); ui.ending.classList.add('hidden'); story = null; endingOpen = false;
     LK.Game.ensureAudio && LK.Game.ensureAudio(); try { LK.Game.sfx('open'); } catch (e) { }
-    renderAll();
+    renderAll(); syncAtlasControls(); updateClockText();
     if (!state.seenIntro && opts.intro !== false) showIntro(); else { selectedId = selectedId || state.current; renderAll(); }
     requestAnimationFrame(() => { const s = STATION_BY_ID[selectedId]; if (s) scrollMapToStation(s.id); });
     startLoop();
@@ -9971,7 +12067,7 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
   function closeRaya() {
     if (!open) return;
     open = false; busy = false; ride = null; story = null; endingOpen = false;
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(raf); closeArmada(); closePops(); camDrag = null;
     if (ui) { ui.root.classList.add('hidden'); ui.root.classList.remove('sheet-open'); }
     document.body.classList.remove('raya-open');
     try { LK.Game.sfx('close'); } catch (e) { }
@@ -9983,7 +12079,12 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
     const k = e.key;
     if (k === 'Escape') {
       e.preventDefault(); e.stopImmediatePropagation();
-      if (story) closeStory(); else if (endingOpen) closeEnding(); else if (introVisible()) closeRaya(); else closeRaya();
+      if (armadaOpen) closeArmada();
+      else if (story) closeStory();
+      else if (endingOpen) closeEnding();
+      else if (popsOpen()) closePops();
+      else if (introVisible()) closeRaya();
+      else closeRaya();
       return;
     }
     if (story) {
@@ -10008,6 +12109,8 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
     debugNext() { return { goal: nextGoal(), chapter: state.chapter, tickets: state.tickets, current: state.current, unlocked: Object.keys(state.unlocked), done: Object.keys(state.done).filter(k => state.done[k]) }; },
     snapshot() { return { open, story: !!story, ending: endingOpen, busy, selectedId }; },
     setFastRide(v) { fastRide = !!v; },
+    get atlas() { return { zoom: cam.zoom, x: cam.x, y: cam.y, ambience: atlasOverride || 'auto', minutes: atlasEffectiveMinutes(), layers: Object.assign({}, atlasLayers) }; },
+    setTime(minutes, mode) { atlasMinutes = minutes; atlasOverride = mode || null; syncAtlasControls(); updateClockText(); },
     reset() { try { localStorage.removeItem(STORE_KEY); } catch (e) { } state = freshState(); if (open) { selectedId = 'simpang'; showIntro(); renderAll(); } },
     get stations() { return STATIONS.map(s => ({ id: s.id, name: s.name, code: s.code, region: s.region, x: s.x, y: s.y, lines: s.lines.slice(), cast: s.cast })); },
     get lines() { return LINES.map(l => ({ id: l.id, name: l.name, color: l.color, order: l.order.slice(), mode: l.mode })); },

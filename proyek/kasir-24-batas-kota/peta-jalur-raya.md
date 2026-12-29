@@ -86,23 +86,24 @@ Aturan transportasi:
 
 ## 6. Visual dan UI/UX
 
-Arah visual baru mengikuti lembar karakter Paperdoll yang dikirim pemilik: kertas krem hangat `#f2e6d0`, tinta cokelat `#3d2d22`, aksen terakota `#c4593f`, hijau selesai `#4e8060`, kartu membulat, dan lencana jalur berwarna. Gaya HUD biru-neon lama dan gaya infografis peta referensi tidak dipakai di layar Jalur Raya. Ini penting karena pemilik melarang pemakaian visual UX yang sudah dibanned.
+Versi awal memakai papan kertas krem. Setelah pemilik mengirim referensi **Atlas Transit** dan meminta visual itu langsung diimplementasikan, layar Jalur Raya dirombak ke **Atlas Transit** gelap-neon pada 29 Desember 2026. Geografi, nama wilayah, 7 jalur, 18 stasiun, cerita, tiket, dan aturan main tidak berubah; peta tetap Batas Kota Raya, bukan Jabodetabek. Berkas gambar referensi tidak ditanam.
 
-- **Peta:** kanvas piksel 960 x 540, digambar kode sepenuhnya. Peta punya laut, lima wilayah, sungai, danau, hutan, sawah, bandara, pelabuhan, mercusuar, kota, dan pegunungan. Label memakai nama pendek dan halo kertas supaya terbaca di atas garis.
-- **Tujuh jalur:** garis berbingkai tinta dan kertas, tebal saat ruas terbuka, lebih redup saat masih tertutup. Stasiun terkunci berupa gembok, terbuka berupa titik warna, selesai berupa centang hijau. Stasiun terpilih diberi cincin noktah dan label kertas.
-- **Kendaraan:** ikon kecil beranimasi berjalan di tiap jalur yang ruasnya sudah terbuka. Saat pemain berangkat, muncul pil "naik lin ... menuju ..." dan penanda bergerak di rel.
-- **Panel samping:** kartu stasiun berisi potret 64 px, kode, wilayah, nama, pemeran, lencana jalur, judul kisah, status, tombol aksi, kartu babak, dan daftar 18 stasiun yang bisa dipilih.
-- **Lembar kisah:** dialog berbingkai kertas, potret 96 px, gelembung teks, titik kemajuan, dua tombol pilihan besar, lalu ringkasan hadiah. Lembar ending memuat stempel Penjaga Jalur Raya dan statistik.
-- **Aksesibilitas:** tombol minimal 40 px di desktop dan 46 px di HP, kontras teks utama di atas kertas di atas 7:1, status tidak hanya bergantung pada warna (kode, ikon, teks), fokus keyboard untuk pilihan 1/2 atau A/B, Enter/Space untuk lanjut, Escape untuk menutup, dan `prefers-reduced-motion` mematikan animasi.
-- **HP 390 x 844:** peta bisa digeser mendatar dengan kanvas 690 px supaya label tetap tajam, daftar stasiun jadi jalur sentuh alternatif, dan saat stasiun dipilih halaman otomatis menggulir ke kartu aksi. Lembar kisah dan ending muat di layar tanpa luapan.
-- **Suara:** memakai mesin audio game yang sudah ada (`open`, `ui`, `coin`, `select`, `catch`, `lamp`, `firework`, `success`).
+- **Peta ilustratif 960 x 540:** digambar kode di `site/js/raya-atlas.js`: laut bergradasi dengan pulau, riak, dan kapal; sawah, teras teh, hutan berkelompok; kota dengan ratusan blok beratap warna; jaringan jalan berbingkai; bandara dengan landasan, apron, menara, dan pesawat; pelabuhan dengan peti kemas, derek, dan dermaga; mercusuar; Danau Kaca; Gunung Sepasang dengan bayangan dan puncak salju; kompas dan skala wilayah. Tidak ada berkas gambar runtime.
+- **Armada piksel:** delapan set sprite matriks dari referensi Atlas Transit (KRL Komuter, KA Bandara Cakrawala, MRT Gumelar, LRT Lingkar, Whoosh, mobil/bus/truk, kapal kargo/feri, pesawat). Kereta beranimasi di ruas terbuka, lengkap dengan gerbong kepala/tengah/ekor, bayangan, lampu sorot, dan glow mask saat senja/malam. Lalu lintas jalan, kapal, dan pesawat menjadi latar hidup yang bisa dimatikan lewat Layer.
+- **Tujuh jalur:** selalu tampak berwarna sesuai jalurnya. Ruas terkunci lebih redup dan tipis; ruas terbuka menyala dengan glow; jalur yang semua stasiunnya selesai memberi chevron arah. Hover pada pil jalur menyorot jalurnya dan meredupkan yang lain.
+- **Stasiun:** gembok untuk terkunci, titik warna untuk terbuka, centang hijau untuk selesai, cincin cyan berdenyut untuk pilihan, dan cincin emas untuk tujuan babak. Label stasiun memakai teks terang berhalo gelap; stasiun terpilih memakai pil kaca gelap berbingkai cyan. Penanda pemain berupa pin cyan berdenyut.
+- **Toolbar Atlas:** jam (`SEN · H1 · 08:15 · Pagi`) dengan popover waktu (05:30 Subuh, 08:00 Pagi, 13:00 Siang, 17:30 Senja, 21:30 Malam, Auto ON/OFF, mode Siang/Senja/Malam), tombol **Layer** (8 layer), **Armada**, **PNG**, serta zoom −/+/1:1. Jam berjalan otomatis 4 menit game per detik; subuh, senja, malam, lampu kota, dan bayangan awan mengubah peta.
+- **Kamera:** seret mouse untuk geser saat zoom, roda mouse untuk zoom di titik kursor (1.0x sampai 2.4x), klik stasiun dihitung ulang terhadap kamera. Di HP peta 690-720 px tetap bisa digulir mendatar, dan popover waktu muat di layar.
+- **Panel Armada:** modal delapan kartu pratinjau 4x dengan tab suasana Siang/Senja/Malam.
+- **Panel samping dan lembar:** kartu stasiun (potret 64 px, kode, wilayah, pemeran, lencana jalur, status, aksi), kartu babak, daftar 18 stasiun, lembar intro/kisah/pilihan/ending semuanya memakai panel kaca gelap dengan aksen cyan/ungu dan teks terang.
+- **Aksesibilitas:** tombol minimal 27-40 px di desktop dan 46 px di HP untuk aksi utama, status tidak hanya warna (kode, ikon, teks), pilihan 1/2 atau A/B, Enter/Space lanjut, Escape menutup popover/dialog, `aria-pressed`/`aria-expanded`, dan `prefers-reduced-motion` menghentikan animasi serta jam otomatis.
 
 ## 7. Aset dan sumber
 
-- Karakter: 19 sprite dari `senja-desain/karakter-hangat/koleksi-100`, dikemas menjadi atlas 512 x 960 oleh `scripts/build-raya-cast.py` menjadi `site/js/raya-cast.js` (PNG 73.238 byte, JS 98.864 byte). Lisensi: karya orisinal Studio Pixel.
-- Peta, bangunan, gunung, laut, jalur, label, dan UI: digambar kode di `site/js/raya.js` dan `site/style.css`.
-- Masukan tim desain: Bumi memberi spesifikasi topologi lima wilayah, tujuh jalur, dan aturan keterbacaan peta; Tinta memberi premis papan jalur pudar, arc enam babak, dan pola pilihan tanpa hukuman. Rupa belum mengirim teks spesifikasi pada putaran ini, jadi tata letak dan kontras dikunci Pixel dengan acuan lembar karakter.
-- Peta referensi pemilik hanya dipakai untuk membaca topologi; tidak ada aset yang disalin.
+- Karakter: 19 sprite dari `senja-desain/karakter-hangat/koleksi-100`, dikemas menjadi atlas 512 x 960 oleh `scripts/build-raya-cast.py` menjadi `site/js/raya-cast.js`.
+- Peta ilustratif, jalur, label, efek, dan UI: digambar kode di `site/js/raya-atlas.js`, `site/js/raya.js`, dan `site/style.css`.
+- Armada piksel dan bahasa visual panel kaca diadaptasi dari HTML referensi **Atlas Transit** yang dikirim pemilik (KRL, ARS, MRT, LRT, Whoosh, kendaraan jalan, kapal, pesawat). Tidak ada nama, peta, atau aset Jabodetabek yang dipakai di dalam game.
+- Masukan tim desain sebelumnya: Bumi (topologi, aturan peta) dan Tinta (premis, arc, pilihan) tetap dipakai. Peta referensi wilayah hanya untuk topologi; tidak ada aset yang disalin.
 
 ## 8. Yang belum
 
@@ -110,4 +111,5 @@ Arah visual baru mengikuti lembar karakter Paperdoll yang dikirim pemilik: kerta
 - Belum diuji di Firefox, Safari, atau perangkat iOS nyata.
 - Peta wilayah adalah lapisan perjalanan dan cerita, bukan dunia top-down baru yang bisa dijelajahi dengan joystick. Dunia top-down tetap peta 192 x 128 yang lama.
 - 81 karakter Koleksi 100 lainnya belum dipakai; kandidat untuk perluasan distrik berikutnya.
-- Belum ada efek khusus baru di peta seperti hujan lokal atau suara kendaraan per jalur.
+- Pinch-zoom dua jari di HP belum ada; di HP tersedia tombol zoom dan gulir mendatar.
+- Hujan lokal dan suara khusus kendaraan per jalur belum ditambahkan.
