@@ -7263,6 +7263,7 @@ body[data-screen="title"] #hud, body[data-screen="title"] #touch { display: none
       const x0 = Math.max(0, Math.floor(vx / TW)), x1 = Math.min(m.w - 1, Math.floor((vx + CW) / TW));
       const y0 = Math.max(0, Math.floor(vy / TW)), y1 = Math.min(m.h - 1, Math.floor((vy + CH) / TW + 1));
       const nightLook = this.isNightLook();
+      if (LK.Lessons) LK.Lessons.beginFrame(m);
       // ground tiles
       for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
@@ -7281,6 +7282,10 @@ body[data-screen="title"] #hud, body[data-screen="title"] #touch { display: none
           const frame = Art.isWaterT(t) ? Art.groundFrame(t, x, y, t0) : 0;
           ctx.drawImage(Art.ground(t, variant, mask, frame, soft), x * TW, y * TW);
         }
+      }
+      if (LK.Lessons) {
+        LK.Lessons.drawGroundDetails(ctx, m, t0, { x0, x1, y0, y1 });
+        LK.Lessons.drawWaterDetails(ctx, m, t0, { x0, x1, y0, y1 });
       }
       const F = G.flags, hr = G.time / 60;
       // ground overlays: paddy wet shimmer, festival lantern strings
@@ -7329,7 +7334,8 @@ body[data-screen="title"] #hud, body[data-screen="title"] #touch { display: none
           Art.drawPerson(ctx, b.who, b.dir || 0, 0, b.x, b.y + bob);
         } else if (it.k === 'p') {
           const frame = S.moving ? [0, 1, 2, 3][Math.floor(S.walkT * 9) % 4] : 0;
-          Art.drawPerson(ctx, 'player', G.dir, frame, G.px, G.py);
+          const look = (G.flags.upgrades && G.flags.upgrades.celemek) ? 'player_apron' : 'player';
+          Art.drawPerson(ctx, look, G.dir, frame, G.px, G.py);
         }
       }
       // water sparkles (fountains, lake glints) world-space
@@ -7348,6 +7354,11 @@ body[data-screen="title"] #hud, body[data-screen="title"] #touch { display: none
       for (const f of S.floats) { const a = Math.min(1, f.t * 2); ctx.fillStyle = `rgba(13,20,38,${(0.8 * a).toFixed(2)})`; ctx.fillText(f.text, f.x + 1, f.y + 1); ctx.fillStyle = rgba(f.color, a); ctx.fillText(f.text, f.x, f.y); }
       ctx.restore();
 
+      if (G.map === 'main' && LK.Lessons) {
+        LK.Lessons.drawCloudShadows(ctx, G, vx, vy, t0);
+        LK.Lessons.drawSunShafts(ctx, G, vx, vy, t0);
+      }
+
       // lighting overlay
       const dk = this.darkness();
       if (dk.amt > 0.012 || dk.warm > 0.012) {
@@ -7360,8 +7371,8 @@ body[data-screen="title"] #hud, body[data-screen="title"] #touch { display: none
           for (const li of lights) {
             const sx = li.x - vx, sy = li.y - vy; if (sx < -li.r || sy < -li.r || sx > CW + li.r || sy > CH + li.r) continue;
             const fl = 0.9 + 0.1 * Math.sin(t0 * 6 + li.x * 0.13); const rr = li.r * fl;
-            const g = Lc.createRadialGradient(sx, sy, 1, sx, sy, rr); g.addColorStop(0, `rgba(0,0,0,${li.a})`); g.addColorStop(0.5, `rgba(0,0,0,${li.a * 0.55})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-            Lc.fillStyle = g; Lc.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
+            if (LK.Lessons) LK.Lessons.drawLightMask(Lc, sx, sy, rr, li.a);
+            else { const g = Lc.createRadialGradient(sx, sy, 1, sx, sy, rr); g.addColorStop(0, `rgba(0,0,0,${li.a})`); g.addColorStop(0.5, `rgba(0,0,0,${li.a * 0.55})`); g.addColorStop(1, 'rgba(0,0,0,0)'); Lc.fillStyle = g; Lc.fillRect(sx - rr, sy - rr, rr * 2, rr * 2); }
           }
         }
         ctx.drawImage(this.lightCv, 0, 0);
@@ -7370,8 +7381,9 @@ body[data-screen="title"] #hud, body[data-screen="title"] #touch { display: none
           for (const li of lights) {
             const sx = li.x - vx, sy = li.y - vy; if (sx < -li.r || sy < -li.r || sx > CW + li.r || sy > CH + li.r) continue;
             const fl = 0.8 + 0.2 * Math.sin(t0 * 6 + li.x); const rr = li.r * 0.82 * fl;
-            const g = ctx.createRadialGradient(sx, sy, 1, sx, sy, rr); const ga = Math.min(0.4, 0.3 * (dk.amt / 0.6) + 0.05);
-            g.addColorStop(0, rgba(li.color, ga)); g.addColorStop(1, rgba(li.color, 0)); ctx.fillStyle = g; ctx.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
+            const ga = Math.min(0.4, 0.3 * (dk.amt / 0.6) + 0.05);
+            if (LK.Lessons) LK.Lessons.drawLightGlow(ctx, sx, sy, rr, li.color, ga);
+            else { const g = ctx.createRadialGradient(sx, sy, 1, sx, sy, rr); g.addColorStop(0, rgba(li.color, ga)); g.addColorStop(1, rgba(li.color, 0)); ctx.fillStyle = g; ctx.fillRect(sx - rr, sy - rr, rr * 2, rr * 2); }
           }
           ctx.restore();
         }
@@ -7478,6 +7490,390 @@ body[data-screen="title"] #hud, body[data-screen="title"] #touch { display: none
       this._flashShown = this.flashT > 0;
     },
   });
+})();
+
+</script>
+<script>
+/* ---- art-lessons.js ---- */
+/* Kasir 24: Batas Kota - applied lessons from seven Pixel Forge videos (2026-12)
+   Original code and palettes. Seven craft upgrades:
+   1. Stylized tileset: sparse decal layer, cliff cast shadows, plain anchor tiles.
+   2. Character workflow: layered player outfit, two-value cast contract.
+   3. Crisp render: OKLab perceptual palette snapping, swappable ambient palettes.
+   4. Selective outline: 1px four-neighbour outline on actors only, never world tiles.
+   5. Layered water: shore-to-deep tint from a 2D depth map, animated foam and whitecaps.
+   6. Volumetric mood: world-anchored stepped cloud shadows, hard-edged sun shafts, banded lamp light.
+   7. Pixel-perfect camera: snapped render position, residual stored for diagnostics (2D stays crisp).
+*/
+(function () {
+  'use strict';
+  const LK = globalThis.LK, A = LK.Art, G = LK.Game, W = LK.World, T = W.T, TW = 16;
+  if (!LK || !A || !G || !W) throw new Error('art-lessons.js must load after world, art, engine, render');
+  const CW = 480, CH = 270;
+  const TAU = Math.PI * 2;
+
+  /* ------------------------------ colour and OKLab ------------------------------ */
+  function hexToRgb(hex) {
+    hex = String(hex || '#000000').replace('#', '');
+    if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+  }
+  function rgbToHex(rgb) { return '#' + rgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+  function hexToRgba(hex, a) { const [r, g, b] = hexToRgb(hex); return `rgba(${r},${g},${b},${a})`; }
+  function lin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function oklabFromRgb(rgb) {
+    const r = lin(rgb[0]), g = lin(rgb[1]), b = lin(rgb[2]);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function labDist2(a, b) { const dl = a[0] - b[0], da = a[1] - b[1], db = a[2] - b[2]; return dl * dl + da * da + db * db; }
+  function snapToPalette(rgbOrHex, palette) {
+    const rgb = typeof rgbOrHex === 'string' ? hexToRgb(rgbOrHex) : rgbOrHex;
+    const target = oklabFromRgb(rgb); let best = palette[0], bd = Infinity;
+    for (const hex of palette) { const d = labDist2(target, oklabFromRgb(hexToRgb(hex))); if (d < bd) { bd = d; best = hex; } }
+    return best;
+  }
+  function snapRGBToRgb(rgb, palette) { return hexToRgb(snapToPalette(rgb, palette)); }
+
+  /* Swappable data palettes. Runtime lighting snaps ambient ink through OKLab. */
+  const Palettes = {
+    ambientNight: ['#070d22', '#0a1230', '#0d183c', '#111f46', '#172852', '#1e1c42', '#242046', '#2a254c', '#302b50'],
+    cloudShadow: ['#101a3c', '#162246', '#1c2a50', '#22315a'],
+    outline: ['#111629', '#171b2e', '#1d2034'],
+    lampWarm: ['#ffd27a', '#ffd98a', '#ffcf7a', '#ffe09a', '#ffd47a', '#ffbe62', '#ffe0a0'],
+    lampCool: ['#9fe8ff', '#8fd8e8', '#b8f0ff', '#c9f4ff', '#8fa3c8'],
+    lampAll: ['#ffd27a', '#ffd98a', '#ffcf7a', '#ffe09a', '#ffd47a', '#ffbe62', '#ffe0a0', '#9fe8ff', '#8fd8e8', '#b8f0ff', '#c9f4ff', '#8fa3c8'],
+  };
+
+  /* ------------------------------ lesson 1 and 5 state ------------------------------ */
+  let depthCache = new WeakMap();
+  let activeMap = null;
+  const tintCache = new Map();
+  const outlineCache = new Map();
+  const discCache = new Map();
+  const WATER_TINTS = ['rgba(0,0,0,0)', 'rgba(12,55,102,0.16)', 'rgba(8,42,88,0.30)', 'rgba(5,30,74,0.44)'];
+  const GRASS = new Set([T.GRASS, T.GRASS2, T.FLOWERS, T.TALLGRASS, T.HIGHT, T.HIGHT2, T.FOREST, T.FOREST2]);
+  const HARD = new Set([T.PLAZA, T.COBBLE, T.STONE, T.PAVING, T.ASPHALT, T.ASPHALT_LINE, T.BRIDGE_S, T.BRIDGE_W, T.DOCK]);
+
+  function hash2(x, y, s) { return W.hash2(x, y, s == null ? 17 : s); }
+  function noise2(x, y, seed) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash2(xi, yi, seed), b = hash2(xi + 1, yi, seed), c = hash2(xi, yi + 1, seed), d = hash2(xi + 1, yi + 1, seed);
+    return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
+  }
+  function fbm(x, y, seed) { return noise2(x, y, seed) * 0.68 + noise2(x * 2.03 + 7.1, y * 2.03 - 3.2, seed + 11) * 0.32; }
+
+  function computeDepth(m) {
+    const n = m.w * m.h, dist = new Uint8Array(n).fill(255), q = new Int32Array(n);
+    let head = 0, tail = 0;
+    const isW = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && A.isWaterT(m.tiles[y * m.w + x]);
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+      if (!isW(x, y)) continue;
+      const shore = !isW(x + 1, y) || !isW(x - 1, y) || !isW(x, y + 1) || !isW(x, y - 1);
+      if (shore) { dist[y * m.w + x] = 0; q[tail++] = y * m.w + x; }
+    }
+    while (head < tail) {
+      const i = q[head++], x = i % m.w, y = (i / m.w) | 0, d = dist[i];
+      if (d >= 3) continue;
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (const [dx, dy] of nb) {
+        const nx = x + dx, ny = y + dy; if (!isW(nx, ny)) continue;
+        const ni = ny * m.w + nx; if (dist[ni] > d + 1) { dist[ni] = d + 1; q[tail++] = ni; }
+      }
+    }
+    for (let i = 0; i < n; i++) if (dist[i] === 255 && A.isWaterT(m.tiles[i])) dist[i] = 0;
+    return dist;
+  }
+  function depthFor(m) {
+    if (!m) return null;
+    let d = depthCache.get(m);
+    if (!d) { d = computeDepth(m); depthCache.set(m, d); }
+    return d;
+  }
+  function depthAt(m, x, y) {
+    if (!m || x < 0 || y < 0 || x >= m.w || y >= m.h) return 0;
+    const d = depthFor(m); const i = y * m.w + x;
+    return A.isWaterT(m.tiles[i]) ? d[i] : 0;
+  }
+  function invalidateDepths() { depthCache = new WeakMap(); tintCache.clear(); }
+
+  /* Patch ground variant + ground tile so water depth enters the tile cache safely. */
+  const baseGroundVariant = A.groundVariant.bind(A);
+  A.groundVariant = function (t, x, y) {
+    const v = baseGroundVariant(t, x, y);
+    if (A.isWaterT(t) && activeMap) return (v & 3) | ((depthAt(activeMap, x, y) & 3) << 2);
+    return v;
+  };
+  const baseGround = A.ground.bind(A);
+  A.ground = function (t, variant, mask, frame, softIdx) {
+    if (!A.isWaterT(t)) return baseGround(t, variant, mask, frame, softIdx);
+    const v = variant & 3, depth = (variant >> 2) & 3;
+    if (depth === 0) return baseGround(t, v, mask, frame, softIdx);
+    const key = t + '|' + v + '|' + mask + '|' + (frame || 0) + '|' + (softIdx || 0) + '|d' + depth;
+    let tc = tintCache.get(key); if (tc) return tc;
+    tc = A.make(16, 16); const c = tc.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.drawImage(baseGround(t, v, mask, frame, softIdx), 0, 0);
+    c.fillStyle = WATER_TINTS[depth]; c.fillRect(0, 0, 16, 16);
+    tintCache.set(key, tc); return tc;
+  };
+
+  /* ------------------------------ lesson 4: selective actor outline ------------------------------ */
+  const outlineInk = snapToPalette('#161a2e', Palettes.outline);
+  const basePersonSprite = A.personSprite.bind(A);
+  A.personSprite = function (lookId, dir, frame) {
+    const key = lookId + ':' + dir + ':' + frame;
+    if (outlineCache.has(key)) return outlineCache.get(key);
+    const base = basePersonSprite(lookId, dir, frame);
+    const w = base.cv.width, h = base.cv.height, cv = A.make(w + 2, h + 2), c = cv.getContext('2d');
+    const src = base.cv.getContext('2d').getImageData(0, 0, w, h).data;
+    c.imageSmoothingEnabled = false;
+    const alphaAt = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : src[(y * w + x) * 4 + 3];
+    // Outline only opaque silhouette pixels (alpha >= 128), so ground shadows stay unoutlined.
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (alphaAt(x, y) >= 128) continue;
+      if (alphaAt(x + 1, y) >= 128 || alphaAt(x - 1, y) >= 128 || alphaAt(x, y + 1) >= 128 || alphaAt(x, y - 1) >= 128) {
+        c.fillStyle = outlineInk; c.fillRect(x + 1, y + 1, 1, 1);
+      }
+    }
+    c.drawImage(base.cv, 1, 1);
+    const s = { cv, ax: base.ax + 1, ay: base.ay + 1, w: w + 2, h: h + 2 };
+    outlineCache.set(key, s); return s;
+  };
+
+  /* ---- lesson 2: layered outfit variant for the player apron upgrade ---- */
+  if (A.LOOKS && A.LOOKS.player && !A.LOOKS.player_apron) {
+    A.LOOKS.player_apron = Object.assign({}, A.LOOKS.player, { apron: '#f2e4c6', scarf: '#d6543f' });
+  }
+  function castAudit() {
+    const ids = Object.keys(A.LOOKS || {});
+    const styles = new Set(ids.map(id => A.LOOKS[id].style));
+    const twoValue = ids.filter(id => { const l = A.LOOKS[id]; return !!(l.skinD && l.shirtD && l.pantsD); }).length;
+    return { total: ids.length, styled: ids.filter(id => A.LOOKS[id].style).length, distinctStyles: styles.size, twoValue, apronLayer: !!A.LOOKS.player_apron };
+  }
+
+  /* ------------------------------ lesson 1: ground detail layer ------------------------------ */
+  function drawGroundDetails(ctx, m, t0, b) {
+    for (let y = b.y0; y <= b.y1; y++) {
+      for (let x = b.x0; x <= b.x1; x++) {
+        const t = m.tiles[y * m.w + x];
+        if (A.isWaterT(t) || t === T.BUILDING || t === T.HVOID || t === T.HWALL) continue;
+        const h = hash2(x, y, 41), wx = x * TW, wy = y * TW;
+        if (GRASS.has(t)) {
+          // Plain anchor tiles dominate; roughly one in five gets a tiny tuft or petal.
+          if (h < 0.20) {
+            const ox = 3 + ((h * 977) % 9 | 0), oy = 4 + ((h * 613) % 8 | 0);
+            ctx.fillStyle = t === T.FOREST || t === T.FOREST2 ? '#365f3d' : '#3f7a43';
+            ctx.fillRect(wx + ox, wy + oy, 1, 3); ctx.fillRect(wx + ox + 2, wy + oy + 1, 1, 2);
+            ctx.fillStyle = '#8cc466'; ctx.fillRect(wx + ox, wy + oy - 1, 1, 1); ctx.fillRect(wx + ox + 2, wy + oy, 1, 1);
+            if (h < 0.045) { ctx.fillStyle = '#ffe27a'; ctx.fillRect(wx + ox + 5, wy + oy + 3, 2, 2); ctx.fillStyle = '#fff7d6'; ctx.fillRect(wx + ox + 5, wy + oy + 3, 1, 1); }
+          }
+        } else if (HARD.has(t)) {
+          // Low-contrast scuff or leaf; sparse so paving keeps a plain anchor.
+          if (h < 0.14) {
+            const ox = 2 + ((h * 733) % 11 | 0), oy = 3 + ((h * 419) % 10 | 0);
+            ctx.fillStyle = 'rgba(40,48,70,0.22)'; ctx.fillRect(wx + ox, wy + oy, 3, 1); ctx.fillRect(wx + ox + 2, wy + oy + 1, 2, 1);
+            ctx.fillStyle = 'rgba(255,248,220,0.20)'; ctx.fillRect(wx + ox, wy + oy - 1, 2, 1);
+          } else if (h > 0.985 && (t === T.PAVING || t === T.PLAZA || t === T.COBBLE)) {
+            ctx.fillStyle = '#d9b56a'; ctx.fillRect(wx + 6, wy + 7, 3, 2); ctx.fillStyle = '#a9793e'; ctx.fillRect(wx + 8, wy + 7, 1, 1);
+          }
+        } else if (t === T.CLIFF) {
+          // Cast shadow skirt on the tile below the rock face.
+          const below = m.tiles[(y + 1) * m.w + x];
+          if (y + 1 < m.h && !A.isWaterT(below) && below !== T.CLIFF) {
+            ctx.fillStyle = 'rgba(10,16,38,0.26)'; ctx.fillRect(wx, wy + TW, TW, 4);
+            ctx.fillStyle = 'rgba(10,16,38,0.13)'; ctx.fillRect(wx + 2, wy + TW + 4, TW - 4, 2);
+          }
+        }
+      }
+    }
+  }
+
+  /* ------------------------------ lesson 5: water detail layer ------------------------------ */
+  function drawWaterDetails(ctx, m, t0, b) {
+    for (let y = b.y0; y <= b.y1; y++) {
+      for (let x = b.x0; x <= b.x1; x++) {
+        const t = m.tiles[y * m.w + x]; if (!A.isWaterT(t)) continue;
+        const d = depthAt(m, x, y), wx = x * TW, wy = y * TW, h = hash2(x, y, 83);
+        // Shore foam: animated broken 1px flecks inside shallow edge tiles.
+        if (d === 0 && h < 0.55) {
+          const wave = Math.sin(t0 * 1.9 + x * 0.63 + y * 0.41 + h * 6.28);
+          if (wave > 0.60) {
+            ctx.fillStyle = 'rgba(224,250,255,0.80)';
+            const fx = 2 + ((h * 811) % 10 | 0), fy = 2 + ((h * 577) % 10 | 0);
+            ctx.fillRect(wx + fx, wy + fy, 3, 1);
+            if (wave > 0.86) ctx.fillRect(wx + fx + 2, wy + fy + 1, 1, 1);
+          }
+        }
+        // Surface whitecaps: thresholded noise scrolling in water, denser in deep cells.
+        if (d >= 1 && h < 0.33) {
+          const n = fbm((wx * 0.045) + t0 * 0.55 + y * 0.17, (wy * 0.055) + Math.sin(t0 * 0.6 + x * 0.2) * 0.45, 29);
+          if (n > (d >= 2 ? 0.67 : 0.73)) {
+            const len = d >= 2 ? 4 : 3, fx = 3 + ((h * 941) % 7 | 0), fy = 4 + ((h * 677) % 7 | 0);
+            ctx.fillStyle = d >= 2 ? 'rgba(226,251,255,0.72)' : 'rgba(180,236,250,0.58)';
+            ctx.fillRect(wx + fx, wy + fy, len, 1);
+            if (d >= 3 && n > 0.76) ctx.fillRect(wx + fx + 1, wy + fy - 1, 2, 1);
+          }
+        }
+        // Subtle refracted depth band: a darker wave offset toward the far side of deep tiles.
+        if (d >= 2 && h > 0.72) {
+          const off = Math.round(Math.sin(t0 * 1.1 + x * 0.5 + y * 0.3) * 2);
+          ctx.fillStyle = 'rgba(8,34,74,0.20)'; ctx.fillRect(wx + 2 + off, wy + 11, 8, 1);
+        }
+      }
+    }
+  }
+
+  /* ------------------------------ lesson 6: world-anchored atmosphere ------------------------------ */
+  function cloudLevelAt(wx, wy, t0) {
+    const drift = t0 * 6.5, n = fbm((wx + drift) * 0.0105, (wy + 2.1) * 0.013, 5);
+    if (n > 0.705) return 3; if (n > 0.645) return 2; if (n > 0.585) return 1; return 0;
+  }
+  function daylightFactor(G) {
+    const hr = G.time / 60;
+    if (hr < 6.2 || hr > 18.2) return 0;
+    if (hr < 7.2) return (hr - 6.2) / 1.0;
+    if (hr > 17.0) return Math.max(0, (18.2 - hr) / 1.2);
+    return 1;
+  }
+  function drawCloudShadows(ctx, G, vx, vy, t0) {
+    if (G.map !== 'main' || G.weather === 'hujan') return;
+    const vis = daylightFactor(G); if (vis <= 0.02) return;
+    const ink = snapToPalette('#162246', Palettes.cloudShadow);
+    const strength = (G.weather === 'berawan' ? 1.3 : 1) * vis, alphas = [0, 0.055, 0.10, 0.155];
+    const cs = 8;
+    for (let gy = 0; gy < CH / cs; gy++) {
+      const wy = vy + gy * cs; let runX = -1, runLv = 0;
+      for (let gx = 0; gx <= CW / cs; gx++) {
+        let lv = 0;
+        if (gx < CW / cs) lv = cloudLevelAt(vx + gx * cs, wy, t0);
+        if (lv !== runLv) {
+          if (runLv > 0 && runX >= 0) {
+            ctx.fillStyle = hexToRgba(ink, Math.min(0.24, alphas[runLv] * strength));
+            ctx.fillRect(runX * cs, gy * cs, (gx - runX) * cs, cs);
+          }
+          runX = gx; runLv = lv;
+        }
+      }
+    }
+  }
+  function sunShaftStrength(G) {
+    if (G.map !== 'main' || G.weather === 'hujan') return 0;
+    const hr = G.time / 60;
+    let f = 0;
+    if (hr >= 6.0 && hr <= 8.2) f = 1 - Math.abs(hr - 7.1) / 1.4;
+    else if (hr >= 15.6 && hr <= 18.0) f = 1 - Math.abs(hr - 16.8) / 1.3;
+    f = Math.max(0, Math.min(1, f));
+    if (G.weather === 'berawan') f *= 0.35;
+    // Quantize to three steps so the shafts stay graphic instead of fading smoothly.
+    return f > 0.66 ? 1 : f > 0.33 ? 0.5 : 0;
+  }
+  function drawSunShafts(ctx, G, vx, vy, t0) {
+    const strength = sunShaftStrength(G); if (strength <= 0) return;
+    const period = 236, slant = 0.34, width = 44;
+    const anchor = ((vx * 0.82 + vy * 0.32) % period + period) % period;
+    ctx.save();
+    for (let k = -1; k <= 3; k++) {
+      const topX = k * period + 28 - anchor;
+      const drawBand = (inset, alpha) => {
+        ctx.fillStyle = `rgba(255,226,154,${alpha * strength})`;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(topX + inset), 0);
+        ctx.lineTo(Math.round(topX + inset + width - inset * 2), 0);
+        ctx.lineTo(Math.round(topX + inset + width - inset * 2 + CH * slant), CH);
+        ctx.lineTo(Math.round(topX + inset + CH * slant), CH);
+        ctx.closePath(); ctx.fill();
+      };
+      drawBand(0, 0.055);
+      drawBand(12, 0.035);
+    }
+    ctx.restore();
+  }
+
+  /* ------------------------------ lesson 6 + 3: stepped lamp light ------------------------------ */
+  function discFor(radius, color) {
+    // Quantize radii so flicker never creates an unbounded cache of canvases.
+    const R = Math.max(6, Math.ceil(radius / 6) * 6);
+    const key = R + '|' + color;
+    const hit = discCache.get(key); if (hit) return hit;
+    const cv = A.make(R * 2 + 1, R * 2 + 1), c = cv.getContext('2d');
+    c.fillStyle = color;
+    for (let dy = -R; dy <= R; dy++) { const hw = Math.floor(Math.sqrt(Math.max(0, R * R - dy * dy))); c.fillRect(R - hw, R + dy, hw * 2 + 1, 1); }
+    const s = { cv, R }; discCache.set(key, s); return s;
+  }
+  const LIGHT_STEPS = [[1.0, 0.14], [0.76, 0.17], [0.52, 0.22], [0.30, 0.26]];
+  function drawLightMask(ctx, sx, sy, r, a) {
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    for (const [k, sa] of LIGHT_STEPS) {
+      const d = discFor(Math.max(3, r * k), '#000000');
+      ctx.globalAlpha = Math.min(1, a * sa);
+      ctx.drawImage(d.cv, Math.round(sx) - d.R, Math.round(sy) - d.R);
+    }
+    ctx.restore();
+  }
+  function drawLightGlow(ctx, sx, sy, r, color, a) {
+    const ink = snapToPalette(color, Palettes.lampAll);
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    for (const [k, sa] of [[0.82, 0.14], [0.56, 0.20], [0.32, 0.30]]) {
+      const d = discFor(Math.max(3, r * k), ink);
+      ctx.globalAlpha = Math.min(1, a * sa);
+      ctx.drawImage(d.cv, Math.round(sx) - d.R, Math.round(sy) - d.R);
+    }
+    ctx.restore();
+  }
+
+  /* ------------------------------ lesson 7: camera policy ------------------------------ */
+  function recordCameraResidual(S) {
+    const c = S.cam;
+    S.camResidual = { x: c.x - Math.round(c.x), y: c.y - Math.round(c.y) };
+  }
+
+  /* ------------------------------ hooks ------------------------------ */
+  function beginFrame(m) {
+    activeMap = m;
+    // Warm the depth map once per map; applyWorld clears it on dynamic world changes.
+    if (m && !depthCache.has(m)) depthCache.set(m, computeDepth(m));
+  }
+  const baseApplyWorld = G.applyWorld;
+  if (typeof baseApplyWorld === 'function') {
+    G.applyWorld = function () { const r = baseApplyWorld.apply(this, arguments); invalidateDepths(); return r; };
+  }
+  const baseUpdateCamera = G.updateCamera;
+  if (typeof baseUpdateCamera === 'function') {
+    G.updateCamera = function () { const r = baseUpdateCamera.apply(this, arguments); recordCameraResidual(this.S); return r; };
+  }
+  const baseDarkness = G.darkness;
+  if (typeof baseDarkness === 'function') {
+    G.darkness = function () {
+      const d = baseDarkness.apply(this, arguments);
+      const rgb = String(d.col).split(',').map(Number);
+      const snapped = snapRGBToRgb(rgb, Palettes.ambientNight);
+      return Object.assign({}, d, { col: snapped.join(','), snappedInk: rgbToHex(snapped) });
+    };
+  }
+
+  const Lessons = {
+    version: '2026-12-kasir24',
+    Palettes,
+    hexToRgb, rgbToHex, oklabFromRgb, snapToPalette, snapRGBToRgb,
+    cameraPolicy: 'pixel-perfect-snapped',
+    beginFrame, invalidateDepths, depthFor, depthAt,
+    drawGroundDetails, drawWaterDetails, drawCloudShadows, drawSunShafts,
+    drawLightMask, drawLightGlow, recordCameraResidual,
+    cloudLevelAt, sunShaftStrength, castAudit,
+    debugState() {
+      return {
+        activeMap: activeMap && activeMap.id,
+        waterCells: activeMap ? Array.from(depthFor(activeMap)).filter((v, i) => activeMap.tiles[i] != null && A.isWaterT(activeMap.tiles[i])).length : 0,
+        camera: G.S.camResidual ? Object.assign({ policy: 'pixel-perfect-snapped' }, G.S.camResidual) : null,
+        outlineInk, cast: castAudit(),
+      };
+    },
+  };
+  LK.Lessons = Lessons;
 })();
 
 </script>
@@ -8386,7 +8782,7 @@ body[data-screen="title"] #hud, body[data-screen="title"] #touch { display: none
     G.initRender();
     G.initUI();
     G.showScreen('title');
-    window.__lk = { api: G._api, Game: G, Art: LK.Art, Data: LK.Data, World: LK.World, Audio: LK.Audio, get settings() { return LK.settings; } };
+    window.__lk = { api: G._api, Game: G, Art: LK.Art, Data: LK.Data, World: LK.World, Audio: LK.Audio, Lessons: LK.Lessons, get settings() { return LK.settings; } };
     let last = performance.now();
     function frame(now) {
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;

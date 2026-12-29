@@ -2,6 +2,7 @@
 
 > Salinan simpan di repo: file main ada di `kasir-24-batas-kota-pemain.html` (sama dengan `dist/kasir-24-batas-kota.html` di proyek). Proyek lengkap, tes, dan seluruh bukti ada di `/var/lib/openbot/OpenBot/Shared/studio-pixel/kasir-24-batas-kota/`. Desain dunia dan naskah tim tetap di `desain-dunia.md` dan `cerita-dan-teks/`.
 
+
 Game kasir pixel art open world: **dua dunia, satu simpang, satu toko yang selalu menyala.**
 
 Kota Gumelar di utara. Pinggiran Sukamaju di selatan. Toko Berkah 24 berdiri di simpang batas kota. Siang kamu jadi jembatan warga kota dan kampung. Malam kamu memegang kasir, tempat dua dunia itu duduk di kursi yang sama.
@@ -15,6 +16,7 @@ Versi 3.0 ini menggantikan build lama `Kasir 24: Lembah Kecil` di link online ya
 ## Status
 
 - Versi: 3.0 "Kasir 24: Batas Kota", bisa dimainkan dari judul sampai ending dan mode setelah tamat.
+- Pembaruan 29 Desember 2026: tujuh pelajaran video Pixel Forge diterapkan (dekor tile, layer karakter, OKLab, outline selektif, air berlapis, cahaya suasana, kamera grid).
 - Sudah diuji di Chromium desktop (1280 x 720) dan ukuran layar HP 390 x 844, 844 x 390, 360 x 740, 320 x 568, 667 x 375.
 - Sudah online di hosting OpenBot (masa aktif 30 hari, bisa diperpanjang dengan publish ulang).
 - Semua aset dibuat lewat kode: sprite, tile kota dan pinggiran, 13 bangunan kota dan simpang, 5 bangunan pinggiran, properti jalan, potret 29 karakter, ikon 13 produk, 15 gambar kartu pos prosedural, latar judul, peta mini, UI, musik, dan efek suara. Font pixel memakai font orisinal Studio Pixel yang sudah ada di proyek. Tanpa aset pihak ketiga, tanpa internet saat bermain.
@@ -32,6 +34,20 @@ Versi 3.0 ini menggantikan build lama `Kasir 24: Lembah Kecil` di link online ya
 - **Warga hidup:** 9 warga bernama dengan jadwal tiga blok waktu lintas kota dan kampung (Bu Ratna, Kakek Warsito, Dewi, Pak Jaya, Sari, Adi, Asep, Pak Bakri, Bu Wati), 18 warga latar dengan rute dan dua sapaan, hewan (bebek setelah Pintu Air, ayam, kucing, kupu-kupu, burung).
 - **Tiga akhir** dengan keadaan dunia berbeda: Penjaga Batas Kota, Jembatan Dua Kampung, Toko yang Bertahan. Setelah tamat: jelajah bebas, Shift Bonus harian, dan Mode Lembur.
 - **Utas opsional tetap bisa dikejar setelah tamat**, begitu juga kartu pos, ikan, hati warga, proyek yang belum selesai, dan hati warga.
+
+## Pelajaran Video Pixel Forge yang Diterapkan (29 Desember 2026)
+
+Tujuh pelajaran dari video Penusbmic dan Red Giraffe diterapkan ke build ini lewat `site/js/art-lessons.js` dan hook kecil di `render.js`. Semua tetap aset kode orisinal, tanpa dependensi baru, dan kanvas internal tetap 480 x 270.
+
+1. **Tileset bergaya.** Tile polos tetap jadi jangkar; lapisan dekor terpisah menambah rumput, scuff, daun, dan kerikil tipis secara jarang dan deterministik. Tebing mendapat bayangan jatuh bertingkat ke petak di bawahnya. Lantai, dekor, bayangan, dan aktor tetap digambar di lapisan berbeda.
+2. **Alur desain karakter.** Cast dicek sebagai kontrak dua nilai: 30 look, 9 keluarga siluet, semuanya punya warna dasar dan gelap. Upgrade Celemek Kasir sekarang benar-benar tampil sebagai layer celemek orisinal di sprite pemain, bukan hanya pengali upah.
+3. **Render tajam dan palet perseptual.** Sampling point tetap dipakai di kanvas dan CSS. Pemilihan tinta suasana memakai jarak OKLab terhadap `LK.Palettes`, dan palet disimpan sebagai data yang bisa ditukar, bukan angka RGB berbobot saja.
+4. **Outline selektif.** Aktor mendapat outline 1 px dari empat tetangga, hanya pada piksel siluet yang opak; bayangan kontak tidak ikut digaris. Tile, latar, dan potret tidak digaris semua.
+5. **Air berlapis.** Peta kedalaman 2D dari BFS jarak ke darat membagi 887 petak air menjadi empat tingkat dangkal ke dalam. Warna air mengikuti kedalaman, buih pantai tipis beranimasi dan sengaja putus, whitecap muncul dari noise berambang, dan pita gelombang bergeser halus di air dalam. Tidak ada kamera cermin planar karena dunia 2D.
+6. **Cahaya suasana.** Bayangan awan 8 px berjangkar di koordinat dunia dan bergulir pelan pada siang cerah atau berawan, bukan menempel di kamera. Berkas cahaya bertingkat muncul pagi dan sore. Lampu malam memakai cincin piksel dengan pita alpha tajam, menggantikan gradasi radial halus. Hujan mematikan efek matahari.
+7. **Kamera pixel perfect.** Dunia tetap digambar dengan kamera yang dibulatkan ke grid 480 x 270. Sisa geser kamera disimpan di `S.camResidual` hanya untuk diagnostik, bukan untuk menggeser gambar dengan filter pecahan. Untuk game 2D datar ini loncatan satu piksel internal dipertahankan dan blur atau dither global tidak dipakai.
+
+Bukti: `tests/lessons.js` lulus untuk ketujuh pelajaran dan menyimpan enam tangkapan layar di `bukti/lessons/`. Batas: efek suasana dibuat ringan agar HUD dan sprite tetap terbaca; belum ada uji manusia atau perangkat fisik, dan belum diuji di Firefox atau Safari.
 
 ## Meja Kasir
 
@@ -87,6 +103,7 @@ export NODE_PATH=/var/lib/openbot/OpenBot/Shared/studio-pixel/senja/node_modules
 node scripts/build-single.js      # dist/kasir-24-batas-kota.html
 node scripts/cover.js             # cover.png 1200x630
 node tests/logic.js               # data, peta, kasir, 6 malam, utas, proyek, 15 kartu pos, akhir, lembur, simpan
+node tests/lessons.js             # tujuh pelajaran video: palet, air, outline, karakter, cahaya, kamera
 node tests/playthrough.js         # main nyata lewat keyboard, klik, dan dialog sampai ending
 node tests/mobile.js              # 390x844 sentuh + 4 ukuran layar lain
 node tests/edge.js                # file tunggal offline, audio, input, kasus tepi
@@ -95,14 +112,15 @@ node tests/capture.js             # tangkapan layar kurasi
 
 ## Bukti Uji (build final yang sama)
 
-Semua uji memakai Playwright Chromium. Tangkapan layar mentah ada di `bukti/playthrough/` dan `bukti/mobile/`; kurasi ada di `bukti/` (27 desktop) dan `bukti/mobile/` (7 kurasi + 19 tangkapan uji mobile); tangkapan uji playthrough (28 berkas) ada di `bukti/playthrough/` dan bukti online (6 berkas) di `bukti/live/`.
+Semua uji memakai Playwright Chromium. Tangkapan layar mentah ada di `bukti/playthrough/` dan `bukti/mobile/`; kurasi ada di `bukti/` (27 desktop) dan `bukti/mobile/` (7 kurasi + 19 tangkapan uji mobile); tangkapan uji playthrough (28 berkas) ada di `bukti/playthrough/`, bukti tujuh pelajaran (6 berkas) di `bukti/lessons/`, dan bukti online (9 berkas) di `bukti/live/`.
 
 - **`logic.js`: lulus.** Data 13 produk dan enam malam dengan 36 pelanggan; total dan kembalian tiap pelanggan dihitung ulang dan cocok; lima tamu utas Malam 5; 9 warga bernama dan 18 warga latar semua jadwalnya di petak yang bisa diinjak (kecuali Bakri di balik konter dan warga berkondisi); peta 192 x 128 dengan 653 pohon (316 di Rimba Tipis); semua titik penting terjangkau dari Toko (jarak BFS terjauh 107 petak); gerbang, jembatan, sawah, panggung, dan stan berubah di state dinamis; seluruh alur permainan lewat API: pembuka, Malam 1 (salah pindai, salah hitung, promo, 3 bintang, upah 110), Hari 2 (utas Pasar Subuh, Malam 2 QRIS dan pelanggan buru-buru, rute titipan 3 alamat, proyek Lampu Gang, utas Angkot Terakhir), Hari 3 hujan (foto Warkop, Malam 3, tiga struk, laci kode salah lalu 170408, Buku Titipan, Pintu Air dan jembatan, tiga potret kebun, resep sup, lentera), Hari 4 (Malam 4, pameran Warkop, panggung, 5 utas selesai), Hari 5 (Malam 5, tamu Wati, upah 140), Malam Festival (3 pelanggan, pidato, ending Penjaga Batas Kota), Shift Bonus (85 koin), Mode Lembur (skor 1080, tiga nyawa habis), simpan-muat, tujuh simpanan rusak ditolak, dan 15 kartu pos diambil dengan syarat waktu/cuaca/dunia masing-masing.
+- **`lessons.js`: lulus.** OKLab snap ke palet data 9 warna; air 887 petak dengan level kedalaman 457/225/120/85 dan lapisan dekor 414 piksel; 30 look karakter, 9 gaya siluet, outline aktor 69 piksel, layer celemek aktif; bayangan awan 24.160 piksel dan berkas matahari pagi 24.771 piksel; lampu 5 pita alpha; kamera grid 480 x 270 dengan sisa geser hanya diagnostik. Enam tangkapan layar bukti di `bukti/lessons/`.
 - **`playthrough.js`: lulus.** Main nyata dari judul sampai ending dengan keyboard, klik, joystick, dan dialog: jalan kaki keluar Kamar Awan dan tidur di kasur, bicara dengan Bu Ratna, Malam 1 dengan tombol cepat `1-9`, keypad, salah hitung, dan jawaban benar, lalu semua malam lewat klik kartu dan keypad asli; masuk Warkop lewat pintu, ikuti utas, bayar tiga slot tiap proyek lewat dialog, mancing lewat tombol Lempar/Tarik, ambil foto lewat modal, buka laci lewat keyboard, beli camilan dan beri hadiah ke 9 warga lewat modal hadiah. Hasil: 18/18 bintang, 5/5 utas, 3/3 proyek, 14 hati, ending **Penjaga Batas Kota**, lanjut Shift Bonus dan Mode Lembur (skor 1080). Waktu jalan sekitar 7 menit karena memakai input nyata.
 - **`mobile.js`: lulus.** Di 390 x 844 sentuh: judul, mulai, joystick menggerakkan pemain, tombol A membuka dialog, pilihan dialog, briefing, kasir (pindai, keypad, salah hitung, hasil) lewat tap; Jurnal, Peta, Toko, Tas, Buku Titipan, Kartu Pos, Mancing, Menu muat tanpa luapan. Di 844 x 390, 360 x 740, 320 x 568, 667 x 375: tanpa luapan mendatar, HUD kiri dan kanan tidak bertabrakan, joystick dan tombol A di layar, panel serta kartu kasir muat, 13 kartu barang tetap bisa di-tap.
 - **`edge.js`: lulus.** File tunggal `dist/kasir-24-batas-kota.html` dibuka lewat `file://`: 0 permintaan jaringan, mulai main, simpan, muat ulang, Lanjutkan. Audio berpindah judul/desa/malam/festival; toggle musik/suara/efek layar bekerja. Input terisolasi saat dialog/modal, blur melepas tombol, ubah ukuran jendela menjaga kanvas 480 x 270. Kasus tepi kasir (tombol liar, centang 7 angka, hapus, barang salah, pindai ganda, kembalian kosong/kurang, 5 pelanggan kabur -> 1 bintang, upah 40), pilihan dialog nonaktif tidak bisa dipicu, hadiah/toko/proyek ditolak dengan aman, laci menolak kode pendek/salah, foto menolak waktu yang belum pas, mancing terkunci di muara sebelum Pintu Air, empang tutup malam, ikan lolos saat telat menarik dan bisa dilempar lagi, tidur otomatis pukul 24.00, baring sampai pukul 17.00.
 - **`capture.js`: lulus.** 27 tangkapan layar kurasi desktop dan 7 kurasi HP, tanpa error halaman.
-- **Uji online langsung (28 Desember 2026): lulus.** Lihat bagian "Bukti Online" di bawah.
+- **Uji online langsung (29 Desember 2026): lulus.** Lihat bagian "Bukti Online" di bawah.
 
 ## Struktur File
 
@@ -118,12 +136,13 @@ Semua uji memakai Playwright Chromium. Tangkapan layar mentah ada di `bukti/play
 - `site/js/audio.js`: 4 lagu chiptune dan efek suara WebAudio.
 - `site/js/engine.js`: mesin game, kasir, utas, proyek, foto, mancing, rute, simpan, API uji.
 - `site/js/render.js`: render dunia, cahaya malam, cuaca, partikel, hewan.
+- `site/js/art-lessons.js`: tujuh pelajaran video dalam kode: dekor tanah, kedalaman air, outline aktor, OKLab, lampu berpita, awan dan berkas cahaya, sisa geser kamera.
 - `site/js/ui-panels.js`, `site/js/ui-core.js`, `site/js/main.js`: panel, input, loop.
 - `dist/kasir-24-batas-kota.html` dan `dist/index.html`: versi satu file siap dibuka langsung.
 - `hosting/`: isi yang dipublikasikan ke openbot.site (`index.html` dan `cover.png`).
 - `scripts/build-single.js`, `scripts/cover.js`: pembuat build tunggal dan sampul 1200 x 630.
-- `tests/`: lima skrip uji dan `util.js`.
-- `bukti/`: tangkapan layar kurasi dan mentah.
+- `tests/`: enam skrip uji (`logic`, `lessons`, `playthrough`, `mobile`, `edge`, `capture`) dan `util.js`.
+- `bukti/`: tangkapan layar kurasi dan mentah; `bukti/lessons/` berisi enam bukti tujuh pelajaran video.
 - `cover.png`: sampul 1200 x 630.
 - `README.md`: dokumen ini.
 
@@ -155,8 +174,8 @@ Dibuat orisinal oleh Studio Pixel lewat kode. Arah dunia "Batas Kota" dari Bumi,
 ## Bukti Online
 
 - **URL publik (link lama, isi baru):** https://kasir-24-lembah-kecil-game-pixel-art-open-world-3uzexc9uw3.openbot.site
-- **Status hosting:** aktif, 2 file (`index.html` 661.845 byte, `cover.png` 522.840 byte), total 1.184.685 byte, aktif 30 hari sejak 28 Desember 2026 sampai 27 Januari 2027. Judul situs: "Kasir 24: Batas Kota". Slug URL masih memakai nama lama karena link yang sama dipertahankan agar alamat yang sudah dibagikan tidak berubah.
-- **Cek unduhan langsung:** `index.html` balas HTTP 200, 661.845 byte, md5 `9db0be5e87fc3bcb01901cdf7f05af88`, identik dengan `hosting/index.html`. `cover.png` balas HTTP 200, 522.840 byte, md5 `1ca3f6b8daa44c3866e1fdaf26258d35`, identik dengan `hosting/cover.png`.
-- **Uji browser online desktop 1280 x 720:** judul dan metadata benar (`Kasir 24: Batas Kota`, og:image dan twitter:image ke cover.png, kartu `summary_large_image`), cover termuat 1200 x 630, klik Mulai Baru, narasi kamar, tombol `E` membuka dialog Bu Ratna, pilih "Siap, mulai malam pertama", briefing, Malam 1 dengan klik barang dan ketik kembalian `12000` lewat keyboard, selesaikan sisa pelanggan dengan klik asli, 3 bintang dan upah 110 koin, simpan, muat ulang halaman, lalu Lanjutkan memulihkan shift 1 = 3 bintang dan 130 koin. 0 error halaman, 0 permintaan gagal.
-- **Uji browser online HP 390 x 844 sentuh:** judul, mulai baru, narasi, tombol `A` membuka dialog, pilihan, briefing, kasir, tap barang sampai layar bayar, tanpa luapan mendatar dan tanpa error.
-- **Bukti:** `bukti/live/01-online-judul.png` sampai `06-online-hp-kasir.png`.
+- **Status hosting:** aktif, 2 file (`index.html` 682.224 byte, `cover.png` 522.840 byte), total 1.205.064 byte, aktif 30 hari sejak 29 Desember 2026 sampai 28 Januari 2027. Judul situs: "Kasir 24: Batas Kota". Slug URL masih memakai nama lama karena link yang sama dipertahankan agar alamat yang sudah dibagikan tidak berubah.
+- **Cek unduhan langsung:** `index.html` balas HTTP 200, 682.224 byte, md5 `5fb9f67b51019d4265a16389d98a83ba`, identik dengan `hosting/index.html`. `cover.png` balas HTTP 200, 522.840 byte, md5 `1ca3f6b8daa44c3866e1fdaf26258d35`, identik dengan `hosting/cover.png`.
+- **Uji browser online desktop 1280 x 720 (29 Desember 2026):** judul dan metadata benar, klik Mulai Baru, dunia berjalan, `LK.Lessons` aktif dengan 887 petak air berkedalaman dan 30 look karakter, tokoh serta dekor baru termuat. Pindah ke meja kasir pukul 18.00, tombol `E` membuka briefing, tombol mulai membuka layar kasir, lalu ditutup tanpa error. 0 error halaman, 0 permintaan gagal.
+- **Uji browser online HP 390 x 844 (29 Desember 2026):** mulai baru, dunia Danau Kaca dengan air berkedalaman tampil, nol luapan mendatar, 0 error halaman.
+- **Bukti lama dan baru:** `bukti/live/01-online-judul.png` sampai `06-online-hp-kasir.png`, ditambah `07-online-simpang-siang.png`, `08-online-kasir-malam1.png`, dan `09-online-hp-danau.png`.
