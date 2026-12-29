@@ -4,9 +4,10 @@ Keluarga skill lokal untuk membangun game pixel yang rapi, bisa dimainkan, dan
 terbukti di build asli. Riset ronde kedua mencakup repo GitHub publik, direktori
 skill, dan repo resmi vendor cloud; ringkasannya ada di
 [`docs/riset/skill-ai-game-pixel-2026-12.md`](../docs/riset/skill-ai-game-pixel-2026-12.md).
-Catatan belajar tileset top-down bergaya dari tutorial Penusbmic (29 Desember
-2026) ada di
-[`docs/riset/belajar-tileset-stylized-penusbmic-2026-12.md`](../docs/riset/belajar-tileset-stylized-penusbmic-2026-12.md).
+Catatan belajar dari tutorial Penusbmic (29 Desember 2026):
+[tileset top-down bergaya](../docs/riset/belajar-tileset-stylized-penusbmic-2026-12.md)
+dan
+[alur desain karakter kecil](../docs/riset/belajar-character-design-penusbmic-2026-12.md).
 
 | Skill | Kapan dipakai | Alat / bukti |
 |---|---|---|
