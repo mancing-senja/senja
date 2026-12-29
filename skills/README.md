@@ -4,7 +4,12 @@ Keluarga skill lokal untuk membangun game pixel yang rapi, bisa dimainkan, dan
 terbukti di build asli. Riset ronde kedua mencakup repo GitHub publik, direktori
 skill, dan repo resmi vendor cloud; ringkasannya ada di
 [`docs/riset/skill-ai-game-pixel-2026-12.md`](../docs/riset/skill-ai-game-pixel-2026-12.md).
-Catatan belajar dari tutorial Penusbmic (29 Desember 2026):
+Ringkasan siap dibaca AI dari ketujuh video ada di
+[`docs/riset/pelajaran-video-pixel-2026-12.md`](../docs/riset/pelajaran-video-pixel-2026-12.md)
+dengan indeks mesin
+[`pelajaran-video-pixel-2026-12.json`](../docs/riset/pelajaran-video-pixel-2026-12.json).
+Bentuknya Markdown dan JSON, bukan PDF, supaya agen bisa membaca, mencari, dan
+menautkannya langsung. Catatan belajar lengkap dari tutorial Penusbmic (29 Desember 2026):
 [tileset top-down bergaya](../docs/riset/belajar-tileset-stylized-penusbmic-2026-12.md)
 dan
 [alur desain karakter kecil](../docs/riset/belajar-character-design-penusbmic-2026-12.md).

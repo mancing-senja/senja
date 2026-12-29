@@ -107,6 +107,21 @@ human-viewable checks in `references/animation-contract.md`:
   eye jitter, or missing accessory.
 - **Roster originality:** no duplicate colour family or copied named character.
 
+## 7. Video lessons (not yet tested in production)
+
+Read the [video lessons pack](../../docs/riset/pelajaran-video-pixel-2026-12.md),
+character section. This is understanding from one tutorial, not proof of play.
+
+- Volume ideation: 6 to 18 fast one-colour silhouettes with varied
+  proportions, including legless forms; give each an ellipse shadow on a
+  separate layer.
+- Shade with two values and one light direction before colour and small
+  accents.
+- Score and record animation cost before choosing a shape; floating bodies and
+  separate props are cheaper to animate.
+- Copy candidates before risky experiments; split animated parts into layers;
+  rejected candidates can become NPCs or variants.
+
 ## Red flags
 
 - Drawing detailed faces or hair purely from imagination without iteration.
@@ -118,6 +133,7 @@ human-viewable checks in `references/animation-contract.md`:
 
 ## Reference files
 
+- [Video lessons pack](../../docs/riset/pelajaran-video-pixel-2026-12.md) - AI-readable summary of seven videos.
 - `scripts/pixel_sheet_audit.py` - grid, baseline, duplicate-pose, and palette audit.
 - `references/character-card-template.md` - per-character production card.
 - `references/animation-contract.md` - walk table, logical tick table, hitstop rules.

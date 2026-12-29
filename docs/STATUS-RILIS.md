@@ -108,8 +108,17 @@ menumpuk data kerja di memori OpenBot atau berkas lokal.
   tuntas dan tiga obat yang mengorbankan ketajaman; catatan bahwa Senja dan
   lab sudah membulatkan kamera ke piksel dan belum memakai lapisan geser
   sub-piksel.
-- Status: laporan pemahaman saja. Belum ada perubahan pada skill, lab, atau
-  kode produksi.
+- **Berkas pengetahuan untuk AI:** ringkasan ketujuh video dalam bentuk
+  Markdown ada di `docs/riset/pelajaran-video-pixel-2026-12.md` dan indeks
+  mesinnya di `docs/riset/pelajaran-video-pixel-2026-12.json`. Keduanya bukan
+  PDF, supaya agen bisa membaca, mencari, dan menautkannya langsung. Pack ini
+  ditautkan dari `AGENTS.md`, `skills/README.md`, `pixel-game-forge`, dan
+  empat skill terkait (art, character, level, vfx).
+- Cek pack: JSON valid berisi 7 video dan 45 aturan, semua tautan laporan dan
+  video cocok, tanpa em dash. `validate_skills.py` PASS 8 skill, 64 prompt
+  eval, 0 masalah; eval heuristik tetap 57/64 (89,1%).
+- Status: laporan pemahaman. Belum diterapkan ke lab atau kode produksi; skill
+  hanya mendapat tautan dan ringkasan pelajaran di pack tersebut.
 
 ## Rujukan
 

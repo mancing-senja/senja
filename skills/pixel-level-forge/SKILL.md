@@ -100,6 +100,19 @@ blockout and which are final. If the level only has one route, say so and list
 the optional loop you deliberately cut. Next, verify lighting/VFX on the map
 with `pixel-art-forge` and playtest readability with `pixel-design-forge`.
 
+## 7. Video lessons (not yet tested in production)
+
+Read the [video lessons pack](../../docs/riset/pelajaran-video-pixel-2026-12.md),
+tileset and water sections. This is source understanding, not proof of play.
+
+- Tileset: block out ground with stepped cliff skirts that are not walkable,
+  one light direction, 2 to 4 values per material, a plain anchor tile,
+  mirrored or shifted variants, and wall shadows on a separate layer.
+- Water: a 2D depth map separates shallow from deep and places foam at the
+  shore; sky or sprite reflections suffice before a mirror camera.
+- Test tiles at seams and on a real layout with an actor before adding
+  variants.
+
 ## Red flags
 
 - Decorating before paths, goals, and collision are proven.
@@ -111,6 +124,7 @@ with `pixel-art-forge` and playtest readability with `pixel-design-forge`.
 
 ## Reference files
 
+- [Video lessons pack](../../docs/riset/pelajaran-video-pixel-2026-12.md) - AI-readable summary of seven videos.
 - `scripts/level_audit.py` - BFS reachability, path budget, connectivity, landmarks, dead ends.
 - `references/level-contract-template.md` - map legend, route budget, landmark table.
 - `references/sources.md` - public research notes and links.

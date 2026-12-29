@@ -172,6 +172,7 @@ Full evidence ladder and release checklist: `pixel-qa-forge`.
 
 ## Reference files
 
+- [Video lessons pack](../../docs/riset/pelajaran-video-pixel-2026-12.md) - AI-readable summary of seven videos and [JSON index](../../docs/riset/pelajaran-video-pixel-2026-12.json) for cross-craft use.
 - `references/rubric.md` - 12-point quality rubric for skills and builds.
 - `references/sources.md` - public research behind this workflow, including
   cloud-vendor skill repositories and the second-round GitHub survey.

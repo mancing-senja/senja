@@ -1,0 +1,258 @@
+{
+  "schema": "senja.pixel-video-lessons.v1",
+  "title": "Pelajaran video pixel art untuk AI",
+  "language": "id",
+  "updated": "2026-12-29",
+  "markdownPack": "docs/riset/pelajaran-video-pixel-2026-12.md",
+  "status": {
+    "stage": "understanding-only",
+    "appliedToSkills": false,
+    "appliedToLab": false,
+    "appliedToProduction": false,
+    "note": "Pemahaman dari video, bukan bukti bermain atau izin mengubah produksi."
+  },
+  "usage": {
+    "when": "Sebelum mendesain atau mengaudit tileset, karakter, palet, outline, air, efek cahaya, atau kamera pixel.",
+    "how": [
+      "Cari video lewat topics atau skillsIndex, lalu baca rules dan laporan lengkap.",
+      "Pakai sebagai daftar periksa dan hipotesis. Catat bukti frame atau tes sebelum mengklaim berhasil.",
+      "Jangan menyalin kode shader, tekstur, karakter, nama, palet, atau aset dari video."
+    ],
+    "evidenceRule": "Semua aturan adalah bahan pertimbangan. Klaim kreator tentang hasil visual belum diuji ke pemain, lab, atau proyek kedua."
+  },
+  "topics": {
+    "tileset": ["tileset-stylized-penusbmic"],
+    "blockout": ["tileset-stylized-penusbmic"],
+    "variation": ["tileset-stylized-penusbmic"],
+    "wall-shadow": ["tileset-stylized-penusbmic"],
+    "character-ideation": ["character-design-penusbmic"],
+    "silhouette": ["character-design-penusbmic"],
+    "animation-cost": ["character-design-penusbmic"],
+    "crisp-edges": ["crisp-render-3d-red-giraffe"],
+    "palette-quantization": ["crisp-render-3d-red-giraffe"],
+    "swappable-palette": ["crisp-render-3d-red-giraffe"],
+    "outline": ["outline-3d-red-giraffe"],
+    "occlusion": ["outline-3d-red-giraffe"],
+    "water": ["water-pixel-art-red-giraffe"],
+    "shore-foam": ["water-pixel-art-red-giraffe"],
+    "reflection": ["water-pixel-art-red-giraffe"],
+    "cloud-shadow": ["volumetric-lighting-red-giraffe"],
+    "god-rays": ["volumetric-lighting-red-giraffe"],
+    "pixel-camera": ["camera-pixel-perfect-red-giraffe"],
+    "subpixel": ["camera-pixel-perfect-red-giraffe"]
+  },
+  "skillsIndex": {
+    "pixel-art-forge": [
+      "tileset-stylized-penusbmic",
+      "crisp-render-3d-red-giraffe",
+      "outline-3d-red-giraffe",
+      "water-pixel-art-red-giraffe",
+      "volumetric-lighting-red-giraffe",
+      "camera-pixel-perfect-red-giraffe"
+    ],
+    "pixel-character-forge": ["character-design-penusbmic"],
+    "pixel-level-forge": [
+      "tileset-stylized-penusbmic",
+      "water-pixel-art-red-giraffe"
+    ],
+    "pixel-vfx-forge": [
+      "water-pixel-art-red-giraffe",
+      "volumetric-lighting-red-giraffe"
+    ]
+  },
+  "videos": [
+    {
+      "id": "tileset-stylized-penusbmic",
+      "title": "Pixel Art Tutorial: The Ultimate STYLIZED tileset tutorial",
+      "creator": "Penusbmic",
+      "youtubeId": "F4jEt9O3F1E",
+      "url": "https://www.youtube.com/watch?v=F4jEt9O3F1E",
+      "durationSeconds": 1347,
+      "published": "2025-11-20",
+      "report": "docs/riset/belajar-tileset-stylized-penusbmic-2026-12.md",
+      "primarySkills": ["pixel-art-forge", "pixel-level-forge"],
+      "topics": ["tileset", "blockout", "variation", "wall-shadow"],
+      "essence": "Satu ubin dasar dengan bentuk, nilai, dan bayangan benar lebih penting daripada ratusan ubin unik. Variasi lahir dari lapisan dan perubahan kecil.",
+      "rules": [
+        "Blockout lantai, pita bawah bertingkat yang makin gelap dan sempit, rim terang 1 px, bayangan kontak, lalu uji dengan aktor sejak awal.",
+        "Pakai satu arah cahaya untuk seluruh tileset.",
+        "Hemat nilai: sekitar 2 sampai 4 shade per material. Variasi dari cermin, potongan bergeser, retak halus, dan noda kontras rendah.",
+        "Sediakan ubin polos sebagai jangkar; ubin rusak atau bergeser menjadi kejadian penanda tempat.",
+        "Pisahkan layer lantai, dekorasi, tembok, bayangan, dan aktor. Massa bawah tebing bukan lantai yang bisa diinjak.",
+        "Uji sambungan 3x3 dan denah nyata. Pita bawah hanya di tepi platform.",
+        "Tembok butuh tepi, scuff, dan bayangan jatuh di layer terpisah dengan opasitas diturunkan.",
+        "Tumbuhkan cakupan ubin dari kebutuhan game, bukan daftar lengkap di awal."
+      ],
+      "labGap": "Tile lab masih 16x16 datar; belum ada ubin 32x32, tebing bertingkat, set tembok, layer dekorasi terpisah, atau audit keragaman variasi.",
+      "firstExperiment": "Buat satu sudut dermaga batu di lab dengan ubin 32x32, pita tebing, tembok, dan bayangan jatuh, lalu audit seam dan variasi.",
+      "limits": [
+        "Contoh memakai Aseprite dan Tiled; prinsipnya belum diuji ke pemain atau proyek kedua.",
+        "Jangan menyalin warna, motif, atau contoh kuil Penusbmic."
+      ]
+    },
+    {
+      "id": "character-design-penusbmic",
+      "title": "Pixel Art Tutorial - The Ultimate character design workflow tutorial",
+      "creator": "Penusbmic",
+      "youtubeId": "sx665YgtZVQ",
+      "url": "https://www.youtube.com/watch?v=sx665YgtZVQ",
+      "durationSeconds": 1814,
+      "published": "2025-10-23",
+      "report": "docs/riset/belajar-character-design-penusbmic-2026-12.md",
+      "primarySkills": ["pixel-character-forge"],
+      "topics": ["character-ideation", "silhouette", "animation-cost"],
+      "essence": "Volume murah di awal, detail mahal di akhir. Buat banyak siluet cepat, nilai biaya animasi, baru warnai dan beri detail kandidat favorit.",
+      "rules": [
+        "Buat 6 sampai 18 siluet cepat satu warna gelap dengan variasi proporsi, termasuk kemungkinan tanpa kaki; beri bayangan elips di layer terpisah.",
+        "Beri shading dua nilai dulu dengan arah cahaya konsisten sebelum warna ramai.",
+        "Tambahkan aksen kecil seperti mata menyala, retak, atau benda pengikut setelah siluet kuat.",
+        "Nilai biaya animasi sebelum memilih: bentuk melayang dan benda terpisah lebih murah daripada lengan besar memegang senjata atau cape berat.",
+        "Salin kandidat sebelum eksperimen berisiko agar versi aman tetap ada.",
+        "Rombak arah bayangan bila bentuk besar berubah. Palet adalah garis dasar yang boleh digeser.",
+        "Pecah kepala, badan, senjata, jubah, dan benda pengikut ke layer sendiri sebelum animasi.",
+        "Pakai ulang kandidat yang ditolak sebagai NPC, pedagang, musuh, atau variasi."
+      ],
+      "labGap": "Belum ada lembar ideasi siluet bervolume, semua aktor chibi berkaki, belum ada kolom biaya animasi, dan belum ada alur memakai ulang kandidat sebagai NPC.",
+      "firstExperiment": "Tambah lembar ideasi karakter orisinal berisi 12 slot siluet, kolom biaya animasi, dan catatan salin sebelum eksperimen; uji satu NPC melayang orisinal di lab.",
+      "limits": [
+        "Satu tutorial dengan contoh karakter Penusbmic; jangan menyalin karakter, nama, palet, atau bentuknya.",
+        "Tombol dan layer Aseprite diterjemahkan ke operasi gambar setara, bukan ditiru persis."
+      ]
+    },
+    {
+      "id": "crisp-render-3d-red-giraffe",
+      "title": "The Secret to Crisp 3D Pixel Art Rendering | Pixel Perfect",
+      "creator": "Red Giraffe",
+      "youtubeId": "Mp7eQsiZ_wA",
+      "url": "https://www.youtube.com/watch?v=Mp7eQsiZ_wA",
+      "durationSeconds": 703,
+      "published": "2026-02-15",
+      "report": "docs/riset/belajar-render-3d-pixel-art-red-giraffe-2026-12.md",
+      "primarySkills": ["pixel-art-forge"],
+      "topics": ["crisp-edges", "palette-quantization", "swappable-palette"],
+      "essence": "Resolusi rendah saja tidak cukup. Kunci grid dengan sampling point, lalu pilih warna berdasarkan cara mata melihat, bukan jarak RGB mentah.",
+      "rules": [
+        "Gambar ke grid rendah tanpa interpolasi, lalu perbesar dengan penggandaan blok seragam.",
+        "Kunci palet dengan sengaja.",
+        "Uji jarak persepsi CIE Lab atau OKLab sebagai pembanding jarak RGB berbobot saat memetakan warna cahaya ke palet.",
+        "Perlakukan palet sebagai data yang bisa ditukar agar satu set bentuk punya beberapa suasana.",
+        "Uji pemetaan pada beberapa warna cahaya nyata dan catat waktu hitungnya."
+      ],
+      "labGap": "snapPalette lab memakai kuadrat jarak RGB berbobot 0,3 merah, 0,59 hijau, 0,11 biru; belum ada pembanding CIE Lab atau OKLab dan belum ada palet dunia yang bisa ditukar sebagai satu array data.",
+      "firstExperiment": "Bandingkan snapPalette berbobot RGB dengan CIE Lab atau OKLab pada beberapa warna cahaya lab untuk hasil pilihan warna dan waktu hitung.",
+      "limits": [
+        "Video memakai Unity 3D dan pipeline-nya tidak perlu dipaksakan ke Canvas 2D.",
+        "Klaim hasil Lab lebih bagus adalah penilaian penulis pada demo, belum diuji ke lab kita.",
+        "Angka sejarah perangkat keras di video belum dicek ulang ke sumber lain."
+      ]
+    },
+    {
+      "id": "outline-3d-red-giraffe",
+      "title": "Drawing the Line on 3D Pixel Art | Pixel Perfect",
+      "creator": "Red Giraffe",
+      "youtubeId": "TVYu3y2lzYc",
+      "url": "https://www.youtube.com/watch?v=TVYu3y2lzYc",
+      "durationSeconds": 648,
+      "published": "2026-03-01",
+      "report": "docs/riset/belajar-outline-3d-pixel-art-red-giraffe-2026-12.md",
+      "primarySkills": ["pixel-art-forge"],
+      "topics": ["outline", "occlusion"],
+      "essence": "Outline adalah alat penekanan, bukan hiasan wajib. Garis selektif lebih jelas daripada semua benda bergaris.",
+      "rules": [
+        "Tentukan apa yang perlu dipisahkan dari latar: aktor, benda interaktif, atau prop penting. Latar dan lantai biasanya cukup dibedakan lewat nilai dan warna.",
+        "Jangan mendeteksi garis hanya dari perubahan warna. Di Canvas 2D, gambar garis manual di grid sprite.",
+        "Bedakan garis siluet luar yang memisahkan objek dari dunia dan garis lipatan dalam yang menjelaskan sudut bentuk; utamakan siluet saat bertabrakan.",
+        "Lahirkan garis di grid yang sama dengan gambar; cari tetangga empat arah untuk garis 1 px tanpa blur.",
+        "Hormati oklusi: objek yang tertutup benda lain tidak boleh ikut bergaris.",
+        "Uji manfaat baca dengan membandingkan frame aktor saja versus aktor plus beberapa prop penting di layar kecil."
+      ],
+      "labGap": "Outline otomatis lab hanya untuk karakter dengan pengecekan empat tetangga, jadi risiko garis serba ada belum muncul. Belum ada kebijakan garis tertulis di pixel-art-forge dan belum ada uji keterbacaan.",
+      "firstExperiment": "Tulis kebijakan outline singkat di pixel-art-forge, lalu bandingkan tangkapan layar lab dengan garis hanya pada aktor versus aktor plus satu dua prop penting.",
+      "limits": [
+        "Depth dan normal buffer Unity tidak relevan langsung untuk 2D.",
+        "Penulis menekankan ini bukan tutorial ketat; ambang dan prioritas garis adalah pilihan gaya."
+      ]
+    },
+    {
+      "id": "water-pixel-art-red-giraffe",
+      "title": "How I Created Pixel Art Oceans | Pixel Perfect",
+      "creator": "Red Giraffe",
+      "youtubeId": "RU3EReALbEU",
+      "url": "https://www.youtube.com/watch?v=RU3EReALbEU",
+      "durationSeconds": 814,
+      "published": "2026-03-22",
+      "report": "docs/riset/belajar-air-pixel-art-red-giraffe-2026-12.md",
+      "primarySkills": ["pixel-art-forge", "pixel-vfx-forge", "pixel-level-forge"],
+      "topics": ["water", "shore-foam", "reflection"],
+      "essence": "Air yang bagus adalah tumpukan lapisan dengan tugas jelas. Satu data kedalaman bisa mengatur warna, distorsi, dan buih.",
+      "rules": [
+        "Susun air planar sebagai lima lapisan: warna adegan, gradasi warna dari kedalaman, buih pantai dari selisih kedalaman, peta detail bergulir, dan buih permukaan dari noise berambang.",
+        "Pakai kedalaman yang sama untuk mencampur warna dangkal ke dalam, menguatkan distorsi, dan menaruh buih pantai; di 2D pakai peta jarak dari darat.",
+        "Palsukan refraksi dengan noise animasi penggeser warna; makin dalam makin kuat, permukaan hampir diam.",
+        "Gerakkan permukaan dengan dua gelombang tegak lurus yang dikalikan bila memungkinkan.",
+        "Buat buih pantai tipis sekitar 1 px dan sengaja putus; buih permukaan dari noise berambang yang bergerak.",
+        "Kuantisasi semua gradasi air ke palet agar tidak terasa seperti tempelan render 3D.",
+        "Pilih pantulan sesuai kebutuhan; di 2D pantulan sprite terbalik atau warna langit cukup sampai ada alasan kuat untuk kamera cermin."
+      ],
+      "labGap": "Air lab masih ubin berulang warna hampir rata dengan busa dan goresan beranimasi; belum ada gradasi kedalaman. Senja sudah berlapis dengan pantulan langit bergoyang, buih pecah, riak, dan pantulan properti.",
+      "firstExperiment": "Buat peta kedalaman 2D sederhana di lab: tile dekat darat dangkal dan berbuih, tile jauh makin gelap, kilau bergerak di atasnya, semua masuk 39 warna terkunci.",
+      "limits": [
+        "Video membangun teknologi air 3D bergaya; angka kedalaman dan gelombang tidak disalin.",
+        "Penulis belum menguji air ke mekanik game seperti daya apung."
+      ]
+    },
+    {
+      "id": "volumetric-lighting-red-giraffe",
+      "title": "Volumetric Lighting in Pixel Art?! | Pixel Perfect",
+      "creator": "Red Giraffe",
+      "youtubeId": "fKp-Lg7vAn4",
+      "url": "https://www.youtube.com/watch?v=fKp-Lg7vAn4",
+      "durationSeconds": 667,
+      "published": "2026-04-12",
+      "report": "docs/riset/belajar-cahaya-volumetrik-pixel-art-red-giraffe-2026-12.md",
+      "primarySkills": ["pixel-art-forge", "pixel-vfx-forge"],
+      "topics": ["cloud-shadow", "god-rays"],
+      "essence": "Bayangan awan dan berkas cahaya mengikat suasana ke ruang dunia, bukan ke kamera atau lampu. Untuk gaya pixel, bulatkan nilai ke pita tajam alih-alih blur.",
+      "rules": [
+        "Ciptakan awan dari noise dengan skala dan ambang: satu sisi terang, sisi lain teduh.",
+        "Ikat awan ke ruang dunia. Di 3D, rekonstruksi posisi dunia dari kedalaman lalu potong sinar ke matahari dengan bidang langit virtual; di 2D pakai koordinat dunia tetap.",
+        "Geser pola awan pelan seiring waktu dan masukkan mask-nya ke sistem bayangan.",
+        "Bulatkan nilai noise ke beberapa pita tetap dan jangan di-blur agar tepi tetap tajam.",
+        "Untuk berkas cahaya, ray marching per piksel tidak wajib di 2D; mulai dari bidang transparan bertingkat satu atau dua warna palet.",
+        "Bandingkan minimal tiga frame: tanpa efek, efek ringan, efek berlebihan. Pilih yang paling terbaca dan tidak menutupi sprite atau UI."
+      ],
+      "labGap": "Lab menghitung grid cahaya 2D per 2 px lalu snap ke 39 warna, tetapi belum punya bayangan awan bergerak atau berkas cahaya. Senja sudah punya suasana waktu harian.",
+      "firstExperiment": "Bandingkan tangkapan layar tanpa efek, bayangan awan bertingkat ringan, dan berkas cahaya tipis di lab sebelum menyentuh kode produksi.",
+      "limits": [
+        "Video adalah eksperimen Unity, bukan pengukuran performa.",
+        "Penulis belum menyelesaikan noise ray marching tanpa merusak ketajaman; blur menghilangkan gaya pixel."
+      ]
+    },
+    {
+      "id": "camera-pixel-perfect-red-giraffe",
+      "title": "How I solved my biggest pixel art problem | Pixel Perfect",
+      "creator": "Red Giraffe",
+      "youtubeId": "Ua2EXkOmrpA",
+      "url": "https://www.youtube.com/watch?v=Ua2EXkOmrpA",
+      "durationSeconds": 700,
+      "published": "2026-04-26",
+      "report": "docs/riset/belajar-kamera-pixel-perfect-red-giraffe-2026-12.md",
+      "primarySkills": ["pixel-art-forge"],
+      "topics": ["pixel-camera", "subpixel"],
+      "essence": "Getaran muncul saat kamera bergerak halus di layar tinggi sementara gambar tinggal di grid rendah. Pisahkan kamera yang merender di grid dari bidang gambar yang digeser halus memakai sisa pembulatan.",
+      "rules": [
+        "Pilih golongan secara sadar: pixel perfect yang pindah antar sel grid atau sub-texel yang boleh bergeser halus.",
+        "Simpan posisi kamera halus untuk perhitungan, bulatkan ke grid untuk menggambar dan merender.",
+        "Kalau gerak terasa terlalu melompat, simpan selisih posisi asli dan posisi bulat, render adegan dari kamera terkunci ke tekstur, lalu tampilkan tekstur sebagai bidang yang digeser sejauh selisih itu.",
+        "Lapisan geser belum menghilangkan getaran permukaan miring 3D; di dunia 2D datar uji dulu apakah masalah loncatan nyata sebelum menambah lapisan.",
+        "Jangan mengobati getaran dengan blur ringan atau dither global; keduanya mengorbankan ketajaman."
+      ],
+      "labGap": "Senja dan lab sudah membulatkan kamera ke piksel sebelum menggambar, belum ada lapisan geser sub-piksel, dan keduanya tidak punya kamera orbit 3D sehingga masalah rotasi bola tidak muncul.",
+      "firstExperiment": "Rekam gerak kamera lab di layar besar dan nilai apakah loncatan satu piksel internal terasa mengganggu sebelum mencoba lapisan geser.",
+      "limits": [
+        "Solusi render texture dan proyeksi bola milik pipeline Unity 3D tidak bisa disalin langsung ke pipeline 2D.",
+        "Nama kuda di video tertulis Callus, bukan Callous seperti transkrip otomatis."
+      ]
+    }
+  ]
+}

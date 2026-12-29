@@ -115,6 +115,21 @@ In the real build test:
 - Record sheet path, metadata, audit log, and one native-size screenshot on
   the real background in the repo.
 
+## 7. Video lessons (not yet tested in production)
+
+Read the [video lessons pack](../../docs/riset/pelajaran-video-pixel-2026-12.md),
+water and atmosphere sections. This is source understanding, not a mandatory
+recipe.
+
+- 2D water: layers from shallow to deep tint, intentionally broken 1 px shore
+  foam, scrolling detail, and thresholded-noise whitecaps; quantize all of it
+  to the palette.
+- Atmosphere: stepped cloud shadows anchored to world coordinates, not the
+  camera; light shafts start as transparent stepped planes in two palette
+  colours, not ray marching.
+- Test three frames: no effect, light effect, heavy effect; effects must not
+  cover sprites or HUD.
+
 ## Red flags
 
 - A single-frame particle explosion with no windup or recovery.
@@ -126,6 +141,7 @@ In the real build test:
 
 ## Reference files
 
+- [Video lessons pack](../../docs/riset/pelajaran-video-pixel-2026-12.md) - AI-readable summary of seven videos.
 - `scripts/pixel_vfx_audit.py` - contact-sheet and metadata audit.
 - `references/vfx-contract.md` - frame, timing, and budget worksheet.
 - `references/sources.md` - public research notes and links.

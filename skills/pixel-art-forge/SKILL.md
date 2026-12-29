@@ -122,6 +122,30 @@ python3 scripts/ui_slice_audit.py panel.png --inset 8 --preview stretched.png --
 check fails, fix the generator or source art, not only the preview. Record
 palette and provenance in the repo, not in chat memory.
 
+## 8. Video lessons (not yet tested in production)
+
+Read the [video lessons pack](../../docs/riset/pelajaran-video-pixel-2026-12.md)
+and [JSON index](../../docs/riset/pelajaran-video-pixel-2026-12.json) when
+choosing art direction. This is source understanding, not proof of play.
+
+- Tileset: blockout form and depth first, one light direction, 2 to 4 values
+  per material, a plain anchor tile, test seams with the actor, and wall
+  shadows on their own layer.
+- Selective outline: outline actors and important objects, let backgrounds
+  separate by value; outer silhouette and inner crease have different jobs;
+  lines share the art grid.
+- Water: five layers (scene colour, depth tint, shore foam, scrolling detail,
+  surface foam); depth drives tint, distortion, and foam; fake refraction with
+  noise; keep shore foam intentionally broken.
+- Atmosphere: world-anchored cloud shadows in stepped bands, not blur; 2D
+  light shafts start as transparent stepped planes; compare no effect, light
+  effect, and heavy effect.
+- Palette: two-stage point sampling; test CIE Lab or OKLab against weighted
+  RGB distance; keep palette as swappable data.
+- Camera: float position for logic, rounded position for drawing; add a
+  residual-shift presentation layer only if pixel stepping proves annoying;
+  no global blur or dither.
+
 ## Red flags
 
 - Flat cut-out scenes with no lit/shade side or depth planes.
@@ -135,6 +159,7 @@ palette and provenance in the repo, not in chat memory.
 
 ## Reference files
 
+- [Video lessons pack](../../docs/riset/pelajaran-video-pixel-2026-12.md) - AI-readable summary of seven videos.
 - `scripts/pixel_art_audit.py` - palette, size, alpha, value/speckle, seam audit.
 - `scripts/ui_slice_audit.py` - 9-slice stretch-safety audit and preview.
 - `references/art-bible-template.md` - copy into a project.
