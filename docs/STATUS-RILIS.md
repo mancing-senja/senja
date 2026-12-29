@@ -75,6 +75,14 @@ menumpuk data kerja di memori OpenBot atau berkas lokal.
 - Isinya: render dua tahap point filtering untuk tepi tajam, kuantisasi palet
   di CIE Lab versus RGB, palet sebagai data yang bisa ditukar, dan catatan
   celah bahwa `snapPalette` di lab masih memakai jarak RGB berbobot.
+- Pemahaman video "Drawing the Line on 3D Pixel Art | Pixel Perfect"
+  (Red Giraffe, 10 menit 48 detik) dicatat di
+  `docs/riset/belajar-outline-3d-pixel-art-red-giraffe-2026-12.md`.
+- Isinya: outline selektif dari depth dan normal buffer di grid rendah,
+  koreksi depth linear, pencarian tetangga untuk garis 1 px, kegagalan outline
+  seragam di adegan ramai, dan mask berlapis yang menghormati oklusi; catatan
+  celah bahwa lab sudah membatasi outline ke karakter tetapi belum punya
+  kebijakan garis tertulis di `pixel-art-forge`.
 - Status: laporan pemahaman saja. Belum ada perubahan pada skill, lab, atau
   kode produksi.
 
