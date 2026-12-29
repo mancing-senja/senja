@@ -52,6 +52,7 @@
 | 40 | BUG-003 alat cepat patah | Masalah keputusan desain di `main` | `terbuka` | QA Vera, `desain/04` | Putuskan dan perbaiki sebelum rilis; jangan klaim "ramah pemain baru" sebelum tertutup |
 | 41 | Rating konten 13+ | Usulan; belum diaudit | `belum diputuskan` | - | Audit konten singkat sebelum isi |
 | 42 | Bahasa Inggris tersedia | Belum ada di build | `belum` | UI seluruhnya Indonesia | Jangan tampilkan "English" sampai terjemahan ada |
+| 43 | Mancing Hidup membuat memancing lebih hidup dan lebih santai | Fitur Tepat Riak, Goda Ikan, dan Kartu Hidup sudah ada di `main`; klaim rasa belum diuji ke pemain | fitur `main`, klaim rasa `belum diuji` | `docs/MANCING-HIDUP.md`, `docs/AUDIO-MANCING.md`, `docs/FISHING-ART.md`, `docs/riset/riset-mancing-rileks-2026-12.md` | Jalankan `docs/playtest/09-uji-mancing-rileks.md`; jangan tulis klaim rasa di materi publik sebelum minimal 6 peserta eksternal valid dan izin pemilik |
 
 ---
 

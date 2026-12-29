@@ -1,0 +1,10 @@
+peserta_id,gelombang,perangkat,urutan_build,valid,catatan
+E01,eksternal,Laptop 14 inci,lama_baru,1,Data sintetis untuk uji alat
+E02,eksternal,HP 844x390,baru_lama,1,Data sintetis untuk uji alat
+E03,eksternal,Laptop 13 inci,lama_baru,1,Data sintetis untuk uji alat
+E04,eksternal,HP 667x375,baru_lama,1,Data sintetis untuk uji alat
+E05,eksternal,Tablet 10 inci,lama_baru,1,Data sintetis untuk uji alat
+E06,eksternal,Laptop 15 inci,baru_lama,1,Data sintetis untuk uji alat
+I01,internal,Laptop pengembang,lama_baru,1,Data sintetis untuk uji alat
+I02,internal,HP 844x390,baru_lama,1,Data sintetis untuk uji alat
+X01,eksternal,Laptop 14 inci,baru_lama,0,Data sintetis peserta tidak valid

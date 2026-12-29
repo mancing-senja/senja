@@ -1,0 +1,10 @@
+peserta_id,momen_spesifik,pernah_lewat_pita,pernah_lewat_goda,bingung_setelah_lempar2,pertanyaan_lempar1,catatan
+E01,1,1,0,0,0,Ingat riak emas di air
+E02,1,0,1,0,0,Ingat hati warna emas saat pelampung turun
+E03,1,0,0,0,0,Ingat julukan Kartu Hidup
+E04,1,1,0,0,1,"Ingat momen kail kena riak, sempat tanya tombol sekali"
+E05,1,0,1,0,0,Ingat goda penuh dan suara lembut
+E06,0,0,0,0,0,Tidak ingat momen spesifik
+I01,1,0,0,0,0,Data sintetis internal
+I02,1,0,1,0,0,Data sintetis internal
+X01,0,0,0,1,2,Data sintetis tidak valid

@@ -30,8 +30,11 @@
 | `05-skoring-dan-kriteria-lulus.md` | Sari dan Pixel | Rumus, ambang lulus, aturan keputusan |
 | `06-template-laporan.md` | Sari | Kerangka laporan hasil |
 | `07-consent-dan-privasi.md` | Moderator dan peserta | Naskah izin, batas usia, anonimisasi, penyimpanan data |
+| `09-uji-mancing-rileks.md` | Moderator, Sari, Pixel | Protokol 25 menit untuk menguji apakah Mancing Hidup terasa lebih hidup tanpa kurang santai |
 | `alat/hitung-skor.mjs` | Sari | Penghitung otomatis dari CSV ke ringkasan Markdown |
-| `contoh/` | Sari | Data sintetis untuk menguji alat, bukan hasil nyata |
+| `alat/hitung-mancing-rileks.mjs` | Sari | Penghitung ringkasan dan ambang M1 sampai M13 untuk uji mancing rileks |
+| `contoh/` | Sari | Data sintetis untuk menguji `hitung-skor.mjs`, bukan hasil nyata |
+| `contoh-mancing-rileks/` | Sari | Data sintetis untuk menguji `hitung-mancing-rileks.mjs`, bukan hasil nyata |
 
 ## Alur singkat satu sesi (30 menit)
 
@@ -65,6 +68,10 @@ node docs/playtest/alat/hitung-skor.mjs docs/playtest/data/2026-12-eksternal
 - Jangan membocorkan isi percakapan antar peserta. Temuan ditulis sebagai pola dan kutipan anonim.
 - Jangan menjanjikan fitur atau tanggal rilis saat menjawab pertanyaan peserta.
 - Kalau peserta menemukan bug yang membuat sesi macet, catat sebagai Blocker, hentikan tugas terkait, lanjut ke tugas lain bila mungkin.
+
+## Tambahan: uji mancing rileks (25 menit)
+
+Untuk tugas pemilik tentang mancing yang fun tetapi rileks, ada protokol terpisah `09-uji-mancing-rileks.md`. Uji ini membandingkan build lama `cb8b71e` dengan build Mancing Hidup (`0de6c58` atau kandidat final) secara bergantian urutan, menilai rasa hidup, santai, ingin melempar lagi, beban wajib mengejar, usaha mental, otonomi, dan momen yang diingat. Putaran internal 3 sampai 5 anggota non-penulis lebih dulu; putaran eksternal 6 sampai 8 pemain tetap butuh izin pemilik (KEP-S-011). Hasilnya hanya untuk klaim rasa memancing dan **tidak menggantikan** playtest gameplay 30 menit di atas.
 
 ## Yang belum tersedia
 
