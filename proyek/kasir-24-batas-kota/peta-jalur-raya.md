@@ -90,7 +90,7 @@ Pembaruan 30 Desember 2026: layar Jalur Raya kini menjalankan aplikasi **Atlas T
 
 - **Peta:** gambar Gemini 2688 x 1512 milik pemilik (Jabodetabek 1:1) ditanam sebagai `site/map-raya-atlas.webp` 2400 x 1350, 855.542 byte. Di build tunggal gambar menjadi data URI di dalam frame `srcdoc`.
 - **Data Atlas:** 10 legenda (9 rel + tol), 13 track rel, 6 jalan tol, 42 stasiun, 2 rute laut, 2 rute udara, 8 Jump Lokasi, 51 kendaraan awal.
-- **Panel kiri:** Jump Lokasi, 8 layer, Misi Komuter Dijkstra (Asal, Tujuan, Hitung Rute, Kirim Ekspres, Misi Baru, Reset Rute, skor/streak/armada), Peta Dasar & Kalibrasi (Pilih Gambar, Edit Jalur, Salin JSON). Ditambah dua tombol jembatan: **← Kasir 24** dan **Kisah Warga**.
+- **Panel kiri:** Jump Lokasi, 8 layer, Misi Komuter Dijkstra (Asal, Tujuan, Hitung Rute, Kirim Ekspres, Misi Baru, Reset Rute, skor/streak/armada), Peta Dasar & Kalibrasi (Pilih Gambar, Edit Jalur, Salin JSON). Saat Edit Jalur aktif muncul kotak editor: dropdown jalur terpilih (13 rel + 6 tol), jenis jalur baru (KRL, MRT, LRT, Whoosh, Tol), **+ Tambah Jalur**, dan **Hapus Jalur** dengan konfirmasi klik kedua. Ditambah dua tombol jembatan: **← Kasir 24** dan **Kisah Warga**.
 - **Toolbar kanan atas:** jam, Auto, Pause, 1x/2x/4x, Armada, Garis (Halus/Tegas/Off), Suara, zoom −/+, PNG. Popover jam: 05:30, 08:00, 13:00, 17:30, 21:30, dan Auto waktu ON/OFF.
 - **Legenda bawah kanan:** 10 baris dengan hitungan kendaraan, klik baris untuk menyembunyikan lin, tombol Semua/Rel Saja/Tol Saja, dan tombol lipat.
 - **HUD bawah:** zoom, koordinat kursor UV, status follow armada, dan tombol Lepas.
@@ -113,4 +113,5 @@ Pembaruan 30 Desember 2026: layar Jalur Raya kini menjalankan aplikasi **Atlas T
 - Belum diuji di Firefox, Safari, atau perangkat iOS nyata.
 - Pinch-zoom dua jari di HP belum ada; di HP tersedia tombol zoom, seret peta, dan zoom awal 2x.
 - Tombol Pilih Gambar dan Salin JSON dari kode pemilik ikut terbawa; belum ada uji otomatis untuk upload gambar manual.
+- Tambah Jalur, Hapus Jalur, dan geser titik berlaku di sesi peta saat ini dan belum disimpan otomatis; muat ulang mengembalikan 10 lin awal. Salin JSON Jalur & Tol menyertakan jalur baru beserta nama, jenis, warna, dan jumlah kendaraan.
 - 81 karakter Koleksi 100 lainnya belum dipakai di mode kisah.

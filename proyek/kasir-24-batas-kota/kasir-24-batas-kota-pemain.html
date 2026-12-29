@@ -2171,6 +2171,14 @@ body.raya-transit-open #crt { display: none; }
   #toast.show { opacity: 1; }
   input[type=&quot;file&quot;] { display: none; }
 
+  .edit-box { margin-top: 7px; padding: 8px 9px 9px; border: 1px solid rgba(148,163,184,.22); border-radius: 9px; background: rgba(9,13,20,.55); }
+  .edit-box .edit-lbl { display: block; font-size: 9.5px; color: var(--muted); margin: 5px 0 3px; }
+  .edit-box .edit-lbl:first-child { margin-top: 0; }
+  .edit-box .sel { margin-bottom: 2px; }
+  .edit-hint { font-size: 9.5px; color: var(--muted); line-height: 1.4; margin-top: 6px; }
+  #btnDelRoute.armed { background: #b91c1c; border-color: #fca5a5; color: #fff; }
+  #btnDelRoute:disabled { opacity: .45; cursor: not-allowed; }
+
   @media (max-width: 960px) {
     #sidePanel { width: 240px; }
     #topRight { max-width: calc(100vw - 270px); }
@@ -2258,6 +2266,21 @@ body.raya-transit-open #crt { display: none; }
       &lt;button class=&quot;btn&quot; id=&quot;btnEditMode&quot;&gt;Edit Jalur&lt;/button&gt;
     &lt;/div&gt;
     &lt;button class=&quot;btn full&quot; id=&quot;btnCopyJson&quot; style=&quot;display:none;&quot;&gt;Salin JSON Jalur &amp;amp; Tol&lt;/button&gt;
+    &lt;div id=&quot;editBox&quot; class=&quot;edit-box&quot; style=&quot;display:none;&quot;&gt;
+      &lt;label class=&quot;edit-lbl&quot; for=&quot;selEditRoute&quot;&gt;Jalur yang dipilih&lt;/label&gt;
+      &lt;select class=&quot;sel&quot; id=&quot;selEditRoute&quot;&gt;&lt;/select&gt;
+      &lt;label class=&quot;edit-lbl&quot; for=&quot;selNewType&quot;&gt;Jenis jalur baru&lt;/label&gt;
+      &lt;select class=&quot;sel&quot; id=&quot;selNewType&quot;&gt;
+        &lt;option value=&quot;krl&quot;&gt;Rel KRL Komuter&lt;/option&gt;
+        &lt;option value=&quot;mrt&quot;&gt;Rel MRT&lt;/option&gt;
+        &lt;option value=&quot;lrt&quot;&gt;Rel LRT&lt;/option&gt;
+        &lt;option value=&quot;whoosh&quot;&gt;Rel Whoosh&lt;/option&gt;
+        &lt;option value=&quot;toll&quot;&gt;Jalan Tol&lt;/option&gt;
+      &lt;/select&gt;
+      &lt;button class=&quot;btn primary full&quot; id=&quot;btnAddRoute&quot; type=&quot;button&quot;&gt;+ Tambah Jalur&lt;/button&gt;
+      &lt;button class=&quot;btn warn full&quot; id=&quot;btnDelRoute&quot; type=&quot;button&quot;&gt;Hapus Jalur&lt;/button&gt;
+      &lt;div class=&quot;edit-hint&quot; id=&quot;editHint&quot;&gt;Klik garis atau titik untuk memilih jalur. Jalur kuning = terpilih untuk dihapus. Seret titik bulat untuk mengubah bentuk.&lt;/div&gt;
+    &lt;/div&gt;
     &lt;div style=&quot;font-size:9.5px;color:var(--muted);margin-top:6px;line-height:1.4;&quot;&gt;
       Dikalibrasi ke &lt;b&gt;Gemini_Generated_Image_148306983dda5321.jpeg&lt;/b&gt; (2688×1512).
     &lt;/div&gt;
@@ -3006,6 +3029,15 @@ body.raya-transit-open #crt { display: none; }
   let lineVis = {};
   LEGEND_DEFS.forEach(d =&gt; lineVis[d.key] = true);
   let hoveredLegend = null;
+  let selectedEditRoute = null;
+  let editDeleteArmed = false, editDeleteTimer = null, editSeq = 0, newRailCount = 0, newTollCount = 0;
+  const NEW_RAIL_COLORS = [['#e11d48', '#fda4af'], ['#7c3aed', '#c4b5fd'], ['#0ea5e9', '#7dd3fc'], ['#f97316', '#fdba74'], ['#10b981', '#6ee7b7'], ['#eab308', '#fde68a'], ['#ec4899', '#f9a8d4'], ['#14b8a6', '#5eead4']];
+  const NEW_RAIL_DEFS = {
+    krl: { kind: 'krl', label: 'KRL', cars: 4, speed: 0.06, trainCount: 1 },
+    mrt: { kind: 'mrt', label: 'MRT', cars: 3, speed: 0.075, trainCount: 1 },
+    lrt: { kind: 'lrt', label: 'LRT', cars: 3, speed: 0.06, trainCount: 1 },
+    whoosh: { kind: 'whoosh', label: 'Whoosh', cars: 4, speed: 0.10, trainCount: 1 }
+  };
 
   let vehicles = [];
   let activeRoute = null;
@@ -3612,6 +3644,7 @@ body.raya-transit-open #crt { display: none; }
     if (overlayMode === 2 &amp;&amp; !isHov &amp;&amp; !editMode) return;
 
     const crisp = overlayMode === 1;
+    const isSel = editMode &amp;&amp; selectedEditRoute === route;
     ctx.beginPath();
     route.pts.forEach((pt, idx) =&gt; {
       const sp = uvToScreen(pt[0], pt[1], r);
@@ -3619,21 +3652,24 @@ body.raya-transit-open #crt { display: none; }
     });
 
     if (isToll) {
-      ctx.strokeStyle = isHov ? '#fde047' : '#8c6b32';
-      ctx.globalAlpha = editMode ? 0.92 : isHov ? 0.95 : hoveredLegend ? 0.10 : crisp ? 0.48 : 0.22;
-      ctx.lineWidth = (isHov ? 7.0 : crisp ? 4.8 : 3.2) * Math.sqrt(cam.zoom);
+      ctx.strokeStyle = isSel ? '#f59e0b' : (isHov ? '#fde047' : '#8c6b32');
+      ctx.globalAlpha = isSel ? 0.96 : editMode ? 0.92 : isHov ? 0.95 : hoveredLegend ? 0.10 : crisp ? 0.48 : 0.22;
+      ctx.lineWidth = (isSel ? 8.0 : isHov ? 7.0 : crisp ? 4.8 : 3.2) * Math.sqrt(cam.zoom);
+      if (isSel) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 14; }
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.stroke();
 
-      ctx.strokeStyle = isHov ? '#fffbeb' : route.color;
-      ctx.globalAlpha = editMode ? 0.88 : isHov ? 0.95 : hoveredLegend ? 0.10 : crisp ? 0.62 : 0.28;
-      ctx.lineWidth = (isHov ? 4.4 : crisp ? 3.0 : 1.9) * Math.sqrt(cam.zoom);
+      ctx.strokeStyle = isSel ? '#fffbeb' : isHov ? '#fffbeb' : route.color;
+      ctx.globalAlpha = isSel ? 0.96 : editMode ? 0.88 : isHov ? 0.95 : hoveredLegend ? 0.10 : crisp ? 0.62 : 0.28;
+      ctx.lineWidth = (isSel ? 4.6 : isHov ? 4.4 : crisp ? 3.0 : 1.9) * Math.sqrt(cam.zoom);
       ctx.stroke();
+      ctx.shadowBlur = 0;
     } else {
-      ctx.strokeStyle = editMode ? '#22d3ee' : route.color;
-      ctx.globalAlpha = editMode ? 0.92 : isHov ? 1.0 : hoveredLegend ? 0.10 : crisp ? 0.72 : (mapLoaded ? 0.26 : 0.85);
-      ctx.lineWidth = (isHov ? 5.0 : editMode ? 2.4 : crisp ? 2.8 : 2.0) * Math.sqrt(cam.zoom);
-      if (isHov) { ctx.shadowColor = route.color; ctx.shadowBlur = 12; }
+      ctx.strokeStyle = editMode ? (isSel ? '#fbbf24' : '#22d3ee') : route.color;
+      ctx.globalAlpha = editMode ? 0.95 : isHov ? 1.0 : hoveredLegend ? 0.10 : crisp ? 0.72 : (mapLoaded ? 0.26 : 0.85);
+      ctx.lineWidth = (isSel ? 4.6 : isHov ? 5.0 : editMode ? 2.4 : crisp ? 2.8 : 2.0) * Math.sqrt(cam.zoom);
+      if (isSel) { ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 14; }
+      else if (isHov) { ctx.shadowColor = route.color; ctx.shadowBlur = 12; }
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.stroke();
       ctx.shadowBlur = 0;
@@ -3643,11 +3679,12 @@ body.raya-transit-open #crt { display: none; }
       ctx.globalAlpha = 1;
       route.pts.forEach((pt, idx) =&gt; {
         const sp = uvToScreen(pt[0], pt[1], r);
-        ctx.fillStyle = idx === 0 || idx === route.pts.length - 1 ? '#fbbf24' : (isToll ? '#f2d694' : '#ffffff');
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 1.5;
+        const endPt = idx === 0 || idx === route.pts.length - 1;
+        ctx.fillStyle = endPt ? '#fbbf24' : (isSel ? '#fde047' : (isToll ? '#f2d694' : '#ffffff'));
+        ctx.strokeStyle = isSel ? '#7c2d12' : '#0f172a';
+        ctx.lineWidth = isSel ? 2.2 : 1.5;
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 4.8, 0, Math.PI * 2);
+        ctx.arc(sp.x, sp.y, isSel ? 6.0 : 4.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       });
@@ -3896,6 +3933,119 @@ body.raya-transit-open #crt { display: none; }
   // =========================================================================
   // 10. INTERACTION (MOUSE / TOUCH / DRAG / ZOOM)
   // =========================================================================
+  function allEditRoutes() {
+    return [
+      ...TRACKS.map(r =&gt; ({ key: 't:' + r.id, route: r, isToll: false })),
+      ...TOLL_ROADS.map(r =&gt; ({ key: 'd:' + r.id, route: r, isToll: true }))
+    ];
+  }
+  function routeKey(route) { return (TOLL_ROADS.includes(route) ? 'd:' : 't:') + route.id; }
+  function resetDeleteArm() {
+    editDeleteArmed = false; clearTimeout(editDeleteTimer);
+    const b = document.getElementById('btnDelRoute');
+    if (b) { b.classList.remove('armed'); b.textContent = 'Hapus Jalur'; }
+  }
+  function syncEditRouteUI() {
+    const sel = document.getElementById('selEditRoute'); if (!sel) return;
+    const all = allEditRoutes();
+    if (!selectedEditRoute || !all.some(x =&gt; x.route === selectedEditRoute)) selectedEditRoute = all.length ? all[0].route : null;
+    sel.innerHTML = '';
+    if (!all.length) { sel.add(new Option('(belum ada jalur)', '')); sel.disabled = true; }
+    else {
+      sel.disabled = false;
+      all.forEach(({ key, route, isToll }) =&gt; sel.add(new Option((isToll ? '[Tol] ' : '[Rel] ') + route.name, key)));
+      sel.value = routeKey(selectedEditRoute);
+    }
+    const del = document.getElementById('btnDelRoute'); if (del) del.disabled = !selectedEditRoute;
+    resetDeleteArm();
+  }
+  function selectEditRoute(route, quiet) {
+    if (!route) return;
+    selectedEditRoute = route;
+    const sel = document.getElementById('selEditRoute'); if (sel) sel.value = routeKey(route);
+    resetDeleteArm();
+    if (!quiet) showToast('Jalur dipilih: ' + route.name);
+  }
+  function makeNewRoutePts(slot) {
+    const cu = Math.max(0.2, Math.min(0.8, cam.u)), cv = Math.max(0.25, Math.min(0.75, cam.v));
+    const offs = [0, -0.085, 0.085, -0.17, 0.17, -0.25, 0.25];
+    const dy = offs[(slot || 0) % offs.length];
+    const raw = [[cu - 0.16, cv + dy + 0.025], [cu - 0.08, cv + dy - 0.03], [cu, cv + dy + 0.01], [cu + 0.08, cv + dy - 0.03], [cu + 0.16, cv + dy + 0.025]];
+    return raw.map(([u, v]) =&gt; [Number(Math.max(0.03, Math.min(0.97, u)).toFixed(4)), Number(Math.max(0.03, Math.min(0.97, v)).toFixed(4))]);
+  }
+  function spawnRailVehicles(route) {
+    for (let i = 0; i &lt; route.trainCount; i++) {
+      vehicles.push({ id: `${route.id}_${i}`, group: route.group, ptsRef: route.pts, kind: route.kind, name: route.name, color: route.color, accent: route.accent, cars: route.cars, speed: route.speed, t: (i / route.trainCount) * 0.78 + 0.11, dir: i % 2 === 0 ? 1 : -1, dwellTimer: 0, parked: false, peakSlot: i, express: false, lastStepT: 0.02 });
+    }
+  }
+  function spawnRoadVehicles(road) {
+    for (let i = 0; i &lt; road.carsCount; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      const sub = i % 4 === 0 ? 'bus' : i % 3 === 0 ? 'truck' : 'car';
+      vehicles.push({ id: `${road.id}_c${i}`, group: 'toll', ptsRef: road.pts, kind: 'road', subKind: sub, name: `${road.name} (${sub})`, colorIdx: i, speed: road.speed * (sub === 'car' ? 1.08 : sub === 'bus' ? 0.90 : 0.76), t: (i / road.carsCount) * 0.92 + 0.04, dir, parked: false, peakSlot: i, express: false });
+    }
+  }
+  function addEditRoute() {
+    const typeSel = document.getElementById('selNewType'); const type = typeSel ? typeSel.value : 'krl';
+    const pts = makeNewRoutePts(newRailCount + newTollCount); editSeq++;
+    if (type === 'toll') {
+      newTollCount++;
+      const road = { id: 'tol_baru_' + editSeq, group: 'toll', name: `Tol Baru ${newTollCount}`, color: '#f2d694', carsCount: 3, speed: 0.09, pts };
+      TOLL_ROADS.push(road); spawnRoadVehicles(road); selectedEditRoute = road;
+      showToast(`Jalur tol baru ditambahkan: ${road.name} (5 titik)`);
+    } else {
+      const def = NEW_RAIL_DEFS[type] || NEW_RAIL_DEFS.krl; newRailCount++;
+      const pal = NEW_RAIL_COLORS[(newRailCount - 1) % NEW_RAIL_COLORS.length];
+      const group = 'new_' + editSeq; const name = `Lin Baru ${newRailCount}`;
+      const route = { id: group, group, name, color: pal[0], accent: pal[1], cars: def.cars, speed: def.speed, trainCount: def.trainCount, kind: def.kind, pts };
+      TRACKS.push(route);
+      LEGEND_DEFS.push({ key: group, label: `${name} (${def.label})`, color: pal[0], type: 'rail' });
+      lineVis[group] = true; spawnRailVehicles(route); selectedEditRoute = route;
+      showToast(`Jalur rel baru ditambahkan: ${name} (${def.label}, 5 titik)`);
+    }
+    rebuildLegend(); refreshLegendUI(); syncEditRouteUI(); updateFleetCount();
+  }
+  function deleteEditRoute() {
+    const route = selectedEditRoute; if (!route) return;
+    const isToll = TOLL_ROADS.includes(route);
+    vehicles = vehicles.filter(v =&gt; v.ptsRef !== route.pts);
+    if (followVehicle &amp;&amp; followVehicle.ptsRef === route.pts) setFollow(null);
+    if (dragNode &amp;&amp; dragNode.route === route) dragNode = null;
+    if (isToll) {
+      const i = TOLL_ROADS.indexOf(route); if (i &gt;= 0) TOLL_ROADS.splice(i, 1);
+    } else {
+      const i = TRACKS.indexOf(route); if (i &gt;= 0) TRACKS.splice(i, 1);
+      const gi = LEGEND_DEFS.findIndex(d =&gt; d.key === route.group); if (gi &gt;= 0) LEGEND_DEFS.splice(gi, 1);
+      delete lineVis[route.group]; if (hoveredLegend === route.group) hoveredLegend = null;
+    }
+    selectedEditRoute = null;
+    rebuildLegend(); refreshLegendUI(); syncEditRouteUI(); updateFleetCount();
+    showToast(`Jalur dihapus: ${route.name}. Tambah Jalur kalau mau bikin lagi.`);
+  }
+  function armOrDeleteEditRoute() {
+    const route = selectedEditRoute, btn = document.getElementById('btnDelRoute'); if (!route || !btn) return;
+    if (!editDeleteArmed) {
+      editDeleteArmed = true; btn.classList.add('armed'); btn.textContent = 'Yakin hapus? Klik lagi';
+      clearTimeout(editDeleteTimer); editDeleteTimer = setTimeout(() =&gt; { resetDeleteArm(); }, 5000);
+      showToast(`Hapus ${route.name}? Klik tombol sekali lagi dalam 5 detik.`);
+      return;
+    }
+    deleteEditRoute();
+  }
+  function findEditableRoute(x, y) {
+    const r = getDrawRect(), pools = [...TRACKS, ...TOLL_ROADS];
+    let best = null, bestD = 10;
+    for (const route of pools) {
+      for (let i = 1; i &lt; route.pts.length; i++) {
+        const a = uvToScreen(route.pts[i - 1][0], route.pts[i - 1][1], r), b = uvToScreen(route.pts[i][0], route.pts[i][1], r);
+        const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len2));
+        const d = Math.hypot(x - (a.x + dx * t), y - (a.y + dy * t));
+        if (d &lt; bestD) { bestD = d; best = route; }
+      }
+    }
+    return best;
+  }
   function findEditableNode(x, y) {
     const pools = [...TRACKS, ...TOLL_ROADS];
     for (const route of pools) {
@@ -3913,7 +4063,9 @@ body.raya-transit-open #crt { display: none; }
 
     if (editMode) {
       const hit = findEditableNode(x, y);
-      if (hit) { dragNode = hit; camTarget = null; return; }
+      if (hit) { dragNode = hit; camTarget = null; selectEditRoute(hit.route, true); return; }
+      const picked = findEditableRoute(x, y);
+      if (picked) { selectEditRoute(picked); chime(600, 0.06); return; }
     }
 
     // Vehicle hit-testing (guarded for ALL layers including ships &amp; planes!)
@@ -4076,23 +4228,29 @@ body.raya-transit-open #crt { display: none; }
   const legendList = document.getElementById('legendList');
   const legendEls = {};
   function refreshLegendUI() {
-    LEGEND_DEFS.forEach(d =&gt; legendEls[d.key].classList.toggle('off', !lineVis[d.key]));
+    LEGEND_DEFS.forEach(d =&gt; { const el = legendEls[d.key]; if (el) el.classList.toggle('off', !lineVis[d.key]); });
   }
-  LEGEND_DEFS.forEach(d =&gt; {
-    const row = document.createElement('div');
-    row.className = 'legend-row';
-    const barClass = d.type === 'toll' ? 'legend-bar toll' : 'legend-bar';
-    const cnt = d.type === 'toll'
-      ? TOLL_ROADS.reduce((a, b) =&gt; a + b.carsCount, 0)
-      : TRACKS.filter(t =&gt; t.group === d.key).reduce((a, b) =&gt; a + b.trainCount, 0);
-    row.innerHTML = `&lt;span class=&quot;${barClass}&quot; style=&quot;background:${d.type === 'toll' ? '' : d.color}&quot;&gt;&lt;/span&gt;
-                     &lt;span&gt;${d.label}&lt;/span&gt;&lt;span class=&quot;legend-count&quot;&gt;${cnt}&lt;/span&gt;`;
-    row.addEventListener('click', () =&gt; { lineVis[d.key] = !lineVis[d.key]; refreshLegendUI(); });
-    row.addEventListener('mouseenter', () =&gt; hoveredLegend = d.key);
-    row.addEventListener('mouseleave', () =&gt; hoveredLegend = null);
-    legendEls[d.key] = row;
-    legendList.appendChild(row);
-  });
+  function rebuildLegend() {
+    legendList.innerHTML = '';
+    for (const k of Object.keys(legendEls)) delete legendEls[k];
+    hoveredLegend = null;
+    LEGEND_DEFS.forEach(d =&gt; {
+      const row = document.createElement('div');
+      row.className = 'legend-row' + (lineVis[d.key] ? '' : ' off');
+      const barClass = d.type === 'toll' ? 'legend-bar toll' : 'legend-bar';
+      const cnt = d.type === 'toll'
+        ? TOLL_ROADS.reduce((a, b) =&gt; a + b.carsCount, 0)
+        : TRACKS.filter(t =&gt; t.group === d.key).reduce((a, b) =&gt; a + b.trainCount, 0);
+      row.innerHTML = `&lt;span class=&quot;${barClass}&quot; style=&quot;background:${d.type === 'toll' ? '' : d.color}&quot;&gt;&lt;/span&gt;
+                       &lt;span&gt;${d.label}&lt;/span&gt;&lt;span class=&quot;legend-count&quot;&gt;${cnt}&lt;/span&gt;`;
+      row.addEventListener('click', () =&gt; { lineVis[d.key] = !lineVis[d.key]; refreshLegendUI(); });
+      row.addEventListener('mouseenter', () =&gt; hoveredLegend = d.key);
+      row.addEventListener('mouseleave', () =&gt; hoveredLegend = null);
+      legendEls[d.key] = row;
+      legendList.appendChild(row);
+    });
+  }
+  rebuildLegend();
 
   document.getElementById('btnLegAll').addEventListener('click', () =&gt; {
     LEGEND_DEFS.forEach(d =&gt; lineVis[d.key] = true); refreshLegendUI();
@@ -4214,12 +4372,27 @@ body.raya-transit-open #crt { display: none; }
     e.target.classList.toggle('warn', editMode);
     canvas.classList.toggle('editing', editMode);
     document.getElementById('btnCopyJson').style.display = editMode ? 'block' : 'none';
-    showToast(editMode ? 'Edit Jalur aktif — geser titik Rel/Tol di peta!' : 'Edit Jalur selesai');
+    const box = document.getElementById('editBox'); if (box) box.style.display = editMode ? 'block' : 'none';
+    dragNode = null; resetDeleteArm();
+    if (editMode) {
+      if (!selectedEditRoute) selectedEditRoute = [...TRACKS, ...TOLL_ROADS][0] || null;
+      syncEditRouteUI();
+      showToast('Edit Jalur aktif: pilih, tambah, hapus, atau geser titik jalur di peta!');
+      if (box) { try { box.scrollIntoView({ block: 'nearest' }); } catch (err) { } }
+    } else {
+      showToast('Edit Jalur selesai');
+    }
   });
+  document.getElementById('selEditRoute').addEventListener('change', e =&gt; {
+    const found = allEditRoutes().find(x =&gt; x.key === e.target.value);
+    if (found) selectEditRoute(found.route);
+  });
+  document.getElementById('btnAddRoute').addEventListener('click', () =&gt; { addEditRoute(); });
+  document.getElementById('btnDelRoute').addEventListener('click', () =&gt; { armOrDeleteEditRoute(); });
   document.getElementById('btnCopyJson').addEventListener('click', () =&gt; {
     const out = JSON.stringify({
-      tracks: TRACKS.map(t =&gt; ({ id: t.id, pts: t.pts })),
-      tolls: TOLL_ROADS.map(r =&gt; ({ id: r.id, pts: r.pts }))
+      tracks: TRACKS.map(t =&gt; ({ id: t.id, group: t.group, name: t.name, kind: t.kind, color: t.color, accent: t.accent, cars: t.cars, speed: t.speed, trainCount: t.trainCount || 1, pts: t.pts })),
+      tolls: TOLL_ROADS.map(r =&gt; ({ id: r.id, group: r.group, name: r.name, color: r.color, carsCount: r.carsCount, speed: r.speed, pts: r.pts }))
     }, null, 2);
     const ta = document.createElement('textarea');
     ta.value = out; document.body.appendChild(ta); ta.select();
@@ -4245,6 +4418,10 @@ body.raya-transit-open #crt { display: none; }
     minutes: gameMinutes, day: dayIndex, autoClock, timeOverride, score, streak,
     activeRouteKm: activeRoute ? activeRoute.km : null, follow: followVehicle ? followVehicle.name : null,
     stations: STATIONS.length, tracks: TRACKS.length, tolls: TOLL_ROADS.length,
+    legendDefs: LEGEND_DEFS.length, selectedEdit: selectedEditRoute ? selectedEditRoute.name : null,
+    selectedEditKind: selectedEditRoute ? (TOLL_ROADS.includes(selectedEditRoute) ? 'toll' : 'rail') : null,
+    selectedEditPts: selectedEditRoute ? selectedEditRoute.pts.length : 0,
+    editOptions: document.querySelectorAll('#selEditRoute option').length, editArmed: editDeleteArmed,
     mission: mission ? { from: mission.from, to: mission.to } : null,
     hasMap: mapLoaded
   });
