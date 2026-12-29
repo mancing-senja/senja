@@ -83,6 +83,31 @@ menumpuk data kerja di memori OpenBot atau berkas lokal.
   seragam di adegan ramai, dan mask berlapis yang menghormati oklusi; catatan
   celah bahwa lab sudah membatasi outline ke karakter tetapi belum punya
   kebijakan garis tertulis di `pixel-art-forge`.
+- Pemahaman video "How I Created Pixel Art Oceans | Pixel Perfect"
+  (Red Giraffe, 13 menit 34 detik) dicatat di
+  `docs/riset/belajar-air-pixel-art-red-giraffe-2026-12.md`.
+- Isinya: air planar sebagai lima lapisan (warna adegan, gradasi air dari
+  kedalaman, buih pantai dari selisih kedalaman, peta detail bergulir, buih
+  permukaan dari noise), ditambah gerak dua gelombang tegak lurus dan refleksi
+  lewat kamera cermin dengan matriks pantul; catatan celah bahwa Senja sudah
+  berlapis tetapi air lab masih warna rata tanpa gradasi kedalaman.
+- Pemahaman video "Volumetric Lighting in Pixel Art?! | Pixel Perfect"
+  (Red Giraffe, 11 menit 7 detik) dicatat di
+  `docs/riset/belajar-cahaya-volumetrik-pixel-art-red-giraffe-2026-12.md`.
+- Isinya: bayangan awan dunia lewat langit virtual, proyeksi balik kedalaman,
+  dan mask bayangan global; pita bertingkat sebagai pengganti blur; ray marching
+  untuk god rays beserta masalah noise dan blur yang belum tuntas; catatan
+  celah bahwa lab sudah menghitung cahaya 2D lalu snap palet tetapi belum punya
+  bayangan awan atau berkas cahaya.
+- Pemahaman video "How I solved my biggest pixel art problem | Pixel Perfect"
+  (Red Giraffe, 11 menit 40 detik) dicatat di
+  `docs/riset/belajar-kamera-pixel-perfect-red-giraffe-2026-12.md`.
+- Isinya: tabrakan grid rendah dengan layar tinggi, snap kamera yang stabil
+  tetapi patah-patah, solusi memisahkan kamera render dari bidang render
+  texture yang digeser memakai sisa pembulatan, serta rotasi yang diakui belum
+  tuntas dan tiga obat yang mengorbankan ketajaman; catatan bahwa Senja dan
+  lab sudah membulatkan kamera ke piksel dan belum memakai lapisan geser
+  sub-piksel.
 - Status: laporan pemahaman saja. Belum ada perubahan pada skill, lab, atau
   kode produksi.
 

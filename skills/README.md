@@ -9,9 +9,12 @@ Catatan belajar dari tutorial Penusbmic (29 Desember 2026):
 dan
 [alur desain karakter kecil](../docs/riset/belajar-character-design-penusbmic-2026-12.md).
 Catatan belajar dari Red Giraffe (29 Desember 2026):
-[render 3D pixel art](../docs/riset/belajar-render-3d-pixel-art-red-giraffe-2026-12.md)
+[render 3D pixel art](../docs/riset/belajar-render-3d-pixel-art-red-giraffe-2026-12.md),
+[garis tepi 3D pixel art](../docs/riset/belajar-outline-3d-pixel-art-red-giraffe-2026-12.md),
+[air pixel art](../docs/riset/belajar-air-pixel-art-red-giraffe-2026-12.md),
+[cahaya volumetrik](../docs/riset/belajar-cahaya-volumetrik-pixel-art-red-giraffe-2026-12.md),
 dan
-[garis tepi 3D pixel art](../docs/riset/belajar-outline-3d-pixel-art-red-giraffe-2026-12.md).
+[kamera pixel perfect](../docs/riset/belajar-kamera-pixel-perfect-red-giraffe-2026-12.md).
 
 | Skill | Kapan dipakai | Alat / bukti |
 |---|---|---|
