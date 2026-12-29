@@ -54,6 +54,17 @@ menumpuk data kerja di memori OpenBot atau berkas lokal.
 - Batas: eval routing baru heuristik TF-IDF (bukan model judge); belum ada
   audisi telinga manusia, uji perangkat fisik/Safari, atau playtest manusia.
 
+## Catatan belajar tileset Penusbmic (29 Desember 2026)
+
+- Pemahaman video "Pixel Art Tutorial: The Ultimate STYLIZED tileset
+  tutorial" (Penusbmic, 22 menit 27 detik) dicatat di
+  `docs/riset/belajar-tileset-stylized-penusbmic-2026-12.md`.
+- Isinya: alur tujuh tahap dari blockout 16x16, pita bawah, retak halus, ubin
+  32x32, motif, dekorasi, sampai tembok dan bayangan jatuh; prinsip yang
+  ditangkap; peta celah terhadap Pixel Forge dan lab.
+- Status: laporan pemahaman saja. Belum ada perubahan pada skill, lab, atau
+  kode produksi.
+
 ## Rujukan
 
 - [README.md](../README.md)
