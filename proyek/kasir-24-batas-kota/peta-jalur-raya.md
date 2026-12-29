@@ -86,30 +86,31 @@ Aturan transportasi:
 
 ## 6. Visual dan UI/UX
 
-Versi awal memakai papan kertas krem. Setelah pemilik mengirim referensi **Atlas Transit** dan meminta visual itu langsung diimplementasikan, layar Jalur Raya dirombak ke **Atlas Transit** gelap-neon pada 29 Desember 2026. Geografi, nama wilayah, 7 jalur, 18 stasiun, cerita, tiket, dan aturan main tidak berubah; peta tetap Batas Kota Raya, bukan Jabodetabek. Berkas gambar referensi tidak ditanam.
+Pembaruan 30 Desember 2026: layar Jalur Raya kini menjalankan aplikasi **Atlas Transit milik pemilik** langsung di dalam iframe layar penuh (`site/raya-transit.html`), bukan tiruan. Data, gambar peta, sprite, dan tata letak berasal dari kode pemilik.
 
-- **Peta ilustratif 960 x 540:** digambar kode di `site/js/raya-atlas.js`: laut bergradasi dengan pulau, riak, dan kapal; sawah, teras teh, hutan berkelompok; kota dengan ratusan blok beratap warna; jaringan jalan berbingkai; bandara dengan landasan, apron, menara, dan pesawat; pelabuhan dengan peti kemas, derek, dan dermaga; mercusuar; Danau Kaca; Gunung Sepasang dengan bayangan dan puncak salju; kompas dan skala wilayah. Tidak ada berkas gambar runtime.
-- **Armada piksel:** delapan set sprite matriks dari referensi Atlas Transit (KRL Komuter, KA Bandara Cakrawala, MRT Gumelar, LRT Lingkar, Whoosh, mobil/bus/truk, kapal kargo/feri, pesawat). Kereta beranimasi di ruas terbuka, lengkap dengan gerbong kepala/tengah/ekor, bayangan, lampu sorot, dan glow mask saat senja/malam. Lalu lintas jalan, kapal, dan pesawat menjadi latar hidup yang bisa dimatikan lewat Layer.
-- **Tujuh jalur:** selalu tampak berwarna sesuai jalurnya. Ruas terkunci lebih redup dan tipis; ruas terbuka menyala dengan glow; jalur yang semua stasiunnya selesai memberi chevron arah. Hover pada pil jalur menyorot jalurnya dan meredupkan yang lain.
-- **Stasiun:** gembok untuk terkunci, titik warna untuk terbuka, centang hijau untuk selesai, cincin cyan berdenyut untuk pilihan, dan cincin emas untuk tujuan babak. Label stasiun memakai teks terang berhalo gelap; stasiun terpilih memakai pil kaca gelap berbingkai cyan. Penanda pemain berupa pin cyan berdenyut.
-- **Toolbar Atlas:** jam (`SEN · H1 · 08:15 · Pagi`) dengan popover waktu (05:30 Subuh, 08:00 Pagi, 13:00 Siang, 17:30 Senja, 21:30 Malam, Auto ON/OFF, mode Siang/Senja/Malam), tombol **Layer** (8 layer), **Armada**, **PNG**, serta zoom −/+/1:1. Jam berjalan otomatis 4 menit game per detik; subuh, senja, malam, lampu kota, dan bayangan awan mengubah peta.
-- **Kamera:** seret mouse untuk geser saat zoom, roda mouse untuk zoom di titik kursor (1.0x sampai 2.4x), klik stasiun dihitung ulang terhadap kamera. Di HP peta 690-720 px tetap bisa digulir mendatar, dan popover waktu muat di layar.
-- **Panel Armada:** modal delapan kartu pratinjau 4x dengan tab suasana Siang/Senja/Malam.
-- **Panel samping dan lembar:** kartu stasiun (potret 64 px, kode, wilayah, pemeran, lencana jalur, status, aksi), kartu babak, daftar 18 stasiun, lembar intro/kisah/pilihan/ending semuanya memakai panel kaca gelap dengan aksen cyan/ungu dan teks terang.
-- **Aksesibilitas:** tombol minimal 27-40 px di desktop dan 46 px di HP untuk aksi utama, status tidak hanya warna (kode, ikon, teks), pilihan 1/2 atau A/B, Enter/Space lanjut, Escape menutup popover/dialog, `aria-pressed`/`aria-expanded`, dan `prefers-reduced-motion` menghentikan animasi serta jam otomatis.
+- **Peta:** gambar Gemini 2688 x 1512 milik pemilik (Jabodetabek 1:1) ditanam sebagai `site/map-raya-atlas.webp` 2400 x 1350, 855.542 byte. Di build tunggal gambar menjadi data URI di dalam frame `srcdoc`.
+- **Data Atlas:** 10 legenda (9 rel + tol), 13 track rel, 6 jalan tol, 42 stasiun, 2 rute laut, 2 rute udara, 8 Jump Lokasi, 51 kendaraan awal.
+- **Panel kiri:** Jump Lokasi, 8 layer, Misi Komuter Dijkstra (Asal, Tujuan, Hitung Rute, Kirim Ekspres, Misi Baru, Reset Rute, skor/streak/armada), Peta Dasar & Kalibrasi (Pilih Gambar, Edit Jalur, Salin JSON). Ditambah dua tombol jembatan: **← Kasir 24** dan **Kisah Warga**.
+- **Toolbar kanan atas:** jam, Auto, Pause, 1x/2x/4x, Armada, Garis (Halus/Tegas/Off), Suara, zoom −/+, PNG. Popover jam: 05:30, 08:00, 13:00, 17:30, 21:30, dan Auto waktu ON/OFF.
+- **Legenda bawah kanan:** 10 baris dengan hitungan kendaraan, klik baris untuk menyembunyikan lin, tombol Semua/Rel Saja/Tol Saja, dan tombol lipat.
+- **HUD bawah:** zoom, koordinat kursor UV, status follow armada, dan tombol Lepas.
+- **Modal Armada:** 10 kartu pratinjau 4x-5x dengan tab suasana Siang/Senja/Malam.
+- **Kamera:** seret peta, roda mouse di titik kursor, tombol zoom −/+, follow armada lewat klik, dan Jump Lokasi yang meluncur halus.
+- **Layar HP:** di lebar 720 px ke bawah panel dan legenda mulai terlipat, toolbar jadi dua baris, peta zoom awal 2.05x, dan tombol ← pindah ke header saat panel terlipat. Panel dibuka lewat tombol Panel. Lanskap 844 x 390 dengan pointer kasar juga mulai terlipat.
+- **Mode Kisah Warga (18 stasiun):** tetap memakai peta ilustratif fiksi Batas Kota Raya 960 x 540, panel kaca gelap, 19 potret Koleksi 100, lembar intro/kisah/pilihan/ending, dan chip **← Atlas** untuk kembali ke Atlas.
 
 ## 7. Aset dan sumber
 
-- Karakter: 19 sprite dari `senja-desain/karakter-hangat/koleksi-100`, dikemas menjadi atlas 512 x 960 oleh `scripts/build-raya-cast.py` menjadi `site/js/raya-cast.js`.
-- Peta ilustratif, jalur, label, efek, dan UI: digambar kode di `site/js/raya-atlas.js`, `site/js/raya.js`, dan `site/style.css`.
-- Armada piksel dan bahasa visual panel kaca diadaptasi dari HTML referensi **Atlas Transit** yang dikirim pemilik (KRL, ARS, MRT, LRT, Whoosh, kendaraan jalan, kapal, pesawat). Tidak ada nama, peta, atau aset Jabodetabek yang dipakai di dalam game.
-- Masukan tim desain sebelumnya: Bumi (topologi, aturan peta) dan Tinta (premis, arc, pilihan) tetap dipakai. Peta referensi wilayah hanya untuk topologi; tidak ada aset yang disalin.
+- Gambar peta dasar Atlas: kiriman pemilik `Gemini_Generated_Image_148306983dda5321.jpeg` (2688 x 1512), dikompres ke `site/map-raya-atlas.webp` 2400 x 1350 kualitas 84.
+- Kode Atlas: `site/raya-transit.html` dari `pasted-text.txt` kiriman pemilik, dengan tambahan kecil jembatan, jeda loop, dan tata letak HP.
+- Jembatan dan pengujian: `site/js/raya-transit-host.js`, `scripts/build-single.js`, `tests/atlas.js`, `tests/raya.js`.
+- Mode kisah: peta ilustratif 960 x 540 di `site/js/raya-atlas.js`, logika dan naskah di `site/js/raya.js`, 19 sprite Koleksi 100 di `site/js/raya-cast.js` hasil `scripts/build-raya-cast.py`.
+- Masukan tim desain sebelumnya: Bumi (topologi, aturan peta) dan Tinta (premis, arc, pilihan) dipakai untuk mode kisah 18 stasiun.
 
 ## 8. Yang belum
 
-- Belum ada uji manusia untuk selera visual, kenyamanan membaca peta di HP fisik, atau rasa main.
+- Belum ada uji manusia untuk selera visual, kenyamanan membaca peta, atau rasa main.
 - Belum diuji di Firefox, Safari, atau perangkat iOS nyata.
-- Peta wilayah adalah lapisan perjalanan dan cerita, bukan dunia top-down baru yang bisa dijelajahi dengan joystick. Dunia top-down tetap peta 192 x 128 yang lama.
-- 81 karakter Koleksi 100 lainnya belum dipakai; kandidat untuk perluasan distrik berikutnya.
-- Pinch-zoom dua jari di HP belum ada; di HP tersedia tombol zoom dan gulir mendatar.
-- Hujan lokal dan suara khusus kendaraan per jalur belum ditambahkan.
+- Pinch-zoom dua jari di HP belum ada; di HP tersedia tombol zoom, seret peta, dan zoom awal 2x.
+- Tombol Pilih Gambar dan Salin JSON dari kode pemilik ikut terbawa; belum ada uji otomatis untuk upload gambar manual.
+- 81 karakter Koleksi 100 lainnya belum dipakai di mode kisah.
