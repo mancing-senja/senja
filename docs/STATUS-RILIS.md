@@ -54,7 +54,7 @@ menumpuk data kerja di memori OpenBot atau berkas lokal.
 - Batas: eval routing baru heuristik TF-IDF (bukan model judge); belum ada
   audisi telinga manusia, uji perangkat fisik/Safari, atau playtest manusia.
 
-## Catatan belajar video Penusbmic (29 Desember 2026)
+## Catatan belajar video (29 Desember 2026)
 
 - Pemahaman video "Pixel Art Tutorial: The Ultimate STYLIZED tileset
   tutorial" (Penusbmic, 22 menit 27 detik) dicatat di
@@ -69,6 +69,12 @@ menumpuk data kerja di memori OpenBot atau berkas lokal.
   biaya animasi, warna dan variasi, detail akhir, sampai pemecahan layer untuk
   animasi; cara kerja klien; prinsip yang ditangkap; peta celah terhadap skill
   karakter dan lab.
+- Pemahaman video "The Secret to Crisp 3D Pixel Art Rendering | Pixel Perfect"
+  (Red Giraffe, 11 menit 43 detik) dicatat di
+  `docs/riset/belajar-render-3d-pixel-art-red-giraffe-2026-12.md`.
+- Isinya: render dua tahap point filtering untuk tepi tajam, kuantisasi palet
+  di CIE Lab versus RGB, palet sebagai data yang bisa ditukar, dan catatan
+  celah bahwa `snapPalette` di lab masih memakai jarak RGB berbobot.
 - Status: laporan pemahaman saja. Belum ada perubahan pada skill, lab, atau
   kode produksi.
 
