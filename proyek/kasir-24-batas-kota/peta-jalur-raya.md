@@ -1,8 +1,10 @@
 # Peta Jalur Raya: Transportasi, Cerita, dan Visual
 
-Tanggal: 29 Desember 2026
-Proyek: Kasir 24: Batas Kota
-Status: sudah dirakit dan diuji di mode Jalur Raya (versi 4.0)
+Tanggal: 29 Desember 2026, diperbarui 30 Desember 2026
+Proyek: Hiruk Pikuk Jakarta (folder proyek `kasir-24-batas-kota`)
+Status: mode Jalur Raya, Atlas Transit, Edit Jalur Tambah/Hapus, dan Karier Awan sudah dirakit dan diuji (versi 5.0)
+
+> Sejak 30 Desember 2026, game berganti judul menjadi **Hiruk Pikuk Jakarta**. Mode Jalur Raya tampil di layar judul sebagai **Peta Jakarta** dan juga dibuka lewat Karier Awan atau menu Jeda. Cerita utama baru ada di `cerita-hiruk-pikuk-jakarta.md`: Karier Awan 8 bab + 30 kerjaan Bursa Kerja, yang menaut ke Atlas, 18 Kisah Warga, dan shift kasir Toko Berkah 24.
 
 ## 1. Maksud dan batas
 

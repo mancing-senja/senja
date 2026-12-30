@@ -1,8 +1,23 @@
-# Laporan Penerapan Peta Jalur Raya di Kasir 24: Batas Kota
+# Laporan Penerapan Peta Jakarta dan Karier Awan di Hiruk Pikuk Jakarta
 
-Tanggal: 29 Desember 2026, diperbarui 30 Desember 2026 (Atlas Transit dari kode pemilik + Tambah/Hapus Jalur di Edit Jalur)
-Proyek: Kasir 24: Batas Kota
+Tanggal: 29 Desember 2026, diperbarui 30 Desember 2026 (Atlas Transit dari kode pemilik, Tambah/Hapus Jalur, rilis Hiruk Pikuk Jakarta + Karier Awan)
+Proyek: Hiruk Pikuk Jakarta (folder proyek tetap `kasir-24-batas-kota`)
 Rancangan: [`peta-jalur-raya.md`](peta-jalur-raya.md)
+
+## Rilis Utama: Hiruk Pikuk Jakarta + Karier Awan (30 Desember 2026)
+
+Pemilik meminta judul diganti menjadi **Hiruh Pikuk Jakarta** dan semua bagian digabung jadi satu game, dengan cerita MC yang bisa mencoba semua kerjaan di Indonesia dari yang remeh sampai yang paling tidak remeh. Ejaan judul dirapikan menjadi **Hiruk Pikuk Jakarta**; nama folder proyek, repo, dan slug URL tetap supaya simpanan dan tautan lama tidak rusak.
+
+- **Judul dan identitas baru:** `<title>`, meta og/twitter, logo layar judul (HIRUK PIKUK / JAKARTA), subjudul "Dari Remeh Sampai Ga Remeh", tagline, hook, tombol menu, kredit, Cara Main, sampul `cover.png`, judul hosting, dan README sudah diganti. Kunci simpanan lama tidak berubah.
+- **Karier Awan (cerita baru):** Awan datang ke Jakarta dengan satu tas dan tekad. Delapan bab kerja: Tukang Sapu & Jaga Parkir (Remeh Dulu), Kurir Kilat, Kasir Toko Berkah 24, Guru Honorer, Staf Admin Kantor, Manajer Operasional, Direktur Utama, dan Menteri (Ga Remeh Sama Sekali). Tiap bab punya 4-5 beat, pilihan biner tanpa hukuman, 2-3 balasan, dan pelajaran kerja. Ending memberi stempel **PEKERJA JAKARTA**. Narasi lengkap ada di `cerita-hiruk-pikuk-jakarta.md` dan datanya di `site/js/karier-data.js`.
+- **Bursa Kerja:** setelah tamat, terbuka 30 kerjaan tambahan dalam empat tier: Remeh (9), Menengah (12), Bergengsi (5), Paling Bergengsi (4). Total 38 peran dengan 8 bab utama, mencakup tukang parkir, tukang sapu, kuli, kurir, penjual gorengan, pengangkut galon, ART, satpam, tukang baso, barista, pelayan warkop, guru les, perawat, montir, penjahit, fotografer, admin online shop, programmer, wartawan, petani hidroponik, nelayan, dokter, pilot, pengacara, arsitek, notaris, anggota DPR, gubernur, hakim agung, dan presiden.
+- **Semua mode digabung:** layar judul punya tombol Mulai Karier, Lanjutkan, Mulai Baru, dan Peta Jakarta. Dari Karier, tombol Peta Jakarta membuka Atlas Transit di atas Karier (Karier tetap terbuka di bawahnya), tombol 18 Kisah Warga membuka overlay kisah, dan tombol Masuk Toko Berkah 24 menutup Karier lalu melanjutkan atau memulai game kasir open world. Karier juga bisa dibuka dari menu Jeda lewat tombol Karier Awan dan dari panel Peta.
+- **Tampilan Karier:** overlay pixel gelap-emas, kolom profil Awan + Tangga Karier 8 bab, kartu cerita dengan ikon kerjaan piksel 12 x 12 dan potret Awan, kolom Kerja Lain + Rapor Kerja. Di layar 900 px ke bawah menjadi satu panel dengan tab bawah Kisah/Tangga/Kerja. 30 kerjaan Bursa memakai lencana kode dua huruf berwarna.
+- **Simpanan:** `hk.karier.v1` berisi current, done, jobs, visited; simpan saat bab/kerjaan selesai dan mulai awal bab kalau ditutup di tengah. Simpanan kasir `bk.kasir.save.v1` dan Jalur Raya `bk.raya.v1` tetap terpisah.
+- **Berkas baru/berubah:** `site/js/karier-data.js`, `site/js/karier.js`, `site/index.html`, `site/style.css`, `site/js/ui-core.js`, `site/js/ui-panels.js`, `site/js/main.js`, `site/js/data.js`, `scripts/cover.js`, `cover.png`, `tests/karier.js`, `tests/edge.js`, `tests/playthrough.js`, `cerita-hiruk-pikuk-jakarta.md`, `README.md`, `peta-jalur-raya.md`.
+- **Bukti baru:** `bukti/karier/` 13 tangkapan layar (`karier-01-judul.png` sampai `karier-13-offline-desktop.png`); `bukti/live/01-online-judul.png` dan `04-online-hp-judul.png` diperbarui, ditambah `22-online-karier-bab1.png` sampai `27-online-karier-hp-tangga.png`.
+- **Uji:** `node tests/karier.js` lulus (KARIER OK): desktop 1280 x 720 (judul baru, bab 1 lewat klik nyata, 8 bab sampai ending PEKERJA JAKARTA, Bursa 30 kerjaan, Barista, reload tetap tamat, jembatan Atlas/Kisah/Kasir, buka dari menu Jeda, 0 error), HP 390 x 844, lanskap 844 x 390, file tunggal offline 0 permintaan jaringan. `atlas.js`, `raya.js`, `logic.js`, `edge.js`, `mobile.js`, `lessons.js`, `capture.js` lulus. `playthrough.js` PLAYTHROUGH OK (18/18 bintang, ending Penjaga Batas Kota).
+- **Build final:** 2.398.592 byte, 20 skrip, 2 font tertanam, frame Atlas + peta WebP tertanam, md5 `21f9957f1aa8927d58b82e79b913c808`. Hosting: index 2.398.592 byte + cover 528.463 byte (md5 `6b6db2f40de9732d47550a4d0b1e9468`) = 2.927.055 byte, judul situs Hiruk Pikuk Jakarta, aktif sampai 29 Januari 2027. Online HTTP 200, isi identik dengan build; uji browser online desktop dan HP lulus 0 error dan 0 permintaan gagal.
 
 ## Ringkasan
 
@@ -103,15 +118,16 @@ Pemilik meminta fitur tambah jalur dan hapus jalur di dalam mode Edit Jalur. Ked
 Semua uji memakai Playwright Chromium dan dijalankan ulang setelah kode final.
 
 - `node tests/atlas.js`: **ATLAS OK**. Frame layar penuh, peta 2400 x 1350 termuat, 10 lin, 42 stasiun, 13 rel, 6 tol, 51 kendaraan, 8 Jump Lokasi, misi Dijkstra sampai skor dan streak bertambah, jam dan siklus waktu, Pause dan kecepatan, 8 layer, 10 baris legenda dan filter, gaya garis, suara, zoom/geser, modal Armada 10 kartu beserta suasana, ekspor PNG, tombol kembali, Kisah Warga, dan chip ← Atlas. Edit Jalur: 19 opsi awal; pilih lewat dropdown; tambah KRL menjadi 14 rel, 52 kendaraan, 11 legenda; tambah tol menjadi 7 tol, 55 kendaraan, hitungan tol legenda 26; klik Hapus pertama hanya mengaktifkan konfirmasi dan ganti pilihan membatalkannya; hapus Tol Baru 1 dan Lin Baru 1 mengembalikan 13 rel, 6 tol, 51 kendaraan, 10 legenda; hapus KRL Lin Bogor asli menjadi 12 rel, 48 kendaraan, 9 legenda. HP 390 x 844: zoom 2x, toolbar dua baris, panel dan legenda muat, tambah dan hapus jalur lewat sentuh lulus. Lanskap 844 x 390 juga lulus. 0 error.
+- `node tests/karier.js`: **KARIER OK**. Judul baru, 8 bab karier, 30 kerjaan Bursa, ending PEKERJA JAKARTA, simpan `hk.karier.v1`, jembatan Atlas/Kisah/Kasir, HP, lanskap, offline.
 - `node tests/raya.js`: **RAYA OK**. R1 desktop (18 stasiun, 6 babak, 18 kisah, 19 cast, ending, simpan, replay), R2 integrasi panel Peta (Atlas menjeda dunia, Kisah Warga membuka kisah, bonus bintang 12 jadi 2 tiket sekali saja, waktu lanjut setelah ditutup), R3 HP 390 x 844, R4 empat ukuran layar lain, R5 file tunggal offline: frame Atlas dari `srcdoc` termuat, Tambah Jalur (13 menjadi 14 rel, 11 legenda, 52 kendaraan) dan Hapus Jalur (kembali 13 rel, 10 legenda, 51 kendaraan) jalan offline, peta kisah dan atlas cast tergambar, 0 permintaan jaringan.
 - `node tests/logic.js`: **LOGIC OK**.
 - `node tests/edge.js`: **EDGE OK**.
 - `node tests/mobile.js`: **MOBILE OK**.
 - `node tests/lessons.js`: **LESSONS OK**, 7 pelajaran, 6 tangkapan layar.
 - `node tests/capture.js`: **CAPTURE OK**, 27 desktop + 7 mobile.
-- `node tests/playthrough.js`: **PLAYTHROUGH OK** dalam 436,1 detik, 18/18 bintang, semua utas dan proyek, 14 hati, ending Penjaga Batas Kota, lanjut bonus dan lembur.
-- Build tunggal: **2.302.597 byte**, 18 skrip, 2 font tertanam, frame Atlas + peta WebP tertanam, md5 `4015919772321c4258ec56704b29f033`.
-- Online: hosting diganti di URL yang sama, HTTP 200, `index.html` 2.302.597 byte, md5 `4015919772321c4258ec56704b29f033`, identik dengan `hosting/index.html`; `cover.png` 522.840 byte, md5 `1ca3f6b8daa44c3866e1fdaf26258d35`; total 2.825.437 byte; aktif sampai 28 Januari 2027. Uji browser online desktop 1280 x 720 dan HP 390 x 844 lulus tanpa error atau permintaan gagal. Di desktop: Atlas terbuka, 42 stasiun, 51 kendaraan, misi Dijkstra menghasilkan rute, Armada 10 kartu, jam Senja, Edit Jalur berhasil menambah Lin Baru 1 (KRL) dan Tol Baru 1, tombol Hapus pertama mengaktifkan konfirmasi, lalu kedua jalur baru dihapus sampai kembali 13 rel, 6 tol, 51 kendaraan, 10 legenda; Kisah Warga, chip ← Atlas, dan ← Kasir 24 tetap bekerja. Di HP: Atlas terbuka pada zoom 2,05x, toolbar dan panel muat, Edit Jalur menampilkan + Tambah Jalur dan Hapus Jalur yang muat di layar, tambah dan hapus jalur lewat sentuh lulus.
+- `node tests/playthrough.js`: **PLAYTHROUGH OK** dalam 477,0 detik, 18/18 bintang, semua utas dan proyek, 14 hati, ending Penjaga Batas Kota, lanjut bonus dan lembur.
+- Build tunggal final: **2.398.592 byte**, 20 skrip, 2 font tertanam, frame Atlas + peta WebP tertanam, md5 `21f9957f1aa8927d58b82e79b913c808`.
+- Online final: hosting diganti di URL yang sama, HTTP 200, `index.html` 2.398.592 byte, md5 `21f9957f1aa8927d58b82e79b913c808`, identik dengan `hosting/index.html`; `cover.png` 528.463 byte, md5 `6b6db2f40de9732d47550a4d0b1e9468`; total 2.927.055 byte; judul situs Hiruk Pikuk Jakarta; aktif sampai 29 Januari 2027. Uji browser online desktop + HP lulus tanpa error atau permintaan gagal: judul baru, Karier bab 1 dan 2, reload melanjutkan bab 2, jembatan Atlas/Kisah, tab HP, bab selesai tersimpan.
 
 ## Batas
 

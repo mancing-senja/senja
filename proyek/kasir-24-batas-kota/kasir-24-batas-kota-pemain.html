@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <title>Kasir 24: Batas Kota</title>
-  <meta name="description" content="Kasir 24: Batas Kota. Game kasir pixel art open world: dua dunia, satu simpang, satu toko yang selalu menyala. Enam malam kasir, lima utas cerita warga, tiga proyek, jurnal foto, mancing, titipan, dan festival. Ditambah Jalur Raya: peta wilayah dengan 7 jalur transit, 18 stasiun, dan 19 warga dari Paperdoll Koleksi 100. Bisa dimainkan di HP dan desktop, juga offline.">
+  <title>Hiruk Pikuk Jakarta</title>
+  <meta name="description" content="Hiruk Pikuk Jakarta. Game karier pixel art: Awan nyoba semua kerjaan di Jakarta, dari tukang parkir, kurir, kasir, guru honorer, kantoran, manajer, direktur, sampai menteri. Plus Atlas Transit, shift kasir open world Toko Berkah 24, dan 18 kisah warga.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Kasir 24: Batas Kota">
-  <meta property="og:description" content="Kota Gumelar di utara, Sukamaju di selatan, Toko Berkah 24 di tengah. Enam malam kasir, lima utas cerita, tiga proyek, dan Jalur Raya: 7 jalur transit, 18 stasiun, 19 warga baru.">
+  <meta property="og:title" content="Hiruk Pikuk Jakarta">
+  <meta property="og:description" content="Dari sapu halte sampai kursi menteri. Satu kota, semua kerjaan: karier Awan di Hiruk Pikuk Jakarta.">
   <meta property="og:image" content="https://kasir-24-lembah-kecil-game-pixel-art-open-world-3uzexc9uw3.openbot.site/cover.png">
-  <meta property="og:image:alt" content="Sampul Kasir 24: Batas Kota, Toko Berkah 24 menyala di simpang antara kota Gumelar dan pinggiran Sukamaju">
+  <meta property="og:image:alt" content="Sampul Hiruk Pikuk Jakarta: Awan dan kota Jakarta yang hiruk pikuk dalam gaya pixel art">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Kasir 24: Batas Kota">
-  <meta name="twitter:description" content="Game kasir pixel art open world: enam malam kasir, lima utas cerita warga, tiga proyek, dan Jalur Raya dengan 7 jalur transit serta 18 stasiun.">
+  <meta name="twitter:title" content="Hiruk Pikuk Jakarta">
+  <meta name="twitter:description" content="Karier Awan dari kerja serabutan sampai kursi paling tinggi, plus Atlas Transit, Toko Berkah 24, dan kisah warga Jakarta.">
   <meta name="twitter:image" content="https://kasir-24-lembah-kecil-game-pixel-art-open-world-3uzexc9uw3.openbot.site/cover.png">
   <meta name="theme-color" content="#0a1024">
   <style>
@@ -1832,11 +1832,305 @@ body.raya-transit-open #hud, body.raya-transit-open #touch { pointer-events: non
 body.raya-transit-open #crt { display: none; }
 .ratlas-chip.accent { color: #67e8f9; border-color: rgba(34, 211, 238, 0.45); background: rgba(14, 116, 144, 0.24); }
 
+/* ==========================================================================
+   HIRUK PIKUK JAKARTA - title accent + Karier Awan overlay
+   ========================================================================== */
+.tbtn.karier-entry { background: linear-gradient(180deg, #fff0c2 0%, #ffd166 100%); border-color: #fff3c9; color: #2a1a0c; box-shadow: 0 5px 0 #7c4a12, 0 0 0 2px rgba(255, 209, 102, 0.22); }
+.tbtn.karier-entry strong { color: #2a1a0c; font-size: 21px; }
+.tbtn.karier-entry small { color: #5d3b13; font-weight: 700; }
+.tbtn.karier-entry:hover:not(:disabled) { background: linear-gradient(180deg, #fff7da, #ffdc7d); border-color: #fff; transform: translateX(3px); }
+
+.kar-overlay {
+  position: fixed; inset: 0; z-index: 65; display: flex; align-items: center; justify-content: center; padding: 10px;
+  background: radial-gradient(900px 560px at 18% 14%, rgba(240, 138, 76, 0.18), transparent 60%), radial-gradient(860px 600px at 84% 88%, rgba(127, 216, 240, 0.14), transparent 60%), rgba(4, 7, 18, 0.93);
+  color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.5;
+}
+.kar-overlay.hidden { display: none !important; }
+.kar-shell {
+  position: relative; width: min(1180px, 100%); height: min(720px, calc(100dvh - 20px)); max-height: calc(100dvh - 20px);
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 8px; border: 2px solid #445a9a;
+  background: linear-gradient(180deg, #0c1632 0%, #081024 100%);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.72), inset 0 0 0 2px #050914, inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.kar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-bottom: 2px solid #263a6c; background: linear-gradient(180deg, #132148, #0c1632); flex: 0 0 auto; }
+.kar-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.kar-mark { width: 40px; height: 40px; border-radius: 4px; border: 2px solid #5f7cc4; background: linear-gradient(145deg, #1b2b5a, #3a2154); display: grid; place-items: center; flex: 0 0 auto; }
+.kar-mark i { display: block; width: 24px; height: 20px; background: linear-gradient(180deg, #7fd8f0 0 35%, #ffd166 35% 65%, #f08a4c 65% 100%); box-shadow: 0 0 0 2px #050914; transform: skewY(-8deg); }
+.kar-brand-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kar-brand-line b { font-size: 17px; letter-spacing: 0.05em; color: #ffe2a0; line-height: 1.1; }
+.kar-live { width: 8px; height: 8px; border-radius: 50%; background: #ff6b6b; box-shadow: 0 0 8px #ff6b6b; }
+.kar-badge { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 3px; background: #f08a4c; color: #1b1006; }
+.kar-brand h2 { margin: 2px 0 0; font-size: 12.5px; color: #c9d6f5; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kar-head-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.kar-progress { font-size: 12px; color: #ffe2a0; background: #0a1228; border: 1px solid #3d5590; padding: 4px 8px; border-radius: 4px; white-space: nowrap; }
+.kar-x { width: 34px; height: 34px; border-radius: 4px; border: 2px solid #4e67a8; background: #16264f; color: #fff3d6; font-family: inherit; font-size: 21px; line-height: 1; cursor: pointer; box-shadow: 0 3px 0 #050914; padding: 0; }
+.kar-x:hover { background: #e8635a; border-color: #ffd0c8; }
+
+.kar-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr) 226px; gap: 10px; padding: 10px; }
+.kar-left, .kar-right { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; scrollbar-width: thin; scrollbar-color: #3f5a9a transparent; }
+.kar-left::-webkit-scrollbar, .kar-right::-webkit-scrollbar, .kar-card::-webkit-scrollbar, .kar-bursa-body::-webkit-scrollbar { width: 6px; }
+.kar-left::-webkit-scrollbar-thumb, .kar-right::-webkit-scrollbar-thumb, .kar-card::-webkit-scrollbar-thumb, .kar-bursa-body::-webkit-scrollbar-thumb { background: #3f5a9a; border-radius: 99px; }
+
+.kar-profile { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 9px; background: linear-gradient(180deg, #122146, #0c1734); border: 2px solid #33497f; border-radius: 6px; box-shadow: 0 3px 0 #050914; }
+.kar-profile canvas.kar-face { width: 56px; height: 56px; grid-row: 1 / span 2; image-rendering: pixelated; border: 2px solid #ffd166; border-radius: 4px; background: #122040; }
+.kar-profile-txt { min-width: 0; }
+.kar-profile-txt b { display: block; font-size: 16px; color: #fff3d6; line-height: 1.2; }
+.kar-profile-txt span { display: block; font-size: 11px; color: #9fb2dc; }
+.kar-profile-txt small { display: block; margin-top: 2px; font-size: 10px; color: #ffd166; font-weight: 700; }
+.kar-mini { grid-column: 2; display: flex; gap: 5px; }
+.kar-mini div { flex: 1; background: #081024; border: 1px solid #2b3f73; border-radius: 4px; padding: 2px 3px; text-align: center; }
+.kar-mini b { display: block; color: #7fd8f0; font-size: 12px; line-height: 1.2; }
+.kar-mini span { font-size: 9px; color: #8d9fc9; }
+
+.kar-side-title { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #ffd166; margin: 2px 2px 0; }
+.kar-side-title span { color: #8d9fc9; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 10px; }
+.kar-ladder { display: flex; flex-direction: column; gap: 5px; }
+.kar-step { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; background: #0d1836; border: 2px solid #2b3f73; color: #f7edd6; border-radius: 5px; padding: 6px 7px; cursor: pointer; font-family: inherit; box-shadow: 0 2px 0 #050914; }
+.kar-step:hover:not(:disabled) { border-color: #ffd166; background: #16264f; }
+.kar-step:disabled { opacity: 0.45; cursor: not-allowed; }
+.kar-step.current { border-color: #ffd166; background: linear-gradient(180deg, #22335f, #15234a); box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.16); }
+.kar-step.done .kar-step-n { background: #2f7d58; border-color: #8fe0b0; color: #eafff2; }
+.kar-step-n { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border: 2px solid #4e67a8; border-radius: 4px; background: #0a132c; font-size: 12px; font-weight: 700; color: #ffd166; }
+.kar-step-t { flex: 1 1 auto; min-width: 0; }
+.kar-step-t b { display: block; font-size: 12px; line-height: 1.15; }
+.kar-step-t small { display: block; font-size: 9.5px; color: #93a6d0; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kar-step-s { font-size: 9px; color: #8d9fc9; text-transform: uppercase; letter-spacing: 0.03em; flex: 0 0 auto; }
+.kar-step.current .kar-step-s { color: #ffd166; }
+
+.kar-main { min-height: 0; min-width: 0; display: flex; }
+.kar-card { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: 16px 18px 18px; background: linear-gradient(180deg, rgba(15, 26, 58, 0.96), rgba(8, 16, 36, 0.96)); border: 2px solid #3d5590; border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 0 #050914; scrollbar-width: thin; scrollbar-color: #3f5a9a transparent; }
+.kar-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.kar-jobicon { width: 72px; height: 72px; flex: 0 0 auto; border: 2px solid #5f7cc4; border-radius: 6px; background: #0d1730; image-rendering: pixelated; box-shadow: 0 3px 0 #050914; }
+.kar-card-titles { flex: 1 1 auto; min-width: 0; }
+.kar-kicker { margin: 0 0 3px; color: #ffb86a; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+.kar-card-titles h3 { margin: 0; font-size: 23px; line-height: 1.15; color: #fff3d6; text-shadow: 2px 2px 0 #050914; }
+.kar-sub { margin: 4px 0 0; color: #9fb2dc; font-size: 11.5px; }
+.kar-chapter-chip { align-self: flex-start; flex: 0 0 auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 3px 7px; border-radius: 4px; background: #3a2a10; color: #ffd166; border: 1px solid #7c5a22; }
+.kar-chapter-chip.done { background: #123a2a; color: #9ff0b4; border-color: #2f7d58; }
+.kar-dots { display: flex; align-items: center; gap: 4px; margin: 4px 0 10px; }
+.kar-dots i { width: 16px; height: 6px; border-radius: 1px; background: #22355f; border: 1px solid #40578e; }
+.kar-dots i.done { background: #4ec98a; border-color: #9ff0b4; }
+.kar-dots i.cur { background: #ffd166; border-color: #fff3d6; }
+.kar-dots span { margin-left: 6px; font-size: 10px; color: #9fb2dc; }
+.kar-intro { margin: 0 0 9px; padding: 7px 10px; background: rgba(255, 209, 102, 0.08); border-left: 3px solid #ffd166; color: #ffe6b3; font-size: 12.5px; line-height: 1.5; }
+.kar-story { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+.kar-beat { margin: 0; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.6; color: #f4eedf; }
+.kar-who { display: inline-block; margin-right: 7px; color: #ffd166; font-family: var(--font); font-size: 12px; font-weight: 700; background: #0a132c; border: 1px solid #3d5590; padding: 1px 6px; border-radius: 3px; vertical-align: 2px; }
+.kar-story.compact { max-height: 150px; overflow-y: auto; padding-right: 4px; opacity: 0.82; }
+.kar-prompt { margin: 10px 0 8px; padding: 9px 11px; background: #0a1734; border: 1px solid #3d5590; border-radius: 5px; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 15px; color: #f4eedf; }
+.kar-prompt b { color: #ffd166; font-family: var(--font); font-size: 12px; margin-right: 5px; }
+.kar-choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.kar-choice { display: flex; align-items: flex-start; gap: 9px; width: 100%; text-align: left; background: #12234b; border: 2px solid #4e67a8; color: #f7edd6; border-radius: 6px; padding: 10px 11px; cursor: pointer; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 15px; line-height: 1.45; box-shadow: 0 3px 0 #050914; transition: border-color 0.1s, transform 0.06s, background 0.12s; min-height: 44px; }
+.kar-choice:hover { border-color: #ffd166; background: #1a2f60; transform: translateY(-1px); }
+.kar-choice b { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; background: #ffd166; color: #26180a; border-radius: 4px; font-family: var(--font); font-size: 13px; margin-top: 1px; }
+.kar-picked { margin: 8px 0; padding: 6px 9px; background: #132a2a; border: 1px solid #2f7d58; border-radius: 4px; color: #c8f5dc; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 13px; }
+.kar-picked b { font-family: var(--font); font-size: 11px; color: #9ff0b4; margin-right: 5px; }
+.kar-result { margin-top: 10px; padding: 11px 12px; background: linear-gradient(180deg, rgba(20, 48, 40, 0.75), rgba(10, 24, 30, 0.75)); border: 2px solid #2f7d58; border-radius: 6px; }
+.kar-result-k { margin: 0 0 2px; color: #9ff0b4; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+.kar-result h4 { margin: 0 0 5px; font-size: 19px; color: #fff3d6; }
+.kar-lesson { margin: 7px 0 0; color: #ffe6b3; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 14.5px; line-height: 1.5; }
+.kar-tiny { margin: 5px 0 0; color: #8d9fc9; font-size: 10.5px; line-height: 1.45; }
+.kar-tiny.center { text-align: center; }
+.kar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.kar-actions.two .kar-btn { flex: 1 1 190px; }
+.kar-btn { font-family: var(--font); font-weight: 700; font-size: 14px; padding: 10px 15px; border-radius: 5px; border: 2px solid #4e67a8; background: #16264f; color: #fff3d6; cursor: pointer; box-shadow: 0 4px 0 #050914; min-height: 44px; transition: transform 0.06s, background 0.12s, border-color 0.12s; }
+.kar-btn:hover { border-color: #7fd8f0; background: #1e3264; }
+.kar-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #050914; }
+.kar-btn.primary { background: linear-gradient(180deg, #ffe08a, #f0b94a); border-color: #fff3c9; color: #2a1a0c; }
+.kar-btn.primary:hover { background: linear-gradient(180deg, #fff0bd, #ffd166); }
+.kar-btn.ghost { background: transparent; box-shadow: none; border-color: #33497f; color: #b9c8ea; }
+
+.kar-ending-stamp { display: inline-block; margin: 6px 0 10px; padding: 8px 14px; border: 3px double #ffd166; color: #ffd166; font-size: 18px; font-weight: 700; letter-spacing: 0.12em; transform: rotate(-2deg); background: rgba(255, 209, 102, 0.07); text-shadow: 2px 2px 0 #050914; }
+.kar-ending h3 { margin: 0 0 8px; font-size: 28px; color: #fff3d6; text-shadow: 2px 2px 0 #050914; }
+.kar-ending-story p { margin: 0 0 8px; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 15.5px; line-height: 1.6; color: #f4eedf; }
+.kar-ending-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.kar-ending-stats div { background: #0b1634; border: 1px solid #33497f; border-radius: 5px; padding: 6px; text-align: center; }
+.kar-ending-stats b { display: block; font-size: 19px; color: #7fd8f0; }
+.kar-ending-stats span { font-size: 10px; color: #9fb2dc; }
+.kar-ending-modes { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.kar-ending-modes span { font-size: 10.5px; padding: 3px 7px; border-radius: 4px; border: 1px solid #33497f; color: #8d9fc9; background: #0a132c; }
+.kar-ending-modes span.on { color: #9ff0b4; border-color: #2f7d58; }
+
+.kar-links { display: flex; flex-direction: column; gap: 6px; }
+.kar-link { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 8px; background: #0d1836; border: 2px solid #2b3f73; border-radius: 5px; color: #f7edd6; cursor: pointer; font-family: inherit; box-shadow: 0 2px 0 #050914; min-height: 44px; }
+.kar-link:hover:not(:disabled) { border-color: #7fd8f0; background: #15264f; }
+.kar-link:disabled { opacity: 0.55; cursor: not-allowed; }
+.kar-ico { width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 4px; border: 2px solid rgba(255, 255, 255, 0.25); font-size: 12px; font-weight: 700; color: #0b1226; }
+.kar-ico.c1 { background: #7fd8f0; }
+.kar-ico.c2 { background: #ffd166; }
+.kar-ico.c3 { background: #f09ac0; }
+.kar-ico.c4 { background: #9ff0b4; }
+.kar-link span { min-width: 0; }
+.kar-link b { display: block; font-size: 12.5px; line-height: 1.2; }
+.kar-link small { display: block; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 10.5px; color: #9fb2dc; line-height: 1.3; margin-top: 1px; }
+.kar-rapor-box { display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; background: #0a132c; border: 2px solid #263a6c; border-radius: 5px; font-size: 11px; color: #b9c8ea; }
+.kar-rapor-box > b { color: #ffd166; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+.kar-rapor-box span b { color: #7fd8f0; }
+
+.kar-tabs { display: none; }
+.kar-bursa { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(4, 8, 20, 0.82); }
+.kar-bursa.hidden { display: none !important; }
+.kar-bursa-card { width: min(880px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(180deg, #101d42, #0a1228); border: 2px solid #4e67a8; border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), inset 0 0 0 2px #050914; }
+.kar-bursa-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 11px 13px; border-bottom: 2px solid #263a6c; background: linear-gradient(180deg, #15264f, #0e1a3a); flex-wrap: wrap; }
+.kar-bursa-head h3 { margin: 0 0 3px; font-size: 21px; color: #fff3d6; text-shadow: 2px 2px 0 #050914; }
+.kar-bursa-head p:not(.kar-kicker) { margin: 0; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 12.5px; color: #b9c8ea; line-height: 1.45; }
+.kar-bursa-meta { display: flex; align-items: center; gap: 8px; }
+.kar-bursa-meta span { font-size: 11px; color: #b9c8ea; background: #0a132c; border: 1px solid #33497f; padding: 4px 8px; border-radius: 4px; white-space: nowrap; }
+.kar-bursa-meta b { color: #7fd8f0; }
+.kar-bursa-body { overflow-y: auto; padding: 10px 13px 14px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: #3f5a9a transparent; }
+.kar-bursa-group h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tc, #ffd166); display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.kar-bursa-group h4 span { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 11px; color: #9fb2dc; letter-spacing: 0; text-transform: none; font-weight: 400; }
+.kar-jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+.kar-job { display: flex; align-items: center; gap: 7px; text-align: left; padding: 6px 7px; background: #0d1836; border: 2px solid #2b3f73; border-radius: 5px; color: #f7edd6; cursor: pointer; font-family: inherit; box-shadow: 0 2px 0 #050914; min-height: 52px; }
+.kar-job:hover { border-color: #ffd166; background: #16264f; }
+.kar-job.tried { opacity: 0.78; }
+.kar-job canvas { width: 44px; height: 44px; flex: 0 0 auto; image-rendering: pixelated; border-radius: 3px; }
+.kar-job span { flex: 1 1 auto; min-width: 0; }
+.kar-job b { display: block; font-size: 12px; line-height: 1.2; }
+.kar-job small { display: block; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 10px; color: #9fb2dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kar-job i { font-size: 9px; font-style: normal; color: #9ff0b4; border: 1px solid #2f7d58; border-radius: 3px; padding: 1px 4px; text-transform: uppercase; letter-spacing: 0.03em; flex: 0 0 auto; }
+.kar-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; max-width: calc(100% - 24px); padding: 7px 13px; border-radius: 5px; background: #1a6a66; border: 2px solid #7fd8f0; color: #f4fffb; font-size: 12px; text-align: center; box-shadow: 0 4px 0 #050914; }
+.kar-toast.hidden { display: none !important; }
+body.karier-open #hud, body.karier-open #touch { pointer-events: none !important; }
+body.karier-open #crt { display: none; }
+
+@media (max-width: 900px) {
+  .kar-overlay { padding: 5px; }
+  .kar-shell { height: calc(100dvh - 10px); max-height: calc(100dvh - 10px); }
+  .kar-head { padding: 7px 8px; }
+  .kar-mark { width: 32px; height: 32px; }
+  .kar-mark i { width: 19px; height: 16px; }
+  .kar-brand-line b { font-size: 14px; }
+  .kar-brand h2 { font-size: 11.5px; }
+  .kar-progress { font-size: 10.5px; padding: 3px 6px; }
+  .kar-x { width: 32px; height: 32px; font-size: 19px; }
+  .kar-body { display: block; position: relative; padding: 8px 8px 58px; overflow: hidden; }
+  .kar-left, .kar-right, .kar-main { display: none !important; height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; }
+  .kar-overlay[data-tab="kisah"] .kar-main { display: flex !important; }
+  .kar-overlay[data-tab="tangga"] .kar-left { display: flex !important; }
+  .kar-overlay[data-tab="kerja"] .kar-right { display: flex !important; }
+  .kar-tabs { display: flex; position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, #0c1632, #081024); border-top: 2px solid #263a6c; }
+  .kar-tab { flex: 1 1 0; min-height: 44px; font-family: var(--font); font-weight: 700; font-size: 13px; border-radius: 5px; border: 2px solid #33497f; background: #0d1836; color: #b9c8ea; cursor: pointer; }
+  .kar-tab.active { background: linear-gradient(180deg, #ffe08a, #f0b94a); color: #2a1a0c; border-color: #fff3c9; }
+  .kar-card { padding: 11px 11px 13px; }
+  .kar-card-titles h3 { font-size: 19px; }
+  .kar-jobicon { width: 54px; height: 54px; }
+  .kar-card-head { gap: 8px; }
+  .kar-beat { font-size: 15px; line-height: 1.55; }
+  .kar-choice { font-size: 14.5px; }
+  .kar-actions .kar-btn { flex: 1 1 100%; }
+  .kar-ending h3 { font-size: 23px; }
+  .kar-bursa { padding: 5px; }
+  .kar-bursa-body { padding: 8px; }
+  .kar-jobs { grid-template-columns: 1fr; }
+  .kar-toast { bottom: 62px; }
+}
+@media (max-width: 380px) {
+  .kar-progress { display: none; }
+  .kar-card { padding: 9px; }
+  .kar-beat { font-size: 14px; }
+}
+@media (max-width: 520px) {
+  .title-hook { font-size: 12.5px; margin-bottom: 8px; }
+  .tbtn.karier-entry strong { font-size: 18px; }
+}
+@media (max-height: 520px) {
+  .tbtn.karier-entry strong { font-size: 15px; }
+}
+
+/* Compact title for the triple-title Hiruk Pikuk Jakarta screen */
+.title-kicker { margin-bottom: 5px; letter-spacing: 0.1em; }
+.title-card .title-logo .tl-small { font-size: clamp(26px, 3.2vw, 40px); margin-bottom: 2px; line-height: 1.05; }
+.title-card .title-logo .tl-big { font-size: clamp(50px, 6.6vw, 84px); line-height: 0.95; }
+.title-sub { font-size: 15px; margin: 6px 0 8px; padding: 3px 11px; letter-spacing: 0.12em; white-space: nowrap; max-width: 100%; }
+.title-tagline, .title-hook, .title-foot { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+.title-tagline { font-size: 13.5px; margin: 0 0 5px; }
+.title-hook { font-size: 14px; line-height: 1.5; margin: 0 0 10px; max-width: 430px; }
+#title .title-menu { gap: 6px; }
+#title .tbtn { padding: 7px 12px; gap: 1px; }
+#title .tbtn strong { font-size: 17px; }
+#title .tbtn.karier-entry strong { font-size: 19px; }
+#title .tbtn small { font-size: 11px; line-height: 1.28; }
+#title .title-foot { margin-top: 8px; font-size: 10.5px; }
+@media (max-width: 520px) {
+  .title-kicker { letter-spacing: 0.06em; font-size: 9px; margin-bottom: 4px; }
+  .title-card .title-logo .tl-small { font-size: 26px; }
+  .title-card .title-logo .tl-big { font-size: 50px; }
+  .title-sub { font-size: 12px; letter-spacing: 0.08em; padding: 2px 8px; margin: 5px 0 6px; }
+  .title-tagline { font-size: 12px; line-height: 1.4; }
+  .title-hook { font-size: 12.5px; line-height: 1.45; margin-bottom: 7px; }
+  #title .title-menu { gap: 5px; }
+  #title .tbtn { padding: 5px 10px; }
+  #title .tbtn strong { font-size: 15.5px; }
+  #title .tbtn.karier-entry strong { font-size: 17px; }
+  #title .tbtn small { font-size: 10px; line-height: 1.25; }
+  #title .title-foot { margin-top: 5px; font-size: 9px; }
+}
+@media (max-height: 520px) {
+  .title-card .title-logo .tl-small { font-size: 22px; }
+  .title-card .title-logo .tl-big { font-size: 42px; }
+  .title-hook { display: none; }
+  .title-tagline { margin-bottom: 3px; }
+  #title .title-menu { gap: 4px; }
+  #title .tbtn { padding: 4px 9px; }
+}
+
+/* Karier revisions */
+.kar-intro { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: 13px; }
+@media (max-width: 900px) {
+  .kar-head .kar-progress { display: none; }
+  .kar-head-right { gap: 4px; }
+  .kar-brand { gap: 7px; }
+  .kar-brand-line { flex-wrap: nowrap; }
+  .kar-brand-line b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kar-brand h2 { font-size: 10.5px; }
+  .kar-card-titles h3 { font-size: 18px; }
+  .kar-kicker { font-size: 9.5px; }
+  .kar-sub { font-size: 10.5px; }
+}
+@media (max-width: 430px) {
+  .kar-badge { display: none; }
+  .kar-brand-line b { font-size: 13.5px; }
+  .kar-x { width: 30px; height: 30px; font-size: 18px; }
+}
+
+/* Title logo sizing so HIRUK PIKUK / JAKARTA stay on one line and inside the card */
+.title-card .title-logo .tl-small { font-size: clamp(20px, 2.4vw, 30px); white-space: nowrap; line-height: 1.2; margin-bottom: 2px; letter-spacing: 0.01em; }
+.title-card .title-logo .tl-big { font-size: clamp(38px, 4.8vw, 60px); line-height: 1.05; letter-spacing: 0.01em; white-space: nowrap; }
+@media (max-width: 520px) {
+  .title-card .title-logo .tl-small { font-size: 21px; }
+  .title-card .title-logo .tl-big { font-size: 40px; }
+}
+@media (max-height: 520px) {
+  .title-card .title-logo .tl-small { font-size: 17px; }
+  .title-card .title-logo .tl-big { font-size: 34px; }
+}
+/* Karier mobile header: brand can shrink, subtitle hidden on narrow phones */
+.kar-brand { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.kar-brand > div { min-width: 0; flex: 1 1 auto; }
+.kar-brand-line { min-width: 0; }
+.kar-brand-line b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .kar-head .kar-progress { display: none; } }
+@media (max-width: 520px) {
+  .kar-brand h2 { display: none; }
+  .kar-brand-line b { font-size: 13.5px; }
+  .kar-badge { display: none; }
+}
+
+/* Final title spacing */
+.title-card .title-logo .tl-small { line-height: 1.28; margin-bottom: 4px; }
+@media (max-width: 520px) {
+  .title-sub { font-size: 10.5px; letter-spacing: 0.04em; padding: 2px 7px; }
+  .kar-brand-line b { font-size: 11.5px; letter-spacing: 0.02em; }
+}
+.kar-btn.link { border-color: #7fd8f0; color: #d9f7ff; background: #0d2a44; }
+.kar-btn.link:hover { background: #143c60; border-color: #b6efff; }
+
 </style>
 </head>
 <body data-screen="title">
 <div id="app">
-  <canvas id="game" width="480" height="270" aria-label="Dunia Kasir 24: Batas Kota, Kota Gumelar dan Pinggiran Sukamaju" tabindex="-1"></canvas>
+  <canvas id="game" width="480" height="270" aria-label="Dunia Hiruk Pikuk Jakarta: Toko Berkah 24, Kota Gumelar, dan Pinggiran Sukamaju" tabindex="-1"></canvas>
   <div id="flash" aria-hidden="true"></div>
   <div id="crt" aria-hidden="true"></div>
 
@@ -1876,20 +2170,21 @@ body.raya-transit-open #crt { display: none; }
     <div class="title-shade"></div>
     <div class="title-card">
       <p class="title-kicker">Studio Pixel mempersembahkan</p>
-      <h1 class="title-logo"><span class="tl-small">Kasir</span><span class="tl-big">24</span></h1>
-      <p class="title-sub">Batas Kota</p>
-      <p class="title-tagline">Dua dunia, satu simpang, satu toko yang menyala.</p>
-      <p class="title-hook">Kota Gumelar di utara. Sukamaju di selatan. Siang kamu jadi jembatan dua dunia, malam pegang kasir Toko Berkah 24.</p>
+      <h1 class="title-logo"><span class="tl-small">Hiruk Pikuk</span><span class="tl-big">Jakarta</span></h1>
+      <p class="title-sub">Dari Remeh Sampai Ga Remeh</p>
+      <p class="title-tagline">Satu kota, semua kerjaan. Dari sapu trotoar sampai kursi direksi.</p>
+      <p class="title-hook">Awan nyari kerja di Jakarta. Pagi jaga parkir, siang kurir lewat Peta Atlas, malam kasir Toko Berkah 24. Lanjut ngajar, ngantor, sampai duduk di kursi paling tinggi.</p>
       <div class="title-menu">
+        <button id="btnKarier" class="tbtn karier-entry" type="button"><strong>Mulai Karier</strong><small id="karierInfo">8 bab: serabutan, kurir, kasir, guru, kantoran, manajer, direktur, menteri</small></button>
         <button id="btnContinue" class="tbtn primary" type="button"><strong>Lanjutkan</strong><small id="saveInfo">Belum ada simpanan</small></button>
         <button id="btnNew" class="tbtn" type="button"><strong>Mulai Baru</strong><small id="titleSave">Mulai malam pertamamu</small></button>
-        <button id="btnRaya" class="tbtn raya-entry" type="button"><strong>Jalur Raya</strong><small>Atlas Transit: peta interaktif, armada piksel, 18 stasiun &amp; kisah warga</small></button>
+        <button id="btnRaya" class="tbtn raya-entry" type="button"><strong>Peta Jakarta</strong><small>Atlas Transit: 10 lin, 42 stasiun, armada piksel &amp; kisah warga</small></button>
         <div class="trow">
           <button id="btnHow" class="tbtn small" type="button"><strong>Cara Main</strong></button>
           <button id="btnCredits" class="tbtn small" type="button"><strong>Kredit</strong></button>
         </div>
       </div>
-      <p class="title-foot">Open world pixel kasir · 6 malam cerita · 3 proyek dunia · 12+3 kartu pos · Jalur Raya · offline</p>
+      <p class="title-foot">Hiruk Pikuk Jakarta · karier 8 bab + 30 kerjaan · Atlas Transit · shift kasir 6 malam · 18 kisah warga · offline</p>
     </div>
   </section>
 
@@ -8519,7 +8814,7 @@ body.raya-transit-open #crt { display: none; }
     'Kalau bingung harus ke mana, ikuti lingkaran kuning di peta. Tidak ada yang bisa gagal permanen.',
   ];
   const HOWTO = {
-    intro: 'Game kasir pixel art open world. Siang jadi jembatan dua dunia, malam pegang kasir Toko Berkah 24.',
+    intro: 'Hiruk Pikuk Jakarta: karier Awan dari kerja serabutan sampai kursi menteri, plus dunia kasir pixel open world Toko Berkah 24 dan Peta Jakarta Atlas Transit.',
     steps: [
       'Keluar dari Kamar Awan, temui Bu Ratna di depan Toko Berkah 24, lalu mulai Malam 1.',
       'Pindai barang pesanan, terima tunai atau QRIS, hitung kembalian dengan tepat.',
@@ -14810,6 +15105,999 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
 
 </script>
 <script>
+/* ---- karier-data.js ---- */
+/* Hiruk Pikuk Jakarta - career story data: 8 main chapters + 30 extra jobs (Bursa Kerja).
+   Author: Studio Pixel. All characters, places, and stories are original. */
+(function () {
+  'use strict';
+  const LK = globalThis.LK = globalThis.LK || {};
+
+  const TIERS = [
+    { id: 'remeh', label: 'Remeh', sub: 'Keringat pagi, upah harian', color: '#7dd3fc' },
+    { id: 'menengah', label: 'Menengah', sub: 'Terampil dan tekun', color: '#fbbf24' },
+    { id: 'bergengsi', label: 'Bergengsi', sub: 'Butuh ilmu dan jam terbang', color: '#c4b5fd' },
+    { id: 'puncak', label: 'Paling Bergengsi', sub: 'Ga remeh sama sekali', color: '#f472b6' }
+  ];
+
+  const CHAPTERS = [
+    {
+      id: 'bab1', n: 1, job: 'Tukang Sapu & Jaga Parkir', short: 'Serabutan', tier: 'Remeh Dulu', icon: 'broom',
+      title: 'Sapu Pagi di Halte', place: 'Halte Rawamangun, Jakarta Timur',
+      intro: 'Awan baru turun dari bus kota. Modal: satu tas punggung, dua puluh ribu, dan nyali yang belum sempat dihitung.',
+      beats: [
+        ['Pak Gilang', 'Wan, sapu dulu sisa hujan di halte, terus jagain parkir sepeda. Upahnya recehan. Kata orang kerjaan ini remeh.'],
+        ['Awan', 'Remeh atau nggak, perut saya nggak ngerti istilah remeh.'],
+        ['', 'Jam tujuh pagi, halte penuh orang kantoran. Awan nemu dompet ketinggalan di bangku. Isinya kartu pegawai dan uang tiga ratus ribu.'],
+        ['Tukang Parkir', 'Itu dompet orang, Wan. Anak saya lagi sakit, tapi bukan alasan buat ambil yang bukan hak kita.']
+      ],
+      prompt: 'Dompet itu bagaimana, Wan?',
+      choices: [
+        {
+          label: 'Kejar pemiliknya ke halte berikutnya.',
+          reply: [
+            ['', 'Awan lari dua halte. Bapaknya kaget, lalu ngajak Awan sarapan nasi uduk.'],
+            ['Pak Danu', 'Nama saya Danu. Makasih, Wan. Kalau kamu butuh kerja, telepon nomor di kartu ini.']
+          ]
+        },
+        {
+          label: 'Titipkan ke pos polisi, lalu bantu tukang parkir jaga sebentar.',
+          reply: [
+            ['', 'Dompet aman, tukang parkir senang. Awan dapat upah tambahan dan cerita Jakarta dari orang yang sudah 20 tahun di trotoar.'],
+            ['Pak Gilang', 'Kerja beres itu bukan cuma soal cepat, Wan. Tapi soal bisa dipercaya.']
+          ]
+        }
+      ],
+      lesson: 'Kerja pertama: bersihin apa pun, tapi jangan pernah bersihin nama baik.'
+    },
+    {
+      id: 'bab2', n: 2, job: 'Kurir Kilat', short: 'Kurir', tier: 'Serabutan Naik Kelas', icon: 'box',
+      title: 'Paket Sebelum Hujan', place: 'Stasiun Jatinegara ke Senayan',
+      intro: 'Dari uang parkir, Awan beli jaket ojek dan daftar jadi kurir kilat. Order pertama datang sebelum kopi paginya habis.',
+      beats: [
+        ['', 'Order pertama: antar dokumen dari Stasiun Jatinegara ke Senayan sebelum jam lima. Jakarta sore ini macetnya jahat, langit sudah gelap.'],
+        ['Awan', 'Peta Jakarta ada 10 lin dan 42 stasiun. Mau lewat rel atau tol, dua-duanya bisa.'],
+        ['Penerima', 'Nanti aja, Pak. Saya baru keluar jam setengah enam.'],
+        ['', 'Awan kebelet pipis, tapi paket harus selamat. Sungguh kerjaan yang menguji jiwa dan kandung kemih.']
+      ],
+      prompt: 'Pilih jalur mana, Wan?',
+      choices: [
+        {
+          label: 'Naik rel, pindah lin di Manggarai.',
+          reply: [
+            ['', 'Awan ikut kereta, pindah lin, lalu lima menit sebelum jam lima paket sampai. Dua kali lebih cepat dari tol.'],
+            ['Penerima', 'Kamu hafal Jakarta lebih dari anak kantor di sini. Nih, tips lebih.']
+          ]
+        },
+        {
+          label: 'Lewat tol dan jalan tikus sambil ngiterin.',
+          reply: [
+            ['', 'Tol padat, tapi Awan nemu gang yang nggak ada di peta. Basah kuyup, paket tetap kering.'],
+            ['Awan', 'Jalan darat memang lebih lambat. Yang penting penerima dikabari, bukan dibiarin nunggu.']
+          ]
+        }
+      ],
+      lesson: 'Tahu jalan saja tidak cukup. Tahu jalur mana yang benar itu yang bikin dipercaya.',
+      link: { type: 'atlas', label: 'Buka Peta Jakarta', sub: 'Atlas Transit: 10 lin legenda, 42 stasiun, armada piksel, dan misi komuter.' }
+    },
+    {
+      id: 'bab3', n: 3, job: 'Kasir Toko Berkah 24', short: 'Kasir', tier: 'Kasir', icon: 'receipt',
+      title: 'Lampu yang Selalu Nyala', place: 'Toko Berkah 24, Simpang Batas',
+      intro: 'Awan nyampe di Toko Berkah 24. Bu Ratna menyerahkan celemek dan kunci laci tanpa banyak tanya.',
+      beats: [
+        ['Bu Ratna', 'Lampunya nyala terus, Wan. Yang jaga tokonya juga harus.'],
+        ['', 'Malam pertama: promo dua barang, QRIS, pelanggan buru-buru, dan Bu Wati yang pesanannya berubah tiga kali.'],
+        ['Awan', 'Ternyata jadi kasir bukan cuma mindai barang. Kita juga yang dengerin orang cerita soal hari yang berat.'],
+        ['', 'Belum lagi Pak Bakri, Kakek Warsito, dan struk yang harus pas. Awan mulai ngerti kenapa kasir jadi teman curhat semalam suntuk.']
+      ],
+      prompt: 'Prinsip kasir ala Awan?',
+      choices: [
+        {
+          label: 'Ramah dulu, hitungan belakangan dibenerin.',
+          reply: [
+            ['', 'Pelanggan senang, tapi Awan pernah salah kembalian lima ratus rupiah. Bu Ratna cuma ketawa.'],
+            ['Bu Ratna', 'Yang penting ngaku, bukan nutupin. Besok hafalin harga promo, ya.']
+          ]
+        },
+        {
+          label: 'Teliti dulu, ramahnya nyusul.',
+          reply: [
+            ['', 'Awalnya kaku, tapi Awan nggak pernah salah struk. Kakek Warsito sampai bilang, kasirnya kalem, kopinya jangan kalem.'],
+            ['', 'Lama-lama Awan nyambung juga. Ternyata ngobrol sambil mindai barang itu bisa dilatih.']
+          ]
+        }
+      ],
+      lesson: 'Toko 24 jam nggak pernah tidur. Kasir yang jaga, bukan cuma lampunya.',
+      link: { type: 'kasir', label: 'Masuk Toko Berkah 24', sub: 'Mainkan shift kasir open world: 6 malam, promo, QRIS, laci tua, sampai festival.' }
+    },
+    {
+      id: 'bab4', n: 4, job: 'Guru Honorer', short: 'Guru', tier: 'Guru', icon: 'book',
+      title: 'Kapur dan 32 Anak', place: 'SD Negeri Gang Melati',
+      intro: 'Bu Rina, guru senior, minta Awan menggantikan dia mengajar sehari. Upahnya kecil, tapi katanya anak-anak nggak bisa nunggu gaji gede.',
+      beats: [
+        ['', 'Awan nulis di papan: hitung kembalian 50 ribu beli 27 ribu. Kelas langsung ribut.'],
+        ['Raka', '23 ribu, Pak! Eh, salah ya? Pak Awan dulu jadi apa aja sih?'],
+        ['Awan', 'Dulu nyapu halte, terus kurir, malam kasir. Sekarang lagi belajar jadi guru.'],
+        ['Raka', 'Berarti besok bisa jadi presiden dong?'],
+        ['', 'Kelas diam. Bu Rina yang lagi lewat di depan pintu cuma tersenyum.']
+      ],
+      prompt: 'Jawaban Awan?',
+      choices: [
+        {
+          label: 'Bisa, asal PR-nya dikerjain dulu.',
+          reply: [
+            ['', 'Kelas ketawa. Sinta jadi semangat, Raka malah nanya boleh nanya-nanya soal uang.'],
+            ['Bu Rina', 'Guru itu bukan kerjaan sampingan, Wan. Ini kerjaan banyak orang. Makasih ya.']
+          ]
+        },
+        {
+          label: 'Kerjaan itu tangga, bukan lorong buntu.',
+          reply: [
+            ['', 'Awan cerita tiap kerjaan punya orang penting. Kelas nulis karangan Kerjaan Impianku, ada yang mau jadi guru, kasir, sopir, sampai tukang bakso.'],
+            ['', 'Malamnya Awan capek tapi senang. Ternyata ngajarin orang bisa bikin bangga tanpa perlu dasi.']
+          ]
+        }
+      ],
+      lesson: 'Guru honorer digaji kecil, tapi masa depan muridnya nggak bisa dihitung pakai recehan.',
+      link: { type: 'raya', label: 'Dengar 18 Kisah Warga', sub: 'Kisah tetangga dan penumpang dari 7 jalur transit dan 18 stasiun.' }
+    },
+    {
+      id: 'bab5', n: 5, job: 'Staf Admin Kantor', short: 'Kantoran', tier: 'Kantoran', icon: 'laptop',
+      title: 'Absen Pukul Tujuh', place: 'Kantor Menara Merdeka, lantai 12',
+      intro: 'Pak Danu, pemilik dompet di halte dulu, menolong memberi Awan kerja magang di kantor. Awan nggak ngerti Excel, tapi ngaku siap belajar.',
+      beats: [
+        ['Pak Danu', 'Minimal jujur dulu. Excel bisa diajarin, keterlaluan nggak.'],
+        ['', 'Meja Awan penuh berkas, printer macet, dan Bu Lilis minta laporan jam sebelas.'],
+        ['Mas Bima', 'Ini bukan pr sulit, Wan. Cuma masalah hidup. Rumusnya VLOOKUP, bukan dendam.'],
+        ['', 'Jam empat sore, ada data salah input. Kalau dibiarin, bonus tim bisa hilang. Kalau dibenerin, Awan lembur.']
+      ],
+      prompt: 'Awan pilih?',
+      choices: [
+        {
+          label: 'Benerin sendiri sampai kelar.',
+          reply: [
+            ['', 'Awan lembur. Laporan beres jam delapan malam. Besoknya Pak Danu memanggil Awan, bukan buat marah.'],
+            ['Pak Danu', 'Kamu telat pulang, tapi nggak pernah telat tanggung jawab. Sejak hari ini kamu dapat meja tetap.']
+          ]
+        },
+        {
+          label: 'Lapor Mas Bima, lalu kerjain bareng.',
+          reply: [
+            ['Mas Bima', 'Kamu ini tipe yang bikin hidup orang lain ribet, tapi menyenangkan.'],
+            ['', 'Laporan beres jam enam, bonus tim aman. Awan belajar ngaku salah nggak bikin jatuh, malah bikin dipercaya.']
+          ]
+        }
+      ],
+      lesson: 'Kerja kantoran bukan sekadar duduk rapi. Yang bikin naik itu berani ngaku salah dan mau benerin.'
+    },
+    {
+      id: 'bab6', n: 6, job: 'Manajer Operasional', short: 'Manajer', tier: 'Naik Kursi', icon: 'chart',
+      title: 'Rapat Pukul Sembilan', place: 'Gudang Operasional, Jakarta Utara',
+      intro: 'Tiga tahun lewat. Awan sekarang Manajer Operasional. Mejanya lebih besar, keringatnya sama banyak.',
+      beats: [
+        ['', 'Pagi ini ada masalah: armada kurir telat antar, pelanggan marah, dan laporan keuangan belum jelas.'],
+        ['', 'Rapat pukul sembilan. Ada usul potong uang lembur supaya target tetap kelihatan bagus. Meja Awan penuh tatapan.'],
+        ['Awan', 'Saya ingat masa jadi kurir. Yang bikin kerjaan jalan bukan cuma target, tapi orang-orang di lapangan.'],
+        ['Bu Lilis', 'Terus Pak Manajer mau ambil risiko?']
+      ],
+      prompt: 'Keputusan Awan?',
+      choices: [
+        {
+          label: 'Tolak potong lembur, cari solusi rute bareng.',
+          reply: [
+            ['', 'Awan duduk bareng tim, membongkar rute satu per satu. Beberapa jalur pengiriman digeser lewat rel dan jalan lebih cepat, tanpa potong lembur.'],
+            ['', 'Target meleset sedikit, tapi bulan berikutnya tim malah lebih cepat. Kata tim: bos ini dulu pernah jadi kita.']
+          ]
+        },
+        {
+          label: 'Minta semua tim ikut rapat tiap pagi.',
+          reply: [
+            ['', 'Awalnya ribut, ada yang bangun kesiangan. Tapi setelah evaluasi dua minggu, masalah pelanggan ketahuan sebelum jadi besar.'],
+            ['Awan', 'Ternyata ngadepin orang banyak bukan cuma lewat suara keras. Kadang cukup lewat dengaran dan tabel yang jujur.']
+          ]
+        }
+      ],
+      lesson: 'Naik jabatan itu pindah tangga, bukan pindah kerjaan. Yang paling nggak remeh sekarang: jaga orang yang kerja di bawahmu.'
+    },
+    {
+      id: 'bab7', n: 7, job: 'Direktur Utama', short: 'Direktur', tier: 'Direksi', icon: 'briefcase',
+      title: 'Kursi Direksi', place: 'Ruang Direksi, lantai 20',
+      intro: 'Sepuluh tahun kemudian, Awan duduk di ruang direksi. Dasi baru, sepatu baru, wajah masih wajah orang yang pernah lari dua halte karena dompet.',
+      beats: [
+        ['', 'Perusahaan mau mengambil alih lahan pasar tempat Awan dulu jaga parkir. Untungnya besar. Tapi banyak pedagang kecil bakal terusir.'],
+        ['Komisaris', 'Tinggal satu tanda tangan, Wan. Semua sudah rapi.'],
+        ['Awan', 'Saya ingat tukang parkir yang ngajarin jujur, Bu Ratna yang ngajarin dengerin, dan Bu Rina yang bilang kerjaan itu bukan lomba siapa paling cepat kaya.'],
+        ['', 'Bolpoin di tangan Awan berat. Bukan karena mahal, tapi karena ada nama-nama orang di dalamnya.']
+      ],
+      prompt: 'Awan pilih?',
+      choices: [
+        {
+          label: 'Tolak ambil lahan, cari proyek lain.',
+          reply: [
+            ['', 'Direksi ribut, saham turun seminggu. Tapi Awan mengajak tim mencari lokasi baru yang nggak merugikan warga.'],
+            ['Awan', 'Keuntungan yang dibangun di atas orang yang kehilangan rumah itu pasti bocor.']
+          ]
+        },
+        {
+          label: 'Terima dengan syarat pedagang direlokasi dan dikasih tempat.',
+          reply: [
+            ['', 'Perjanjiannya panjang, negosiasinya capek. Ada direksi yang nggak sabar, tapi Awan berani menunda tanda tangan.'],
+            ['', 'Akhirnya pedagang pindah ke pasar baru yang lebih layak. Di warung kopi, Awan diomongin: direktur yang agak gila, tapi janjinya ditepatin.']
+          ]
+        }
+      ],
+      lesson: 'Yang naik ke atas bukan cuma uangnya. Yang harus naik juga cara mikirnya.'
+    },
+    {
+      id: 'bab8', n: 8, job: 'Menteri', short: 'Menteri', tier: 'Ga Remeh Sama Sekali', icon: 'crown',
+      title: 'Kursi Paling Tinggi', place: 'Kantor Kementerian, Jakarta Pusat',
+      intro: 'Pelantikan Awan sebagai Menteri hampir jadi lelucon nasional. Mantan tukang parkir, kurir, kasir, guru honorer, dan direktur sekarang duduk di kursi yang dianggap paling nggak remeh.',
+      beats: [
+        ['Staf Baru', 'Pak, gampang. Semua program cukup diganti nama terus ditambah foto Bapak.'],
+        ['Awan', 'Saya pernah nyapu halte, jaga parkir, sampai jadi kurir. Jangan sampai program ini cuma bersih di kertas.'],
+        ['', 'Malam pertama, Awan nggak langsung pulang. Dia keluar, beli kopi di warkop, ngobrol sama tukang parkir, dan nanya apa yang paling susah di Jakarta hari ini.'],
+        ['Tukang Parkir', 'Yang paling susah itu jujur, Pak. Tapi Bapak katanya dulu jago jualan gorengan.']
+      ],
+      prompt: 'Langkah pertama Awan sebagai Menteri?',
+      choices: [
+        {
+          label: 'Bikin program Kerja Apa Aja: upah adil, pelatihan, dan perlindungan untuk semua pekerjaan.',
+          reply: [
+            ['', 'Programnya sederhana: yang kerja dihormati, yang nganggur dilatih, yang capek dipastikan dapat jaminan.'],
+            ['', 'Kritik datang dari mana-mana. Tapi di halte, tukang parkir tersenyum: nih, menteri yang ngerti harga sewa sepatu.']
+          ]
+        },
+        {
+          label: 'Keliling Indonesia dulu selama seratus hari tanpa pengawal.',
+          reply: [
+            ['', 'Awan nginep di rumah tukang bakso, ikut panen, nyupir bus, sampai jaga toko 24 jam. Setiap pulang, dia bawa satu cerita dan satu janji.'],
+            ['', 'Staf kementerian awalnya pusing. Lama-lama mereka ngerti: yang paling nggak remeh bukan jabatannya, tapi tanggung jawab buat orang yang dianggap remeh.']
+          ]
+        }
+      ],
+      lesson: 'Dari halte ke kursi menteri, bedanya cuma pangkat. Yang naik tetap harus ingat siapa yang bantuin dia berdiri.'
+    }
+  ];
+
+  const JOBS = [
+    /* ---------------- Remeh ---------------- */
+    { id: 'parkir', name: 'Tukang Parkir', tier: 0, code: 'PK', color: '#38bdf8', place: 'Pasar Baru',
+      beats: ['Awan pegang peluit dan sobekan karcis. Mobil datang berbarengan, satu pengemudi ngaku cuma sebentar.', 'Hujan gerimis. Parkiran basah, motor berjejer rapi kayak sate.'],
+      prompt: 'Mobil yang cuma sebentar?', choices: [
+        { label: 'Kasih karcis tetap, jelasin tarifnya sambil senyum.', reply: ['Pengemudi ngeluh dikit, tapi bayar. Besoknya balik lagi dan jadi langganan.'] },
+        { label: 'Boleh gratis, asal parkirnya rapi.', reply: ['Awan bantu mundurin mobil. Pengemudi kasih uang rokok lebih dari tarif karcis.'] }
+      ] },
+    { id: 'sapu', name: 'Tukang Sapu Halte', tier: 0, code: 'SP', color: '#22d3ee', place: 'Halte Senen',
+      beats: ['Sapu Awan nemu sendal jepit, koin logam, dan satu dompet kosong.', 'Hujan baru reda, genangan bikin halte kelihatan kayak kolam.'],
+      prompt: 'Sampah dan genangannya diapain?', choices: [
+        { label: 'Sapu sampai kering, sampah dipisah.', reply: ['Halte wangi, penumpang senyum. Tukang kopi keliling ngasih gelas gratis.'] },
+        { label: 'Cukup sapu daunnya, genangan dibiarin nguap.', reply: ['Cepat kelar, tapi nenek-nenek hampir kepleset. Awan balik lagi bawa serokan.'] }
+      ] },
+    { id: 'kuli', name: 'Kuli Bangunan', tier: 0, code: 'KU', color: '#f59e0b', place: 'Proyek Apartemen',
+      beats: ['Mentor Awan, Bang Jaja, minta angkat 20 sak semen. Kata Awan bisa, padahal punggungnya baru belajar.', 'Semen, pasir, dan bata menunggu di lantai dasar.'],
+      prompt: 'Cara angkatnya?', choices: [
+        { label: 'Cicil beberapa kali, tekuk lutut.', reply: ['Memang lambat, tapi punggung aman. Bang Jaja manggut-manggut: kamu lebih pinter dari wajahmu.'] },
+        { label: 'Sekali gendong biar cepat.', reply: ['Semen selamat, punggung Awan nggak. Esoknya Awan datang lagi bawa balsem.'] }
+      ] },
+    { id: 'kurir_makanan', name: 'Kurir Makanan', tier: 0, code: 'KM', color: '#fb923c', place: 'BSD ke Tebet',
+      beats: ['Pesanan bakso masih panas, aplikasi minta 20 menit. Macet.', 'Jaket Awan basah, tas makanan tetap disimpan di dada.'],
+      prompt: 'Ambil jalan mana?', choices: [
+        { label: 'Lewat gang dan jalan tikus.', reply: ['Sampai 4 menit lebih cepat. Baksonya masih panas, pembeli kasih bintang lima.'] },
+        { label: 'Telepon pembeli, minta izin telat 5 menit.', reply: ['Pembeli biasa aja, malah nitip cilok. Jujur itu bikin tenang.'] }
+      ] },
+    { id: 'gorengan', name: 'Penjual Gorengan', tier: 0, code: 'GR', color: '#fbbf24', place: 'Pinggir Rel Sudirman',
+      beats: ['Gerobak Awan ngumpet di balik pohon. Pembeli pertama: dua karyawan dan satu satpam.', 'Minyak panas, tahu dan bakwan mekar di penggorengan.'],
+      prompt: 'Strategi jualan?', choices: [
+        { label: 'Gorengan hangat terus sampai sore.', reply: ['Aroma tahu bikin orang balik. Satpam jadi pelanggan tetap.'] },
+        { label: 'Bikin paket 5 ribuan campur.', reply: ['Paketnya laris, karyawan kantor beli buat satu ruangan.'] }
+      ] },
+    { id: 'galon', name: 'Pengangkut Galon', tier: 0, code: 'GL', color: '#60a5fa', place: 'Kos-kosan Gang 7',
+      beats: ['Awan naik turun tangga bawa galon. Lantai 4, lift penuh, airnya bening-bening berat.', 'Keringat bercucuran, sandal jepit licin.'],
+      prompt: 'Lift penuh, waktu mepet?', choices: [
+        { label: 'Naik tangga sambil istirahat tiap lantai.', reply: ['Telat 5 menit, tapi tiga galon selamat semua. Penghuni ngasih es teh.'] },
+        { label: 'Tunggu lift berikutnya sambil bantu buka pintu.', reply: ['Lift datang, Awan dianggap petugas tambahan. Dapat tips dan pelanggan baru.'] }
+      ] },
+    { id: 'art', name: 'Asisten Rumah Tangga', tier: 0, code: 'RT', color: '#f472b6', place: 'Rumah Bu Ratih, Menteng',
+      beats: ['Bu Ratih titip rumah dan satu kucing bernama Pejabat. Pejabat nggak mau makan.', 'Debu di rak, cucian menumpuk, waktu cuma sampai sore.'],
+      prompt: 'Cara Awan?', choices: [
+        { label: 'Sopan, ikut jadwal Bu Ratih di kulkas.', reply: ['Pejabat makan, rumah rapi. Bu Ratih bilang Awan lebih teliti dari keponakannya.'] },
+        { label: 'Ajak Pejabat ngobrol dulu.', reply: ['Pejabat ngeong, lari ke kandang. Ternyata dia cuma bosan. Rumah beres, si kucing ikut anteng.'] }
+      ] },
+    { id: 'satpam', name: 'Satpam', tier: 0, code: 'SG', color: '#34d399', place: 'Perumahan Graha Indah',
+      beats: ['Awan jaga pos malam. Jam dua pagi, pintu gerbang berisik.', 'Senter, buku tamu, dan kopi sachet jadi teman jaga.'],
+      prompt: 'Ada apa?', choices: [
+        { label: 'Periksa pakai senter dan minta kartu penghuni.', reply: ['Ternyata tetangga baru. Prosedur jalan, Awan ngantuk dikit.'] },
+        { label: 'Tanya lewat jendela pos dulu.', reply: ['Ternyata pengendali hama. Awan tetap minta konfirmasi ke pengurus.'] }
+      ] },
+    { id: 'baso', name: 'Tukang Baso', tier: 0, code: 'BS', color: '#fca5a5', place: 'Lapangan Banteng',
+      beats: ['Awan bawa gerobak keliling. Bakso habis, tinggal kuah dan satu teman ngobrol.', 'Lampu gerobak kuning, angin malam bikin perut makin lapar.'],
+      prompt: 'Hari masih pagi?', choices: [
+        { label: 'Bikin bakso dadakan dari stok sisa.', reply: ['Penjualan habis lagi. Awan belajar kalau rezeki nggak selalu pagi.'] },
+        { label: 'Ngobrol sama tukang sate sebelah, bagi kuah.', reply: ['Tukang sate ngasih sate, Awan ngasih kuah. Lapangan jadi ramai.'] }
+      ] },
+
+    /* ---------------- Menengah ---------------- */
+    { id: 'barista', name: 'Barista', tier: 1, code: 'BT', color: '#c084fc', place: 'Kopi Pinggir Jakarta',
+      beats: ['Konsumen minta kopi susu gula aren, less ice, oat milk, gula setengah, tapi manis. Awan nulis semua sambil megang cup.', 'Antrean di belakang sudah mengeluh.'],
+      prompt: 'Tanggapan Awan?', choices: [
+        { label: 'Ulangi pesanan pelan-pelan sambil nyetel mesin.', reply: ['Pesanan pas. Pembeli foto cup-nya buat story.'] },
+        { label: 'Ngaku baru belajar, minta bantuan buat takar.', reply: ['Pembeli malah ganti jadi es kopi biasa. Awan belajar jujur itu hemat waktu.'] }
+      ] },
+    { id: 'pelayan', name: 'Pelayan Warkop', tier: 1, code: 'PL', color: '#fdba74', place: 'Warkop Pojok',
+      beats: ['Meja 5 pesan kopi pahit, meja 2 pesan teh manis hangat, meja 7 belum duduk sibuk pesan lewat kode.', 'Warkop penuh, kipas angin berputar pelan.'],
+      prompt: 'Cara Awan?', choices: [
+        { label: 'Catat nomor meja lalu antar satu-satu.', reply: ['Nggak ada yang ketuker. Meja 7 kagum, kasih tip.'] },
+        { label: 'Teriak ulang pesanan biar semua dengar.', reply: ['Warkop ribut, kopi tetap sampai. Suasana malah lebih ramai.'] }
+      ] },
+    { id: 'guru_les', name: 'Guru Les Privat', tier: 1, code: 'LS', color: '#86efac', place: 'Rumah Keluarga Wijaya',
+      beats: ['Murid SMP bernama Kevin nggak bisa matematika dasar dan bilang, nilai penting, Bu. Awan cowok, tapi panggilan Bu bikin dia mikir.', 'Buku latihan penuh coretan, Kevin sudah mau nangis.'],
+      prompt: 'Mengajar?', choices: [
+        { label: 'Mulai dari perkalian pakai contoh jajan kantin.', reply: ['Kevin ngerti. Dia minta sesi tambahan dan jadi murid favorit Awan.'] },
+        { label: 'Bikin permainan matematika pakai kartu.', reply: ['Main sambil belajar, hasil ulangan naik. Kevin bilang guru lesnya seru.'] }
+      ] },
+    { id: 'perawat', name: 'Perawat', tier: 1, code: 'PR', color: '#f9a8d4', place: 'RSUD Pasar Minggu',
+      beats: ['Bangsal penuh. Awan bantu ukur tensi dan nemenin pasien ketakutan jarum.', 'Suara mesin monitor bersahutan, perawat senior sibuk ke sana kemari.'],
+      prompt: 'Cara nenangin?', choices: [
+        { label: 'Ajak ngobrol dan hitung mundur sebelum disuntik.', reply: ['Pasien nggak sadar sudah selesai. Awan disenyumin perawat senior.'] },
+        { label: 'Beri penjelasan pelan sambil tunjuk alat.', reply: ['Pasien tenang. Perawat senior bilang Awan paham ketakutan orang.'] }
+      ] },
+    { id: 'montir', name: 'Montir', tier: 1, code: 'MT', color: '#f97316', place: 'Bengkel Jaya',
+      beats: ['Motor pelanggan mogok di tengah jalan. Awan bongkar karburator, tangannya kena bensin.', 'Kunci pas berserakan, pelanggan mondar-mandir panik.'],
+      prompt: 'Motor susah nyala?', choices: [
+        { label: 'Cek busi dan bersihin karburator dulu.', reply: ['Sekali kick langsung nyala. Pelanggan heran, Awan senyum.'] },
+        { label: 'Telepon Bang Jaya dulu, lalu ikutin langkahnya.', reply: ['Kelar lebih lama, tapi Awan catat ilmunya. Montir nggak boleh sombong.'] }
+      ] },
+    { id: 'penjahit', name: 'Penjahit', tier: 1, code: 'PJ', color: '#f0abfc', place: 'Galeri Jahit Tanah Abang',
+      beats: ['Ada kebaya untuk minggu depan, mesin Awan macet jam tiga sore.', 'Potongan kain tergeletak, benang warna-warni berserakan.'],
+      prompt: 'Mesin macet?', choices: [
+        { label: 'Bongkar benang, ganti jarum sendiri.', reply: ['Jahitan selesai, kebaya cantik. Pelanggan nangis haru.'] },
+        { label: 'Minta tolong tukang servis langganan.', reply: ['Mesin normal, benang ketegangan. Awan belajar nggak semua harus sendiri.'] }
+      ] },
+    { id: 'fotografer', name: 'Fotografer', tier: 1, code: 'FT', color: '#93c5fd', place: 'Perkawinan di Kebayoran',
+      beats: ['Mempelai laki-laki lupa senyum, anak kecil lari ke tengah panggung. Awan pegang kamera.', 'Lampu sorot, tamu undangan, momen nggak bisa diulang.'],
+      prompt: 'Momen mana yang diambil?', choices: [
+        { label: 'Foto tulus saat pengantin ketawa lepas.', reply: ['Hasilnya alami, bukan kaku. Keluarga suka.'] },
+        { label: 'Foto semua orang sambil bercanda.', reply: ['Suasana cair, semua foto jadi ramai dan hidup.'] }
+      ] },
+    { id: 'admin_ol', name: 'Admin Online Shop', tier: 1, code: 'AO', color: '#38bdf8', place: 'Gudang Kecil, Jakarta Barat',
+      beats: ['Ada 37 chat, 4 komplain, 1 pembeli salah transfer, dan satu yang minta COD jam dua pagi.', 'Paket menumpuk, printer resi bunyi terus.'],
+      prompt: 'Kerjakan yang mana dulu?', choices: [
+        { label: 'Beresin salah transfer dulu, lalu balas komplain sopan.', reply: ['Semua pelanggan tenang. Rating toko naik bintang lima.'] },
+        { label: 'Semua dijawab urut sesuai jam.', reply: ['Lambat dikit, tapi nggak ada yang terlewat. Pemilik toko percaya.'] }
+      ] },
+    { id: 'programmer', name: 'Programmer', tier: 1, code: 'PG', color: '#4ade80', place: 'Startup di Kuningan',
+      beats: ['Kode Awan error 500. Klien nunggu, senior bilang coba logikanya, bukan perasaannya.', 'Layar penuh baris merah, kopi sudah dingin.'],
+      prompt: 'Awan lakuin?', choices: [
+        { label: 'Baca ulang error, debug satu per satu.', reply: ['Ketemu koma yang salah. Klien nggak sadar, senior angguk bangga.'] },
+        { label: 'Tanya senior, lalu benerin bareng.', reply: ['Selesai lebih cepat dan ilmunya nempel. Awan paham debugging itu kerja tim.'] }
+      ] },
+    { id: 'wartawan', name: 'Wartawan', tier: 1, code: 'WT', color: '#fde68a', place: 'Balai Kota',
+      beats: ['Awan dapat bocoran pergantian lampu jalan. Narasumber belum mau ngomong.', 'Catatan kecil penuh, tenggat redaksi tinggal tiga jam.'],
+      prompt: 'Cara dapetin berita?', choices: [
+        { label: 'Datangi lokasi, lihat sendiri, wawancara warga.', reply: ['Berita faktual dan hangat. Redaktur bilang Awan dengar suara orang kecil.'] },
+        { label: 'Telepon narasumber, sabar sampai dia mau bicara.', reply: ['Akhirnya dapat kutipan resmi yang lengkap dan berimbang.'] }
+      ] },
+    { id: 'petani', name: 'Petani Hidroponik', tier: 1, code: 'PT', color: '#a3e635', place: 'Greenhouse Cipayung',
+      beats: ['Selada Awan kena daun keriting. Pasar minta panen raya minggu depan.', 'Pipa nutrisi menetes pelan, bau segar daun muda.'],
+      prompt: 'Solusi?', choices: [
+        { label: 'Cek nutrisi dan pompa air, catat semuanya.', reply: ['Tanaman pulih, panen pertama laku di pasar swalayan.'] },
+        { label: 'Tanya petani senior, lalu coba di satu rak dulu.', reply: ['Masalah ketemu, panen aman. Awan belajar uji kecil sebelum nekat.'] }
+      ] },
+    { id: 'nelayan', name: 'Nelayan', tier: 1, code: 'NL', color: '#67e8f9', place: 'Dermaga Muara Angke',
+      beats: ['Angin kencang, jaring Awan banyak yang sobek. Nelayan senior mau istirahat.', 'Ombak kecil menghantam perahu, langit masih gelap.'],
+      prompt: 'Awan lakuin?', choices: [
+        { label: 'Jahit jaring, lalu ajak tetap melaut.', reply: ['Ikan tangkapan cukup, jaring aman. Dapur kapal jadi sumber penghasilan.'] },
+        { label: 'Ganti hari lain dan bantu perbaiki jaring.', reply: ['Jaring rapi. Esoknya tangkapan malah lebih banyak.'] }
+      ] },
+
+    /* ---------------- Bergengsi ---------------- */
+    { id: 'dokter', name: 'Dokter Umum', tier: 2, code: 'DK', color: '#f87171', place: 'Puskesmas Kramat',
+      beats: ['Pasien Bapak Narto sesak napas, keluarga panik, ruang tunggu penuh.', 'Stetoskop dingin, tangan Awan hangat.'],
+      prompt: 'Awan lakuin?', choices: [
+        { label: 'Periksa tanda vital, beri oksigen, telepon rujukan.', reply: ['Pasien stabil dan dirujuk cepat. Keluarga berterima kasih.'] },
+        { label: 'Tenangin keluarga sambil menjelaskan tiap langkah.', reply: ['Keluarga ikut tenang, penanganan lancar. Awan belajar komunikasi itu setengah obat.'] }
+      ] },
+    { id: 'pilot', name: 'Pilot', tier: 2, code: 'PI', color: '#60a5fa', place: 'Pesawat Menuju Jakarta',
+      beats: ['Cuaca buruk di atas Laut Jawa. Kopilot bilang, kita bisa lanjut atau mendarat di Surabaya.', 'Lampu kokpit temaram, indikator bahan bakar stabil.'],
+      prompt: 'Keputusan Awan?', choices: [
+        { label: 'Putuskan mendarat darurat, utamakan keselamatan.', reply: ['Semua penumpang selamat. Keterlambatan nggak sebanding dengan nyawa.'] },
+        { label: 'Tunda penerbangan dulu sambil cek cuaca terbaru.', reply: ['Cuaca membaik, terbang aman. Awan belajar sabar itu keputusan.'] }
+      ] },
+    { id: 'pengacara', name: 'Pengacara', tier: 2, code: 'PA', color: '#c4b5fd', place: 'Kantor Hukum Sudirman',
+      beats: ['Klien kecil digugat perusahaan besar. Tanda tangan setuju kalah ada, tapi Awan ragu.', 'Berkas setebal kamus, ruang sidang sudah menunggu.'],
+      prompt: 'Langkah Awan?', choices: [
+        { label: 'Baca ulang semua pasal, cari celah adil.', reply: ['Ada klausul dilanggar. Awan menang di mediasi.'] },
+        { label: 'Ajak klien damai dengan syarat ganti rugi wajar.', reply: ['Kedua pihak terima. Klien bilang Awan bukan cuma jago bicara, tapi punya hati.'] }
+      ] },
+    { id: 'arsitek', name: 'Arsitek', tier: 2, code: 'AR', color: '#fdba74', place: 'Proyek Rumah Petak',
+      beats: ['Klien minta rumah mewah, lahan sempit, tetangga protes.', 'Sketsa penuh coretan, meteran di saku.'],
+      prompt: 'Desain Awan?', choices: [
+        { label: 'Bikin rumah tetap lapang dengan cahaya alami dan ventilasi silang.', reply: ['Rumah jadi nyaman tanpa merugikan tetangga. Klien puas.'] },
+        { label: 'Ajak tetangga ngobrol dan minta masukan desain.', reply: ['Ternyata tetangga cuma takut kebanjiran. Saluran air dibenerin bareng.'] }
+      ] },
+    { id: 'notaris', name: 'Notaris', tier: 2, code: 'NT', color: '#f0abfc', place: 'Kantor Notaris Menteng',
+      beats: ['Ada akta penting yang belum dibaca calon pembeli rumah.', 'Materai tersusun rapi, jam dinding berdetak pelan.'],
+      prompt: 'Awan lakuin?', choices: [
+        { label: 'Baca semua pasal dan jelaskan ke klien.', reply: ['Pembeli selamat dari jebakan lama. Awan dipercaya banyak orang.'] },
+        { label: 'Minta semua pihak hadir dan setujui terbuka.', reply: ['Akta tuntas, semua paham. Nggak ada yang tersandung di belakang.'] }
+      ] },
+
+    /* ---------------- Paling Bergengsi ---------------- */
+    { id: 'dpr', name: 'Anggota DPR', tier: 3, code: 'DP', color: '#fde047', place: 'Ruang Rapat Senayan',
+      beats: ['Awan baru dilantik. Sidang bahas anggaran, rakyat nunggu, lobi mulai masuk.', 'Meja rapat kayu mengkilap, mikrofon menyala.'],
+      prompt: 'Awan lakuin?', choices: [
+        { label: 'Baca laporan, tanya data, tolak proyek nggak jelas.', reply: ['Awan kelihatan nggak asyik, tapi rakyat kecil senang.'] },
+        { label: 'Ajak warga dengar pendapat ke gedung.', reply: ['Ruang rapat penuh warga. Semua ngerti anggaran.'] }
+      ] },
+    { id: 'gubernur', name: 'Gubernur', tier: 3, code: 'GB', color: '#38bdf8', place: 'Balai Kota Jakarta',
+      beats: ['Banjir lagi. Laporan bilang pompa sudah jalan, tapi warga masih kebanjiran.', 'Telepon darurat berbunyi terus, peta genangan di layar.'],
+      prompt: 'Awan lakuin?', choices: [
+        { label: 'Turun ke banjir, evakuasi bareng tim.', reply: ['Warga nggak nunggu lama. Susahnya ngatur banjir mulai kelihatan.'] },
+        { label: 'Kumpulkan laporan dan bongkar drainase tersumbat.', reply: ['Seminggu kemudian air surut. Awan dianggap orang yang serius.'] }
+      ] },
+    { id: 'hakim_agung', name: 'Hakim Agung', tier: 3, code: 'HA', color: '#c4b5fd', place: 'Mahkamah Agung',
+      beats: ['Perkara tanah warga kampung melawan konglomerat, bukti tebal, tekanan berat.', 'Ruang sidang sunyi, tinta putusan sudah disiapkan.'],
+      prompt: 'Awan lakuin?', choices: [
+        { label: 'Baca seluruh berkas sampai tuntas.', reply: ['Putusan adil. Warga nangis, Awan balik baca berkas lain.'] },
+        { label: 'Datangi lokasi dan dengar langsung warga.', reply: ['Kebenaran jadi jelas. Putusan itu dikenang.'] }
+      ] },
+    { id: 'presiden', name: 'Presiden', tier: 3, code: 'PR', color: '#fbbf24', place: 'Istana Negara',
+      beats: ['Awan dilantik. Sumpah sudah diucapkan, rakyat nunggu janji.', 'Lampu istana terang, di luar rakyat berkerumun.'],
+      prompt: 'Awan lakuin?', choices: [
+        { label: 'Kunjungi pasar dan halte pertama, dengar rakyat.', reply: ['Awan pulang bawa catatan panjang dan janji kecil yang jelas.'] },
+        { label: 'Rapat kabinet, minta semua menteri kerja nyata.', reply: ['Semua kementerian dapat target sederhana: rakyat nggak boleh makin susah.'] }
+      ] }
+  ];
+
+  const ENDING = {
+    kicker: 'Tamat · Dari Halte ke Kursi Paling Tinggi',
+    stamp: 'PEKERJA JAKARTA',
+    title: 'Hiruk Pikuk Jakarta',
+    paragraphs: [
+      'Awan masih heran kenapa hidup bisa berubah secepat itu. Yang dia tahu, setiap kerjaan yang dilakoni dengan jujur meninggalkan bekas.',
+      'Di gang tempat dia ngekos, lampu masih kuning. Di stasiun, kereta masih lewat tiap lima menit. Di toko, lampunya masih nyala.',
+      'Jakarta tetap hiruk pikuk. Bedanya, sekarang ada satu orang yang pernah merasakan hampir semua pekerjaan di dalamnya, dan nggak lupa bagaimana rasanya dianggap remeh.'
+    ]
+  };
+
+  const INTRO = {
+    kicker: 'Hiruk Pikuk Jakarta · Karier Awan',
+    title: 'Dari Sapu Sampai Kursi Paling Tinggi',
+    paragraphs: [
+      'Awan datang ke Jakarta cuma bawa satu tas dan tekad. Nggak ada koneksi, nggak ada ijazah mentereng. Yang ada cuma berani nyoba kerjaan apa pun.',
+      'Delapan bab berikut membawa Awan dari sapu pagi di halte, kurir, kasir toko 24 jam, guru honorer, staf kantor, manajer, direktur, sampai kursi yang dianggap paling nggak remeh.',
+      'Semua pilihan di sini nggak menghukum. Yang penting bukan jabatan akhirnya, tapi orang seperti apa yang Awan jadi di sepanjang jalan.'
+    ]
+  };
+
+  LK.KarierData = { TIERS, CHAPTERS, JOBS, ENDING, INTRO };
+})();
+
+</script>
+<script>
+/* ---- karier.js ---- */
+/* Hiruk Pikuk Jakarta - Karier Awan: story overlay, career ladder, Bursa Kerja, and mode bridges.
+   Loads after karier-data.js. Uses LK.Game, LK.Raya, LK.RayaTransit, LK.Art. */
+(function () {
+  'use strict';
+  const LK = globalThis.LK = globalThis.LK || {};
+  const KD = LK.KarierData;
+  const STORE = 'hk.karier.v1';
+  let open = false, built = false, root = null, ui = {}, lastFocus = null, tab = 'kisah', toastTimer = null;
+  let state = freshState();
+  let view = null;          // { type:'chapter'|'job'|'ending', idx?, stage, beat, chosen }
+  let bursaOpen = false;
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ================================================================ STATE ================================================================ */
+  function freshState() { return { version: 1, current: 0, done: {}, jobs: {}, visited: { atlas: false, kasir: false, kisah: false } }; }
+  function loadState() {
+    const f = freshState();
+    try {
+      const raw = localStorage.getItem(STORE); if (!raw) return f;
+      const s = JSON.parse(raw); if (!s || typeof s !== 'object') return f;
+      f.current = Math.max(0, Math.min(KD.CHAPTERS.length, s.current | 0));
+      f.done = s.done && typeof s.done === 'object' ? Object.assign({}, s.done) : {};
+      f.jobs = s.jobs && typeof s.jobs === 'object' ? Object.assign({}, s.jobs) : {};
+      if (s.visited && typeof s.visited === 'object') Object.assign(f.visited, s.visited);
+      return f;
+    } catch (e) { return f; }
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { } }
+  function chapterDone(c) { return Object.prototype.hasOwnProperty.call(state.done, c.id); }
+  function finished() { return state.current >= KD.CHAPTERS.length; }
+  function doneCount() { return KD.CHAPTERS.filter(chapterDone).length; }
+  function jobTried(j) { return Object.prototype.hasOwnProperty.call(state.jobs, j.id); }
+  function triedCount() { return KD.JOBS.filter(jobTried).length; }
+
+  /* ================================================================ ICONS ================================================================ */
+  const PAL = { o: '#1e1824', Y: '#fbbf24', B: '#b45309', w: '#f6f0e2', k: '#0f172a', S: '#334155', m: '#94a3b8', s: '#cbd5e1', c: '#22d3ee', r: '#f87171', g: '#4ade80' };
+  const ICONS = {
+    broom: ['.........oo.', '........oBBo', '.......oBBo.', '......oBBo..', '.....oBBo...', '....oBBo....', '...oYYo.....', '..oYYYo.....', '.oYYYYYo....', '.oYYYYo.....', '..oYYo......', '...oo.......'],
+    box: ['............', '..oooooooo..', '.oBBBBBBBBo.', '.oBwwBBBBBo.', '.oBwwBBBBBo.', '.oBBBBBBBBo.', '.oBBBBBBBBo.', '.oBBBBBBBBo.', '.oBBBBBBBBo.', '.oBBBBBBBBo.', '..oooooooo..', '............'],
+    receipt: ['...oooooo...', '...owwwwo...', '...owkkwo...', '...owwwwo...', '...owkkwo...', '...owwwwo...', '...owkkwo...', '...owwwwo...', '...owwwwo...', '....owwo....', '.....oo.....', '............'],
+    book: ['............', '..oooo..oooo', '.oYYYYooYYYo', '.oYwwYoYwwYo', '.oYwwYoYwwYo', '.oYwwYoYwwYo', '.oYggYoYggYo', '.oYwwYoYwwYo', '.oYYYYooYYYo', '..oooo..oooo', '............', '............'],
+    laptop: ['............', '.oooooooooo.', '.oSSSSSSSSo.', '.oSkkkkkkSo.', '.oSksssskSo.', '.oSksccskSo.', '.oSksssskSo.', '.oSkkkkkkSo.', '.oSSSSSSSSo.', '.oooooooooo.', '..ommmmmmo..', '...oooooo...'],
+    chart: ['............', '.o........o.', '.o........o.', '.o.....rr.o.', '.o.....rr.o.', '.o..cc.rr.o.', '.o..cc.rr.o.', '.o..cc.rr.o.', '.o..cc.rr.o.', '.o..cc.rr.o.', '.oooooooooo.', '............'],
+    briefcase: ['............', '...oooooo...', '...o....o...', '.oooooooooo.', '.oBBBBBBBBo.', '.oBBByyBBBo.', '.oBBByyBBBo.', '.oBBByyBBBo.', '.oBBBBBBBBo.', '.oBBBBBBBBo.', '..oooooooo..', '............'],
+    crown: ['............', '............', '.o...oo...o.', '.o..oYYo..o.', '.o..oYYo..o.', '.oo.oYYo.oo.', '.oYoYYYYoYo.', '.oYYYYYYYYo.', '.oYYrYYrYYo.', '.oYYYYYYYYo.', '.oooooooooo.', '............']
+  };
+  const CODE_COLORS = { PK: '#38bdf8', SP: '#22d3ee', KU: '#f59e0b', KM: '#fb923c', GR: '#fbbf24', GL: '#60a5fa', RT: '#f472b6', SG: '#34d399', BS: '#fca5a5', BT: '#c084fc', PL: '#fdba74', LS: '#86efac', PR: '#f9a8d4', MT: '#f97316', PJ: '#f0abfc', FT: '#93c5fd', AO: '#38bdf8', PG: '#4ade80', WT: '#fde68a', PT: '#a3e635', NL: '#67e8f9', DK: '#f87171', PI: '#60a5fa', PA: '#c4b5fd', AR: '#fdba74', NT: '#f0abfc', DP: '#fde047', GB: '#38bdf8', HA: '#c4b5fd', PR2: '#fbbf24' };
+
+  function drawJobIcon(cv, kind, code, color) {
+    if (!cv) return; const g = cv.getContext('2d'), w = cv.width; g.imageSmoothingEnabled = false;
+    g.fillStyle = '#0d1730'; g.fillRect(0, 0, w, w);
+    g.fillStyle = 'rgba(255,255,255,0.04)'; for (let i = 0; i < 4; i++) g.fillRect(i * (w / 4), 0, 1, w);
+    if (ICONS[kind]) {
+      const rows = ICONS[kind], n = rows.length, s = Math.max(1, Math.floor((w - 12) / n)), ox = Math.round((w - s * n) / 2), oy = Math.round((w - s * n) / 2);
+      g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(ox + s, oy + s, s * n, s * n);
+      for (let y = 0; y < n; y++) for (let x = 0; x < rows[y].length; x++) { const ch = rows[y][x]; if (ch !== '.' && PAL[ch]) { g.fillStyle = PAL[ch]; g.fillRect(ox + x * s, oy + y * s, s, s); } }
+      return;
+    }
+    const c = color || CODE_COLORS[code] || '#fbbf24';
+    g.strokeStyle = c; g.lineWidth = Math.max(2, Math.round(w / 22)); g.strokeRect(2, 2, w - 4, w - 4);
+    g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(4, 4, w - 8, 4); g.fillRect(4, w - 9, w - 8, 4);
+    g.fillStyle = c; g.font = `700 ${Math.round(w * 0.38)}px PixelKecil, "Courier New", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(code || '??').slice(0, 2), w / 2, w / 2 + Math.round(w * 0.03));
+  }
+  function drawAwanPortrait(cv) {
+    if (!cv) return; const w = cv.width, g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.fillStyle = '#122040'; g.fillRect(0, 0, w, w);
+    g.fillStyle = 'rgba(251,191,36,0.12)'; g.fillRect(0, w - Math.round(w * 0.22), w, Math.round(w * 0.22));
+    try { const p = LK.Art.portrait('player'); g.drawImage(p, 0, 0, p.width, p.height, 4, 4, w - 8, w - 8); } catch (e) { }
+  }
+
+  function paintIcons(scope) {
+    if (!scope) return;
+    scope.querySelectorAll('canvas[data-job-icon]').forEach(cv => { const k = cv.dataset.jobIcon; drawJobIcon(cv, ICONS[k] ? k : '', ICONS[k] ? '' : k, cv.dataset.color || '#fbbf24'); });
+  }
+
+  /* ================================================================ BUILD DOM ================================================================ */
+  function build() {
+    if (built) return;
+    built = true;
+    root = document.createElement('div');
+    root.id = 'karierOverlay'; root.className = 'kar-overlay hidden'; root.dataset.tab = 'kisah';
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Hiruk Pikuk Jakarta: Karier Awan');
+    root.innerHTML = `
+      <div class="kar-shell">
+        <header class="kar-head">
+          <div class="kar-brand">
+            <span class="kar-mark" aria-hidden="true"><i></i></span>
+            <div><div class="kar-brand-line"><span class="kar-live"></span><b>HIRUK PIKUK JAKARTA</b><span class="kar-badge">KARIER</span></div><h2 id="karHeadSub">Karier Awan</h2></div>
+          </div>
+          <div class="kar-head-right">
+            <span class="kar-progress" id="karHeadProgress"></span>
+            <button type="button" class="kar-x" data-kar-act="close" aria-label="Tutup karier">×</button>
+          </div>
+        </header>
+        <div class="kar-body">
+          <aside class="kar-left" data-pane="tangga" aria-label="Tangga karier">
+            <div class="kar-profile" id="karProfile"></div>
+            <div class="kar-side-title">Tangga Karier <span>8 bab</span></div>
+            <div class="kar-ladder" id="karLadder"></div>
+          </aside>
+          <main class="kar-main" data-pane="kisah" id="karMain" aria-live="polite"></main>
+          <aside class="kar-right" data-pane="kerja" aria-label="Kerja lain dan rapor">
+            <div class="kar-side-title">Kerja Lain <span>gabung semua</span></div>
+            <div class="kar-links" id="karLinks"></div>
+            <div class="kar-rapor" id="karRapor"></div>
+          </aside>
+        </div>
+        <nav class="kar-tabs" aria-label="Tab karier">
+          <button type="button" class="kar-tab active" data-kar-tab="kisah">Kisah</button>
+          <button type="button" class="kar-tab" data-kar-tab="tangga">Tangga</button>
+          <button type="button" class="kar-tab" data-kar-tab="kerja">Kerja</button>
+        </nav>
+        <div class="kar-bursa hidden" id="karBursa" role="dialog" aria-modal="true" aria-label="Bursa Kerja"></div>
+        <div class="kar-toast hidden" id="karToast" role="status" aria-live="polite"></div>
+      </div>`;
+    (document.getElementById('app') || document.body).appendChild(root);
+    ui.root = root;
+    ui.main = root.querySelector('#karMain'); ui.ladder = root.querySelector('#karLadder'); ui.links = root.querySelector('#karLinks');
+    ui.rapor = root.querySelector('#karRapor'); ui.profile = root.querySelector('#karProfile'); ui.bursa = root.querySelector('#karBursa');
+    ui.toast = root.querySelector('#karToast'); ui.headProgress = root.querySelector('#karHeadProgress'); ui.headSub = root.querySelector('#karHeadSub');
+    root.addEventListener('click', onClick);
+    window.addEventListener('keydown', onKey, true);
+  }
+
+  /* ================================================================ RENDER ================================================================ */
+  function setTab(next) {
+    tab = next === 'tangga' || next === 'kerja' ? next : 'kisah';
+    if (root) root.dataset.tab = tab;
+    if (root) root.querySelectorAll('[data-kar-tab]').forEach(b => { const on = b.dataset.karTab === tab; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function toast(msg) {
+    if (!ui.toast) return;
+    ui.toast.textContent = msg; ui.toast.classList.remove('hidden');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { if (ui.toast) ui.toast.classList.add('hidden'); }, 2600);
+  }
+
+  function renderHead() {
+    if (!ui.headProgress) return;
+    const cur = state.current;
+    if (cur >= KD.CHAPTERS.length) { ui.headProgress.textContent = 'Tamat · 8/8 bab'; ui.headSub.textContent = 'Karier Awan · Pekerja Jakarta'; }
+    else { const c = KD.CHAPTERS[cur]; ui.headProgress.textContent = `Bab ${cur + 1}/8 · ${c.short}`; ui.headSub.textContent = `Karier Awan · ${c.job}`; }
+  }
+
+  function renderLeft() {
+    const done = doneCount();
+    ui.profile.innerHTML = `
+      <canvas class="kar-face" width="64" height="64" aria-hidden="true"></canvas>
+      <div class="kar-profile-txt"><b>Awan</b><span>Warga Jakarta</span><small>${finished() ? 'Tamat · ' + done + '/8 bab' : 'Bab ' + (state.current + 1) + ' dari 8'}</small></div>
+      <div class="kar-mini"><div><b>${done}/8</b><span>bab</span></div><div><b>${triedCount()}/30</b><span>kerja dicoba</span></div></div>`;
+    drawAwanPortrait(ui.profile.querySelector('canvas'));
+    const rows = KD.CHAPTERS.map((c, i) => {
+      const isDone = chapterDone(c), isCurrent = i === state.current && !finished(), locked = i > state.current && !isDone;
+      const status = isDone ? 'selesai' : isCurrent ? (i === 0 && !Object.keys(state.done).length ? 'mulai' : 'sekarang') : 'terkunci';
+      return `<button type="button" class="kar-step ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''}" data-kar-act="replay-chapter" data-idx="${i}" ${locked ? 'disabled' : ''} aria-current="${isCurrent ? 'step' : 'false'}">
+        <span class="kar-step-n">${isDone ? '✓' : c.n}</span>
+        <span class="kar-step-t"><b>${esc(c.short)}</b><small>${esc(c.tier)}</small></span>
+        <span class="kar-step-s">${status}</span>
+      </button>`;
+    }).join('');
+    ui.ladder.innerHTML = rows;
+  }
+
+  function beatHtml(b) {
+    if (Array.isArray(b)) {
+      const who = b[0] || '', text = b[1] || '';
+      return `<p class="kar-beat">${who ? `<b class="kar-who">${esc(who)}</b>` : ''}${esc(text)}</p>`;
+    }
+    return `<p class="kar-beat">${esc(b)}</p>`;
+  }
+  function beatsHtml(list, upto) { return list.slice(0, upto === undefined ? list.length : upto + 1).map(beatHtml).join(''); }
+
+  function renderMain() {
+    if (!view) view = { type: 'chapter', idx: Math.min(state.current, KD.CHAPTERS.length - 1), stage: 'beats', beat: 0, chosen: null };
+    if (view.type === 'ending') { ui.main.innerHTML = endingHtml(); return; }
+    if (view.type === 'job') { ui.main.innerHTML = jobHtml(); paintIcons(ui.main); return; }
+    const c = KD.CHAPTERS[view.idx]; if (!c) { ui.main.innerHTML = endingHtml(); return; }
+    const total = KD.CHAPTERS.length;
+    const has = chapterDone(c), replay = !!view.replay;
+    const head = `
+      <div class="kar-card-head">
+        <canvas class="kar-jobicon" data-job-icon="${c.icon}" width="72" height="72" aria-hidden="true"></canvas>
+        <div class="kar-card-titles">
+          <p class="kar-kicker">Bab ${c.n} dari ${total} · ${esc(c.tier)}</p>
+          <h3>${esc(c.title)}</h3>
+          <p class="kar-sub">${esc(c.job)} · ${esc(c.place)}</p>
+        </div>
+        <span class="kar-chapter-chip ${has ? 'done' : ''}">${has ? 'Selesai' : 'Aktif'}</span>
+      </div>`;
+    const dots = `<div class="kar-dots" aria-hidden="true">${KD.CHAPTERS.map((x, i) => `<i class="${chapterDone(x) ? 'done' : ''} ${i === state.current && !finished() ? 'cur' : ''}"></i>`).join('')}<span>${c.n}/${total}</span></div>`;
+    let body = '', actions = '';
+    const beats = c.beats || [];
+    const linkAct = c.link ? (c.link.type === 'atlas' ? 'open-atlas' : c.link.type === 'kasir' ? 'open-kasir' : 'open-kisah') : '';
+    const linkBtn = c.link ? `<button type="button" class="kar-btn link" data-kar-act="${linkAct}">${esc(c.link.label)}</button>` : '';
+    const linkNote = c.link ? `<p class="kar-tiny">${esc(c.link.sub)}</p>` : '';
+    if (view.stage === 'beats') {
+      body = `<p class="kar-intro">${esc(c.intro || '')}</p><div class="kar-story">${beatsHtml(beats, view.beat)}</div>`;
+      const last = view.beat >= beats.length - 1;
+      actions = `<button type="button" class="kar-btn primary" data-kar-act="next">${last ? 'Pilih Jawaban' : 'Lanjut'}</button>${linkBtn}`;
+    } else if (view.stage === 'choice') {
+      body = `<p class="kar-intro">${esc(c.intro || '')}</p><div class="kar-story">${beatsHtml(beats)}</div>
+        <div class="kar-prompt"><b>Pilih Awan:</b> ${esc(c.prompt)}</div>
+        <div class="kar-choices">${c.choices.map((ch, i) => `<button type="button" class="kar-choice" data-kar-act="choose" data-i="${i}"><b>${i === 0 ? 'A' : 'B'}</b><span>${esc(ch.label)}</span></button>`).join('')}</div>
+        <p class="kar-tiny center">Dua-duanya jawaban yang baik. Pilihan tidak menghukum.</p>`;
+    } else if (view.stage === 'reply') {
+      const ch = c.choices[view.chosen] || c.choices[0];
+      body = `<p class="kar-intro">${esc(c.intro || '')}</p><div class="kar-story">${beatsHtml(beats)}</div>
+        <div class="kar-picked"><b>Pilihanmu:</b> ${esc(ch.label)}</div>
+        <div class="kar-story reply">${ch.reply.map(beatHtml).join('')}</div>`;
+      actions = `<button type="button" class="kar-btn primary" data-kar-act="finish">${view.type === 'job' ? 'Selesaikan Kerjaan' : 'Selesaikan Bab'}</button>${linkBtn}`;
+    } else if (view.stage === 'done') {
+      const ch = c.choices[view.chosen] || c.choices[c.choices.length - 1];
+      const nextIdx = state.current;
+      const primary = nextIdx < total
+        ? `<button type="button" class="kar-btn primary" data-kar-act="next-chapter">Lanjut ke Bab ${nextIdx + 1}: ${esc(KD.CHAPTERS[nextIdx].short)}</button>`
+        : `<button type="button" class="kar-btn primary" data-kar-act="ending">Lihat Akhir Perjalanan</button>`;
+      body = `<p class="kar-intro">${esc(c.intro || '')}</p><div class="kar-story compact">${beatsHtml(beats)}</div>
+        <div class="kar-result"><p class="kar-result-k">Bab ${c.n} selesai · ${esc(c.job)}</p><h4>${esc(c.title)}</h4>
+        <p class="kar-picked"><b>Pilihanmu:</b> ${esc(ch.label)}</p>
+        <p class="kar-lesson">${esc(c.lesson)}</p>${replay ? '<p class="kar-tiny">Bab ini sudah pernah selesai. Kisahnya boleh dibaca ulang, hadiahnya tidak dobel.</p>' : ''}</div>`;
+      actions = primary + linkBtn + `<button type="button" class="kar-btn ghost" data-kar-act="back-story">Ke Bab Terkini</button>`;
+    }
+    ui.main.innerHTML = `<div class="kar-card">${head}${dots}${body}<div class="kar-actions">${actions}</div>${linkNote}</div>`;
+    paintIcons(ui.main);
+  }
+
+  function jobHtml() {
+    const j = KD.JOBS.find(x => x.id === view.id); if (!j) { view = null; return endingHtml(); }
+    const tier = KD.TIERS[j.tier];
+    const tried = jobTried(j);
+    const beats = j.beats || [];
+    let body = '', actions = '';
+    if (view.stage === 'beats') {
+      body = `<div class="kar-story">${beatsHtml(beats, view.beat)}</div>`;
+      const last = view.beat >= beats.length - 1;
+      actions = `<button type="button" class="kar-btn primary" data-kar-act="next">${last ? 'Pilih Jawaban' : 'Lanjut'}</button>`;
+    } else if (view.stage === 'choice') {
+      body = `<div class="kar-story">${beatsHtml(beats)}</div>
+        <div class="kar-prompt"><b>Pilih Awan:</b> ${esc(j.prompt)}</div>
+        <div class="kar-choices">${j.choices.map((ch, i) => `<button type="button" class="kar-choice" data-kar-act="choose" data-i="${i}"><b>${i === 0 ? 'A' : 'B'}</b><span>${esc(ch.label)}</span></button>`).join('')}</div>`;
+    } else if (view.stage === 'reply') {
+      const ch = j.choices[view.chosen] || j.choices[0];
+      body = `<div class="kar-story">${beatsHtml(beats)}</div><div class="kar-picked"><b>Pilihanmu:</b> ${esc(ch.label)}</div><div class="kar-story reply">${ch.reply.map(beatHtml).join('')}</div>`;
+      actions = `<button type="button" class="kar-btn primary" data-kar-act="finish">Selesaikan Kerjaan</button>`;
+    } else {
+      const ch = j.choices[view.chosen] || j.choices[0];
+      body = `<div class="kar-result"><p class="kar-result-k">Kerjaan dicoba · ${esc(j.name)}</p><h4>${esc(tier.label)}</h4>
+        <p class="kar-picked"><b>Pilihanmu:</b> ${esc(ch.label)}</p><p class="kar-lesson">${esc(ch.reply[0])}</p></div>`;
+      actions = `<button type="button" class="kar-btn primary" data-kar-act="open-bursa">Coba Kerja Lain</button><button type="button" class="kar-btn ghost" data-kar-act="back-story">Kembali ke Kisah Karier</button>`;
+    }
+    return `<div class="kar-card">
+      <div class="kar-card-head">
+        <canvas class="kar-jobicon" data-job-icon="${esc(j.code)}" data-code="${esc(j.code)}" data-color="${esc(j.color || tier.color)}" width="72" height="72" aria-hidden="true"></canvas>
+        <div class="kar-card-titles"><p class="kar-kicker">Bursa Kerja · ${esc(tier.label)} · ${esc(j.place)}</p><h3>${esc(j.name)}</h3><p class="kar-sub">${esc(tier.sub)}</p></div>
+        <span class="kar-chapter-chip ${tried ? 'done' : ''}">${tried ? 'Pernah' : 'Baru'}</span>
+      </div>
+      ${body}<div class="kar-actions">${actions}</div>
+    </div>`;
+  }
+
+  function endingHtml() {
+    const done = doneCount(), tried = triedCount();
+    const p = KD.ENDING.paragraphs.map(x => `<p>${esc(x)}</p>`).join('');
+    const badges = [['Peta Jakarta', state.visited.atlas], ['Shift Kasir Toko Berkah 24', state.visited.kasir], ['18 Kisah Warga', state.visited.kisah]];
+    return `<div class="kar-card kar-ending">
+      <p class="kar-kicker">${esc(KD.ENDING.kicker)}</p>
+      <div class="kar-ending-stamp">${esc(KD.ENDING.stamp)}</div>
+      <h3>${esc(KD.ENDING.title)}</h3>
+      <div class="kar-ending-story">${p}</div>
+      <div class="kar-ending-stats"><div><b>${done}/8</b><span>bab karier</span></div><div><b>${tried}/30</b><span>kerjaan dicoba</span></div><div><b>${Object.keys(state.done).length + tried}</b><span>pilihan tercatat</span></div></div>
+      <div class="kar-ending-modes">${badges.map(([name, on]) => `<span class="${on ? 'on' : ''}">${on ? '✓' : '○'} ${esc(name)}</span>`).join('')}</div>
+      <div class="kar-actions two">
+        <button type="button" class="kar-btn primary" data-kar-act="open-bursa">Buka Bursa Kerja · 30 Kerjaan</button>
+        <button type="button" class="kar-btn" data-kar-act="close">Tutup</button>
+      </div>
+      <p class="kar-tiny center">Bab yang sudah selesai bisa dibaca ulang lewat daftar Tangga Karier. Mau mulai dari nol? Hapus simpanan karier di menu pengaturan browser, atau tekan tombol di bawah.</p>
+      <div class="kar-actions"><button type="button" class="kar-btn ghost" data-kar-act="reset-career">Ulangi Karier dari Bab 1</button></div>
+    </div>`;
+  }
+
+  function renderRight() {
+    const fin = finished(), tried = triedCount();
+    ui.links.innerHTML = `
+      <button type="button" class="kar-link" data-kar-act="open-atlas"><i class="kar-ico c1">P</i><span><b>Peta Jakarta</b><small>Atlas Transit · 10 lin, 42 stasiun</small></span></button>
+      <button type="button" class="kar-link" data-kar-act="open-kasir"><i class="kar-ico c2">24</i><span><b>Toko Berkah 24</b><small>${LK.Game && LK.Game.hasSave && LK.Game.hasSave() ? 'Lanjutkan shift kasir open world' : 'Mulai shift kasir open world'}</small></span></button>
+      <button type="button" class="kar-link" data-kar-act="open-kisah"><i class="kar-ico c3">18</i><span><b>Kisah Warga</b><small>7 jalur transit · 18 stasiun cerita</small></span></button>
+      <button type="button" class="kar-link kar-bursa-link ${fin ? '' : 'locked'}" data-kar-act="open-bursa" ${fin ? '' : 'disabled'}><i class="kar-ico c4">30</i><span><b>Bursa Kerja</b><small>${fin ? `${tried}/30 kerjaan dicoba · buka` : `Terkunci · selesaikan 8 bab dulu (${doneCount()}/8)`}</small></span></button>`;
+    ui.rapor.innerHTML = `<div class="kar-rapor-box"><b>Rapor Kerja</b><span>Bab selesai: <b>${doneCount()}/8</b></span><span>Kerja dicoba: <b>${tried}/30</b></span><span>Pilihan: <b>${Object.keys(state.done).length + tried}</b></span><span>Mode lain: <b>${[state.visited.atlas, state.visited.kasir, state.visited.kisah].filter(Boolean).length}/3</b></span></div>`;
+  }
+
+  function renderBursa() {
+    if (!ui.bursa) return;
+    ui.bursa.classList.toggle('hidden', !bursaOpen);
+    if (!bursaOpen) { ui.bursa.innerHTML = ''; return; }
+    const groups = KD.TIERS.map((t, ti) => {
+      const jobs = KD.JOBS.filter(j => j.tier === ti);
+      return `<section class="kar-bursa-group"><h4 style="--tc:${t.color}">${esc(t.label)} <span>${esc(t.sub)}</span></h4>
+        <div class="kar-jobs">${jobs.map(j => `<button type="button" class="kar-job ${jobTried(j) ? 'tried' : ''}" data-kar-act="pick-job" data-id="${esc(j.id)}">
+          <canvas data-job-icon="${esc(j.code)}" data-code="${esc(j.code)}" data-color="${esc(j.color || t.color)}" width="44" height="44" aria-hidden="true"></canvas>
+          <span><b>${esc(j.name)}</b><small>${esc(j.place)}</small></span>${jobTried(j) ? '<i>pernah</i>' : ''}
+        </button>`).join('')}</div></section>`;
+    }).join('');
+    ui.bursa.innerHTML = `<div class="kar-bursa-card">
+      <header class="kar-bursa-head"><div><p class="kar-kicker">Hiruk Pikuk Jakarta · Bursa Kerja</p><h3>Kerja Apa Aja</h3><p>30 kerjaan dari yang remeh sampai paling bergengsi. Coba satu-satu, pilihanmu nggak menghukum.</p></div>
+      <div class="kar-bursa-meta"><span><b id="karBursaTried">${triedCount()}</b>/30 dicoba</span><button type="button" class="kar-x" data-kar-act="close-bursa" aria-label="Tutup Bursa Kerja">×</button></div></header>
+      <div class="kar-bursa-body">${groups}</div></div>`;
+    paintIcons(ui.bursa);
+  }
+
+  function render() {
+    if (!root) return;
+    renderHead(); renderLeft(); renderMain(); renderRight(); renderBursa();
+    if (root) root.querySelectorAll('.kar-tab').forEach(b => { const on = b.dataset.karTab === tab; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+
+  /* ================================================================ FLOW ================================================================ */
+  function openChapter(idx, replay) {
+    if (idx < 0 || idx >= KD.CHAPTERS.length) { openEnding(); return; }
+    const c = KD.CHAPTERS[idx];
+    const done = chapterDone(c);
+    if (!done && idx > state.current) { toast('Bab ini masih terkunci. Selesaikan bab sebelumnya dulu.'); return; }
+    bursaOpen = false; view = { type: 'chapter', idx, stage: 'beats', beat: 0, chosen: null, replay: !!done || idx < state.current };
+    setTab('kisah'); render();
+    if (ui.main) ui.main.scrollTop = 0;
+  }
+  function openJob(j) {
+    if (!j) return;
+    bursaOpen = false; view = { type: 'job', id: j.id, stage: 'beats', beat: 0, chosen: null };
+    setTab('kisah'); render();
+    if (ui.main) ui.main.scrollTop = 0;
+  }
+  function openEnding() {
+    if (!finished()) { if (state.current < KD.CHAPTERS.length) openChapter(state.current, false); return; }
+    bursaOpen = false; view = { type: 'ending' }; setTab('kisah'); render();
+    if (ui.main) ui.main.scrollTop = 0;
+  }
+  function advanceBeat() {
+    if (!view || (view.type !== 'chapter' && view.type !== 'job') || view.stage !== 'beats') return;
+    const list = view.type === 'chapter' ? KD.CHAPTERS[view.idx].beats : KD.JOBS.find(j => j.id === view.id).beats;
+    if (view.beat < list.length - 1) view.beat++; else view.stage = 'choice';
+    render(); scrollStory();
+  }
+  function choose(i) {
+    if (!view || view.stage !== 'choice') return;
+    const list = view.type === 'chapter' ? KD.CHAPTERS[view.idx].choices : KD.JOBS.find(j => j.id === view.id).choices;
+    view.chosen = (i === 1) ? 1 : 0; view.stage = 'reply';
+    if (view.type === 'job') { const j = KD.JOBS.find(x => x.id === view.id); state.jobs[j.id] = view.chosen; save(); }
+    try { LK.Game && LK.Game.sfx && LK.Game.sfx('ui'); } catch (e) { }
+    render(); scrollStory();
+  }
+  function finishStory() {
+    if (!view || view.stage !== 'reply') return;
+    if (view.type === 'chapter') {
+      const c = KD.CHAPTERS[view.idx];
+      if (!chapterDone(c)) {
+        state.done[c.id] = view.chosen;
+        if (view.idx === state.current) state.current = Math.min(KD.CHAPTERS.length, state.current + 1);
+        save();
+      }
+    } else if (view.type === 'job') {
+      const j = KD.JOBS.find(x => x.id === view.id);
+      if (j) { state.jobs[j.id] = view.chosen; save(); }
+    }
+    view.stage = 'done';
+    try { LK.Game && LK.Game.sfx && LK.Game.sfx('success'); } catch (e) { }
+    render();
+    const card = ui.main && ui.main.querySelector('.kar-card');
+    if (card) card.scrollTop = card.scrollHeight;
+  }
+  function scrollStory() { const el = ui.main && ui.main.querySelector('.kar-card'); if (el) el.scrollTop = el.scrollHeight; }
+
+  function openBursa() {
+    if (!finished()) { toast(`Bursa Kerja terbuka setelah 8 bab selesai. Progresmu ${doneCount()}/8.`); return; }
+    bursaOpen = true; renderBursa();
+  }
+  function closeBursa() { bursaOpen = false; renderBursa(); }
+
+  function launchKasir() {
+    state.visited.kasir = true; save();
+    closeCareer({ quiet: true });
+    try { LK.Game.ensureAudio && LK.Game.ensureAudio(); } catch (e) { }
+    if (LK.Game.S && LK.Game.S.screen === 'play') return;   // opened from pause menu: resume world
+    if (LK.Game.hasSave && LK.Game.hasSave()) LK.Game.continueGame(); else LK.Game.startNewGame();
+  }
+  function launchAtlas() {
+    state.visited.atlas = true; save();
+    try { LK.Game && LK.Game.ensureAudio && LK.Game.ensureAudio(); LK.Game && LK.Game.sfx && LK.Game.sfx('open'); } catch (e) { }
+    if (LK.RayaTransit) LK.RayaTransit.open(); else toast('Peta Jakarta belum siap.');
+    renderRight();
+  }
+  function launchKisah() {
+    state.visited.kisah = true; save();
+    try { LK.Game && LK.Game.ensureAudio && LK.Game.ensureAudio(); LK.Game && LK.Game.sfx && LK.Game.sfx('open'); } catch (e) { }
+    if (LK.Raya) LK.Raya.open(); else toast('Kisah Warga belum siap.');
+    renderRight();
+  }
+
+  function resetCareer() {
+    state = freshState(); save();
+    try { localStorage.removeItem(STORE); } catch (e) { }
+    openChapter(0, false); refreshTitle();
+  }
+
+  /* ================================================================ EVENTS ================================================================ */
+  function onClick(e) {
+    if (!root || !open) return;
+    const tb = e.target.closest('[data-kar-tab]');
+    if (tb) { setTab(tb.dataset.karTab); return; }
+    if (e.target === root.querySelector('#karBursa')) { closeBursa(); return; }
+    const btn = e.target.closest('[data-kar-act]'); if (!btn || btn.disabled) return;
+    const act = btn.dataset.karAct;
+    switch (act) {
+      case 'close': closeCareer(); break;
+      case 'next': advanceBeat(); break;
+      case 'choose': choose(+btn.dataset.i); break;
+      case 'finish': finishStory(); break;
+      case 'next-chapter': if (state.current < KD.CHAPTERS.length) openChapter(state.current, false); else openEnding(); break;
+      case 'replay-chapter': { const idx = +btn.dataset.idx; openChapter(idx, chapterDone(KD.CHAPTERS[idx])); break; }
+      case 'ending': openEnding(); break;
+      case 'back-story': if (state.current < KD.CHAPTERS.length) openChapter(state.current, false); else openEnding(); break;
+      case 'open-bursa': openBursa(); break;
+      case 'close-bursa': closeBursa(); break;
+      case 'pick-job': { const j = KD.JOBS.find(x => x.id === btn.dataset.id); if (j) openJob(j); break; }
+      case 'open-atlas': launchAtlas(); break;
+      case 'open-kasir': launchKasir(); break;
+      case 'open-kisah': launchKisah(); break;
+      case 'reset-career': if (window.confirm('Ulangi karier dari Bab 1? Progres 8 bab dan 30 kerjaan akan dihapus.')) resetCareer(); break;
+    }
+  }
+
+  function onKey(e) {
+    if (!open || !root) return;
+    if (LK.Raya && LK.Raya.isOpen && LK.Raya.isOpen()) return;
+    if (LK.RayaTransit && LK.RayaTransit.isOpen && LK.RayaTransit.isOpen()) return;
+    const k = e.key;
+    if (k === 'Escape') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (bursaOpen) closeBursa(); else closeCareer();
+      return;
+    }
+    if (bursaOpen) return;
+    if ((k === 'Enter' || k === ' ') && view && (view.type === 'chapter' || view.type === 'job')) {
+      if (view.stage === 'beats') { e.preventDefault(); e.stopImmediatePropagation(); advanceBeat(); return; }
+      if (view.stage === 'reply') { e.preventDefault(); e.stopImmediatePropagation(); finishStory(); return; }
+      if (view.stage === 'done') {
+        const first = root.querySelector('.kar-actions [data-kar-act]');
+        if (first && document.activeElement && document.activeElement.classList.contains('kar-btn')) return; // let button handle Enter natively
+      }
+    }
+    if (view && view.stage === 'choice' && (k === '1' || k === '2' || k === 'a' || k === 'b' || k === 'A' || k === 'B')) {
+      e.preventDefault(); e.stopImmediatePropagation(); choose(k === '1' || k === 'a' || k === 'A' ? 0 : 1);
+    }
+  }
+
+  /* ================================================================ OPEN / CLOSE ================================================================ */
+  function refreshTitle() {
+    const el = document.getElementById('karierInfo'); if (!el) return;
+    const s = loadState(), fin = s.current >= KD.CHAPTERS.length;
+    if (fin) el.textContent = `Tamat · 8/8 bab · ${KD.JOBS.filter(j => Object.prototype.hasOwnProperty.call(s.jobs, j.id)).length}/30 kerjaan dicoba`;
+    else if (s.current > 0 || Object.keys(s.done).length) { const c = KD.CHAPTERS[s.current]; el.textContent = `Lanjut Bab ${s.current + 1}: ${c.job}`; }
+    else el.textContent = '8 bab: serabutan, kurir, kasir, guru, kantoran, manajer, direktur, menteri';
+  }
+
+  function openCareer(opts) {
+    opts = opts || {};
+    build();
+    state = loadState();
+    lastFocus = document.activeElement;
+    open = true; bursaOpen = false;
+    root.classList.remove('hidden');
+    document.body.classList.add('karier-open');
+    if (opts.reset) { state = freshState(); save(); }
+    if (state.current < KD.CHAPTERS.length) view = { type: 'chapter', idx: state.current, stage: 'beats', beat: 0, chosen: null };
+    else view = { type: 'ending' };
+    setTab('kisah'); render();
+    try { LK.Game.ensureAudio && LK.Game.ensureAudio(); LK.Game.sfx && LK.Game.sfx('open'); } catch (e) { }
+  }
+  function closeCareer(opts) {
+    if (!open) return;
+    open = false; bursaOpen = false;
+    if (root) root.classList.add('hidden');
+    document.body.classList.remove('karier-open');
+    if (ui.toast) ui.toast.classList.add('hidden');
+    if (!opts || !opts.quiet) { try { LK.Game && LK.Game.sfx && LK.Game.sfx('close'); } catch (e) { } }
+    try { LK.Game && LK.Game.refreshTitleMenu && LK.Game.refreshTitleMenu(); } catch (e) { }
+    refreshTitle();
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { } }
+    lastFocus = null;
+  }
+
+  const baseSimulate = LK.Game && LK.Game.simulate;
+  if (typeof baseSimulate === 'function') {
+    LK.Game.simulate = function (dt) { if (open) return; return baseSimulate.call(this, dt); };
+  }
+
+  const Karier = {
+    open: openCareer, close: closeCareer,
+    isOpen: () => open,
+    refreshTitle,
+    getState() { return JSON.parse(JSON.stringify(Object.assign({}, loadState(), { finished: loadState().current >= KD.CHAPTERS.length }))); },
+    snapshot() { return { open, tab, bursaOpen, view: view ? { type: view.type, idx: view.idx, id: view.id, stage: view.stage, beat: view.beat, chosen: view.chosen } : null }; },
+    debugNext() { const s = loadState(); const c = KD.CHAPTERS[s.current]; return { current: s.current, next: c ? c.id : null, job: c ? c.job : null, done: doneCount(), tried: KD.JOBS.filter(j => Object.prototype.hasOwnProperty.call(s.jobs, j.id)).length, finished: s.current >= KD.CHAPTERS.length }; },
+    reset() { try { localStorage.removeItem(STORE); } catch (e) { } state = freshState(); view = null; if (open) openChapter(0, false); refreshTitle(); },
+    openBursa() { if (finished()) { bursaOpen = true; renderBursa(); } },
+    closeBursa,
+    launchAtlas, launchKisah, launchKasir,
+    get chapters() { return KD.CHAPTERS.map(c => ({ id: c.id, n: c.n, job: c.job, short: c.short, tier: c.tier, title: c.title })); },
+    get jobs() { return KD.JOBS.map(j => ({ id: j.id, name: j.name, tier: j.tier, tierLabel: KD.TIERS[j.tier].label })); },
+    get tiers() { return KD.TIERS.map(t => ({ id: t.id, label: t.label })); }
+  };
+  LK.Karier = Karier;
+
+  function attach() {
+    const b = document.getElementById('btnKarier');
+    if (b) b.addEventListener('click', () => { try { LK.Game.ensureAudio && LK.Game.ensureAudio(); } catch (e) { } openCareer(); });
+    refreshTitle();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach); else attach();
+})();
+
+</script>
+<script>
 /* ---- ui-panels.js ---- */
 /* Kasir 24: Batas Kota - UI panels: tas, toko, jurnal, peta, menu, hadiah, tidur, ending, kasir, laci, buku, foto, mancing */
 (function () {
@@ -14999,7 +16287,7 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
       $('#modalRoot').innerHTML = wrap(`
         <header class="mhead"><div><h2>Peta Batas Kota</h2><p class="msub">Titik merah = posisimu. Lingkaran kuning = tujuan berikutnya.${obj ? ` · Tujuan: <b>${h(obj.label)}</b>` : ''}</p></div><button class="xbtn" data-act="close" aria-label="Tutup">×</button></header>
         <div class="map-wrap"><canvas id="mapCanvas" aria-label="Peta Batas Kota"></canvas></div>
-        <div class="map-raya-row"><button class="btn primary small" type="button" data-act="raya">Buka Peta Jalur Raya · 7 jalur, 18 stasiun</button><span>Peta wilayah baru: pesisir, bandara, industri, dan perbukitan.</span></div>
+        <div class="map-raya-row"><button class="btn primary small" type="button" data-act="raya">Buka Peta Jakarta · Atlas Transit</button><button class="btn small" type="button" data-act="karier">Karier Awan · Hiruk Pikuk Jakarta</button><span>Peta Jakarta: 10 lin, 42 stasiun, armada piksel, dan kisah warga.</span></div>
         <div class="map-legend"><span><b>Utara: Kota Gumelar</b> Pasar Pagi, Alun-alun &amp; Perpustakaan, Ruko Jalan Merdeka, Warkop Pojok, Terminal Angkot, Taman Bundaran, Blok Timur.</span><span><b>Tengah: Simpang Batas</b> Toko Berkah 24, Lapangan Batas Kota, halte, Gang Melati.</span><span><b>Selatan: Pinggiran Sukamaju</b> Kampung &amp; Balai Warga, Bengkel Jaya, Rumah Kakek Wira, Kebun Bunga, Sawah Berundak, Pintu Air, Pasar Ikan &amp; Empang, Danau Kaca, Bukit Pandang.</span></div>
       `, 'map-card');
       const cv = document.getElementById('mapCanvas'); if (cv) A.drawMinimap(cv, this.G);
@@ -15017,7 +16305,8 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
           <button class="btn" data-act="m-bag">Tas Kasir</button>
           <button class="btn" data-act="m-journal">Jurnal</button>
           <button class="btn" data-act="m-map">Peta</button>
-          <button class="btn" data-act="raya">Jalur Raya</button>
+          <button class="btn" data-act="karier">Karier Awan</button>
+          <button class="btn" data-act="raya">Peta Jakarta</button>
           <button class="btn" data-act="m-howto">Cara Main</button>
         </div>
         <div class="toggle-row">
@@ -15040,6 +16329,7 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
           <div class="panel-box"><h3>Di Meja Kasir</h3><ul class="keys"><li><b>Pindai:</b> klik/tap kartu barang, atau tombol <kbd>1</kbd>-<kbd>9</kbd>, <kbd>0</kbd>, <kbd>Q</kbd>, <kbd>W</kbd>, <kbd>E</kbd>.</li><li><b>Tunai:</b> ketik kembalian pakai <kbd>0</kbd>-<kbd>9</kbd>, <kbd>Backspace</kbd> hapus, <kbd>Enter</kbd> kasih.</li><li><b>QRIS:</b> setelah semua dipindai, tekan <kbd>Enter</kbd> atau tombol Pembayaran Diterima.</li><li>Harga promo otomatis dipakai di struk. Shift cerita: satu kali sehari, pukul 17.00-21.00.</li></ul></div>
           <div class="panel-box"><h3>Alur Cerita</h3><ol class="steps">${D.HOWTO.steps.map(s => `<li>${h(s)}</li>`).join('')}</ol></div>
           <div class="panel-box"><h3>Kegiatan Lain</h3><ul class="keys"><li><b>Mancing</b> di dermaga &amp; batu barat Danau Kaca, empang, dan muara (setelah Pintu Air).</li><li><b>Jurnal Foto</b> 12 titik + 3 kartu bonus di seluruh peta.</li><li><b>Jasa Titip</b> dari Papan Titipan: satu rute tiga alamat tiap hari.</li><li><b>Meja Warkop</b>: 3 koin untuk satu cerita/petunjuk tiap hari.</li><li><b>Proyek Bersama</b>: isi 3 slot iuran di papan proyek, lalu kerja bakti.</li></ul></div>
+          <div class="panel-box span-all"><h3>Karier &amp; Peta Jakarta</h3><ul class="keys"><li><b>Karier Awan:</b> tombol <b>Mulai Karier</b> di judul atau <b>Karier Jakarta</b> di menu Jeda. 8 bab kerja dari serabutan sampai menteri, plus 30 kerjaan di Bursa Kerja setelah tamat.</li><li><b>Peta Jakarta (Atlas Transit):</b> tombol <b>Peta Jakarta</b> di judul atau panel Peta. Isinya peta 10 lin dan 42 stasiun, armada piksel, misi komuter, Edit Jalur dengan Tambah/Hapus Jalur, dan tombol <b>Kisah Warga</b> untuk 18 stasiun cerita.</li></ul></div>
           <div class="panel-box span-all"><h3>Tips Penting</h3><ul class="tips">${D.TIPS.map(t => `<li>${h(t)}</li>`).join('')}</ul></div>
         </div>
       `, 'howto-card');
@@ -15047,8 +16337,8 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
     openCredits() { this.S.modal = { type: 'credits' }; this.sfx('open'); this.renderModalsDom(); },
     renderCredits() {
       $('#modalRoot').innerHTML = wrap(`
-        <header class="mhead"><div><h2>Kredit</h2><p class="msub">Kasir 24: Batas Kota</p></div><button class="xbtn" data-act="close" aria-label="Tutup">×</button></header>
-        <div class="panel-box credits"><p><strong>Game open world pixel kasir buatan Studio Pixel.</strong></p><p>Seluruh sprite, tile, potret, ikon produk, peta, kartu pos, antarmuka, musik, efek suara, cerita, dan teks dibuat orisinal untuk proyek ini. Tanpa iklan, tanpa akun, tanpa internet saat bermain.</p><p>Dunia 192 x 128 petak: Kota Gumelar di utara, Simpang Batas dan Toko Berkah 24 di tengah, Pinggiran Sukamaju di selatan. Enam malam kasir, lima utas Buku Titipan, tiga proyek bersama, 12 titik foto + 3 bonus, mancing, Jasa Titip, Meja Warkop, 9 warga bernama dan 17 warga latar, tiga akhir cerita, Shift Bonus, dan Mode Lembur.</p><p class="tiny">Dibuat untuk dimainkan santai di desktop maupun HP. Simpanan tersimpan di browser perangkat ini.</p></div>
+        <header class="mhead"><div><h2>Kredit</h2><p class="msub">Hiruk Pikuk Jakarta</p></div><button class="xbtn" data-act="close" aria-label="Tutup">×</button></header>
+        <div class="panel-box credits"><p><strong>Hiruk Pikuk Jakarta, game karier dan open world pixel buatan Studio Pixel.</strong></p><p>Karier Awan: delapan bab dari kerja serabutan, kurir, kasir, guru honorer, kantoran, manajer, direktur, sampai menteri, plus 30 kerjaan di Bursa Kerja. Semua angka dan naskah karier dibuat orisinal untuk proyek ini.</p><p>Dunia 192 x 128 petak: Kota Gumelar di utara, Simpang Batas dan Toko Berkah 24 di tengah, Pinggiran Sukamaju di selatan. Enam malam kasir, lima utas Buku Titipan, tiga proyek bersama, 12 titik foto + 3 bonus, mancing, Jasa Titip, Meja Warkop, 9 warga bernama dan 17 warga latar, tiga akhir cerita, Shift Bonus, dan Mode Lembur.</p><p>Peta Jakarta memakai Atlas Transit dari kode dan gambar peta kiriman pemilik: 10 lin legenda, 42 stasiun, 51 kendaraan, misi komuter, Edit Jalur dengan Tambah/Hapus Jalur, serta 18 stasiun Kisah Warga. Seluruh sprite, tile, potret, ikon produk, kartu pos, antarmuka, musik, dan efek suara lain dibuat orisinal. Tanpa iklan, tanpa akun, tanpa internet saat bermain.</p><p class="tiny">Dibuat untuk dimainkan santai di desktop maupun HP. Simpanan tersimpan di browser perangkat ini.</p></div>
       `, 'credits-card');
     },
 
@@ -15382,6 +16672,7 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
         info.textContent = `Hari ${sv.day} · ${this.fmt(sv.coins)} koin · ${sv.endingRank ? sv.endingRank : `${done}/6 malam · ★${total}`}`;
       } else { btn.disabled = true; btn.classList.remove('has-save'); btn.querySelector('strong').textContent = 'Lanjutkan'; info.textContent = 'Belum ada simpanan di perangkat ini'; }
       const tw = $('#titleSave'); if (tw) tw.textContent = sv ? `${this.dayName(sv.day)}, Hari ${sv.day} · ${this.hhmm(sv.time)}` : 'Mulai malam pertamamu';
+      if (LK.Karier && LK.Karier.refreshTitle) LK.Karier.refreshTitle();
     },
     titleNew() {
       const go = () => { this.startNewGame(); };
@@ -15590,6 +16881,7 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
         case 'm-journal': this.openJournal(); break;
         case 'm-map': this.openMap(); break;
         case 'raya': this.closeModalDom(true); if (LK.RayaTransit) LK.RayaTransit.open(); else if (LK.Raya) LK.Raya.open(); break;
+        case 'karier': this.closeModalDom(true); if (LK.Karier) LK.Karier.open(); break;
         case 'm-howto': this.openHowto(); break;
         case 'toggle-music': { const st = this.settings; st.music = !st.music; LK.Audio.setMusic(st.music); this.saveSettings(); this.ensureAudio(); this.renderMenu(); break; }
         case 'toggle-sfx': { const st = this.settings; st.sfx = !st.sfx; LK.Audio.setSfx(st.sfx); this.saveSettings(); if (st.sfx) this.sfx('ui'); this.renderMenu(); break; }
@@ -15717,7 +17009,7 @@ LK.RayaAtlasSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAPACAYAAABD5
     G.initRender();
     G.initUI();
     G.showScreen('title');
-    window.__lk = { api: G._api, Game: G, Art: LK.Art, Data: LK.Data, World: LK.World, Audio: LK.Audio, Lessons: LK.Lessons, Raya: LK.Raya, RayaTransit: LK.RayaTransit, get settings() { return LK.settings; } };
+    window.__lk = { api: G._api, Game: G, Art: LK.Art, Data: LK.Data, World: LK.World, Audio: LK.Audio, Lessons: LK.Lessons, Raya: LK.Raya, RayaTransit: LK.RayaTransit, Karier: LK.Karier, get settings() { return LK.settings; } };
     let last = performance.now();
     function frame(now) {
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
